@@ -85,3 +85,10 @@ The suite on `0088df03` failed on one browser case, a read before its answer (in
   and the `.md` files the story's changed lines are the same as before but for that date, so the review above still holds.
 - The four guards and `proof main..story/PR-021` pass; 731 tests of what the merge touches (watches, the hermetic boundary, FIX-102) pass.
 - The full suite runs on `975f4b17` in the clean copy since 20:15. **No result yet.** At the merge read `975f4b17` for `0088df03`; step 2's date is set.
+
+## Merged (autopilot 1230-2051-p6, Opus 5.6, 30 Dec 2026, 20:55 IST)
+
+- `autopilot.sh suite result 975f4b17`: exit 0, 12,961 passed, 5 skipped, 1 expected failure, and 59 browser tests (20:15 to 20:48 IST).
+- `git diff --name-only 975f4b17...main` without documents: nothing. Merged `--no-ff` as `8173d67d`, no conflict; outside `docs/planning` its tree is
+  `975f4b17`'s, file for file.
+- Status `done`. In production: not yet; it goes with the push after 7a7e14d's, at the earliest Thu 31 Dec 00:10. `PR-021-W1` reads it.

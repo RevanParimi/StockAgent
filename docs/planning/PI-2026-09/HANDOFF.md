@@ -1,4 +1,4 @@
-# Current handoff - 2026-12-30 (0727be08 with PR-024 pushed 00:46; amendment 3 is yours to file; PR-021's suite passed, merge next)
+# Current handoff - 2026-12-30 (0727be08 live; PR-021 merged as 8173d67d, push pending; amendment 3 is yours to file)
 
 ## Now
 
@@ -15,13 +15,11 @@
   items, 316 reviews); then say it is filed ([resume](evidence/PAPER-3-resume.md)). Driver Opus-checked. FIX-097, 099, CI-1,
   SA-028 step 1 are cloud sessions'.
 - **NSE's 2027 holidays** are published; production lacks 8 weekday ones: [FIX-104](stories/FIX-104.md), before 10 Mar.
-- **[PR-021](evidence/PR-021-review.md): accepted; its suite PASSED on `975f4b17`** (30 Dec ~20:45, with [FIX-102](evidence/FIX-102.md)):
-  merging it is the next phase's work, on Opus. **Until it merges, commit nothing
-  outside `docs/` to main**, `config/milestones.yaml` too: each costs one more suite. [Resume](evidence/PR-021-resume.md); live before Sat 2 Jan 12:30.
-  ([HARNESS-12](evidence/HARNESS-12.md) done, 0
-  differences.) `pytest` here exits 1 with all passed: a local file ([076](evidence/FIX-076.md), "Session 6"). Money fixes 075 to
-  095 are live: entries in the archive.
-- **[EXAM-1](stories/EXAM-1.md), after PR-021:** every key written; planted faults no longer show a mark; the second reading, more real
+- **[PR-021](evidence/PR-021-review.md) and [FIX-102](evidence/FIX-102.md) done, merged 30 Dec** (`8173d67d`; the suite passed on that code): each company's
+  reported results are kept with the date they became public, beside the analysis; no analysis reads them. **Push pending** (Thu 31 Dec,
+  00:10 to 05:45): live before Sat 2 Jan 12:30, or `PR-021-W1`'s dates move (first look 17 Jan). Code may go to main again.
+- `pytest` here exits 1 with all passed: a local file ([076](evidence/FIX-076.md), "Session 6"). Money fixes 075 to 095 are live: entries in the archive.
+- **Next: [EXAM-1](stories/EXAM-1.md):** every key written; planted faults no longer show a mark; the second reading, more real
   faults and the proofs are left ([resume](evidence/EXAM-1-resume.md)). Then [EXAM-2](stories/EXAM-2.md), ahead of FIX-097. [OPS-008](evidence/OPS-008.md) done 30 Dec.
 - **Evening triage, 30 Dec** (7 causes, no P0, all marked): 5 are thesis reviews cut at 300 tokens, 4 of 23 calls
   (`41afeaf9`, `22d1e740`, `6bd576a8`, `96267233`, `db465582`) ─► [FIX-099](stories/FIX-099.md); `7c508ae6` sector keys ─► B-13;
@@ -34,10 +32,6 @@
   analyses twice and records both; nothing acts on it. Must be live before Sat 2 Jan. Watch `PR-025-W1` (3 Jan).
 - **Promoted 25 Dec** (yours): PR-025, 024, 021, 026, 023, 022, SA-028, after the money fixes; each only records or
   measures.
-- **PAPER-3 in progress** ([receipt](evidence/PAPER-3.md), [resume](evidence/PAPER-3-resume.md)): planting, 51 of 60
-  on 29 Dec 12:56 (left: 6 look-ahead, 3 stale-price), on account b since 12:59 (yours); it may end a little under 60. Next look 30 Dec 07:30.
-  Running, it holds the suite lock. **Before a test, a suite, a browser or a page build**: `touch paper/experiment/planting.pause`,
-  wait for the lock, and remove the file after. Phase 4 ran small tests beside its suite near 14:42 to 14:50 (29 Dec).
 - **HARNESS-25 done, switched off** (24 Dec, light; [receipt](evidence/HARNESS-25.md)): a script answers `autopilot status`
   and `push window` with no model. Do not run `answer.py on` before your trial (Waits for you).
 - **PR-028 accepted** (a loss limit for the whole book, **off**; watches `PR-028-W1` 27 Dec, `PR-028-R1` 8 weeks; before you

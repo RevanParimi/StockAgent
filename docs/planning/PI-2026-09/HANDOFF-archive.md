@@ -7,6 +7,19 @@ only when a card points here (AGENTS.md, "Continuing the active PI", step 1).
 **Newest first.** When a story is accepted, its dated entry moves from HANDOFF.md to the top of
 this file, directly below the line that ends this note.
 
+## Moved from "Now", 30 Dec 2026 (autopilot 1230-2051-p6, PR-021 and FIX-102 merged)
+
+- **[PR-021](evidence/PR-021-review.md): accepted; its suite PASSED on `975f4b17`** (30 Dec ~20:45, with [FIX-102](evidence/FIX-102.md)):
+  merging it is the next phase's work, on Opus. **Until it merges, commit nothing
+  outside `docs/` to main**, `config/milestones.yaml` too: each costs one more suite. Resume (evidence/PR-021-resume.md, deleted); live before Sat 2 Jan 12:30.
+  ([HARNESS-12](evidence/HARNESS-12.md) done, 0
+  differences.) `pytest` here exits 1 with all passed: a local file ([076](evidence/FIX-076.md), "Session 6"). Money fixes 075 to
+  095 are live: entries in the archive.
+- **PAPER-3 in progress** ([receipt](evidence/PAPER-3.md), [resume](evidence/PAPER-3-resume.md)): planting, 51 of 60
+  on 29 Dec 12:56 (left: 6 look-ahead, 3 stale-price), on account b since 12:59 (yours); it may end a little under 60. Next look 30 Dec 07:30.
+  Running, it holds the suite lock. **Before a test, a suite, a browser or a page build**: `touch paper/experiment/planting.pause`,
+  wait for the lock, and remove the file after. Phase 4 ran small tests beside its suite near 14:42 to 14:50 (29 Dec).
+
 ## Moved from "Now", 30 Dec 2026 (autopilot 1230-2012-p4, OPS-008 done)
 
 - **[OPS-008](stories/OPS-008.md): every eyes check run** ([receipt](evidence/OPS-008.md)). Passed: `FIX-032-W1`, `PR-010`, `020`,
@@ -34,7 +47,7 @@ this file, directly below the line that ends this note.
   the one map page; merged 29 Dec; CI should show three browser steps).
 - **PR-024 reviewed** (decision path): accepted at `ae91d96f` if its full suite passes; it runs in the clean copy (look 29 Dec 19:01). Then merge
   by the [receipt](evidence/PR-024-review.md), "At the merge"; live before Sat 2 Jan 12:30. Then [PR-021](evidence/PR-021-implementation.md) (`story/PR-021`, `44047a6c`: the filing
-  parser, **tests never run**; [resume](evidence/PR-021-resume.md)). No page build beside a suite (B-379). `pytest` here exits 1
+  parser, **tests never run**; resume (evidence/PR-021-resume.md, deleted)). No page build beside a suite (B-379). `pytest` here exits 1
   with all passed: a local file ([076](evidence/FIX-076.md), "Session 6"). Money fixes 075 to 095 are live: entries in the archive.
 
 ## Moved from "Now", 29 Dec 2026 (evening triage): the evening triage of 28 Dec

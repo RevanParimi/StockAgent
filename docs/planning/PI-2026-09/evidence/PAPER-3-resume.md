@@ -1,20 +1,18 @@
-# PAPER-3 resume (25 Dec 2026)
+# PAPER-3 resume (30 Dec 2026, phase 1230-1934-p1: read only, no code yet)
 
-**Done:** the planting's busy-box stop is fixed (receipt, "Phase 2"); three checks voided and queued again.
-**Running:** `tmux -L replay` session `plant`, log `paper/experiment/runs/plant-main.log`; **account b** since 29 Dec 12:59
-(the owner; ledger as it was: `archive/paper-2026-12-29/before-account-b/`).
-**Look of 29 Dec 12:56:** 51 of 60 (left: look-ahead 6, stale-price 3), 4 `box-stop` rows; at most about 30 attempts were left.
-**Next step (look 30 Dec 07:30, or when `paper/experiment/planting.done` is there):**
+**Planting ended** 30 Dec 10:41: segment spent, **59 of 60** (look-ahead 9, others 10); 123 attempts (59 survivor, 44 no site,
+20 caught), 3 voided and rechecked, 5 `box-stop` rows; 33 changes (1 item 15, 2: 10, 3: 8). No session or pause file left.
 
-1. In `paper/experiment/`: `plant.py status` (the StockAgent venv), `cat planting.done`, the log's tail, `tmux -L replay ls`.
-2. Session gone or done file written: read why and fix. After "in a row" or "unclear", first write the ledger's resume row:
-   `<venv python> -c "import plant, expt; expt.resume(plant.append_row, '<why>')"`. A `planting.pause` left behind: remove
-   it. Then: `tmux -L replay new-session -d -s plant -c <that folder> 'env CLAUDE_CONFIG_DIR=/home/coder/.claude-b <venv python> plant.py keep >> runs/plant-main.log 2>&1'`
-3. Still planting: set `waits_for_run.look_at` to the next day, write down survivors and `box-stop` rows, take the next story. Every phase
-   removes its own `planting.pause`; under 8 in a day, daytime suites give way to the planting.
-4. At 10 survivors in every class, or no attempt left (registered; say the number in amendment 3): the key's hash (`expt.key_hash` over the M items' key rows), add it to
-   `paper/prereg/AMENDMENT-3-draft.md` with the box-stop count, for the owner to file; then wire `reviews.py` and `score.py`.
+**Next, in `paper/experiment/`** (tests first: StockAgent venv, `-m pytest tests -q -p no:cacheprovider`; then the Opus check):
+1. Check each `runs/items/M*.json` patch against the ledger; `expt.key_hash` over `key/M01..M59.json`; keep it in `key-main.sha256`.
+2. `../prereg/AMENDMENT-3-draft.md`: the hash, the numbers above, 316 reviews, second sample 48 of 236; make `AMENDMENT-3-PASTE.txt`;
+   the owner files it (then `AMENDMENT-3-FILED`).
+3. `reviews.py`: M items + C01..C20 (`draw.json` controls, check against `expt.order`; patch `git diff --binary parent commit`,
+   `plant.card_of`); `expt.STOP_USD`, `expt.MARKER3`, refuse a changed key hash; preflight once per item (copies are 1.2 GB);
+   a `keep` like `plant.keep` with `reviews.pause` and `reviews.done`; at the end `score.void`, rerun.
+4. `score.py`: the judge on the run's account (fixed 'a' ends 4 Jan); `report` by segment; main results: H1-H3 also first-round
+   only, verdict-only catch, controls not accepted by arm, refused until complete. Later: reproduce controls' findings blind.
 
-**Decisions:** light lane; a plant in the guard runs under the unplanted guard; no new spend stop.
-**Files:** [PAPER-3.md](PAPER-3.md); `plant.py` (`held_by_others`, `drive`, `keep`), `tests/test_plant.py` (end).
-**Failing tests:** none.
+**Do not edit:** `expt.py` (filed hash, unchanged today), `second_check.py`, `live.py`'s prompts.
+**Reviews and pushes:** a review holds the suite lock 06:20-23:10, so a daytime push or suite gets exit 6: pause for those.
+**Card:** [PAPER-3.md](PAPER-3.md). **Failing tests:** none.

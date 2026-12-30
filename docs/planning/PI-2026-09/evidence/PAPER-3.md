@@ -89,3 +89,9 @@ Accepted under the light lane, without a fresh-session review. StockAgent code: 
 - Paused 06:59 for the story suite on `bcfb59ce`; a script lifts the pause when the suite ends, or after 2 hours.
 - 9 in a day is 8 or more, so daytime suites need not give way. Look-ahead is the risk: 7 more at about 1 a day ends near 4 Jan; the
   registered cutoff is 11 Jan 23:59 and the reviews take about 2 days after the planting.
+
+## Planting ended, 30 Dec (autopilot `1230-1934-p1`, Sonnet 5.6, 19:35 IST): records only
+
+`planting.done` 10:41 IST: the segment is spent with **59 of 60 survivors** (look-ahead 9, the other five classes 10). Main run: 123
+attempts (59 survivor, 44 no site, 20 caught by tests), 3 voided and rechecked, 5 `box-stop` rows; `plant.py status`: $93.12
+with the pilot. Read for the next step, nothing changed in `paper/`: see the resume file. The key is not yet hashed.

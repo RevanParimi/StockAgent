@@ -8,9 +8,9 @@
     "report": "docs/audit/2026-09-10-repository-production-review.md",
     "production_modified": false
   },
-  "active_task": "EXAM-1",
-  "next_task": "EXAM-1",
-  "next_phase": "EXAM-1 (light; its proof runs never beside a suite; all 143 keys written, unread; next the review and test-writing texts: evidence/EXAM-1-resume.md) while PR-021's suite runs on 35491096 (since 04:00, look at 05:45). When it ends PR-021 goes first, on Opus (evidence/PR-021-resume.md): merge before the 09:05 push window if it can be, live before Sat 2 Jan 12:30; the same pass closes OPS-008 and FIX-102 (the browser tests' early reads, on the same branch). Then EXAM-2, FIX-097 to 099, DATA-4. PAPER-3: look 30 Dec 07:30.",
+  "active_task": "PAPER-3",
+  "next_task": "PAPER-3",
+  "next_phase": "Owner's order, 30 Dec 19:33 IST: PAPER-3 first (planting ended 30 Dec 10:41, 59 of 60; light; read, not built: the key's hash, amendment 3, the review driver: evidence/PAPER-3-resume.md), then PR-021 with FIX-102 and OPS-008 on Opus (suite on 35491096: read its result; merged and live before Sat 2 Jan 12:30; evidence/PR-021-resume.md), then EXAM-1, EXAM-2, FIX-098, DATA-4 and on as STATE has it. A P0 still goes before all. FIX-101, CI-1, FIX-099, FIX-097 and SA-028 step 1 are cloud sessions', not the autopilot's.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {"id": "FIX-089-W1", "story": "FIX-089", "due_ist": "after the deploy carrying 50a79a05; first look Sun 10 Jan 2027, deadline Sun 31 Jan 2027", "status": "pending", "check": "Read-only, after the deploy: the first Sunday scorecard row after a week with a Friday sale or valuation carries booked_late, and its \"You vs the Nifty\" week reads \"since\" the previous Thursday. No Friday sale or valuation in any week by the deadline: close on the tests. Fail: a FIX card.", "trigger": "The first continue after the scorecard of Sun 10 Jan 2027.", "record_in": "docs/planning/PI-2026-09/evidence/FIX-089.md (Production verification) and STATE/HANDOFF"},
@@ -2268,7 +2268,6 @@
       "priority": "P1",
       "scope": "planned",
       "status": "in_progress",
-      "waits_for_run": {"done_file": "/home/coder/project/paper/experiment/planting.done", "look_at": "2026-12-30 07:30"},
       "origin": "Owner's chat, 21 Dec 2026: the paper first, one order for both accounts (manual session).",
       "depends_on": [
         "PAPER-2"
@@ -7174,7 +7173,7 @@
       "points": 3,
       "priority": "P1",
       "scope": "planned",
-      "status": "todo",
+      "status": "blocked",
       "origin": "The owner's inbox, 28 Dec 2026 (autopilot 1228-1830-p1).",
       "depends_on": [],
       "review_lane": "decision path: whether one filing told twice can move a sale; fresh-session review",
@@ -7185,7 +7184,7 @@
         "status": "not_started",
         "evidence": null
       },
-      "blocked_reason": null
+      "blocked_reason": "Owner, 30 Dec 2026: a Claude Code cloud session builds it on cloud/FIX-097 (autopilot runs/cloud/FIX-101.plan.md, \"The proof set\"); not the autopilot's. That chat checks and merges it. If its line leaves the inbox with FIX-097 not merged, set it back to todo."
     },
     {
       "id": "FIX-098",
@@ -7216,7 +7215,7 @@
       "points": 1,
       "priority": "P2",
       "scope": "planned",
-      "status": "todo",
+      "status": "blocked",
       "origin": "B-133, raised by the triage of 28 Dec 2026 (autopilot 1228-1830-p1): 6 of 20 calls cut that day.",
       "depends_on": [],
       "review_lane": "decision path: the confidence cut and the thesis_break re-forecast read it; fresh-session review",
@@ -7227,7 +7226,7 @@
         "status": "not_started",
         "evidence": null
       },
-      "blocked_reason": null
+      "blocked_reason": "Owner, 30 Dec 2026: a Claude Code cloud session builds it on cloud/FIX-099 (autopilot runs/cloud/FIX-101.plan.md, \"The proof set\"); not the autopilot's. That chat checks and merges it. If its line leaves the inbox with FIX-099 not merged, set it back to todo."
     },
     {
       "id": "DATA-4",
@@ -7281,7 +7280,7 @@
       "points": 5,
       "priority": "P1",
       "scope": "planned",
-      "status": "todo",
+      "status": "blocked",
       "depends_on": [
         "SA-001",
         "SA-005"
@@ -7293,7 +7292,7 @@
         "status": "not_started",
         "evidence": null
       },
-      "blocked_reason": null,
+      "blocked_reason": "Owner, 30 Dec 2026: a Claude Code cloud session builds step 1 on cloud/SA-028 (autopilot runs/cloud/FIX-101.plan.md, \"The proof set\"); not the autopilot's. That chat checks and merges it. If its line leaves the inbox with SA-028 not merged, set it back to todo.",
       "scope_note": "29 Dec 2026: step 1 (the browser client) goes first, right after DATA-4: timed that evening, the first view on a phone profile fell from 21.1 s to 1.1 s; see the card's last note. Promoted from stretch, last in the queue: its dependencies are done and it changes no buy or sell. Split it if it does not fit one review. 25 Dec 2026, about 12:00 IST, the owner in a manual chat: 'If i was the one told to pause, check if they can be used now as we are out of tasks for account a', 'do not ask me to review ... you need to review'. Before: stretch."
     },
     {
@@ -7392,7 +7391,7 @@
       "points": 3,
       "priority": "P2",
       "scope": "planned",
-      "status": "todo",
+      "status": "blocked",
       "origin": "The owner, 29 Dec 2026, in a manual chat; evidence/DATA-RESEARCH-2026-12-29.md.",
       "depends_on": [],
       "review_lane": "light: CI and scripts; the push gate changes only after the trial",
@@ -7403,7 +7402,7 @@
         "status": "not_started",
         "evidence": null
       },
-      "blocked_reason": null
+      "blocked_reason": "Owner, 30 Dec 2026: a Claude Code cloud session builds it on cloud/CI-1 (autopilot runs/cloud/FIX-101.plan.md, \"The proof set\"); not the autopilot's. That chat checks and merges it. If its line leaves the inbox with CI-1 not merged, set it back to todo."
     },
     {
       "id": "DATA-2",

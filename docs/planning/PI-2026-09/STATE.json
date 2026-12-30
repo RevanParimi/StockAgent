@@ -7304,7 +7304,7 @@
       "points": 2,
       "priority": "P1",
       "scope": "planned",
-      "status": "todo",
+      "status": "blocked",
       "origin": "The owner, 29 Dec 2026, in a manual chat; evidence/DATA-RESEARCH-2026-12-29.md.",
       "depends_on": [],
       "review_lane": "light: what a screen reads; no buy, sell, size or booked price changes",
@@ -7315,7 +7315,7 @@
         "status": "not_started",
         "evidence": null
       },
-      "blocked_reason": null
+      "blocked_reason": "Owner, 30 Dec 2026: a Claude Code cloud session builds it on cloud/FIX-101 (autopilot runs/cloud/FIX-101.plan.md); not the autopilot's. That chat checks and merges it. If its line leaves the inbox with FIX-101 not merged, set it back to todo."
     },
     {
       "id": "FIX-102",

@@ -23,8 +23,9 @@
   setting stays on), `PR-046-E1` (B-407), `PR-032-W1` (B-406). `done` waits only for PR-021's suite, which holds
   these records ([resume](evidence/OPS-008-resume.md)). [EXAM-1](stories/EXAM-1.md) all 143 keys written, unread; two faults in the bank ([resume](evidence/EXAM-1-resume.md)); then [EXAM-2](stories/EXAM-2.md), ahead of FIX-097.
 - **[FIX-103](evidence/FIX-103.md) done** (30 Dec, tests only): the suite passes in a Claude Code cloud session (0 failed, 3 before).
-- **Evening triage, 29 Dec** (2 causes, no P0, both marked): `2e45d945`, `9a083d05`, thesis reviews cut at 300 tokens
-  (2 of 21 calls that day, 6 of 20 the day before) ─► [FIX-099](stories/FIX-099.md). 28 Dec's 11 causes: entry in the archive.
+- **Evening triage, 30 Dec** (7 causes, no P0, all marked): 5 are thesis reviews cut at 300 tokens, 4 of 23 calls
+  (`41afeaf9`, `22d1e740`, `6bd576a8`, `96267233`, `db465582`) ─► [FIX-099](stories/FIX-099.md); `7c508ae6` sector keys ─► B-13;
+  noise `7ad3b1a8` (the backup watch closed: copy off-site). B-413 new. **FIX-101 is a cloud session's** (blocked here).
 - **Your inbox, 28 Dec:** [FIX-097](stories/FIX-097.md) (the reasons users read), [FIX-098](stories/FIX-098.md) (three buy facts),
   [OPS-008](stories/OPS-008.md) (the eyes checks are Claude's), [PAPER-5](stories/PAPER-5.md) (the blind scorer).
 - **New tasks, 29 Dec** (yours; [research](evidence/DATA-RESEARCH-2026-12-29.md)): **DATA-4 first** (a lost link cannot be made later; [why](evidence/DATA-MODULES-2026-12-29.md)), then [LEARN-1](evidence/LEARNING-2026-12-29.md), SA-028 step 1
@@ -110,8 +111,7 @@ first step and a pointer here. **On another device, a fresh clone or a cloud ses
 - **Deleting lines from `milestones.yaml`** needs the owner's approval each time, except a watch's own entry
   leaving with its recorded result (AGENTS.md step 1: passed becomes `verified`, failed becomes a card or a B-nn;
   the STATE row and the registry entry leave together). That is a record, not a deletion.
-- **Owner setup waits for rollout:** Railway alerts, the OpenRouter key limit (parked, B-197) and SA-007's backup
-  bucket. Remind the owner then. Alerts go to Discord through Healthchecks.io (owner, 8 and 9 Dec).
+- **Owner setup waits for rollout:** Railway alerts, and the OpenRouter key limit (parked, B-197). Remind the owner then. Alerts go to Discord through Healthchecks.io (owner, 8 and 9 Dec).
 - **Run the full suite before any push** (on the code-server only through `scripts/ci/guarded_suite.py`, its memory
   guard).
 - **Other sessions may share a checkout.** Before writing STATE or HANDOFF, list them and compare file times; run

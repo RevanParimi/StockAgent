@@ -13,6 +13,23 @@ tooling and the private `exam` folder; no app code, no buy, sell, size, grade, l
 - It does clean copies, the leak search, equal limits (time and tokens), the hidden tests, the judges' own test and the report.
 - A dry run with made-up answers gives the marks we know beforehand. Only then is a first model proposed.
 
+## From the owner's inbox, 30 Dec 2026
+
+**The first sitting** ("We can start with sonnet and opus 5.6 for starters but yeah, exam 1,2 is good to begin ... why not run in
+parallel"): Opus 5.6 and Sonnet 5.6 only, after EXAM-1 and EXAM-2.
+
+- The machine runs questions side by side: the reading papers (logic, diagnosis, planning, review, finding gaps) several at once;
+  the ones that run tests (coding, bug fixing, test writing) few at once; all within the box's 1,000 processes and 2 processors,
+  never beside a full suite.
+- Both models' tries are mixed in the same hours.
+- The dry run measures how many at once is safe, and that marks do not change with the number.
+
+**A cloud trial, not a switch** ("if things are really good, we can test in cloud code from now on and push to railway. But
+yeah, lets not hurry untill we test"): about 5 test-running questions in Claude Code cloud sessions and the same 5 on this box;
+compare marks, time and tokens. A cloud session gets only a cleaned copy, never the real repository (its history holds the
+answers, and GitHub stays reachable there with the network off). Nothing moves to the cloud before the owner has seen the result.
+The full-suite half of the trial is done (30 Dec, SESSION_LOG.md, "Cloud trial, part 1"): do not repeat it.
+
 ## Links
 
 It becomes the core of [HARNESS-23](HARNESS-23.md), and [MODEL-2](MODEL-2.md) can use this exam in place of its own small set.

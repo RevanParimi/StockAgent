@@ -22,6 +22,7 @@
   `027`, `028`, `040`, `044`, `SA-042`, `TOKEN-1`. Failed: `PR-001-E1` (B-411), `PR-007-E1` and `PR-045-E1` (FIX-097; the reasons
   setting stays on), `PR-046-E1` (B-407), `PR-032-W1` (B-406). `done` waits only for PR-021's suite, which holds
   these records ([resume](evidence/OPS-008-resume.md)). [EXAM-1](stories/EXAM-1.md) all 143 keys written, unread; two faults in the bank ([resume](evidence/EXAM-1-resume.md)); then [EXAM-2](stories/EXAM-2.md), ahead of FIX-097.
+- **[FIX-103](evidence/FIX-103.md) done** (30 Dec, tests only): the suite passes in a Claude Code cloud session (0 failed, 3 before).
 - **Evening triage, 29 Dec** (2 causes, no P0, both marked): `2e45d945`, `9a083d05`, thesis reviews cut at 300 tokens
   (2 of 21 calls that day, 6 of 20 the day before) ─► [FIX-099](stories/FIX-099.md). 28 Dec's 11 causes: entry in the archive.
 - **Your inbox, 28 Dec:** [FIX-097](stories/FIX-097.md) (the reasons users read), [FIX-098](stories/FIX-098.md) (three buy facts),

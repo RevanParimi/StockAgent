@@ -9,7 +9,8 @@ the settings module reads the environment once, at import.
    variable), and every variable the application reads is removed from
    os.environ. Settings therefore resolve to config.yaml plus the checked-in
    fallbacks, whatever the developer's .env or shell holds. A test that needs
-   a value sets it itself.
+   a value sets it itself. Proxy variables (HTTPS_PROXY and the like) go too:
+   a proxy on this machine would carry a request past the network guard.
 2. Network. A non-loopback socket connect or DNS lookup, and any curl_cffi
    request (yfinance's transport, which resolves names in C), raises
    OutboundNetworkBlocked. Application code often swallows transport errors,
@@ -86,6 +87,12 @@ import dotenv  # noqa: E402
 
 dotenv.load_dotenv = lambda *args, **kwargs: False
 REMOVED_ENV = tuple(sorted(n for n in app_env_names() if os.environ.pop(n, None) is not None))
+
+# FIX-103: a proxy on this machine (a Claude Code cloud session has one) is a loopback address, which
+# the network guard leaves open: a request sent through it would go out unrefused and unrecorded.
+# HTTP clients take any variable that ends in _proxy, in either case.
+REMOVED_PROXY = tuple(sorted(n for n in list(os.environ)
+                             if n.lower().endswith("_proxy") and os.environ.pop(n, None) is not None))
 
 # Set by the boundary itself, over config.yaml. LOG-1: the console archive adds
 # a file handler to the root and uvicorn loggers for the rest of the session

@@ -7343,6 +7343,27 @@
       "blocked_reason": null
     },
     {
+      "id": "FIX-103",
+      "title": "A test's request could leave through a proxy on the same machine",
+      "story": "docs/planning/PI-2026-09/stories/FIX-103.md",
+      "sprint": "routed",
+      "points": 1,
+      "priority": "P2",
+      "scope": "planned",
+      "status": "done",
+      "origin": "The owner's cloud trial, 30 Dec 2026: 3 of 12,894 tests failed in a Claude Code cloud session (manual chat).",
+      "depends_on": [],
+      "review_lane": "light: tests only",
+      "implementation_receipt": "docs/planning/PI-2026-09/evidence/FIX-103.md",
+      "review_receipt": null,
+      "reviewed_revision": "base 796aea6b, code diff c6afddce; full suite passed on it in a cloud session; accepted without a fresh-session review (light)",
+      "production_verification": {
+        "status": "not_applicable",
+        "evidence": null
+      },
+      "blocked_reason": null
+    },
+    {
       "id": "DATA-1",
       "title": "A copy off the disk, and the disk tracked per store",
       "story": "docs/planning/PI-2026-09/stories/DATA-1.md",
@@ -7902,6 +7923,7 @@
     }
   ],
   "history": [
+    {"date": "2026-12-30", "event": "FIX-103 done (light, tests only; by hand in a chat with the owner): the tests' network block now drops the machine's proxy variables; a request could leave through a local proxy. The full suite passes in a Claude Code cloud session: 12,836 and 59, 0 failed (3 before)."},
     {"date": "2026-12-30", "event": "FIX-102 built (autopilot 1230-0311-p19, Opus 5.6): PR-021's suite on 0088df03 had failed on 1 of 71 browser cases; with every answer 1.5 s late 5 cases fail, each read after a fixed pause. The app's two browser files now wait for the answers, and a failed file names its case (35491096 on story/PR-021, tests only). The full suite runs there since 04:00."},
     {"date": "2026-12-30", "event": "PAPER-6 done (autopilot 1230-0058-p8, Sonnet 5.6): section 2.4 of the draft has three sentences on machine-checked proof (Rattle, reference 35), its README and threat model opened first. Words under paper/ only."},
     {"date": "2026-12-30", "event": "HARNESS-12 done (autopilot 1230-0054-p7, Sonnet 5.6, records only): 6 nights, 9,688 turns and 1,047 decisions, 0 differences. Inbox: EXAM-1 and EXAM-2 filed, after PAPER-3; OPS-008 moved up behind PAPER-6 (its checks end 31 Dec)."},

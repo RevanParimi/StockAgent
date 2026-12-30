@@ -1,19 +1,19 @@
-# PR-021 resume (decision path; store, dated reader and shadow block only)
+# PR-021 resume (decision path; accepted by its fresh review, waits for one suite)
 
-**Built, review required:** `story/PR-021`, `95edfead`. Code, tests, documents, map, Atlas and the watch `PR-021-W1` are in; proof and guards pass.
-Nothing uncommitted. Facts and choices: [receipt](PR-021-implementation.md), last section first.
+**Done:** built (`95edfead`), reviewed and accepted ([review](PR-021-review.md)), `main` merged in (`0088df03`). The suite there failed on one browser case that
+read the screen too early; fixed on the same branch as [FIX-102](FIX-102.md), `35491096` (tests only; PR-021's own diff did not change). Map, guards and proof pass.
+Nothing uncommitted. No Opus check owed (built on Opus).
 
-**Waiting:** the full suite on `95edfead`, started 30 Dec 00:52 IST in the clean copy.
+**Waiting:** the full suite on `35491096`, in the clean copy since 30 Dec 04:00 IST; look at 05:45. OPS-008 and FIX-102 wait for the same run.
 
-**Next step** (a fresh session on Opus, not one that built it):
+**Next step** (on Opus):
 
-1. Remove `waits_for_run` from the story's STATE row.
-2. `autopilot.sh suite result 95edfead`: exit 0 is a pass. 3: still running. Anything else: read the output it names, fix on the branch with a
-   test, build the map again if code moved, and start a new suite (`status` changes_requested).
-3. On a pass, the fresh review by `REVIEW.md`, from the diff and the code (`git diff 0a7ddc1f 95edfead`), into `evidence/PR-021-review.md`.
-4. Accepted: if main's code moved since, merge it, make the map again and run the suite on that commit; then merge to main, archive the task, delete
-   this file. The watch's `since` in `config/milestones.yaml` is 30 Dec: set it to the day of the deploy.
-
-Rows are recorded from the first deploy on; the first full look is the Saturday discovery run (2 Jan if it is live by then).
-
-**Opus check:** none owed (Opus wrote it); the fresh review is.
+1. Remove `waits_for_run` from the STATE rows of PR-021, OPS-008 and FIX-102.
+2. `autopilot.sh suite result 35491096`. Exit 0: a pass. 3: still running. Else read the output it names: a browser failure now names its case, and
+   `ANSWER_DELAY_MS=1500` (FIX-102's receipt) shows a case that reads too early.
+3. On a pass, the review receipt's "At the merge", steps 1 to 4, with `35491096` for `0088df03`. EXAM-1 changes no code here.
+4. In the same records commit:
+   - close OPS-008 ([its resume](OPS-008-resume.md));
+   - set FIX-102 `done` ("accepted without a fresh-session review", production `not_applicable`: tests only), put the suite's counts in its receipt, delete
+     its resume file, and say in BACKLOG B-39 that only its two negative checks are left.
+5. Leave the push to the runner: the next window is Wed 30 Dec, 09:05 to 11:20 IST. After the deploy set the watch's `since` if the day is not 30 Dec.

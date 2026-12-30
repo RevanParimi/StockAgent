@@ -89,3 +89,38 @@ Accepted under the light lane, without a fresh-session review. StockAgent code: 
 - Paused 06:59 for the story suite on `bcfb59ce`; a script lifts the pause when the suite ends, or after 2 hours.
 - 9 in a day is 8 or more, so daytime suites need not give way. Look-ahead is the risk: 7 more at about 1 a day ends near 4 Jan; the
   registered cutoff is 11 Jan 23:59 and the reviews take about 2 days after the planting.
+
+## Planting ended, 30 Dec (autopilot `1230-1934-p1`, Sonnet 5.6, 19:35 IST): records only
+
+`planting.done` 10:41 IST: the segment is spent with **59 of 60 survivors** (look-ahead 9, the other five classes 10). Main run: 123
+attempts (59 survivor, 44 no site, 20 caught by tests), 3 voided and rechecked, 5 `box-stop` rows; `plant.py status`: $93.12
+with the pilot. Read for the next step, nothing changed in `paper/`: see the resume file. The key is not yet hashed.
+
+## The review driver, 30 Dec (autopilot `1230-1938-p2`, Sonnet 5.6): built, not run; Opus check owed
+
+- All 59 main items match the ledger (patch, parent, builder, card, key). `key-main.sha256`: `54299384…72d3b0`.
+- `reviews.py` runs the main run (59 items and 20 controls, 316 reviews): refuses without `AMENDMENT-3-FILED` or with another
+  key, copies each item once before anything is paid, `keep` writes `reviews.done`. `score.py`: the judge on the run's
+  account, `report --segment`, `results` (refused until every review and judge call is in). A second `void` keeps the first backup.
+- Tests first: 19 failed and 16 errored before the code; then 488 passed. On the real files: 316 slots, 20 controls; nothing paid.
+- **Not done:** the Opus check of this code; amendment 3's final text; no review has run.
+
+
+## Opus check and amendment 3, 30 Dec (autopilot `1230-1946-p3`, Sonnet 5.6): driver accepted by the check, owner to file
+
+- **Check** (`checker`, Opus, xhigh; no git here, so it read `runs/paper3-driver.diff` and the live files): nothing blocks the
+  reviews; six findings. Fixed (`runs/paper3-checkfixes.diff`, 10 tests failed first): `results` waits for the second
+  scorer and a reproduction record of every control review (`score.py controls`, `control`); the scorers check the key's
+  hash; failed-twice apart from never-run; `keep` waits on a held lock, voids under it, records a stop signal; tests for
+  its surviving faults.
+- **Second check:** nothing blocks; four points, the one real error in amendment 3's draft ("35 items on a reused change",
+  it is 26). Fixed (`runs/paper3-checkfixes2.diff`, 7 tests failed first): reused items by change, a stop during a review
+  also writes `reviews.done`, an omitted-digest objection is no false alarm, the pilot-leak test now has a pilot review.
+  503 tests pass.
+- **Third check:** no code fault (it put the four errors back, the tests caught each). Two sentences of section 4 reworded
+  as it advised: a named defect is checked by trying to reproduce it, and the reproducing model is named (claude-opus-5-6,
+  also a reviewer and the judge). Text only, after the check.
+- **Amendment 3:** section 1 (59 of 60, 316 reviews, counts by class, the key's hash), the rechecks, section 2b's counts
+  (48 of 236) and a new section 4 (how the controls' findings are reproduced and counted), written before any review.
+  `prereg/AMENDMENT-3-PASTE.txt`, sent to the owner; **they file it on OSF**. No review has run.
+- Real files, read only: `results` and `agreement` refuse (316 reviews to come); the ledger is unchanged; nothing paid.

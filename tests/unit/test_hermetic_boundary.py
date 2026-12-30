@@ -35,6 +35,9 @@ HOSTILE_ENV = {
     "RL_LEARNING_MODE": "adapt",   # the opposite of config.yaml (observe since CLEAN-003)
     "DELIVERY_EMAIL_TO": "someone@example.invalid",
     "AUTH_REQUIRED": "true",
+    # FIX-103: a proxy on the machine itself, as a Claude Code cloud session has. Port 9 answers
+    # nothing, so a request that takes this way fails without the boundary seeing it.
+    **{name: "http://127.0.0.1:9" for name in ("HTTPS_PROXY", "https_proxy", "HTTP_PROXY", "ALL_PROXY")},
 }
 HOSTILE_DOTENV = "RL_LEARNING_MODE=adapt\nDECISION_GATE_MODE=enforce\nSERPER_API_KEY=sk-hostile-dotenv\n"
 
@@ -198,6 +201,20 @@ def test_every_environment_variable_the_app_reads_is_removed():
     assert not ((hermetic.app_env_names() - set(hermetic.SET_ENV)) & set(os.environ))
     assert {n: os.environ.get(n) for n in hermetic.SET_ENV} == hermetic.SET_ENV
     assert os.environ.get("PYTHON_DOTENV_DISABLED") == "1"
+
+
+def test_no_proxy_setting_reaches_a_test():
+    """FIX-103: loopback stays open, so a request sent through a proxy on this machine would leave
+    without being refused or recorded. The child runs with one in its shell; the control sees it."""
+    probe = "import json, urllib.request; print(json.dumps(urllib.request.getproxies_environment()))"
+    seen = {}
+    for name, first in (("control", ""), ("guarded", "import tests.hermetic; ")):
+        run = subprocess.run([sys.executable, "-c", first + probe], cwd=REPO, env=_child_env(),
+                             capture_output=True, text=True, timeout=120)
+        assert run.returncode == 0, run.stderr[-2000:]
+        seen[name] = json.loads(run.stdout.strip().splitlines()[-1])
+    assert set(seen["control"]) == {"https", "http", "all"}
+    assert seen["guarded"] == {}
 
 
 def test_settings_ignore_a_hostile_dotenv_and_shell(tmp_path):

@@ -14,6 +14,11 @@ Priority: **P2** · Scope: **planned** · Estimate: **3 points** (provisional) �
 3. The two goals (pages under 500 ms, CI p90 under 5 min) are read by a small script in the Sunday slot. It only measures and names a goal
    that is missed; it changes no code by itself.
 
+**Found by the cloud trial, 30 Dec 2026** (the owner's inbox): on a 4-processor cloud machine the non-browser step took 703 s in
+one line and 229 s with pytest-xdist `-n 4`, same counts and same failures; `-n` needs the absolute path to `tests`, or it
+collects nothing. So one parallel job may do where part 1 plans 4 parts. Its processes peaked at 1,974 MB. The memory guard
+needs cgroup v2 and refused to run there.
+
 ## Pass rule, set before the trial
 
 - Every fault the box suite found, GitHub found too, in all 10. One miss: the box suite stays, and part 1 still counts.

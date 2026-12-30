@@ -7,6 +7,13 @@ only when a card points here (AGENTS.md, "Continuing the active PI", step 1).
 **Newest first.** When a story is accepted, its dated entry moves from HANDOFF.md to the top of
 this file, directly below the line that ends this note.
 
+- **[FIX-103](evidence/FIX-103.md) done** (30 Dec, tests only): the suite passes in a Claude Code cloud session (0 failed, 3 before).
+
+## Moved from "Now", 30 Dec 2026 (evening triage): the evening triage of 29 Dec
+
+- **Evening triage, 29 Dec** (2 causes, no P0, both marked): `2e45d945`, `9a083d05`, thesis reviews cut at 300 tokens
+  (2 of 21 calls that day, 6 of 20 the day before) ─► [FIX-099](stories/FIX-099.md). 28 Dec's 11 causes: entry in the archive.
+
 ## Moved from "Now", 30 Dec 2026 (autopilot 1230-0054-p7, HARNESS-12 done)
 
 - **HARNESS-12 built and pushed** (25 Dec, light; [receipt](evidence/HARNESS-12.md)): the runner records what it does

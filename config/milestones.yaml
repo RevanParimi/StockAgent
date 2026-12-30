@@ -517,16 +517,6 @@ watches:
     deadline: 2027-01-05
     action: "STATE pending_production_checks, row FIX-052-W1, has the command and the pass rule."
 
-  - id: B-103-W1
-    story: B-103
-    title: "NSE's 2027 holidays: published, and in the built-in list before the 31 Dec refetch"
-    check: manual_confirmation
-    needs: read
-    since: 2026-12-30
-    due: 2026-12-30
-    deadline: 2026-12-31
-    action: "STATE pending_production_checks, row B-103-W1, has the check and the pass rule (the owner, 10 Dec 2026)."
-
   - id: FIX-064-W1
     story: FIX-064
     title: "The IPO cache's time moves only on a good read; a closed issue's brief shows its final book"

@@ -54,10 +54,25 @@ None critical, high or medium: nothing reads the block or the store, so none can
 - Coverage is reported: yes, `store.coverage()`; the watch reads it. Living documents: yes, KT 3 and 4, testing guide 02-X, M2, M11, M12, the map.
 - The analysis reads the block: not in this story (100 graded ideas first).
 
+## Before the merge: main had moved (autopilot 1230-0231-p12, Opus 5.6, 30 Dec 2026, from 02:31 IST)
+
+- The suite passed on `a04edf09` (12,956 and 59, ended 02:18). After it, OPS-008 changed one file outside the records on `main`: `config/milestones.yaml`,
+  8 closed watches taken out. By the rule below, `main` (`130dd50e`) was merged in: `ebae46c5`, no conflict.
+- The story's own diff did not change: outside `docs/planning`, `git diff main` without its line numbers has the same digest before and after the merge
+  (`636a37588f7b5f06…`). So the review above still holds.
+- The map was made again (`0088df03`): only the commit named in it moved. Guards (map, watches, resume files, HANDOFF size, KT documents, broad except) and
+  `proof main..story/PR-021` pass.
+- The full suite runs on `0088df03` in the clean copy since 02:33. **No result yet.**
+
 ## At the merge (the session that takes it up)
 
-1. `autopilot.sh suite result a04edf09`: exit 0. `git diff --name-only a04edf09...main -- ':(exclude,glob)docs/**' ':(exclude,glob)*.md'` lists nothing; else merge
+1. `autopilot.sh suite result 0088df03`: exit 0. `git diff --name-only 0088df03...main -- ':(exclude,glob)docs/**' ':(exclude,glob)*.md'` lists nothing; else merge
    main in, make the map again and run the suite on that commit.
 2. Merge `--no-ff`. In `config/milestones.yaml` set `PR-021-W1`'s `since` to the day of the deploy, if it is not 30 Dec.
 3. Status `done`, `production_verification` pending on `PR-021-W1`; delete `PR-021-resume.md`; `archive_done_tasks.py`; HANDOFF's entry to the archive.
 4. Live before the discovery run of Sat 2 Jan 2027, 12:30, for the watch's first look on 17 Jan (two Saturdays); else move its dates.
+
+## After the failed suite (autopilot 1230-0311-p19, 30 Dec 2026)
+
+The suite on `0088df03` failed on one browser case, a read before its answer (inferred: [FIX-102](FIX-102.md)). FIX-102, tests only, is on this branch as
+`35491096`; the story's own diff is unchanged, so the review holds. At the merge read `35491096` for `0088df03`.

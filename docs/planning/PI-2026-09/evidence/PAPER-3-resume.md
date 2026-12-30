@@ -1,20 +1,16 @@
-# PAPER-3 resume (25 Dec 2026)
+# PAPER-3 resume (30 Dec 2026, autopilot 1230-1946-p3: driver Opus-checked; waits for the owner to file amendment 3)
 
-**Done:** the planting's busy-box stop is fixed (receipt, "Phase 2"); three checks voided and queued again.
-**Running:** `tmux -L replay` session `plant`, log `paper/experiment/runs/plant-main.log`; **account b** since 29 Dec 12:59
-(the owner; ledger as it was: `archive/paper-2026-12-29/before-account-b/`).
-**Look of 29 Dec 12:56:** 51 of 60 (left: look-ahead 6, stale-price 3), 4 `box-stop` rows; at most about 30 attempts were left.
-**Next step (look 30 Dec 07:30, or when `paper/experiment/planting.done` is there):**
+**Done** (in `paper/`, no git): 59 items; `key-main.sha256` = `54299384…72d3b0`; `reviews.py` (main run, `keep`, controls)
+and `score.py` (judge, `results`, `controls`/`control`) checked by Opus, its findings fixed with tests; 503 tests pass.
+`prereg/AMENDMENT-3-PASTE.txt` made. No review has run; nothing paid.
 
-1. In `paper/experiment/`: `plant.py status` (the StockAgent venv), `cat planting.done`, the log's tail, `tmux -L replay ls`.
-2. Session gone or done file written: read why and fix. After "in a row" or "unclear", first write the ledger's resume row:
-   `<venv python> -c "import plant, expt; expt.resume(plant.append_row, '<why>')"`. A `planting.pause` left behind: remove
-   it. Then: `tmux -L replay new-session -d -s plant -c <that folder> 'env CLAUDE_CONFIG_DIR=/home/coder/.claude-b <venv python> plant.py keep >> runs/plant-main.log 2>&1'`
-3. Still planting: set `waits_for_run.look_at` to the next day, write down survivors and `box-stop` rows, take the next story. Every phase
-   removes its own `planting.pause`; under 8 in a day, daytime suites give way to the planting.
-4. At 10 survivors in every class, or no attempt left (registered; say the number in amendment 3): the key's hash (`expt.key_hash` over the M items' key rows), add it to
-   `paper/prereg/AMENDMENT-3-draft.md` with the box-stop count, for the owner to file; then wire `reviews.py` and `score.py`.
+**Next, when the owner says amendment 3 is filed:**
+1. Compare the hash in the OSF text with `key-main.sha256`, then create `experiment/AMENDMENT-3-FILED`.
+2. Start `reviews.py keep` (docstring; tests: StockAgent venv, `-m pytest tests -q -p no:cacheprovider`). It holds the
+   suite lock by day: make `experiment/reviews.pause` before a suite, push, test or browser, remove it after.
+   Waiting phase: `reviews.done`, and also check the process still lives (a kill -9 or restart writes nothing).
+3. After all reviews: `score.py judge`, `second`, `agreement`; `score.py controls`, then a fresh Opus session that
+   reviewed and judged nothing reproduces each and records `control ID ...` (amendment 3 section 4); then `results`.
 
-**Decisions:** light lane; a plant in the guard runs under the unplanted guard; no new spend stop.
-**Files:** [PAPER-3.md](PAPER-3.md); `plant.py` (`held_by_others`, `drive`, `keep`), `tests/test_plant.py` (end).
+Registered end: 11 Jan. **Do not edit:** `expt.py`, `second_check.py`, `live.py`'s prompts. **Card:** [PAPER-3.md](PAPER-3.md).
 **Failing tests:** none.

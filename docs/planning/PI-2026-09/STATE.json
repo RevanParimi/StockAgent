@@ -8,9 +8,9 @@
     "report": "docs/audit/2026-09-10-repository-production-review.md",
     "production_modified": false
   },
-  "active_task": "PR-021",
-  "next_task": "PR-021",
-  "next_phase": "PR-021 with FIX-102 and OPS-008, on Opus (suite on 35491096: read its result; merged and live before Sat 2 Jan 12:30; evidence/PR-021-resume.md). PAPER-3 waits for the owner to file amendment 3; when they say it is filed, do PAPER-3's step 3 first (evidence/PAPER-3-resume.md). Then EXAM-1, EXAM-2, FIX-098, FIX-104, DATA-4 and on as STATE has it. A P0 still goes before all. FIX-101, CI-1, FIX-099, FIX-097 and SA-028 step 1 are cloud sessions', not the autopilot's.",
+  "active_task": "EXAM-1",
+  "next_task": "EXAM-1",
+  "next_phase": "EXAM-1 (evidence/EXAM-1-resume.md) while PR-021's suite runs on 975f4b17: no test, proof or packet until it ends. Once its done file is there, PR-021 with FIX-102 goes first, on Opus (evidence/PR-021-resume.md; live before Sat 2 Jan 12:30); until it merges, nothing outside docs/ on main. PAPER-3 waits for the owner to file amendment 3; then its step 3 goes first. After: EXAM-2, FIX-098, FIX-104, DATA-4, as STATE has it. A P0 goes before all. FIX-101, CI-1, FIX-099, FIX-097, SA-028 step 1 are cloud sessions'.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {"id": "FIX-089-W1", "story": "FIX-089", "due_ist": "after the deploy carrying 50a79a05; first look Sun 10 Jan 2027, deadline Sun 31 Jan 2027", "status": "pending", "check": "Read-only, after the deploy: the first Sunday scorecard row after a week with a Friday sale or valuation carries booked_late, and its \"You vs the Nifty\" week reads \"since\" the previous Thursday. No Friday sale or valuation in any week by the deadline: close on the tests. Fail: a FIX card.", "trigger": "The first continue after the scorecard of Sun 10 Jan 2027.", "record_in": "docs/planning/PI-2026-09/evidence/FIX-089.md (Production verification) and STATE/HANDOFF"},
@@ -2356,17 +2356,16 @@
       "points": 2,
       "priority": "P1",
       "scope": "planned",
-      "status": "in_progress",
-      "waits_for_run": {"done_file": "/home/coder/project/autopilot/runs/suite/354910960a96720e1c4b353559b86ee9b4bb28c4.done", "look_at": "2026-12-30 05:45"},
+      "status": "done",
       "origin": "The owner's inbox, 28 Dec 2026 (autopilot 1228-1830-p1).",
       "depends_on": [],
       "review_lane": "light: checks and records",
       "implementation_receipt": "docs/planning/PI-2026-09/evidence/OPS-008.md",
       "review_receipt": null,
-      "reviewed_revision": null,
+      "reviewed_revision": "35491096 holds its records; full suite passed there (12,960 and 59); accepted without a fresh-session review (light)",
       "production_verification": {
-        "status": "not_started",
-        "evidence": null
+        "status": "not_applicable",
+        "evidence": "Checks and records; nothing deploys."
       },
       "blocked_reason": null
     },
@@ -7345,10 +7344,7 @@
       "priority": "P1",
       "scope": "planned",
       "status": "in_progress",
-      "waits_for_run": {
-        "done_file": "/home/coder/project/autopilot/runs/suite/354910960a96720e1c4b353559b86ee9b4bb28c4.done",
-        "look_at": "2026-12-30 05:45"
-      },
+      "waits_for_run": {"done_file": "/home/coder/project/autopilot/runs/suite/975f4b17b22910057cfa152d600ab0b11604e8de.done", "look_at": "2026-12-30 22:00"},
       "origin": "PR-021's full suite on 0088df03 failed on one browser case, 30 Dec 2026 03:09 IST (autopilot 1230-0311-p19).",
       "depends_on": [],
       "review_lane": "light: tests only",
@@ -7548,7 +7544,7 @@
       "scope": "planned",
       "scope_note": "Promoted, store, dated reader and shadow block only; the analysis does not read the block. The 100 graded ideas and any switch-on stay the condition for that step. 25 Dec 2026, about 12:00 IST, the owner in a manual chat: 'If i was the one told to pause, check if they can be used now as we are out of tasks for account a', 'do not ask me to review ... you need to review'. Before: Paused until its start condition is met and the owner promotes it (edge roadmap, stage 3). Starts when: 100 ideas graded at 30 sessions (PR-017) and PR-014-R1 read.",
       "status": "review_required",
-      "waits_for_run": {"done_file": "/home/coder/project/autopilot/runs/suite/354910960a96720e1c4b353559b86ee9b4bb28c4.done", "look_at": "2026-12-30 05:45"},
+      "waits_for_run": {"done_file": "/home/coder/project/autopilot/runs/suite/975f4b17b22910057cfa152d600ab0b11604e8de.done", "look_at": "2026-12-30 22:00"},
       "origin": "owner decision 2026-11-15 (session stockagent-main-c5 [7eec65]): every gap on the edge roadmap becomes a card (docs/planning/PI-2026-09/EDGE-ROADMAP.md)",
       "depends_on": [],
       "review_lane": "decision path: fresh-session review (AGENTS.md step 4)",
@@ -8962,6 +8958,8 @@
     {"date": "2026-12-30", "event": "EXAM-1 stage 2 (autopilot 1230-0240-p14, Sonnet 5.6): 29 more fix changes keyed in the private exam folder (53 written, 90 left; 177 questions await a second reader); leak check clean; no test or proof run, PR-021's suite held the box."},
     {"date": "2026-12-30", "event": "EXAM-1 stage 5 (autopilot 1230-0255-p17, Sonnet 5.6): 17 more changes keyed (122 written, 21 left), handed over at the context budget; leak check clean; no test or proof run, PR-021's suite held the box."},
     {"date": "2026-12-30", "event": "PAPER-3 (autopilot 1230-1946-p3): the Opus check of the driver found nothing blocking; its 6 findings fixed in paper/experiment and sent back to Opus; amendment 3's paste file made. PAPER-3 blocked until the owner files it on OSF."},
-    {"date": "2026-12-30", "event": "B-103-W1 passed (read-only): NSE published 2027's holidays on 22 Dec, production lacks 8 weekday ones; card FIX-104 queued (decision path)."}
+    {"date": "2026-12-30", "event": "B-103-W1 passed (read-only): NSE published 2027's holidays on 22 Dec, production lacks 8 weekday ones; card FIX-104 queued (decision path)."},
+    {"date": "2026-12-30", "event": "PR-021 (autopilot 1230-2012-p4, Opus 5.6): its suite passed on 35491096 (12,960 and 59), but main's code had moved since (FIX-103, B-103-W1 closed), so main was merged in and the map made again (975f4b17); the story's diff is the reviewed one but for the watch's start (31 Dec), guards and proof pass; the full suite runs there since 20:15. Not merged."},
+    {"date": "2026-12-30", "event": "OPS-008 done (light): every eyes check run by Claude and recorded; the full suite passed on 35491096, which holds its records."}
   ]
 }

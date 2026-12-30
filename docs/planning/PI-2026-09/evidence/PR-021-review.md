@@ -76,3 +76,12 @@ None critical, high or medium: nothing reads the block or the store, so none can
 
 The suite on `0088df03` failed on one browser case, a read before its answer (inferred: [FIX-102](FIX-102.md)). FIX-102, tests only, is on this branch as
 `35491096`; the story's own diff is unchanged, so the review holds. At the merge read `35491096` for `0088df03`.
+
+## Main had moved again (autopilot 1230-2012-p4, Opus 5.6, 30 Dec 2026, from 20:13 IST)
+
+- The suite passed on `35491096` (12,960 and 59, ended 04:31). Since it, `main` changed `tests/hermetic.py` and its test (FIX-103) and
+  `config/milestones.yaml` (`B-103-W1` closed). So `main` (`09279d1e`) was merged in: `46170b07`, no conflict.
+- `975f4b17`: the map made again (only the commit named in it moved), and `PR-021-W1`'s `since` set to 31 Dec, the day the deploy can be. Outside `docs/`
+  and the `.md` files the story's changed lines are the same as before but for that date, so the review above still holds.
+- The four guards and `proof main..story/PR-021` pass; 731 tests of what the merge touches (watches, the hermetic boundary, FIX-102) pass.
+- The full suite runs on `975f4b17` in the clean copy since 20:15. **No result yet.** At the merge read `975f4b17` for `0088df03`; step 2's date is set.

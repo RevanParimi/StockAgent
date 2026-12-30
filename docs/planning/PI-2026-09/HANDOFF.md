@@ -1,4 +1,4 @@
-# Current handoff - 2026-12-30 (7a7e14d2 live; PR-021 merged, push pending; amendment 3 is yours to file)
+# Current handoff - 2026-12-31 (7a7e14d2 live; PR-021 merged, push pending; amendment 3 is yours to file)
 
 ## Now
 
@@ -19,9 +19,9 @@
   reported results are kept with the date they became public, beside the analysis; no analysis reads them. **Push pending** (Thu 31 Dec,
   00:10 to 05:45): live before Sat 2 Jan 12:30, or `PR-021-W1`'s dates move (first look 17 Jan). Code may go to main again.
 - `pytest` here exits 1 with all passed: a local file ([076](evidence/FIX-076.md), "Session 6"). Money fixes 075 to 095 are live: entries in the archive.
-- **Next: [EXAM-1](stories/EXAM-1.md)** (in progress): 65 of 149 answer keys read a second time, 259 of 534 questions ready; no Opus check
-  owed. Batched Opus readers cost about 27K tokens a text (about 200K before); 78 texts left, about 4-5 phases
-  (estimate; [resume](evidence/EXAM-1-resume.md)).
+- **Next: [EXAM-1](stories/EXAM-1.md)** (in progress): the answer keys' second reading is done, 142 of 149; 425 of 534 questions
+  ready (259 before); no Opus check owed. Left: the 89 review and test-writing questions, FIX-033, the 400-test cap, more review
+  faults, the proof runs ([resume](evidence/EXAM-1-resume.md)).
   Then [EXAM-2](stories/EXAM-2.md), ahead of FIX-097. [OPS-008](evidence/OPS-008.md) done 30 Dec.
 - **Evening triage, 30 Dec** (7 causes, no P0, all marked): 5 are thesis reviews cut at 300 tokens, 4 of 23 calls
   (`41afeaf9`, `22d1e740`, `6bd576a8`, `96267233`, `db465582`) ─► [FIX-099](stories/FIX-099.md); `7c508ae6` sector keys ─► B-13;

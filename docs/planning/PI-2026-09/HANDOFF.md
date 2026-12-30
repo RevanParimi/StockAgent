@@ -1,4 +1,4 @@
-# Current handoff - 2026-12-30 (0727be08 with PR-024 pushed 00:46; PR-021's last suite runs on 35491096, with FIX-102; next EXAM-1)
+# Current handoff - 2026-12-30 (0727be08 with PR-024 pushed 00:46; amendment 3 is yours to file; next PR-021)
 
 ## Now
 
@@ -11,8 +11,10 @@
 - **CLEAN-003 step B's light half done** (25 Dec 01:15; [receipt](evidence/CLEAN-003-B-implementation.md)): the daily weight
   proposal and the monthly forecast scorecard are off (`rl.learning_diagnostics_enabled: false`); the 1st's mail is the money
   audit alone. Live. The story is blocked on PR-048. Watch `CLEAN-003-W1` (1 Jan).
-- **PAPER-3: driver built, 488 tests** (30 Dec; [resume](evidence/PAPER-3-resume.md)). Owed: the Opus check; then
-  amendment 3 (**you file it**), the reviews, then PR-021. FIX-097, 099, CI-1, SA-028 step 1 are cloud sessions'.
+- **PAPER-3 waits for you: file amendment 3** on OSF (`paper/prereg/AMENDMENT-3-PASTE.txt`; main run ends 11 Jan; 59 of 60
+  items, 316 reviews); then say it is filed ([resume](evidence/PAPER-3-resume.md)). Driver Opus-checked. FIX-097, 099, CI-1,
+  SA-028 step 1 are cloud sessions'.
+- **NSE's 2027 holidays** are published; production lacks 8 weekday ones: [FIX-104](stories/FIX-104.md), before 10 Mar.
 - **[PR-021](evidence/PR-021-review.md): accepted; its suite runs on `35491096`** since 04:00, 30 Dec (look at 05:45). On `0088df03` one browser
   case failed, read too early: [FIX-102](evidence/FIX-102.md), tests only, on the same branch. Next: [resume](evidence/PR-021-resume.md); live before Sat 2 Jan 12:30.
   ([HARNESS-12](evidence/HARNESS-12.md) done, 0
@@ -22,7 +24,6 @@
   `027`, `028`, `040`, `044`, `SA-042`, `TOKEN-1`. Failed: `PR-001-E1` (B-411), `PR-007-E1` and `PR-045-E1` (FIX-097; the reasons
   setting stays on), `PR-046-E1` (B-407), `PR-032-W1` (B-406). `done` waits only for PR-021's suite, which holds
   these records ([resume](evidence/OPS-008-resume.md)). [EXAM-1](stories/EXAM-1.md) all 143 keys written, unread; two faults in the bank ([resume](evidence/EXAM-1-resume.md)); then [EXAM-2](stories/EXAM-2.md), ahead of FIX-097.
-- **[FIX-103](evidence/FIX-103.md) done** (30 Dec, tests only): the suite passes in a Claude Code cloud session (0 failed, 3 before).
 - **Evening triage, 30 Dec** (7 causes, no P0, all marked): 5 are thesis reviews cut at 300 tokens, 4 of 23 calls
   (`41afeaf9`, `22d1e740`, `6bd576a8`, `96267233`, `db465582`) ─► [FIX-099](stories/FIX-099.md); `7c508ae6` sector keys ─► B-13;
   noise `7ad3b1a8` (the backup watch closed: copy off-site). B-413 new. **FIX-101 is a cloud session's** (blocked here).

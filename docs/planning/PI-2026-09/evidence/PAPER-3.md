@@ -105,3 +105,22 @@ with the pilot. Read for the next step, nothing changed in `paper/`: see the res
 - Tests first: 19 failed and 16 errored before the code; then 488 passed. On the real files: 316 slots, 20 controls; nothing paid.
 - **Not done:** the Opus check of this code; amendment 3's final text; no review has run.
 
+
+## Opus check and amendment 3, 30 Dec (autopilot `1230-1946-p3`, Sonnet 5.6): driver accepted by the check, owner to file
+
+- **Check** (`checker`, Opus, xhigh; no git here, so it read `runs/paper3-driver.diff` and the live files): nothing blocks the
+  reviews; six findings. Fixed (`runs/paper3-checkfixes.diff`, 10 tests failed first): `results` waits for the second
+  scorer and a reproduction record of every control review (`score.py controls`, `control`); the scorers check the key's
+  hash; failed-twice apart from never-run; `keep` waits on a held lock, voids under it, records a stop signal; tests for
+  its surviving faults.
+- **Second check:** nothing blocks; four points, the one real error in amendment 3's draft ("35 items on a reused change",
+  it is 26). Fixed (`runs/paper3-checkfixes2.diff`, 7 tests failed first): reused items by change, a stop during a review
+  also writes `reviews.done`, an omitted-digest objection is no false alarm, the pilot-leak test now has a pilot review.
+  503 tests pass.
+- **Third check:** no code fault (it put the four errors back, the tests caught each). Two sentences of section 4 reworded
+  as it advised: a named defect is checked by trying to reproduce it, and the reproducing model is named (claude-opus-5-6,
+  also a reviewer and the judge). Text only, after the check.
+- **Amendment 3:** section 1 (59 of 60, 316 reviews, counts by class, the key's hash), the rechecks, section 2b's counts
+  (48 of 236) and a new section 4 (how the controls' findings are reproduced and counted), written before any review.
+  `prereg/AMENDMENT-3-PASTE.txt`, sent to the owner; **they file it on OSF**. No review has run.
+- Real files, read only: `results` and `agreement` refuse (316 reviews to come); the ledger is unchanged; nothing paid.

@@ -1,9 +1,9 @@
-# Current handoff - 2026-12-31 (7a7e14d2 live; PR-021 merged, push pending; amendment 3 is yours to file)
+# Current handoff - 2026-12-31 (04907ed live; EXAM-1 527 of 555 ready; amendment 3 is yours to file)
 
 ## Now
 
-- **Live: `7a7e14d2`** (deploy SUCCESS, `/health` 200 at 30 Dec 22:02; no product code in it). PR-024 (shadow, watch `PR-024-W1`, 3 Jan) is
-  live; FIX-083 to 096 are live since 28 Dec 14:18, none seen working yet.
+- **Live: `04907ed`** (pushed 31 Dec 00:49; deploy SUCCESS, `/health` 200 at 01:30). New with it: PR-021 and FIX-102. PR-024
+  (shadow, watch `PR-024-W1`, 3 Jan) is live; FIX-083 to 096 are live since 28 Dec 14:18, none seen working yet.
 - **Watches:** 32 passed 25 Dec. `FIX-014-W1`, `067-W1`, `070-W1`, `071-W1`, `SA-041-W1` passed 26 Dec. Sunday report of
   27 Dec (recorded 28 Dec): `FIX-028-W1` passed, none failed; `FIX-019-W1` extended to 27 Feb 2027 (no occasion yet). CI
   green on `ee7a149`.
@@ -15,14 +15,13 @@
   items, 316 reviews); then say it is filed ([resume](evidence/PAPER-3-resume.md)). Driver Opus-checked. FIX-097, 099, CI-1,
   SA-028 step 1 are cloud sessions'.
 - **NSE's 2027 holidays** are published; production lacks 8 weekday ones: [FIX-104](stories/FIX-104.md), before 10 Mar.
-- **[PR-021](evidence/PR-021-review.md) and [FIX-102](evidence/FIX-102.md) done, merged 30 Dec** (`8173d67d`; the suite passed on that code): each company's
-  reported results are kept with the date they became public, beside the analysis; no analysis reads them. **Push pending** (Thu 31 Dec,
-  00:10 to 05:45): live before Sat 2 Jan 12:30, or `PR-021-W1`'s dates move (first look 17 Jan). Code may go to main again.
+- **[PR-021](evidence/PR-021-review.md) and [FIX-102](evidence/FIX-102.md) live since 31 Dec:** each company's reported results are
+  kept with the date they became public, beside the analysis; no analysis reads them. `PR-021-W1` keeps its dates.
 - `pytest` here exits 1 with all passed: a local file ([076](evidence/FIX-076.md), "Session 6"). Money fixes 075 to 095 are live: entries in the archive.
-- **Next: [EXAM-1](stories/EXAM-1.md)** (in progress): the answer keys' second reading is done, 142 of 149; 425 of 534 questions
-  ready (259 before); no Opus check owed. Left: the 89 review and test-writing questions, FIX-033, the 400-test cap, more review
-  faults, the proof runs. **First:** the old-code proofs may overstate on 30 changes; rerun them ([resume](evidence/EXAM-1-resume.md)).
-  Then [EXAM-2](stories/EXAM-2.md), ahead of FIX-097. [OPS-008](evidence/OPS-008.md) done 30 Dec.
+- **Next: [EXAM-1](stories/EXAM-1.md)** (in progress): 527 of 555 questions ready (425 of 534 before). The old-code proofs
+  were corrected and the review and test-writing questions read. Left: 12 keys for new questions, FIX-033, 12 proofs, more
+  review faults, the proof runs ([resume](evidence/EXAM-1-resume.md)). Then [EXAM-2](stories/EXAM-2.md), ahead of FIX-097.
+  [OPS-008](evidence/OPS-008.md) done 30 Dec.
 - **Evening triage, 30 Dec** (7 causes, no P0, all marked): 5 are thesis reviews cut at 300 tokens, 4 of 23 calls
   (`41afeaf9`, `22d1e740`, `6bd576a8`, `96267233`, `db465582`) ─► [FIX-099](stories/FIX-099.md); `7c508ae6` sector keys ─► B-13;
   noise `7ad3b1a8` (the backup watch closed: copy off-site). B-413 new. **FIX-101 is a cloud session's** (blocked here).

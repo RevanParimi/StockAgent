@@ -2,23 +2,23 @@
 
 ## Done
 
-- Second reading of the texts (batched Opus `checker`s with `mine/READER.md`): **142 of 149** recorded, all it covers but FIX-033.
-  30-31 Dec read 77 (`exam` 3295713 to 02f6558; about 71K tokens a text). No check is owed.
-- Bank: 534 questions, **425 ready**, 97 second reading, 12 proofs to rerun.
-- Six tests that need a story ID are not asked (`NOT_ASKED`). The marking copy's needs: `docs/BLUEPRINT.md`, under EXAM-2.
+- **Bank: 555 questions, 527 ready** (exam `eeaab4c`, 31 Dec; 425 of 534 before).
+- Old-code proofs corrected, 53 run again: a test file that could not be imported, and a new `conftest.py` naming what
+  the old code lacks, each made tests that already held look like the change's own. 5,832 left `must_pass`; the 400-test
+  cap is gone. Checked by an Opus `checker`, its findings fixed.
+- All 89 review and test-writing questions read a second time (`mine/READER_OWN.md`, `packet_own.py`): 81 fine, 7 reworded,
+  1 planted fault that changed nothing replaced.
+- With honest counts 27 new questions appeared. FIX-075, SA-037, SA-029, SA-036 are pinned to the commit their texts were
+  written for (`build.py` `PINNED`); their bigger commits are unused and could give harder questions.
 
 ## Next
 
-0. **Proofs may overstate** (Opus check, 31 Dec): `mine/verify.py` lets one missing module stop the whole old-code run, so
-   tests that pass on old code can sit in `must_pass`. 30 changes show it (several test files, `p2p` 0). Add
-   `--continue-on-collection-errors` there (and in EXAM-2's marker), drop FIX-045's `test_fix045_replay.py` from `tests`, rerun.
-1. 89 review and test-writing questions need their own reading (patch, `keys/review.json`); `asks.py` records none yet
-   (`READ_PAPERS`): build that first.
+1. New questions without a key: diagnosis `cause` for FIX-084, 079, 045, 034, 031, 029, 023; gap hunt keys for FIX-045,
+   034, 031, 029, 023. Then the Opus second reading (`mine/READER.md`).
 2. FIX-033 (4 questions): its start holds most of the fix. Move its parent to `2cf3eee4` with both commits' tests, rewrite and
    prove it; or drop its diagnosis and planning questions.
-3. `mine/verify.py` keeps 400 `must_pass` tests (FIX-029, FIX-079, PORT-UI-3, PR-007 held): lift and rerun.
-4. PR-036's `blocking`/`also` miss two extra limits; PR-012 and FIX-084 lack `blocking` or `cause`.
-5. More real review faults; diagnosis 52 and test writing 20 of 179: new source or lower target.
-6. Proof runs (12), 100 and 0 on all eight papers, fingerprints. Never beside a suite. A reader doubts LOG-1's two-thread order
-   test and PR-003's strict xfail.
-7. PR-007, PR-011, SA-041, PR-018, PR-044 and others: `facts` close to a specification.
+3. 12 proofs to run again: 10 gap hunt (`mine/hunt_proof.py`, now on corrected lists) and 2 review (PR-005 M1, FIX-094 F1).
+4. More real review faults; diagnosis 63 and test writing 20 of 179: new source or lower target.
+5. Proof runs (12), 100 and 0 on all eight papers, fingerprints. Never beside a suite. A reader doubts LOG-1's two-thread order
+   test and PR-003's strict xfail. `escape_proof.py` still lays a new conftest over old code (can miss a proof, not invent one).
+6. PR-007, PR-011, SA-041, PR-018, PR-044 and others: `facts` close to a specification.

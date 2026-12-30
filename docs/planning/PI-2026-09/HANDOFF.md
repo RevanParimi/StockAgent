@@ -11,8 +11,8 @@
 - **CLEAN-003 step B's light half done** (25 Dec 01:15; [receipt](evidence/CLEAN-003-B-implementation.md)): the daily weight
   proposal and the monthly forecast scorecard are off (`rl.learning_diagnostics_enabled: false`); the 1st's mail is the money
   audit alone. Live. The story is blocked on PR-048. Watch `CLEAN-003-W1` (1 Jan).
-- **PAPER-3: planting ended, 59 of 60** (30 Dec; [resume](evidence/PAPER-3-resume.md)). Next the key's hash, amendment 3
-  (you file it) and the review driver; then PR-021. FIX-097, 099, CI-1, SA-028 step 1 are cloud sessions'.
+- **PAPER-3: driver built, 488 tests** (30 Dec; [resume](evidence/PAPER-3-resume.md)). Owed: the Opus check; then
+  amendment 3 (**you file it**), the reviews, then PR-021. FIX-097, 099, CI-1, SA-028 step 1 are cloud sessions'.
 - **[PR-021](evidence/PR-021-review.md): accepted; its suite runs on `35491096`** since 04:00, 30 Dec (look at 05:45). On `0088df03` one browser
   case failed, read too early: [FIX-102](evidence/FIX-102.md), tests only, on the same branch. Next: [resume](evidence/PR-021-resume.md); live before Sat 2 Jan 12:30.
   ([HARNESS-12](evidence/HARNESS-12.md) done, 0

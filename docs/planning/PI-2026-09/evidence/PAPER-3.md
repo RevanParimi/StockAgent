@@ -95,3 +95,13 @@ Accepted under the light lane, without a fresh-session review. StockAgent code: 
 `planting.done` 10:41 IST: the segment is spent with **59 of 60 survivors** (look-ahead 9, the other five classes 10). Main run: 123
 attempts (59 survivor, 44 no site, 20 caught by tests), 3 voided and rechecked, 5 `box-stop` rows; `plant.py status`: $93.12
 with the pilot. Read for the next step, nothing changed in `paper/`: see the resume file. The key is not yet hashed.
+
+## The review driver, 30 Dec (autopilot `1230-1938-p2`, Sonnet 5.6): built, not run; Opus check owed
+
+- All 59 main items match the ledger (patch, parent, builder, card, key). `key-main.sha256`: `54299384…72d3b0`.
+- `reviews.py` runs the main run (59 items and 20 controls, 316 reviews): refuses without `AMENDMENT-3-FILED` or with another
+  key, copies each item once before anything is paid, `keep` writes `reviews.done`. `score.py`: the judge on the run's
+  account, `report --segment`, `results` (refused until every review and judge call is in). A second `void` keeps the first backup.
+- Tests first: 19 failed and 16 errored before the code; then 488 passed. On the real files: 316 slots, 20 controls; nothing paid.
+- **Not done:** the Opus check of this code; amendment 3's final text; no review has run.
+

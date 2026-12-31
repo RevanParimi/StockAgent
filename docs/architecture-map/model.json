@@ -1969,7 +1969,7 @@
     "src/backend/shared/data/fetchers/symbol_resolver.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 767,
+   "lines": 771,
    "owner": "M5.6",
    "path": "core/portfolio/corp_actions.py"
   },
@@ -2885,6 +2885,12 @@
    "path": "services/api/auth.py"
   },
   {
+   "imports": [],
+   "lines": 58,
+   "owner": "M10",
+   "path": "services/api/behind.py"
+  },
+  {
    "imports": [
     "core/config/settings/__init__.py",
     "core/utils/atomic_io.py",
@@ -3032,11 +3038,14 @@
     "core/portfolio/store.py",
     "core/utils/atomic_io.py",
     "services/api/auth.py",
+    "services/api/behind.py",
+    "services/data/fetchers/close_verifier.py",
+    "services/data/fetchers/corporate_action_list.py",
     "services/data/stores/eod_store.py",
     "src/backend/sectors/registry.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 1147,
+   "lines": 1323,
    "owner": "M10.1",
    "path": "services/api/routes/portfolio_api.py"
   },
@@ -3097,6 +3106,7 @@
     "core/portfolio/store.py",
     "core/schemas/feedback.py",
     "services/api/auth.py",
+    "services/api/behind.py",
     "services/api/log_buffer.py",
     "services/api/swallow_log.py",
     "services/background/macro_news_cache.py",
@@ -3106,6 +3116,7 @@
     "services/data/stores/atlas_store.py",
     "services/data/stores/chat_session_store.py",
     "services/data/stores/log_store.py",
+    "services/data/stores/market_snapshot.py",
     "services/data/stores/record_archive.py",
     "services/data/stores/score_store.py",
     "services/data/stores/user_store.py",
@@ -3120,7 +3131,7 @@
     "src/backend/shared/schemas/dossier.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 4245,
+   "lines": 4308,
    "owner": "M10.4",
    "path": "services/api/routes/ui_data.py"
   },
@@ -3371,7 +3382,7 @@
     "services/data/stores/eod_store.py",
     "src/backend/shared/data/fetchers/symbol_resolver.py"
    ],
-   "lines": 325,
+   "lines": 336,
    "owner": "M2.1",
    "path": "services/data/fetchers/close_verifier.py"
   },
@@ -3382,7 +3393,7 @@
     "services/data/fetchers/nse_client.py",
     "services/data/stores/eod_store.py"
    ],
-   "lines": 440,
+   "lines": 470,
    "owner": "M2.1",
    "path": "services/data/fetchers/corporate_action_list.py"
   },
@@ -3740,6 +3751,15 @@
    "path": "services/data/stores/log_store.py"
   },
   {
+   "imports": [
+    "core/intelligence/rl/nse_calendar.py",
+    "core/utils/atomic_io.py"
+   ],
+   "lines": 101,
+   "owner": "M10.1",
+   "path": "services/data/stores/market_snapshot.py"
+  },
+  {
    "imports": [],
    "lines": 387,
    "owner": "M1.4",
@@ -3906,6 +3926,7 @@
     "core/portfolio/universe.py",
     "core/utils/atomic_io.py",
     "services/api/log_buffer.py",
+    "services/api/routes/portfolio_api.py",
     "services/background/macro_news_fetcher.py",
     "services/data/backup.py",
     "services/data/context/lenses.py",
@@ -3924,7 +3945,7 @@
     "src/backend/shared/config/settings/loader.py",
     "src/backend/shared/pipeline/no_analysis.py"
    ],
-   "lines": 2257,
+   "lines": 2274,
    "owner": "M1.2",
    "path": "services/scheduler/python/scheduler.py"
   },
@@ -4770,7 +4791,7 @@
     "hour": "19",
     "minute": "0"
    },
-   "does": "NSE end-of-day file for all stocks, then NSE's corporate-action list",
+   "does": "NSE end-of-day file for all stocks, then NSE's corporate-action list, then the close of every held stock",
    "flows": [],
    "gates": [
     "discovery.enabled"
@@ -4780,7 +4801,9 @@
    "lights": [
     "M2.1",
     "S.eod",
-    "S.corp_actions"
+    "S.corp_actions",
+    "S.portfolio",
+    "S.settled_closes"
    ],
    "module": "M2.1",
    "name": "Daily bhavcopy EOD cache sync",
@@ -10621,13 +10644,15 @@
    "column": 2,
    "files": [
     "services/api/__init__.py",
-    "services/api/swallow_log.py"
+    "services/api/swallow_log.py",
+    "services/api/behind.py"
    ],
    "id": "M10",
    "name": "Interface (API, login, screens, chat)",
    "plane": "top",
    "python_files": [
     "services/api/__init__.py",
+    "services/api/behind.py",
     "services/api/swallow_log.py"
    ],
    "short": "Interface",
@@ -10650,7 +10675,8 @@
       "services/api/routes/portfolio_api.py",
       "services/api/routes/rl_monitor.py",
       "services/api/routes/scheduler_api.py",
-      "services/api/routes/stream.py"
+      "services/api/routes/stream.py",
+      "services/data/stores/market_snapshot.py"
      ],
      "id": "M10.1",
      "logic": [
@@ -10734,7 +10760,8 @@
       "services/api/routes/portfolio_api.py",
       "services/api/routes/rl_monitor.py",
       "services/api/routes/scheduler_api.py",
-      "services/api/routes/stream.py"
+      "services/api/routes/stream.py",
+      "services/data/stores/market_snapshot.py"
      ],
      "summary": "services/api/routes/"
     },
@@ -12682,7 +12709,7 @@
   ]
  },
  "stamp": {
-  "commit": "46170b070e8ddb0fbc52e78c8caf16bb983ed3f7",
+  "commit": "53032c983b98d958afc215ba143df3fa000beea6",
   "uncommitted_code": false
  },
  "stores": [
@@ -12782,12 +12809,30 @@
   },
   {
    "code": [
-    "services/api/routes/portfolio_api.py::_marked_close"
+    "services/api/routes/portfolio_api.py::_marked_close",
+    "services/api/routes/portfolio_api.py::store_held_closes"
    ],
    "holds": "the closes of held stocks at sessions that have settled, so a restart of the app downloads none (B-285)",
    "id": "S.settled_closes",
    "name": "Settled closes",
    "path": "data/portfolio/settled_closes.json (beside the user folders; five newest sessions, market data only)",
+   "readers": [
+    "M10.1"
+   ],
+   "writers": [
+    "M10.1",
+    "M2.1"
+   ]
+  },
+  {
+   "code": [
+    "services/data/stores/market_snapshot.py::due",
+    "services/api/routes/ui_data.py::refresh_market_snapshot"
+   ],
+   "holds": "the Today screen's prices, sector moves and Nifty lines, each with its date, and when they were read (FIX-101)",
+   "id": "S.market_snapshot",
+   "name": "Market snapshot",
+   "path": "data/market/snapshot.json (one for all users; market data only)",
    "readers": [
     "M10.1"
    ],

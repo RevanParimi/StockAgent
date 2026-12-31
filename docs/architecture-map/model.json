@@ -7904,7 +7904,7 @@
            "children": [],
            "ends": true,
            "kind": "decision",
-           "text": "answer cut, empty or without a verdict ─► no review (never \"intact\")"
+           "text": "answer not read ─► no review (never \"intact\")"
           }
          ],
          "kind": "decision",
@@ -12689,7 +12689,7 @@
   ]
  },
  "stamp": {
-  "commit": "193afdbd57ed42338518da104a472e6ffbb3caf2",
+  "commit": "95e9a83224f8e74a8336b537a0cf2fdcf33e8c69",
   "uncommitted_code": false
  },
  "stores": [

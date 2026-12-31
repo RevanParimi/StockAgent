@@ -102,7 +102,7 @@ def test_build_brief_assembles_sections(tmp_path, monkeypatch):
     assert brief["headline"] == "Deterministic headline."
 
     text = br.render_brief_text(brief)
-    for token in ("Deterministic headline.", "OLDCO", "Consider exiting", "RISK_OFF", "NEWCO"):
+    for token in ("Deterministic headline.", "OLDCO", "Consider exiting", "Cautious", "NEWCO"):
         assert token in text
 
 
@@ -498,7 +498,7 @@ def test_render_full_brief_has_sections_and_glosses():
         assert h in t
     assert [t.index(h) for h in heads] == sorted(t.index(h) for h in heads)
     assert "OVERNIGHT" not in t and "EARNINGS THIS WEEK" not in t
-    assert "Cautious (RISK_OFF)" in t
+    assert "Cautious" in t and "RISK_OFF" not in t      # FIX-097
     assert "down 5.9% since inception" in t
     assert "OLDCO  Consider exiting — stop breached" in t
     assert "ACMESOLAR   BUY · 65%" in t

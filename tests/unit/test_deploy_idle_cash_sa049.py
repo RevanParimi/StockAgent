@@ -1486,7 +1486,7 @@ def test_the_27_sep_shape_through_the_pipeline(tmp_path, monkeypatch):
     assert digest["deployment"]["bought"] == ["P1", "P2"]
     assert digest["deployment"]["reasons"][0] == "2 new positions today, the daily limit of 2"
     assert "Idle cash: bought P1, P2; invested 19.0% → 32.3% against a target of 80.0% " \
-           "(NORMAL)." in render_digest_text(digest)
+           "(market mood Steady)." in render_digest_text(digest)
     point = store.load_value_history()[-1]
     assert (point["date"], point["total_equity"], point["cash"]) == \
         (D.isoformat(), 1_000_000.0, 677_000.0)

@@ -3,7 +3,7 @@ core/portfolio/narrative_cache.py
 =================================
 M0 (spec 2026-07-26 §4.4): day-scoped cache of ticker-level narrator output,
 keyed by verdict context — the same (symbol, verdict, triggers, notes, regime,
-date) produces the same narration for every user, so the LLM runs once per
+date, reasons told) produces the same narration for every user, so the LLM runs once per
 context per day instead of once per user-holding. File-backed on the volume
 (atomic writes) with an in-process dict in front. Failures degrade to a miss.
 """
@@ -31,9 +31,13 @@ def ist_today() -> str:
 
 
 def context_key(symbol: str, verdict: str, triggers: list[str],
-                notes: list[str], regime_label: str, ist_date: str) -> str:
+                notes: list[str], regime_label: str, ist_date: str,
+                told: str = "") -> str:
+    """`told`: the reasons in the words the model was given (FIX-097). Two
+    books share a text only when they were told the same: a case may break in
+    one book on its own price level and in another on a filing."""
     blob = "|".join([symbol, verdict, ",".join(sorted(triggers)),
-                     ",".join(sorted(notes)), regime_label, ist_date])
+                     ",".join(sorted(notes)), regime_label, ist_date, told])
     return hashlib.sha256(blob.encode()).hexdigest()[:24]
 
 

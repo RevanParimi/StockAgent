@@ -2,6 +2,16 @@
 ?format=text mode so the Inbox shows the same content notifications describe."""
 from __future__ import annotations
 
+import re
+
+
+def _worded(reason: str) -> str:
+    """One of the record's reasons with the market's code as its word:
+    "regime RISK_OFF, target reached" reads "market mood Cautious, target reached"."""
+    from core.delivery.brief import regime_word
+    return re.sub(r"\b(?:market )?regime ([A-Z][A-Z_]+)\b",
+                  lambda m: f"market mood {regime_word(m.group(1))}", str(reason))
+
 
 def render_digest_text(digest: dict) -> str:
     lines = [f"EOD digest — {digest.get('date', '')}"]
@@ -40,10 +50,16 @@ def render_digest_text(digest: dict) -> str:
         lines.append(f"Idle cash: nothing bought; {dep['error']}")
     elif dep:
         # SA-049: what idle cash bought, and why any of it stayed idle.
+        from core.delivery.brief import regime_word
+        from core.portfolio.explain import day_buys, top_up_words
         bought = ", ".join(dep.get("bought") or []) or "nothing"
-        lines.append(f"Idle cash: bought {bought}; invested "
+        switched, top_ups = day_buys(digest.get("trades"))      # FIX-097
+        also = ((f"; a switch bought {', '.join(switched)}" if switched else "")
+                + (f"; topped up {top_up_words(top_ups)}" if top_ups else ""))
+        mood = f"market mood {regime_word(dep['regime'])}" if dep.get("regime") else "no market mood"
+        lines.append(f"Idle cash: bought {bought}{also}; invested "
                      f"{dep.get('invested_before_pct', 0):.1f}% → "
                      f"{dep.get('invested_after_pct', 0):.1f}% against a target of "
-                     f"{dep.get('target_pct', 0):.1f}% ({dep.get('regime') or 'no regime'}). "
-                     + "; ".join(dep.get("reasons") or []))
+                     f"{dep.get('target_pct', 0):.1f}% ({mood}). "
+                     + "; ".join(_worded(r) for r in dep.get("reasons") or []))
     return "\n".join(lines)

@@ -50,7 +50,9 @@
 // whole build to VERSION. A page and its files are then of one build: an /assets/ file never
 // changes, so it is answered from the cache, and the page kept for offline is the one installed
 // with its files.
-const VERSION = 'v26';
+// v27 (FIX-097): the last review's card names top-ups, and no rule code is shown; drop the
+// cached screens that said "Bought nothing".
+const VERSION = 'v27';
 const SHELL_CACHE = `sa-shell-${VERSION}`;
 const RUNTIME_CACHE = `sa-runtime-${VERSION}`;
 const ASSETS = '/assets/'; // the build's files, each named by its own bytes

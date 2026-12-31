@@ -42,12 +42,25 @@ _REGIME_PLAIN: dict[str, tuple[str, str]] = {
     "NORMAL":            ("Steady", "conditions are normal; the system is trading as usual."),
 }
 
+
+
+def regime_word(label) -> str:
+    """The market mood's plain word: "Cautious" for RISK_OFF. A label with no
+    word is "unknown", never the code (FIX-097)."""
+    return _REGIME_PLAIN.get(str(label or ""), ("unknown", ""))[0]
+
+
 # Holding verdicts are opaque to newcomers -> plain words (NEEDS ATTENTION only).
 _VERDICT_PLAIN: dict[str, str] = {
     "EXIT": "Consider exiting", "TRIM": "Trim back", "ADD": "Add more",
     "HOLD": "Hold", "SWITCH": "Switch", "WAIT_FOR_LTCG": "Hold for tax",
     "NO_DATA": "Not reviewed",          # FIX-028 I-1
 }
+
+def verdict_words(code) -> str:
+    """A holding's verdict in words; one with none reads "Not reviewed"."""
+    return _VERDICT_PLAIN.get(str(code or ""), _VERDICT_PLAIN["NO_DATA"])
+
 
 # Sentence end = punctuation followed by whitespace (decimal-safe: "547.86" has
 # no space after the dot, so it is not treated as a sentence boundary).
@@ -1594,7 +1607,7 @@ def render_brief_text(brief: dict) -> str:
     if regime:
         word, gloss = _REGIME_PLAIN.get(regime, (regime.title(), ""))
         L += ["MARKET CONDITIONS",
-              f"  {word} ({regime})" + (f" — {gloss}" if gloss else ""), ""]
+              f"  {word}" + (f" — {gloss}" if gloss else ""), ""]
 
     adds = (brief.get("discovery_adds", []) or [])[: settings.DELIVERY_BRIEF_MAX_IDEAS]
     if adds:
@@ -1851,7 +1864,7 @@ def _render_brief_html_inner(brief: dict, H: dict) -> str:
         word, gloss = _REGIME_PLAIN.get(regime, (regime.title(), ""))
         inner = (
             f'<span style="display:inline-block;background:{H["pill_bg"]};border:1px solid {H["pill_bd"]};'
-            f'color:{H["pill_ink"]};font:700 13px {_FONT};padding:6px 12px;border-radius:999px">{_esc(word)} · {_esc(regime)}</span>'
+            f'color:{H["pill_ink"]};font:700 13px {_FONT};padding:6px 12px;border-radius:999px">{_esc(word)}</span>'
             + (f'<p class="sa-muted" style="margin:10px 0 0;font:400 13.5px/1.5 {_FONT};color:{H["muted"]}">{_esc(gloss)}</p>' if gloss else ""))
         rows.append(_section("Market conditions", inner, H))
 

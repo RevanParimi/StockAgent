@@ -305,7 +305,7 @@ Each entry: what, where it was found, and the trigger that promotes it.
 | B-314 | **A read-only bug hunt of the money code lists 21 findings.** 22 Dec 2026, Opus 5.6, no code run; report outside git: `/home/coder/project/audit/money-logic-2026-12-22.md` (numbers below are its own). **Seen in the code by the phase too:** 1 (a SWITCH buys on a MACRO_CRISIS day: neither `advisor.py` nor the buy leg reads the regime), 14 (a TRIM has no wait, so it can sell 25% at each session), 15 (`confidence_trend` is the slope over future days, and a new forecast falls by more than the 0.05 threshold by design), 16 (a SWITCH sets that discounted mean against the idea's plain score), 3 (`fetch_corp_actions` answers `[]` on a failed read, the same as no action), 8 (the day's change does not allow for a deposit), 21 (the brief calls the open holdings' gain "since inception"). **Not yet checked:** 2, 4 to 7, 9 to 11, 13, 17 to 20, 22 | Owner's "Go", autopilot `1222-1320-p4` | After the paper (as the owner set for the same day's buy and sell fixes, "Its not priority till the paper"; not yet said of these): check the rest, then one FIX card per cause, each with a test that fails first. 14 and 15 together, before a holding passes +25% |
 | B-315 | **A book whose owner has no push subscription makes dead-lettered warnings at each trade.** The guest book's first run (21 Dec 20:01 IST) queued an alert and a digest; both were dead-lettered at once (`no push subscriptions registered`) and became two new backlog issues (`cb3c5eabe61a0842`, `df56956587c892e8`). Expected for that account; no money path. Fix if promoted: do not queue push for a user with no subscription, or log it at info | Evening triage, 22 Dec 2026 | The same lines come again in a week, or a phase changes the outbox |
 | B-316 | **FIX-043's watch fails on the generic path by its written rule.** 0 marked dimensions in 292 generic reports to 22 Dec, while the four other paths mark and pass. Probably the rule, not the code (inference): that path can only mark a whole dimension, its prompt says not to when data is thin, and its sections were nearly always filled. The proof: run the generic prompt once on a bundle with a section removed (one model call), then correct the rule or the prompt ([review](evidence/FIX-043-review.md)) | FIX-043-W1, 22 Dec 2026 | A generic report is found scoring a dimension with no data, or a phase changes the generic prompt |
-| B-317 | **One director's resignation, stored as two events, sold a holding.** Two high negative events on 16 Dec for one whole-time director's resignation are the only reasons recorded for a SWITCH out of that holding (old rule HOLD, research verdict BUY). Not on the routine-filing list. To decide: should one resignation alone break a case, and should such pairs be merged? | PR-012-W1, 22 Dec 2026 | A second sale on such a pair, or the owner's word |
+| B-317 | (Closed 31 Dec 2026: a director's resignation alone no longer sells since FIX-092, and one filed twice is told once since [FIX-097](evidence/FIX-097.md).) **One director's resignation, stored as two events, sold a holding.** Two high negative events on 16 Dec for one whole-time director's resignation are the only reasons recorded for a SWITCH out of that holding (old rule HOLD, research verdict BUY). Not on the routine-filing list. To decide: should one resignation alone break a case, and should such pairs be merged? | PR-012-W1, 22 Dec 2026 | A second sale on such a pair, or the owner's word |
 | B-318 | **Rank buys by the screen, with the deep dive as a veto** (ties to SHADOW-1) | Review of buys and sells, 22 Dec 2026 (manual session; report outside git: `analysis_data/review1222/REVIEW.md`) | The owner picks it ("Its not priority till the paper", 22 Dec) |
 | B-319 | **Compare banks by ownership and price-to-book, with capital and bad loans from filings** (PR-021), and buy no new bank while they are blank | Review of buys and sells, 22 Dec 2026 (manual session; report outside git: `analysis_data/review1222/REVIEW.md`) | The owner picks it ("Its not priority till the paper", 22 Dec) |
 | B-320 | **RISK_OFF pauses new buys and does not sell the index fund** | Review of buys and sells, 22 Dec 2026 (manual session; report outside git: `analysis_data/review1222/REVIEW.md`) | The owner picks it ("Its not priority till the paper", 22 Dec) |
@@ -862,7 +862,7 @@ again on a trading evening or in a morning's brief.
 
 **B-412 · low · light · 30 Dec 2026 (OPS-008, PR-007-E1's read): two stock phrases in the trade reasons read badly.** "A warning sign in the business: The
 reason would be wrong if..." (two lead-ins), and "We bought it at less than we planned to pay to replace MOTILALOFS" (`plain_words.switch_in_why`).
-**Do:** with FIX-097.
+**Do:** with the next phase that changes `plain_words.py` (FIX-097 did not take it).
 
 **B-413 · low · decision path if promoted · 30 Dec 2026 (evening triage): stored lessons speak of a "hard-cap gate" that no code
 enforces.** One of 30 Dec's cut thesis answers said a hard-cap price gate stayed binding, a twelfth violation showing that no
@@ -934,3 +934,22 @@ uncompressed. **Trigger:** a report of a blank or offline-dead app after a deplo
 reading. First day, read 31 Dec ~18:45: 41 rows, 1,091 documents asked, 5 failed (0.5%), all 404, bank filings. Nothing reads the block, so no buy or
 sell. It costs up to 3 requests and warnings an analysis of such a company, and counts toward `PR-021-W1`'s "under 5% failed". Fix: after 404s on two
 days, keep the document as missing. **Trigger:** `PR-021-W1`'s first look (17 Jan), or before any analysis reads the block.
+
+**B-425 · medium · decision path · 31 Dec 2026 (FIX-097): news known at the purchase still sells when the company files it again.** Filed before the buy it
+never sells; the same news filed again after the buy does, at session 10. Example: an auditor's resignation filed on Friday, the stock bought on Monday, filed
+again on Wednesday. FIX-097's first round watched the second filing and so also silenced real second events; its review stopped it. A safe rule needs a
+positive sign that the two are one event, the hour of the filing against the hour of the buy, and a count on NSE's list read by eye (evidence/FIX-097.md, "The
+rule that sells"). **Trigger:** a sale on such a pair, or a phase that changes what sells.
+
+**B-426 · low · light · 31 Dec 2026 (FIX-097's two reviews): words of a sale that are still not exact.** None changes a sale. (a) One departure is told twice when a
+notice holds an unknown word ("LODR", "Change in Management") or two posts against one (`sale_kinds.departure`). (b) Two events are told as one: "wef October 1"
+and "wef November 1" with nobody named; two subjects over one general text; "Mr. A Shah" and "Ms. Anita Shah"; an insider filing and another promoter's sale of as
+many shares. On NSE's 129,047 filings of 2026, 32 pairs were called one, all rightly. (c) Two planted faults no test catches (`sale_kinds.py`, figures of a
+notice; an insider filing joined to a sale by no promoter). (d) The chat says "Consider exiting" for a stock the review has sold (`ui_data.py`,
+`_chat_tool_portfolio_brief`). (e) `plain_words.sell_rule_clauses` says the market "is in a severe downturn" on a day its mood was not read.
+**Trigger:** `FIX-097-W1` meets one, or a phase that touches these files.
+
+**B-427 · a question for the owner, not urgent · decision path if promoted · 31 Dec 2026 (FIX-097): should a cautious market make the book smaller?** In RISK_OFF the goal for
+stocks falls from 80% to 50%, and nothing is sold: the goal only stops new positions (88.4% held against 50%, 16 to 21 Dec). A top-up is not held back by the
+goal either; only RISK_OFF and MACRO_CRISIS stop top-ups. It reads as the design (`deployment.py`), and no result was measured. **Do:** measure both on the
+stored history first. **Trigger:** the owner's word, or the review of the loss limit (`PR-028-R1`).

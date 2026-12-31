@@ -426,7 +426,7 @@
     "services/data/fetchers/macro.py",
     "src/backend/sectors/registry.py"
    ],
-   "lines": 1983,
+   "lines": 1996,
    "owner": "M9.1",
    "path": "core/delivery/brief.py"
   },
@@ -826,7 +826,7 @@
   },
   {
    "imports": [],
-   "lines": 366,
+   "lines": 593,
    "owner": "M7.1",
    "path": "core/events/sale_kinds.py"
   },
@@ -1871,7 +1871,7 @@
     "src/backend/shared/pipeline/decision_gate.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 1127,
+   "lines": 1130,
    "owner": "M5.2",
    "path": "core/portfolio/advisor.py"
   },
@@ -2007,8 +2007,11 @@
    "path": "core/portfolio/digest.py"
   },
   {
-   "imports": [],
-   "lines": 49,
+   "imports": [
+    "core/delivery/brief.py",
+    "core/portfolio/explain.py"
+   ],
+   "lines": 65,
    "owner": "M5.7",
    "path": "core/portfolio/digest_text.py"
   },
@@ -2061,7 +2064,7 @@
     "src/backend/shared/pipeline/decision_gate.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 1418,
+   "lines": 1426,
    "owner": "M5.5",
    "path": "core/portfolio/exit_shadow.py"
   },
@@ -2077,7 +2080,7 @@
     "services/clients/llm_client.py",
     "services/data/stores/score_store.py"
    ],
-   "lines": 874,
+   "lines": 933,
    "owner": "M5.8",
    "path": "core/portfolio/explain.py"
   },
@@ -2120,19 +2123,21 @@
    "imports": [
     "core/utils/atomic_io.py"
    ],
-   "lines": 72,
+   "lines": 76,
    "owner": "M5.2",
    "path": "core/portfolio/narrative_cache.py"
   },
   {
    "imports": [
     "core/config/settings/__init__.py",
+    "core/delivery/brief.py",
     "core/portfolio/advisor.py",
     "core/portfolio/narrative_cache.py",
+    "core/portfolio/plain_words.py",
     "services/clients/llm_client.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 162,
+   "lines": 222,
    "owner": "M5.2",
    "path": "core/portfolio/narrator.py"
   },
@@ -2188,6 +2193,7 @@
     "core/portfolio/loss_limit.py",
     "core/portfolio/narrator.py",
     "core/portfolio/parking.py",
+    "core/portfolio/plain_words.py",
     "core/portfolio/pricing.py",
     "core/portfolio/reconcile.py",
     "core/portfolio/sizing.py",
@@ -2201,7 +2207,7 @@
     "src/backend/shared/pipeline/decision_gate.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 801,
+   "lines": 819,
    "owner": "M5.1",
    "path": "core/portfolio/pipeline.py"
   },
@@ -2762,6 +2768,20 @@
   },
   {
    "imports": [
+    "core/config/settings/__init__.py",
+    "core/events/sale_kinds.py",
+    "core/events/store.py",
+    "core/portfolio/explain.py",
+    "core/portfolio/narrator.py",
+    "core/portfolio/plain_words.py",
+    "core/portfolio/store.py"
+   ],
+   "lines": 247,
+   "owner": "M5.8",
+   "path": "scripts/reword_reasons.py"
+  },
+  {
+   "imports": [
     "core/config/prompts/shared/company_events.py",
     "core/config/settings/__init__.py",
     "core/delivery/brief.py",
@@ -3138,7 +3158,7 @@
     "src/backend/shared/schemas/dossier.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 4323,
+   "lines": 4324,
    "owner": "M10.4",
    "path": "services/api/routes/ui_data.py"
   },
@@ -8471,7 +8491,7 @@
             },
             {
              "children": [],
-             "text": "narrate (bulk model; template text on failure)",
+             "text": "narrate (bulk model, given the reasons in words, and which part of the case broke;\ntemplate text on failure)",
              "then": true
             },
             {
@@ -8594,7 +8614,7 @@
           },
           {
            "children": [],
-           "text": "case_broken (evidence rule, after 10 sessions) .. a material negative disclosure, or\nsuch an NSE filing whose own words name a thing to sell on (sale_kinds, M7)\n(one filed during the wait is kept for it), a fresh actionable SELL\nanalysis, or the close at the invalidation price"
+           "text": "case_broken (evidence rule, after 10 sessions) .. a material negative disclosure, or\nsuch an NSE filing whose own words name a thing to sell on (sale_kinds, M7)\n(one filed during the wait is kept for it; one event filed twice is told once, which\nchanges no sale), a fresh actionable SELL\nanalysis, or the close at the invalidation price"
           },
           {
            "children": [],
@@ -9305,7 +9325,8 @@
      "files": [
       "core/portfolio/explain.py",
       "core/portfolio/plain_words.py",
-      "scripts/explain_trades.py"
+      "scripts/explain_trades.py",
+      "scripts/reword_reasons.py"
      ],
      "id": "M5.8",
      "logic": [
@@ -9313,7 +9334,7 @@
        "children": [
         {
          "children": [],
-         "text": "for a holding row and the review's buying: code only (no model call), from the\nadvice, the holding, the exit evidence and the deployment record"
+         "text": "for a holding row and the review's buying: code only (no model call), from the\nadvice, the holding, the exit evidence, the deployment record and the day's trades"
         },
         {
          "children": [],
@@ -9367,13 +9388,18 @@
       {
        "children": [],
        "text": "scripts/explain_trades.py drafts earlier trades (dry run, then --apply)"
+      },
+      {
+       "children": [],
+       "text": "scripts/reword_reasons.py counts older false sentences and appends corrected rows (the same)"
       }
      ],
      "name": "Plain words",
      "python_files": [
       "core/portfolio/explain.py",
       "core/portfolio/plain_words.py",
-      "scripts/explain_trades.py"
+      "scripts/explain_trades.py",
+      "scripts/reword_reasons.py"
      ],
      "summary": "why each buy, sell and hold, for a reader who is not an expert"
     },
@@ -10145,7 +10171,7 @@
         },
         {
          "children": [],
-         "text": "what may sell (sale_kinds, read by the exit rule): a high negative announcement only\nwhen NSE's own words name the auditor or chief executive leaving, a rating cut, 2% of\nthe company sold, a default or insolvency",
+         "text": "what may sell (sale_kinds, read by the exit rule): a high negative announcement only\nwhen NSE's own words name the auditor or chief executive leaving, a rating cut, 2% of\nthe company sold, a default or insolvency; one event filed twice is told once",
          "then": true
         },
         {
@@ -12770,7 +12796,7 @@
   ]
  },
  "stamp": {
-  "commit": "392780631107b9f8d29f11bb2d1f8a8efc711eea",
+  "commit": "8e77de4cc2dee60311708b810e9e64ba338e9b8b",
   "uncommitted_code": true
  },
  "stores": [

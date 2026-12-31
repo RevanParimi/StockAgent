@@ -415,25 +415,33 @@ def what_sells(negative: Iterable, outstanding: float | None = None,
     """The high negative events `negative`, oldest first, as (those that break
     the case, those only watched, the gaps). A disclosure typed by rule breaks
     it. An announcement does when its own words name a thing to sell on
-    (`sale_kinds.may_sell`, FIX-092), once for each such thing: one resignation
-    filed twice is one reason, and its later filing is watched. News never
-    does. `outstanding`: the company's share count, for the size of a share
+    (`sale_kinds.may_sell`, FIX-092). News never does.
+
+    FIX-097: one event told twice is told once: the later filing is watched
+    (`sale_kinds.tellings`). That changes no sale, since the first filing of
+    each event always stays among those that break the case, and one is enough.
+
+    `outstanding`: the company's share count, for the size of a share
     sale; None with why it is `unknown`. Example: 30 Nov 2026, a promoter's
     gift of 0.20% of the company, is watched."""
-    selling, watched, gaps, named = [], [], [], set()
+    negative, selling, gaps = list(negative), [], []
     for e in negative:
         if e.source not in CASE_EVENT_SOURCES:
-            watched.append(e)
             continue
-        if e.source not in sale_kinds.MODEL_TYPED_SOURCES:
-            selling.append(e)
-            continue
-        kind, gap = sale_kinds.may_sell(e, outstanding, unknown)
-        if gap:
-            gaps.append(gap)
-        (selling if kind and kind not in named else watched).append(e)
-        named.add(kind)
-    return selling, watched, gaps
+        if e.source in sale_kinds.MODEL_TYPED_SOURCES:
+            kind, gap = sale_kinds.may_sell(e, outstanding, unknown)
+            if gap:
+                gaps.append(gap)
+            if not kind:
+                continue
+        selling.append(e)
+    try:
+        told = [group[0] for group in sale_kinds.tellings(selling)]
+    except Exception as exc:                  # words only: a failure here never costs a sale
+        logger.warning("[exit_shadow] filings of one event not grouped (non-fatal): %s", exc)
+        told = selling
+    first = {id(e) for e in told}
+    return told, [e for e in negative if id(e) not in first], gaps
 
 
 def share_count_changed(holding, record, since: date, on: date) -> str:

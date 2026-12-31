@@ -230,10 +230,9 @@ function BriefView({ data, onNav }) {
       )}
 
       {regime && regime.label && (
-        <BVFold title="Market conditions" summary={regime.label_plain || regime.label}>
+        <BVFold title="Market conditions" summary={regime.label_plain || 'unknown'}>
           <div style={BV_ROW}>
-            {regime.label_plain || regime.label}
-            <span style={{ color: 'var(--ink-3)', fontSize: 11 }}> ({regime.label})</span>
+            {regime.label_plain || 'unknown'}
             {regime.gloss ? <div style={BV_WHY}>{regime.gloss}</div> : null}
           </div>
         </BVFold>

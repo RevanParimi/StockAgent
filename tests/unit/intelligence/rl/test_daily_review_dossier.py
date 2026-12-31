@@ -296,7 +296,7 @@ def test_run_daily_review_external_shock_wrong_direction_no_crash(tmp_path, monk
                         lambda self: setattr(self, "_nse", None))
 
     # A wrong direction runs the thesis reviewer: keep its LLM in-process
-    # (an intact thesis, the reviewer's own answer when its LLM fails).
+    # (an intact thesis, FIX-099: a failed call is no review, so an answer is given).
     from core.intelligence.rl.agents.thesis_reviewer import ThesisReviewer
     monkeypatch.setattr(ThesisReviewer, "_call_llm",
                         lambda self, prompt: json.dumps({"thesis_intact": True,

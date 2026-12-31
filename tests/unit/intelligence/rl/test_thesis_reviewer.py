@@ -9,7 +9,7 @@ What is verified:
   - should_review() does NOT trigger on timing / magnitude / external_shock below threshold
   - ThesisReview schema bounds: multiplier clamped to [0.3, 1.0]
   - _parse() handles valid JSON → correct ThesisReview fields
-  - _parse() handles malformed JSON → safe default (intact=True, mult=1.0)
+  - _parse() handles malformed JSON → None, no review (FIX-099)
   - _parse() enforces multiplier bounds [0.3, 1.0]
   - _revise_remaining_forecasts(): thesis_review=None → no extra discount
   - _revise_remaining_forecasts(): multiplier=0.75 → all remaining confidences reduced
@@ -21,8 +21,7 @@ Design context:
     the per-day horizon_confidence_adjustment.  A broken thesis (e.g. crude spiked 8%,
     invalidating the "stable input cost" assumption) makes every remaining BUY forecast
     structurally less reliable, not just today's.
-  - Safe-default-on-failure is critical: the daily review must never be blocked by a
-    thesis review LLM failure.
+  - A failed review must never block the daily review: it is recorded as no review.
 """
 
 import json
@@ -206,11 +205,9 @@ class TestThesisReviewerParse:
         assert "FADA dispatch strong" in tr.assumptions_still_valid
         assert "RBI" in tr.revised_narrative
 
-    def test_invalid_json_returns_safe_default(self):
+    def test_invalid_json_is_no_review(self):
         r = self._reviewer()
-        tr = r._parse("NOT JSON AT ALL {{{", [])
-        assert tr.thesis_intact is True
-        assert tr.horizon_confidence_multiplier == 1.0
+        assert r._parse("NOT JSON AT ALL {{{", []) is None
 
     def test_multiplier_clamped_to_floor_03(self):
         r = self._reviewer()
@@ -226,7 +223,7 @@ class TestThesisReviewerParse:
 
     def test_missing_fields_use_defaults(self):
         r = self._reviewer()
-        raw = json.dumps({})
+        raw = json.dumps({"thesis_intact": True})
         tr = r._parse(raw, [])
         assert tr.thesis_intact is True
         assert tr.horizon_confidence_multiplier == 1.0
@@ -243,12 +240,12 @@ class TestThesisReviewerParse:
 
     def test_narrative_truncated_at_300_chars(self):
         r = self._reviewer()
-        raw = json.dumps({"revised_narrative": "x" * 500})
+        raw = json.dumps({"thesis_intact": True, "revised_narrative": "x" * 500})
         tr = r._parse(raw, [])
         assert len(tr.revised_narrative) <= 300
 
-    def test_review_fails_gracefully_returns_safe_default(self):
-        """review() catches all exceptions and returns intact=True, mult=1.0."""
+    def test_review_fails_gracefully_as_no_review(self):
+        """review() catches all exceptions and returns None, no review (FIX-099)."""
         r = ThesisReviewer.__new__(ThesisReviewer)
         r._client = None   # simulate no client → _call_llm will raise
         fb = _make_fb_output()
@@ -257,8 +254,7 @@ class TestThesisReviewerParse:
             key_assumptions=["crude stable ~$82"],
             fb_output=fb, market_context="",
         )
-        assert tr.thesis_intact is True
-        assert tr.horizon_confidence_multiplier == 1.0
+        assert tr is None
 
 
 # ---------------------------------------------------------------------------

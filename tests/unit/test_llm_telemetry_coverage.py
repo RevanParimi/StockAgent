@@ -47,6 +47,8 @@ def test_preopen_check(fake_client, recorded):
 
 def test_thesis_reviewer(fake_client, recorded):
     from core.intelligence.rl.agents.thesis_reviewer import ThesisReviewer
+    # FIX-099: an answer with no verdict is a failed call, so this one gives one
+    fake_client.chat.completions._content = '{"thesis_intact": true}'
     ThesisReviewer._call_llm(SimpleNamespace(_client=fake_client), "user")
     _assert_recorded(recorded, "thesis_reviewer")
 

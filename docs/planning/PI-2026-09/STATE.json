@@ -8,9 +8,9 @@
     "report": "docs/audit/2026-09-10-repository-production-review.md",
     "production_modified": false
   },
-  "active_task": "CI-1",
-  "next_task": "CI-1",
-  "next_phase": "FIX-098 first once its suite on 7a80a019 ends (`autopilot.sh suite result`; a pass makes it review_required, a fresh Opus session reviews). Then finish CI-1: its untested code is in `git stash` here and in autopilot/ (evidence/CI-1-resume.md); its Opus check is owed. EXAM-1 when its run ends. Then DATA-4. PAPER-3 waits for the owner to file amendment 3; then its step 3 goes first. A P0 goes before all. FIX-104, FIX-099, FIX-097, SA-028 step 1 are cloud sessions'. 04907ed is live, CI green.",
+  "active_task": "FIX-098",
+  "next_task": "FIX-098",
+  "next_phase": "FIX-098's fresh review first (Opus; story/FIX-098 7a80a019, suite passed). Then accept CI-1 (story/CI-1 219646c4, evidence/CI-1-resume.md): its suite waits for the paper run's box lock. Land CI-1 before FIX-098's last merge and suite. EXAM-1 when its run ends. Then DATA-4. PAPER-3 waits for the owner to file amendment 3; then its step 3 goes first. A P0 goes before all. FIX-104, FIX-099, FIX-097, SA-028 step 1 are cloud sessions'. 04907ed is live, CI green.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {"id": "FIX-101-W1", "story": "FIX-101", "due_ist": "after the deploy carrying FIX-101; first look Fri 8 Jan 2027, deadline Fri 15 Jan 2027", "status": "pending", "check": "Read-only, from Railway's request log, one call per deployment (times and status only): for 7 days, the first GET /portfolio of a book with holdings and the first GET /ui/bootstrap after each deploy both took under 500 ms. Also: the 19:00 job's record names held_closes, and its note on held stocks without a settled close is empty or explained. Fail: the card goes on, with the slowest part named. Pass: close B-285.", "trigger": "The first continue from Fri 8 Jan 2027.", "record_in": "docs/planning/PI-2026-09/evidence/FIX-101.md (Left for production) and STATE/HANDOFF"},
@@ -7199,13 +7199,9 @@
       "points": 2,
       "priority": "P1",
       "scope": "planned",
-      "status": "in_progress",
+      "status": "review_required",
       "origin": "The owner's inbox, 28 Dec 2026 (autopilot 1228-1830-p1).",
       "depends_on": [],
-      "waits_for_run": {
-        "done_file": "/home/coder/project/autopilot/runs/suite/7a80a0199924b0d483d4f3171765ee0f0aa6649c.done",
-        "look_at": "2026-12-31 10:34"
-      },
       "review_lane": "decision path: a wrong figure may have moved a buy; fresh-session review",
       "implementation_receipt": "docs/planning/PI-2026-09/evidence/FIX-098-implementation.md",
       "review_receipt": null,
@@ -8974,6 +8970,7 @@
     {"date": "2026-12-30", "event": "PR-021 (autopilot 1230-2012-p4, Opus 5.6): its suite passed on 35491096 (12,960 and 59), but main's code had moved since (FIX-103, B-103-W1 closed), so main was merged in and the map made again (975f4b17); the story's diff is the reviewed one but for the watch's start (31 Dec), guards and proof pass; the full suite runs there since 20:15. Not merged."},
     {"date": "2026-12-30", "event": "OPS-008 done (light): every eyes check run by Claude and recorded; the full suite passed on 35491096, which holds its records."},
     {"date": "2026-12-30", "event": "PR-021 done (decision path) and FIX-102 done (light, tests only), autopilot 1230-2051-p6, Opus 5.6: the full suite passed on 975f4b17 (12,961 and 59) and main's code had not moved, so story/PR-021 was merged as 8173d67d, the same tree outside the planning records. Push pending (Thu 31 Dec 00:10); watch PR-021-W1, first look 17 Jan."},
-    {"date": "2026-12-31", "event": "EXAM-1 (autopilot 1231-0200-p15, Sonnet 5.6, Opus checks): all 555 questions ready (542 before): 2 review questions read, 11 gap-hunt faults proven by their own probes; LOG-1's racy test dropped; 4 machinery findings of the check fixed; 53 exam tests pass. Exam 24df708."}
+    {"date": "2026-12-31", "event": "EXAM-1 (autopilot 1231-0200-p15, Sonnet 5.6, Opus checks): all 555 questions ready (542 before): 2 review questions read, 11 gap-hunt faults proven by their own probes; LOG-1's racy test dropped; 4 machinery findings of the check fixed; 53 exam tests pass. Exam 24df708."},
+    {"date": "2026-12-31", "event": "CI-1 built and Opus-checked (autopilot 1231-0857-p3, Sonnet 5.6): on story/CI-1 219646c4, proven, pushed to ci-trial/first; its full suite has not run (the paper's main run holds the box lock), so it stays in_progress. FIX-098's suite passed on 7a80a019: review_required."}
   ]
 }

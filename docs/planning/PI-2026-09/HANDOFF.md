@@ -1,4 +1,4 @@
-# Current handoff - 2026-12-31 (04907ed live; FIX-098 under test, CI-1 next; amendment 3 is yours to file)
+# Current handoff - 2026-12-31 (04907ed live; FIX-098 waits for review; amendment 3 is yours to file)
 
 ## Now
 
@@ -20,11 +20,12 @@
 - `pytest` here exits 1 with all passed: a local file ([076](evidence/FIX-076.md), "Session 6"). Money fixes 075 to 095 are live: entries in the archive.
 - **[EXAM-1](stories/EXAM-1.md) waits on its run** (73 of 143 at 08:30; it stands still while others test): two old tests depend on the
   day they run; exam code uncommitted, one Opus check owed ([resume](evidence/EXAM-1-resume.md)). Then [EXAM-2](stories/EXAM-2.md).
-- **[CI-1](stories/CI-1.md) written, untested, in `git stash` ([resume](evidence/CI-1-resume.md)).** Then DATA-4. [OPS-008](evidence/OPS-008.md) done 30 Dec.
-- **FIX-098 waits on its suite** (`story/FIX-098`, `7a80a019`, not merged; [resume](evidence/FIX-098-resume.md),
+- **[CI-1](stories/CI-1.md) built, not accepted** (`story/CI-1`, `219646c4`; [resume](evidence/CI-1-resume.md)): its full suite waits
+  for the box lock, held by the paper's main run since 31 Dec 09:31. Then DATA-4. [OPS-008](evidence/OPS-008.md) done 30 Dec.
+- **FIX-098 waits for its fresh review** (`story/FIX-098`, `7a80a019`, suite passed 31 Dec, not merged; [resume](evidence/FIX-098-resume.md),
   [receipt](evidence/FIX-098-implementation.md)): every analysis read a "YoY" of three quarters and operating income as "EBITDA"
   (DALMIASUG "+52%"; it grew 7%); two buys read a buyback that was not theirs or was misprinted. Both are fixed there,
-  **live until merged and pushed.** Replayed: no sign they made the buys. Next: the suite's result, then a fresh review.
+  **live until merged and pushed.** Replayed: no sign they made the buys.
 - **Evening triage, 30 Dec** (7 causes, no P0, all marked): 5 are thesis reviews cut at 300 tokens, 4 of 23 calls
   (`41afeaf9`, `22d1e740`, `6bd576a8`, `96267233`, `db465582`) ─► [FIX-099](stories/FIX-099.md); `7c508ae6` sector keys ─► B-13;
   noise `7ad3b1a8` (the backup watch closed: copy off-site). B-413 new.

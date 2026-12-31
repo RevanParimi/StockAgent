@@ -1481,7 +1481,7 @@ function LastBuysCard({ digest }) {
       {day && <div style={{ fontSize:11, color:'var(--ink-3)', marginBottom:10 }}>
         The review of {day}: its buys are booked at that day's close.</div>}
       {dep.error && !plain ? (
-        <div style={{ fontSize:14, fontWeight:700 }}>{lastBuysLine(dep, digest.trades)}: {window.saPlainWords(dep.error)}</div>
+        <div style={{ fontSize:14, fontWeight:700 }}>{lastBuysLine(dep, digest.trades).replace(/^Bought nothing$/, 'Nothing bought')}: {window.saPlainWords(dep.error)}</div>
       ) : (
         <>
           <div style={{ fontSize:16, fontWeight:800, marginBottom:6 }}>

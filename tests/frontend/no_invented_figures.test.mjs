@@ -1502,6 +1502,14 @@ test('a review that bought names the stocks; a failed one says so; none recorded
     assert.ok(!/Why it stopped/i.test(card), card);
     assert.deepEqual(app.errors, []);
   } finally { await app.context.close(); }
+  // FIX-097: the step that failed opens new positions; the day's top-up was made before it
+  app = await openTrades({ digest: { ...DIGEST, trades: [{ side: 'BUY', symbol: 'QMORE', qty: 9, verdict: 'ADD' }],
+    deployment: { date: '2026-11-19', bought: [], error: 'deployment failed: boom', reasons: [] } } });
+  try {
+    assert.match(await app.page.locator('.sa-last-buys').innerText(),
+                 /No new stock\. Bought more of QMORE \(9 shares\): deployment failed: boom/);
+    assert.deepEqual(app.errors, []);
+  } finally { await app.context.close(); }
   app = await openTrades({ digest: DIGEST });
   try {
     assert.equal(await app.page.locator('.sa-last-buys').count(), 0);

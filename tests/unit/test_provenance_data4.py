@@ -34,6 +34,7 @@ from services.data.stores import log_store
 from services.data.stores.score_store import ScoreStore
 from tests.unit.test_deploy_idle_cash_sa049 import (  # noqa: F401  (_pinned: autouse)
     D, _h, _idea, _pinned, _pipeline_world, _prices, _run, _store)
+from tests.unit.test_idea_supply_pr004 import fresh_rules  # noqa: F401  (a fixture)
 
 COMMIT = "04907ed5c0ffee"
 RUN_AT = "2026-07-10T05:00:00"              # Friday 10:30 IST, before D's review
@@ -472,6 +473,41 @@ def test_the_shadows_page_threads_keep_its_stamps(db, monkeypatch, tmp_path):
     assert seen == {("run-1", "COFORGE", "measure:search_shadow")}
 
 
+def _logs_and_says(answer):
+    """A model that logs its own call, as every real one does, and answers."""
+    def call(system, user):
+        _one_of_each()
+        return answer
+    return call
+
+
+def test_the_measurements_of_a_dive_log_the_dives_run_and_stock(db, tmp_path):
+    """The bare judge and the challenge ask about a dive after its run closed."""
+    from core.discovery import bare_judge, challenge
+    dive = _dive(run="run-1")
+    bare_judge.judge([dive], {"P1": SimpleNamespace(sections={"fundamentals": "PE 20"})},
+                     on=date(2026, 7, 4), base_dir=str(tmp_path),
+                     call=_logs_and_says((json.dumps(
+                         {"decision": "SKIP", "conviction": 0.4, "reason": "meh"}), "m")))
+    out = challenge._ask(dive, {"evidence": "PE 20"},
+                         _logs_and_says((json.dumps({"objections": []}), "m", {})))
+    assert out["error"] == ""
+    assert _stamps(db) == [[("run-1", "P1")] * 2] * 2
+    assert _rows(db, "request_attempts")[0]["retry_cause"] == "measure:bare_judge"
+
+
+def test_the_words_about_a_holding_log_its_stock(db, tmp_path):
+    """The case written at a buy, and the sentence written about a trade."""
+    from core.portfolio import explain
+    from tests.unit import test_investment_case_pr005 as pr005
+    _, case, why = pr005._write(tmp_path, model=_logs_and_says(pr005._answer()))
+    assert (case.author, why) == ("model", "")
+    explain.draft_company(SimpleNamespace(symbol="AAA"),
+                          explain.CompanyFacts(why_lines=["Loans grow."], risk_lines=[]),
+                          needs_risk=False, call=_logs_and_says('{"reason": "Loans grow."}'))
+    assert _stamps(db)[0] == [(None, pr005.SYM), (None, "AAA")]
+
+
 # ---------------------------------------------------------------------------
 # the stamp
 # ---------------------------------------------------------------------------
@@ -536,6 +572,25 @@ def test_a_forecast_keeps_its_analysiss_stamp():
     assert PredictionEnvelope.model_fields["versions"].default_factory() == {}
 
 
+def test_a_new_forecast_and_a_reforecast_store_their_analysiss_stamp(tmp_path, monkeypatch):
+    from core.intelligence.rl.workflows import generate_forecast as gf
+    from core.intelligence.rl.stores.prediction_store import PredictionStore
+    from tests.unit import test_issue_time_fix031 as fix031
+    from tests.unit.intelligence.rl import test_decision_gate_learning_sa003 as sa003
+    sa003._patch_forecast(gf, monkeypatch, tmp_path / "new",
+                          _report(run_id="run-1", versions={"code": "first"}))
+    gf.generate_forecast("MARUTI", sector="automobile")
+    store = PredictionStore("MARUTI", sector="automobile", base_dir=str(tmp_path / "new"))
+    assert store.load_envelope(store.current_cycle_id()).versions == {"code": "first"}
+
+    monkeypatch.setattr(gf, "_run_orchestrator_analysis", lambda *a: _report(
+        run_id="run-2", versions={"code": "second"}))
+    store, _, out = fix031._regenerate(tmp_path / "again", monkeypatch, datetime(
+        2026, 6, 9, 16, 45, tzinfo=fix031.IST), fix031.MON)
+    assert out.versions == {"code": "second"}
+    assert store.load_envelope(fix031.CYCLE).versions == {"code": "second"}
+
+
 # ---------------------------------------------------------------------------
 # dives and ideas
 # ---------------------------------------------------------------------------
@@ -579,6 +634,12 @@ def test_an_idea_keeps_its_latest_dives_run_also_when_that_has_none(monkeypatch,
     for run in ("run-2", ""):
         shelf.apply_redives([_dive(run=run, dive_date="2026-07-11")], date(2026, 7, 11))
         assert [i.source_run_id for i in shelf.load().ideas] == [run]
+
+
+def test_a_watchlist_idea_keeps_the_run_of_the_analysis_it_is_from(fresh_rules):  # noqa: F811
+    from tests.unit import test_idea_supply_pr004 as pr004
+    idea, = pr004._run_candidates(pr004.record())[0]
+    assert (idea.source, idea.source_run_id) == ("watchlist", "r1")
 
 
 # ---------------------------------------------------------------------------

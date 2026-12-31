@@ -905,3 +905,9 @@ made forecasts or sales better was not measured. **Do:** compare rows cut with r
 rule. Beside it, three nits in `thesis_reviewer.py`: a multiplier of 400 digits leaves no `llm_calls` row (`:159`); the string "false" reads as true
 (`:164`); the cost note's figures are old (`:33-35`).
 **Trigger:** LEARN-1's phase, or a phase that changes the reviewer or what a TRIM reads.
+
+**B-418 · low · light · 31 Dec 2026 (DATA-4's fresh review, by reading, not run): `run_cost.py` counts measurements as a run's own cost.** With DATA-4 the
+bare judge's, the challenge's and the two shadows' requests carry the dive's or the analysis's run id, marked `measure:` in `retry_cause`.
+`run_report` (`scripts/ops/run_cost.py:80`) sums every row of the run id, so requests, cost and credits read higher than before for the same work, and
+its closing lines still say the search shadow's requests are in no run. Fix: leave `measure:` rows out of the totals and show them on a line of their own.
+**Trigger:** the first time a run's cost is read or compared after DATA-4 is live, or a phase that touches the script.

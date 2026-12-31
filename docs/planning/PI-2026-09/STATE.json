@@ -8,9 +8,9 @@
     "report": "docs/audit/2026-09-10-repository-production-review.md",
     "production_modified": false
   },
-  "active_task": "FIX-098",
-  "next_task": "FIX-098",
-  "next_phase": "FIX-098 first (resume file): story/FIX-098 at ee905251 holds all three steps and the documents; proven, not reviewed. Merge main in (DATA-1 landed), rebuild the map, read the whole diff, guards, full suite in the clean copy, review_required. EXAM-1 goes before it when its run ends (waits_for_run). Then FIX-104, DATA-4. PAPER-3 waits for the owner to file amendment 3; then its step 3 goes first. A P0 goes before all. FIX-099, FIX-097, SA-028 step 1 are cloud sessions'; CI-1 and FIX-104: the inbox says. DATA-1 and FIX-101 are done. 04907ed is live, CI green.",
+  "active_task": "CI-1",
+  "next_task": "CI-1",
+  "next_phase": "CI-1 (owner, 31 Dec: the autopilot's again, right after FIX-098), as its card says. FIX-098 goes before it once its suite on 7a80a019 ends: `autopilot.sh suite result`; a pass on that commit makes it review_required, and a fresh session reviews. EXAM-1 too when its run ends (waits_for_run). Then DATA-4. PAPER-3 waits for the owner to file amendment 3; then its step 3 goes first. A P0 goes before all. FIX-104, FIX-099, FIX-097, SA-028 step 1 are cloud sessions'. 04907ed is live, CI green.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {"id": "FIX-101-W1", "story": "FIX-101", "due_ist": "after the deploy carrying FIX-101; first look Fri 8 Jan 2027, deadline Fri 15 Jan 2027", "status": "pending", "check": "Read-only, from Railway's request log, one call per deployment (times and status only): for 7 days, the first GET /portfolio of a book with holdings and the first GET /ui/bootstrap after each deploy both took under 500 ms. Also: the 19:00 job's record names held_closes, and its note on held stocks without a settled close is empty or explained. Fail: the card goes on, with the slowest part named. Pass: close B-285.", "trigger": "The first continue from Fri 8 Jan 2027.", "record_in": "docs/planning/PI-2026-09/evidence/FIX-101.md (Left for production) and STATE/HANDOFF"},
@@ -2388,7 +2388,7 @@
       ],
       "waits_for_run": {
         "done_file": "/home/coder/project/exam/mine/out/sit.jsonl.done",
-        "look_at": "2026-12-31 07:30"
+        "look_at": "2026-12-31 13:00"
       },
       "lane": "light",
       "review_lane": "light: a private folder and harness tooling (no app code, no buy, sell, size, grade, ledger or access change)",
@@ -7202,8 +7202,33 @@
       "status": "in_progress",
       "origin": "The owner's inbox, 28 Dec 2026 (autopilot 1228-1830-p1).",
       "depends_on": [],
+      "waits_for_run": {
+        "done_file": "/home/coder/project/autopilot/runs/suite/7a80a0199924b0d483d4f3171765ee0f0aa6649c.done",
+        "look_at": "2026-12-31 10:34"
+      },
       "review_lane": "decision path: a wrong figure may have moved a buy; fresh-session review",
       "implementation_receipt": "docs/planning/PI-2026-09/evidence/FIX-098-implementation.md",
+      "review_receipt": null,
+      "reviewed_revision": null,
+      "production_verification": {
+        "status": "not_started",
+        "evidence": null
+      },
+      "blocked_reason": null
+    },
+    {
+      "id": "CI-1",
+      "title": "Tests on GitHub in five minutes, and as the check before a push",
+      "story": "docs/planning/PI-2026-09/stories/CI-1.md",
+      "sprint": "routed",
+      "points": 3,
+      "priority": "P2",
+      "scope": "planned",
+      "status": "todo",
+      "origin": "The owner, 29 Dec 2026, in a manual chat; evidence/DATA-RESEARCH-2026-12-29.md.",
+      "depends_on": [],
+      "review_lane": "light: CI and scripts; the push gate changes only after the trial",
+      "implementation_receipt": null,
       "review_receipt": null,
       "reviewed_revision": null,
       "production_verification": {
@@ -7241,7 +7266,7 @@
       "points": 2,
       "priority": "P1",
       "scope": "planned",
-      "status": "todo",
+      "status": "blocked",
       "origin": "B-103; watch B-103-W1 read 30 Dec 2026 (autopilot 1230-1946-p3).",
       "depends_on": [],
       "review_lane": "decision path: trading-day code grades forecasts and times exits; fresh-session review",
@@ -7252,7 +7277,7 @@
         "status": "not_started",
         "evidence": null
       },
-      "blocked_reason": null
+      "blocked_reason": "Owner, 30 Dec 2026: a Claude Code cloud session builds it on cloud/FIX-104 (autopilot runs/cloud/FIX-101.plan.md, \"The proof set\"); not the autopilot's. That chat checks and merges it. If its line leaves the inbox with FIX-104 not merged, set it back to todo."
     },
     {
       "id": "DATA-4",
@@ -7404,27 +7429,6 @@
         "evidence": "watch DATA-1-W1"
       },
       "blocked_reason": null
-    },
-    {
-      "id": "CI-1",
-      "title": "Tests on GitHub in five minutes, and as the check before a push",
-      "story": "docs/planning/PI-2026-09/stories/CI-1.md",
-      "sprint": "routed",
-      "points": 3,
-      "priority": "P2",
-      "scope": "planned",
-      "status": "blocked",
-      "origin": "The owner, 29 Dec 2026, in a manual chat; evidence/DATA-RESEARCH-2026-12-29.md.",
-      "depends_on": [],
-      "review_lane": "light: CI and scripts; the push gate changes only after the trial",
-      "implementation_receipt": null,
-      "review_receipt": null,
-      "reviewed_revision": null,
-      "production_verification": {
-        "status": "not_started",
-        "evidence": null
-      },
-      "blocked_reason": "Owner, 30 Dec 2026: a Claude Code cloud session builds it on cloud/CI-1 (autopilot runs/cloud/FIX-101.plan.md, \"The proof set\"); not the autopilot's. That chat checks and merges it. If its line leaves the inbox with CI-1 not merged, set it back to todo."
     },
     {
       "id": "DATA-2",
@@ -7939,6 +7943,7 @@
     }
   ],
   "history": [
+    {"date": "2026-12-31", "event": "FIX-098 session 4 (autopilot 1231-0830-p1, Opus 5.6): main merged in twice (DATA-1, FIX-101), the whole diff read; one gap found and fixed with a test (a buyback NSE lists on an unreadable day counted as none filed); guards and proof pass; the full suite runs on 7a80a019 in the clean copy. Not merged. At the owner's word CI-1 is the autopilot's again and FIX-104 a cloud session's."},
     {"date": "2026-12-31", "event": "FIX-101 done (light): built in a Claude Code cloud session on account a, checked and merged by a manual chat. Portfolio and Today open from stored prices and never wait for a provider. The Opus check found two small faults (a page did not always say that newer prices were coming); both fixed with a test before the merge. Full suite there: 12,967 and 59 passed; the same here through the guard (12,967 and 59, 0 failed). Watch FIX-101-W1."},
     {"date": "2026-12-31", "event": "DATA-1 done (light), a manual chat on account a: the newest off-site copy restored on the box, 7 of 7 databases readable, before any local copy was touched. Built: 7 nights, 4 weeks and 12 months in the bucket, 3 local copies on a confirmed night (else 7), nightly sizes a store, the 60-day warning, the console archive's brake (B-92). Full suite on e3853924: 12,982 and 59 passed. FIX-101's cloud run started 06:09 on account a. Push pending (Thu 31 Dec 09:05); watch DATA-1-W1."},
     {"date": "2026-12-31", "event": "FIX-098, third session (autopilot 1231-0628-p20, Opus 5.6): replayed the three buys (216 answers, $0.08): with the right figures no stock's mean falls under the 0.55 buy line, so no sign that the wrong figures made the buys. The check's own notes misled the analyst, so another company's buyback is now taken out of the news. Documents and map done; ee905251 on story/FIX-098, proven. The full suite and the fresh review are left."},

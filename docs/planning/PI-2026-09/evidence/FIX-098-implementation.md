@@ -97,3 +97,24 @@ TEAM_TESTING_GUIDE 02-Y, M2, CODEBASE, PRODUCT_MAP, SA-045's notes answered, BAC
 ## Left
 
 See [the resume file](FIX-098-resume.md).
+
+## Session 4 (autopilot `1231-0830-p1`, Opus 5.6, 31 Dec 2026): main merged in, the whole diff read
+
+- **Main merged in twice** (`9e64e0eb` with DATA-1; `7a80a019` with FIX-101, which landed on main during the session): each time only
+  the three generated map files clashed; made again for the branch. From the first merge to the second ready commit: about 20 minutes,
+  most of it waiting for another session's tests. No full suite repeated so far.
+- **The whole story diff read once** (three sessions built it), with every reader of the changed fields and of the changed text: no
+  other code reads `ebitda_margin_pct`, `quarterly_ebitda_cr` or the prompt's wording; the peers table takes only a true EBITDA margin.
+- **One gap found and fixed with a test.** A row of NSE's that names a buyback on a day that cannot be read was passed over, so the
+  company counted as having filed none and its own buyback was taken out of the news. Now nothing is claimed and a warning is logged.
+  4 cases, seen failing first (4 failed, 38 passed), then passing.
+- **How far back NSE's lists go** (read 31 Dec from this box, ten companies, nothing written): the announcements reach back to 2004 to
+  2008 for all ten, 656 to 3,401 rows, every day readable; board meetings and actions are the newest 20 rows. So "none in 12 months"
+  rests on a list that covers the 12 months. INFY, WIPRO, BAJAJ-AUTO and WELSPUNLIV show their own buybacks; DALMIASUG none.
+- **Not covered, on purpose:** talk of a buyback the company has not filed ("may consider a buyback") is taken out too, and the note
+  then says "not this company's". It is no fact to score either way.
+- **The docs guard failed once:** the design linked the new module, which its header's declared revision does not hold. It is now named
+  without a link, as other newer files are.
+- The fix is `4d59ddbe`; the head is the merge `7a80a019`. On its files: the four story test files with FIX-101's, the map tests, the seven
+  guards of CI and `autopilot.sh proof main..story/FIX-098`: all pass. The full suite was started on it in the clean copy; its result is not known yet.
+- **Not done: the suite's result, the fresh review, the merge, production.**

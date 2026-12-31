@@ -44,7 +44,7 @@ about 30 days.
 | Industry lens files (`server.py::_log_lens_check`) | INFO | ERROR |
 
 Then the calendar check (`_ensure_calendar_file`) fetches holidays only when the file is missing,
-unreadable or **lacks the current year**; it does not judge what a year holds (see 7 and B-103).
+unreadable or **lacks the current year**; it does not judge what a year holds (see 7).
 Such a fetch also rewrites **next** year's entry **[C]**.
 
 **The owner worker only** then starts: the self-heal thread, the scheduler, the chat-turn and
@@ -198,7 +198,7 @@ deployed commit]**.
 | One UTC day's cost rows | 23:15 rollup | rebuilt from `llm_calls` in the same call |
 | A finished day's plain console file | after its gzip reads back the same | the `.gz` |
 | Overwritten in place: the outcomes view, the self-heal checkpoint, the alert state | as written | disposable in DELETIONS.md (each run is in `job_runs`) |
-| The holiday file's year, replaced by a fetch | boot or 31 Dec | DELETIONS.md calls it a cache that is fetched again. For a coming year that can fail: a fetch may write fewer dates than before (B-103) |
+| The holiday file's year, replaced by a fetch | boot or 31 Dec | DELETIONS.md calls it a cache that is fetched again. The fixed dates alone are added to the entry, never put in its place (FIX-104) |
 | The live log view's lines past 1,000 | as they arrive | memory only; each is also in the console archive |
 | **Account deletion** (`atlas_store.py::delete_user_completely`, `delete_user_turns`, `log_store.py::anonymize_user`) | when an account is deleted | erased: its portfolio folder, user rows (cascading), chat turns and archived rows that name it. Its model-call rows stay, with the user id cleared |
 | A stock's `user_instruments` row (`remove_user_instrument`) | when it leaves an account | deleted: an index that `scripts/atlas_etl.py` rebuilds |
@@ -367,30 +367,32 @@ calls succeeded and 2 failed, both unreadable answers **[M]**.
 | The volume is not mounted | the app writes to the container's own disk, lost at the next deploy; the managed list is re-seeded (next row) and the self-heal spends model calls on it **[I]** | an ERROR at the start; `/ready` answers 503 `storage_unusable` | the ERROR is stored on that same disk; nothing asks `/ready` by itself |
 | `managed_tickers.json` is missing, empty or unreadable | the first reader writes five automobile stocks over it, so the 16:30 review's list becomes those **[C]**. Production keeps no old copy until step C2 deploys | one WARNING | no alert (B-110) |
 | A model provider fails | calls fail by class | the credits alert and the streak alert (once a day each) | a second outage that day; a streak count lost between the two workers (B-108) |
-| **The 2027 holidays stay as they are** | see below (B-103) | two WARNINGs at 31 Dec (NSE gave nothing; the fallback was used) | the job still records `ok`; no check judges the file's contents |
+| **NSE has no list for the coming year on 31 Dec** | only the fixed national dates are written; see below | the job is `partial` with a note, so `/ops/status` is AMBER for 7 days; two WARNINGs at 31 Dec, and one more there and at each start while the year has no moveable holiday | no message is sent |
 
-**The 2027 holiday list (the one dated risk here)**
+**A coming year's holiday list** (B-103; FIX-104, built 31 Dec 2026, not deployed yet)
 
 ```
-31 Dec 23:00, rl_calendar_update asks for 2027 (calendar_updater.py::update_calendar)
-├── NSE's holiday API answers with 2027 dates ─► they are written
+31 Dec 23:00, rl_calendar_update asks for the next year (calendar_updater.py::run_dec31_update)
+├── NSE's holiday API answers with that year ─► its dates REPLACE the year's entry; ok
 ├── else yfinance ─► nothing for a future year (_fetch_from_yfinance returns None)
-└── else the six fixed national dates only; no moveable holiday (Holi, Diwali, Eid, ...)
-every branch: 2027's entry in the file is REPLACED, and the job records ok
+└── else the six fixed national dates only ─► ADDED to the year's entry; partial, with a note
+what counts as a holiday: the file's dates and the built-in list's together
 ```
 
-- **Now:** `data/nse_holidays.json` was last written on 5 May 2026. Its 2027 entry is exactly
-  those six fixed dates **[M]**. The built-in list covers 2025 and 2026 only
-  (`nse_calendar.py::_HARDCODED_HOLIDAYS`) **[C]**.
-- **A start on 1 Jan will not refetch,** because 2027 is already in the file **[C]**.
-- **Correcting the file by hand is not enough:** the 31 Dec job replaces the 2027 entry with what
-  it fetched, so a hand-added list would give way to the six if NSE fails. Only dates in the
-  **built-in list** survive, because it is merged with the file **[C]**.
+- **2027 is in the built-in list** (`nse_calendar.py::_HARDCODED_HOLIDAYS`): the 10 weekday and
+  9 weekend dates of NSE's circular NSE/CMTR/78111 (22 Dec 2026). The job cannot drop them **[C]**.
+  Before FIX-104 production knew 2 of the 10: its file, last written on 5 May 2026, holds only the
+  six fixed dates **[M]**.
+- **The job's note says which case it is:** the built-in list has the year, so nothing is missing;
+  or it does not, and NSE's circular has to be added to it **[C]**.
+- **`reload_holidays` warns** while this year or the next holds only fixed dates. It runs when a
+  worker takes up the background work, and after each fetch **[C]**.
+- **A fetched list still replaces the year's entry,** so a date added to the file by hand gives way
+  to NSE's own list. Dates in the built-in list always stay **[C]**.
 - **Only the worker that ran the job reloads** the calendar; the other keeps its start-up list
-  until the next restart **[C]**.
-- **So** unless the 31 Dec fetch from NSE succeeds, `is_trading_day` would call every moveable
-  2027 holiday a trading day, and the jobs and the day arithmetic that use it would too **[I]**.
-  Whether NSE's API lists 2027 by 31 Dec, or answers Railway at all, is not known.
+  until it takes the background work over or restarts **[C]**.
+- **Every year needs this once:** if NSE's API does not list 2028 by 31 Dec 2027, add its circular
+  to the built-in list before the first moveable holiday **[I]**.
 
 ## 8. Check it in production
 
@@ -414,8 +416,8 @@ railway ssh "cd /app && zgrep -c 'StockAgent startup sequence' data/logs/console
 # 4. The last 24 hours' job runs by status
 railway ssh "cd /app && python -B -c \"import sqlite3; db=sqlite3.connect('file:data/telemetry.db?mode=ro', uri=True); print(db.execute('SELECT job_id, status, COUNT(*) FROM job_runs WHERE started_at >= strftime(\\\"%Y-%m-%dT%H:%M:%S\\\",\\\"now\\\",\\\"-1 day\\\") GROUP BY 1,2').fetchall())\""
 
-# 5. The 2027 holidays: more than the six fixed dates?
-railway ssh "cd /app && python -B -c \"import json; print(json.load(open('data/nse_holidays.json')).get('2027'))\""
+# 5. The 2027 holidays: False when 10 Mar 2027 is not a trading day (file and built-in list)
+railway ssh "cd /app && python -B -c \"from datetime import date; from core.intelligence.rl.nse_calendar import is_trading_day; print(is_trading_day(date(2027, 3, 10)))\""
 ```
 
 - `GET /scheduler/status` (owner session) shows every job's last run and the provider balances.
@@ -428,7 +430,7 @@ Each is a [BACKLOG](../planning/PI-2026-09/BACKLOG.md) entry:
 
 | Entry | Question |
 |---|---|
-| **B-103** | Will 2027's moveable holidays be in the calendar? Today they are not, and the fix has to be in the built-in list. **Dated: 31 Dec** |
+| **B-103** | Will 2027's moveable holidays be in the calendar? Yes from FIX-104's deploy: they are in the built-in list. **Due live before 10 Mar 2027** |
 | **B-104** | Should a failed backfill review keep the stock open for the next start? |
 | **B-105** | Is up to 9 HTTP tries per call wanted, and should the hidden ones be counted? |
 | **B-106** | Should the cost rollup count calls from 23:15 to 05:30 IST? It missed 379 of 15,005 (2.5%) over 100 days **[M]**; nothing reads the table yet |

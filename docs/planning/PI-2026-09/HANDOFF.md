@@ -29,7 +29,7 @@
   noise `7ad3b1a8` (the backup watch closed: copy off-site). B-413 new.
 - **Your inbox, 28 Dec:** [FIX-097](stories/FIX-097.md) (the reasons users read), [FIX-098](stories/FIX-098.md) (three buy facts),
   [OPS-008](stories/OPS-008.md) (the eyes checks are Claude's), [PAPER-5](stories/PAPER-5.md) (the blind scorer).
-- **New tasks, 29 Dec** (yours; [research](evidence/DATA-RESEARCH-2026-12-29.md)): **DATA-4: [review](evidence/DATA-4-review.md) accepts it if its suite (queued 12:22) and two runs pass; `story/DATA-4`** ([resume](evidence/DATA-4-resume.md)), then [HARNESS-38](stories/HARNESS-38.md) (a waiting push gets the box), [LEARN-1](evidence/LEARNING-2026-12-29.md), SA-028 step 1
+- **New tasks, 29 Dec** (yours; [research](evidence/DATA-RESEARCH-2026-12-29.md)): **DATA-4: [review](evidence/DATA-4-review.md) accepts it if its suite (queued 12:22) and two runs pass; `story/DATA-4`** ([resume](evidence/DATA-4-resume.md)), then [HARNESS-38](stories/HARNESS-38.md) (built on a branch, untested: [resume](evidence/HARNESS-38-resume.md)), [LEARN-1](evidence/LEARNING-2026-12-29.md), SA-028 step 1
   (phone 21 s to 1.1 s), DATA-2, DATA-3, HARNESS-37, in STATE after FIX-099. **[DATA-1](evidence/DATA-1.md) done 31 Dec, not live:** the off-site copy restored, 7 of 7 databases readable; `DATA-1-W1`, 8 Jan.
 - **PR-025 step 1 is in** (light; `8ae47ad9`; [receipt](evidence/PR-025-implementation.md)): for 14 days discovery asks up to 20
   analyses twice and records both; nothing acts on it. Live. Watch `PR-025-W1` (3 Jan).

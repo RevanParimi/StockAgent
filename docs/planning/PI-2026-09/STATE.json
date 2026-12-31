@@ -10,7 +10,7 @@
   },
   "active_task": "HARNESS-38",
   "next_task": "HARNESS-38",
-  "next_phase": "HARNESS-38 (light). First, once main's push of 026df8c is through (autopilot.sh pushing): remove paper/experiment/reviews.pause (it lapses at 15:55). Until then edit none of the harness's push scripts; no test before DATA-4's suite has ended too. DATA-4 (Opus): its fresh review accepts 68f11900 if that suite passes and two runs agree; evidence/DATA-4-resume.md has the steps to its merge. PAPER-3, EXAM-1: when their runs end. A P0 goes before all. FIX-099, FIX-104, FIX-097, SA-028 step 1 are not the autopilot's.",
+  "next_phase": "HARNESS-38 (light, in progress): built on agent-harness branch harness-38, no test run yet, the Opus check is owed again; evidence/HARNESS-38-resume.md has the steps. Test only when neither a push suite nor DATA-4's suite runs. First, once main's push of 026df8c is through (autopilot.sh pushing): remove paper/experiment/reviews.pause (it lapses at 15:55). DATA-4 (Opus): its fresh review accepts 68f11900 if that suite passes and two runs agree; evidence/DATA-4-resume.md has the steps to its merge. PAPER-3, EXAM-1: when their runs end. A P0 goes before all. FIX-099, FIX-104, FIX-097, SA-028 step 1 are not the autopilot's.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {"id": "FIX-098-W1", "story": "FIX-098", "due_ist": "after the first Saturday discovery run on a deploy carrying FIX-098; first look Sun 3 Jan 2027, deadline Sun 17 Jan 2027", "status": "pending", "check": "Read-only (testing guide 02-Y). (1) today.text of every row since the deploy in data/logs/reported_financials.jsonl: a \"Same quarter a year earlier\" line, no \"nan\", and no \"EBITDA Margin\" beside a line that is EBIT. (2) Three companies of that Saturday against their own published quarter: Revenue YoY within 1 point or \"not available\", a margin called EBITDA within 3 points. (3) Every buyback note since the deploy (section_provenance in data_health.jsonl: company_news reason, second_search.buyback_check): the raw row in search_shadow.jsonl shows what went; none of it is the company's own fact, and no analysis that read \"[left out]\" counts it as a risk. No \"the news is read unchecked\" warning. No note at all by the deadline: close (3) on the tests. Fail: a FIX card, or B-416 promoted if its wording is seen.", "trigger": "The first continue from Sun 3 Jan 2027.", "record_in": "docs/planning/PI-2026-09/evidence/FIX-098-implementation.md (Production) and STATE/HANDOFF"},
@@ -7311,7 +7311,7 @@
       "points": 1,
       "priority": "P1",
       "scope": "planned",
-      "status": "todo",
+      "status": "in_progress",
       "origin": "The owner's inbox, 31 Dec 2026: a fault found in the chat FIX-101 with the root-cause skill.",
       "depends_on": [],
       "review_lane": "light: the runner's scripts in agent-harness, no product code",

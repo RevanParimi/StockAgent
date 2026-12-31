@@ -6,7 +6,8 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    # ci-trial/**: the commit the box is about to test goes here too (CI-1, scripts/ci/ci_trial.py)
+    branches: [main, "ci-trial/**"]
   pull_request:
   workflow_dispatch:
 
@@ -42,8 +43,10 @@ jobs:
         run: python -m pip install -r requirements.txt -c requirements.lock -r requirements-test.txt
       - name: Record the installed set
         run: python -m pip freeze --all | sort
+      # CI-1: four processes, the runner's four processors. The path is absolute: tests/hermetic.py
+      # moves into an empty folder before the workers start, and "tests" there collects nothing.
       - name: Run the suite
-        run: python -m pytest -q -rfEs -p no:cacheprovider tests
+        run: python -m pytest -q -rfEs -p no:cacheprovider -n 4 "$GITHUB_WORKSPACE/tests"
 
   guards:
     name: Broad-except and KT document guards
@@ -76,15 +79,29 @@ jobs:
       - name: A story in flight has its resume file within 2 KB; an accepted one has none (HARNESS-17)
         run: python scripts/ci/check_resume.py
 
-  # FIX-035: one test file at a time, in three steps. A red run says which group failed, each
-  # group runs even after another failed, and each failed test is an annotation, which
-  # scripts/ci/check_github_ci.py reads without a token (the log needs repository admin).
-  # Each step has its own limit, above its longest test's own, so a hang is a failed step
-  # and not a cancelled job.
+  # FIX-035: one test file at a time, in groups. CI-1: each group is a job of its own, so they run
+  # side by side. A red run says which group failed, every group runs even after another failed, and
+  # each failed test is an annotation, which scripts/ci/check_github_ci.py reads without a token (the
+  # log needs repository admin). Each group's step has its own limit, above its longest test's own, so
+  # a hang is a failed step and not a cancelled job.
   browser:
-    name: Browser security suite (Chromium)
+    name: Browser (${{ matrix.group }})
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - group: screens   # chat Markdown sanitizer in a real browser (SA-001), logs, app update
+            minutes: 10
+          - group: member    # the member screens
+            minutes: 10
+          - group: figures   # no invented figure on a screen
+            minutes: 10
+          - group: atlas     # ATLAS-2
+            minutes: 6
+          - group: ui        # UI-1: every main screen with axe-core and Lighthouse, then planted failures
+            minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
@@ -94,20 +111,10 @@ jobs:
           node-version: "24"
           cache: npm
       - run: npm ci
-      - id: chromium
-        run: npx playwright install --with-deps chromium
+      - run: npx playwright install --with-deps chromium
       # the runner's font decides how wide the pages' words are drawn
       - name: The font a page's sans-serif is drawn in
         run: echo "::notice title=CI font::$(fc-match sans-serif)"
-      - name: Chat Markdown sanitizer in a real browser (SA-001), logs and member screens
-        timeout-minutes: 10
-        run: npm run test:frontend:screens
-      - name: The Atlas (ATLAS-2)
-        timeout-minutes: 6
-        if: ${{ !cancelled() && steps.chromium.outcome == 'success' }}
-        run: npm run test:frontend:atlas
-      # UI-1: every screen at two sizes, then the planted failures, is about 7 minutes; its own step
-      - name: Every main screen, with axe-core and Lighthouse (UI-1)
-        timeout-minutes: 15
-        if: ${{ !cancelled() && steps.chromium.outcome == 'success' }}
-        run: npm run test:frontend:ui
+      - name: The group's browser tests
+        timeout-minutes: ${{ matrix.minutes }}
+        run: npm run test:frontend:${{ matrix.group }}

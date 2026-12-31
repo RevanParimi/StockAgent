@@ -402,16 +402,40 @@ def pytest_runtest_teardown(item, nextitem):
 def pytest_sessionfinish(session, exitstatus):
     _ARMED[0] = False
     os.chdir(_INVOCATION_DIR)
-    if _ATTEMPTS or _VIOLATIONS:
+    # CI-1: under pytest-xdist a worker's exit status is not the run's. What it saw outside any test
+    # goes to the controller (pytest_testnodedown), or the run would pass with it unsaid.
+    worker = getattr(session.config, "workeroutput", None)
+    if worker is not None:
+        worker["hermetic"] = [[list(a) for a in _ATTEMPTS], [list(v) for v in _VIOLATIONS]]
+    if _ATTEMPTS or _VIOLATIONS or _UNSAID:
         session.exitstatus = pytest.ExitCode.TESTS_FAILED
     for session_dir in _SESSION_DIR:
         shutil.rmtree(session_dir, ignore_errors=True)
 
 
+_UNSAID: list[str] = []                      # CI-1: test processes that ended without handing over
+
+
+@pytest.hookimpl(optionalhook=True)          # xdist's hook: without xdist nothing calls it
+def pytest_testnodedown(node, error):
+    """A worker has ended: take over what it saw outside any test, each once. One that ended
+    badly may have held something back, so the run fails (a crash in a test fails it anyway)."""
+    if error:
+        _UNSAID.append((str(error).splitlines() or ["no reason given"])[0][:200])
+    attempts, violations = getattr(node, "workeroutput", {}).get("hermetic", ([], []))
+    for held, found in ((_ATTEMPTS, attempts), (_VIOLATIONS, violations)):
+        held.extend(item for item in map(tuple, found) if item not in held)
+
+
 def pytest_terminal_summary(terminalreporter):
+    # CI-1: the run's counts, readable without a token, to set beside the box suite's
+    for line in ci_annotations.counts(terminalreporter.stats):
+        terminalreporter.write_line(line)
     # FIX-051: in GitHub Actions, each failure is also an annotation anyone can read
     for line in ci_annotations.lines(terminalreporter.stats, _ATTEMPTS, _VIOLATIONS):
         terminalreporter.write_line(line)
+    for why in _UNSAID:
+        terminalreporter.write_line(f"hermetic boundary: a test process ended unsaid: {why}")
     if not (_ATTEMPTS or _VIOLATIONS):
         return
     terminalreporter.section("hermetic boundary: outside any test", sep="-", red=True)

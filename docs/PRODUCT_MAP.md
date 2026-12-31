@@ -743,9 +743,9 @@ fetcher and an outside witness (KT section 11).
 `integration/`, `api/`, `contract/` and `frontend/`, with `fixtures/`. Every
 run passes through `tests/hermetic.py`: no `.env`, no outbound network, an
 empty working directory per test, and the checkout's `data/`, `logs/` and
-`outputs/` off limits (KT section 13). CI runs three jobs on every push: the
-test tree, the broad-exception guard with `check_kt_docs.py`, and the
-browser suite.
+`outputs/` off limits (KT section 13). CI runs its jobs side by side on every
+push: the test tree, the broad-exception guard with `check_kt_docs.py`, and
+the browser suite in five groups.
 
 Documentation tools: `scripts/docs/` builds the KT's PDF, checks the KT
 against the code and STATE.json, and records review manifests. Audit

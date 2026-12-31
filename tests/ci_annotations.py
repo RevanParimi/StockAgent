@@ -27,6 +27,8 @@ MESSAGE_LINES = 8
 MESSAGE_LIMIT = 1500       # characters, as the browser job's reporter
 
 _COLOUR = re.compile(r"\x1b\[[0-9;]*m")
+COUNTS_TITLE = "CI counts"
+COUNTED = ("passed", "failed", "error", "skipped", "xfailed", "xpassed")
 
 
 def in_github_actions(environ: Mapping[str, str] | None = None) -> bool:
@@ -105,3 +107,20 @@ def lines(stats: Mapping[str, list], attempts: Iterable[tuple] = (),
                  f" the first {GITHUB_KEEPS - 1} are named, the rest are in the job's log")
         found = found[:GITHUB_KEEPS - 1] + [(f"{len(found)} failures in all", count, None, None)]
     return [annotation(title, message, path, line) for title, message, path, line in found]
+
+
+def counts(stats: Mapping[str, list], environ: Mapping[str, str] | None = None) -> list[str]:
+    """CI-1: one notice with the run's counts and why tests were skipped (none outside GitHub
+    Actions). With the tests in several processes this is how GitHub's run is set beside the box's:
+    the same tests must have run, none dropped."""
+    if not in_github_actions(environ):
+        return []
+    text = " ".join(f"{kind}={len(stats.get(kind, []))}" for kind in COUNTED)
+    reasons: dict[str, int] = {}
+    for report in stats.get("skipped", []):
+        longrepr = getattr(report, "longrepr", None)
+        reason = longrepr[2] if isinstance(longrepr, tuple) else str(longrepr)
+        reasons[reason] = reasons.get(reason, 0) + 1
+    most = sorted(reasons.items(), key=lambda item: (-item[1], item[0]))[:MESSAGE_LINES]
+    text += "".join(f"\n{number} x {reason[:200]}" for reason, number in most)
+    return [f"::notice title={COUNTS_TITLE}::{_message(text)}"]

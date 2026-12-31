@@ -156,26 +156,36 @@ must point its outputs at `tmp_path`, as `test_run_eval_cli.py` does with
 
 ## CI
 
-`.github/workflows/ci.yml` runs on every push to `main`, on pull requests and
-on demand. It uses Linux, Python 3.11 (the production image's interpreter),
-read-only repository access and no secrets. It has three jobs:
+`.github/workflows/ci.yml` runs on every push to `main` and to `ci-trial/**`, on
+pull requests and on demand. It uses Linux, Python 3.11 (the production image's interpreter),
+read-only repository access and no secrets. Its jobs run side by side (CI-1):
 
-- the whole `tests/` tree;
-- `scripts/ci/check_broad_except.py` and `scripts/docs/check_kt_docs.py`;
-- the browser suites in Chromium (`npm run test:frontend`).
+- the whole `tests/` tree, in four processes (`pytest -n 4`, pytest-xdist). The path
+  is given absolute: the hermetic boundary moves into an empty folder before the
+  processes start. What a process sees outside any test is handed to the main one,
+  which fails the run (`tests/hermetic.py`);
+- `scripts/ci/check_broad_except.py`, `scripts/docs/check_kt_docs.py` and the other guards;
+- one job for each browser group in Chromium (`npm run test:frontend`).
 
-`npm run test:frontend` is three scripts in `package.json`, run in turn:
-`test:frontend:screens` (the chat boundary, the Logs screen, real figures and the
-member screens), `:atlas` (the Atlas's page and its logic) and `:ui` (every main screen,
-with axe-core and Lighthouse).
-Each runs one test file at a time (`--test-concurrency=1`), and CI gives each its
-own step, which runs even when an earlier one failed. A new file in
+`npm run test:frontend` is five scripts in `package.json`, run in turn:
+`test:frontend:screens` (the chat boundary, the Logs screen and the app update),
+`:member` (the member screens), `:figures` (no invented figure), `:atlas` (the Atlas's
+page and its logic) and `:ui` (every main screen, with axe-core and Lighthouse).
+Each runs one test file at a time (`--test-concurrency=1`), and CI gives each a job
+of its own, which runs even when another failed. A new file in
 `tests/frontend/` goes into one of them; a test fails until it does.
+
+The Python job also writes one notice, `CI counts`: passed, failed, errors and
+skipped, with the reasons for the skips, so that its run can be set beside the
+box's suite. CI-1's trial does that for ten pushes: the push gate sends the commit
+to `ci-trial/<sha>` and records the box's verdict (`scripts/ci/ci_trial.py`;
+`... ci_trial.py report` prints both). Its tests are in
+`tests/unit/ops/test_ci_trial_ci1.py`.
 
 In GitHub Actions `scripts/ci/gha_test_annotations.mjs`, a second reporter beside
 the spec one, writes each failed test as an error annotation (GitHub keeps ten a
 step). It prints nothing elsewhere. A job's log needs repository admin, so
-`python scripts/ci/check_github_ci.py [--sha COMMIT]` reads the verdict and those
+`python scripts/ci/check_github_ci.py [--sha COMMIT] [--branch BRANCH]` reads the verdict and those
 annotations from GitHub's public API, with no token: exit 0 green, 1 red, 2 no
 verdict yet, 3 unreadable. It needs a public repository. Run it after every push
 (AGENTS.md). Its tests, and the reporter's, are in

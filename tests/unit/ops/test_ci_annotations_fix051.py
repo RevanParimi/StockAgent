@@ -136,7 +136,8 @@ def test_the_suites_own_session_writes_them(pytestconfig, monkeypatch):
     reporter = SimpleNamespace(stats={"failed": [_report(4)]}, write_line=written.append)
     monkeypatch.setenv("GITHUB_ACTIONS", "true")
     hermetic.pytest_terminal_summary(reporter)
-    assert written == ["::error file=tests/t.py,line=5,title=failed%3A tests/t.py%3A%3Atest_4::boom 4"]
+    counts = "::notice title=CI counts::passed=0 failed=1 error=0 skipped=0 xfailed=0 xpassed=0"
+    assert written == [counts, "::error file=tests/t.py,line=5,title=failed%3A tests/t.py%3A%3Atest_4::boom 4"]
     monkeypatch.delenv("GITHUB_ACTIONS")
     hermetic.pytest_terminal_summary(reporter)
-    assert len(written) == 1
+    assert len(written) == 2   # nothing more outside GitHub Actions

@@ -19,6 +19,7 @@ from tests.hermetic import (  # noqa: F401  (pytest hooks, registered from this 
     pytest_sessionfinish,
     pytest_sessionstart,
     pytest_terminal_summary,
+    pytest_testnodedown,
 )
 
 import json

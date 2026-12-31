@@ -1,8 +1,8 @@
 # DATA-4 implementation: build sheet (31 Dec 2026)
 
-**Partly written, nothing tested.** Autopilot 1231-1107-p11 (Opus 5.6) wrote this design; 1231-1112-p12 (Opus 5.6) read what section 6 had
-left open and wrote the middle of section 4 (its state is there). Both reached their context budget. The four changed files are
-uncommitted on `main`; no test and no branch exists. Lines are those of main at `bb5866d7`. Card: [DATA-4](../stories/DATA-4.md).
+**The product code is written and compiles; nothing is tested.** Autopilot 1231-1107-p11 wrote this design, 1231-1112-p12 read what
+section 6 had left open and wrote the call logs, 1231-1118-p13 wrote the rest (all Opus 5.6; section 7). Each reached its context
+budget. The 29 files are uncommitted on `main`; no test and no branch exists. Lines are those of main at `bb5866d7`. Card: [DATA-4](../stories/DATA-4.md).
 
 | Task | What it does | Before | It helped if | After |
 |---|---|---|---|---|
@@ -47,7 +47,7 @@ uncommitted on `main`; no test and no branch exists. Lines are those of main at 
 
 ## 4. Model calls and outside requests
 
-**Written, only compiled:** `log_store.py`, `run_logger.py`, `search_shadow.py`, `financials/shadow.py`.
+**Written first (p12):** `log_store.py`, `run_logger.py`, `search_shadow.py`, `financials/shadow.py`.
 - `llm_calls` has `run_id` and `ticker`, `request_attempts` has `ticker`, in `_SCHEMA` and `_migrate`. `_insert` leaves out any later column the
   database does not have and writes the row anyway (it replaces the old two-column fallback).
 - Both logs take the run in flight and its stock (`current_run_id`, `current_ticker`), else those of the new `calls_about(ticker, run_id=None)`.
@@ -58,7 +58,7 @@ uncommitted on `main`; no test and no branch exists. Lines are those of main at 
 - The two shadow threads run inside `calls_about(ticker, run_id)` and `because("measure:search_shadow")` or `because("measure:financials_shadow")`,
   so `scripts/ops/run_cost.py` shows them as measurements under their run. Each page-reading thread gets its own copy of the context.
 
-**Still to write:**
+**Written after (p13):**
 - `@about_its_ticker` (in `log_store.py`, for a function whose first argument is `ticker`) on `run_daily_review`, `generate_forecast` and
   `regenerate_envelope`. That covers the feedback, thesis, event, question, dossier and price-path calls.
 - `with calls_about(symbol):` around `narrate(rec, signals)` in `pipeline.py`; around the model call of `cases.py` (near 869), `explain.py`
@@ -106,3 +106,25 @@ The walk back is a small read-only module, used by test 1 and by the production 
   `guest_lane.scores_path()`. Its registry row and STATE row open when the story is accepted.
 - **Fakes of `record_llm_call`** take any keywords except `test_chat_llm_hardening.py` line 27; the function's signature does not change now.
 - A new module needs the architecture map made again, and the Atlas if the curated model changes.
+
+## 7. What was built, and what to check (31 Dec, p13)
+
+| Part | Where |
+|---|---|
+| Advice: `advice_id`, `source_run_ids`, `versions`, `made_at` | `pipeline._say_what_it_rests_on`; the runs from `provenance.advice_runs` |
+| Trades: `basis`, `advice_id`, `source_run_id` | `autopilot._txn` and `_deploy_idle_cash`, `parking._row`, `corp_actions.book_actions` |
+| Dives and ideas: `source_run_id`; the dive's `versions` | `deep_dive.py`, `shelf.apply_deep_dives` and `apply_redives`, `dive_record._dive_row`, `candidates.watchlist_idea` |
+| The stamp | `versions.current(sector)`; on a report by `versions.stamp`, first in `_apply_decision_gate`; on a forecast by `_report_versions` |
+| Model calls outside a run | `about_its_ticker` on the three workflows; `calls_about` in `pipeline`, `cases`, `explain`, `challenge`, `bare_judge` |
+| Hidden from members | `versions` left out in `analyse.py`, `stream.py`, `portfolio_api.get_advice` |
+| The walk back and the watch | `provenance.walk_back`; `watches.trade_leads_to_analysis` (no registry row yet: it opens at acceptance) |
+
+Not in the design: `bare_judge`'s call is also marked `measure:bare_judge`, as `challenge`'s already was, since it now carries the dive's
+run id and would otherwise count as the run's own cost in `scripts/ops/run_cost.py`.
+
+**To check, not yet looked at:**
+- Whether a member's screen, the chat or an export passes a whole stored report (`report_json`) or advice row on, `versions` included.
+- Whether any code compares, hashes or caches a whole report, envelope, idea or trade (the new fields would change it).
+- `advice_runs` reads the score history twice more for each holding: time it on a real-size database.
+- The API's answers and the frontend's types for a trade, which now shows three new fields.
+- Whether `walk_back` finds a run for a stock renamed since, or whose history is longer than the 90 newest rows.

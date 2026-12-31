@@ -1,26 +1,25 @@
-# DATA-4 resume (decision path, Opus; autopilot 1231-1118-p13, 31 Dec)
+# DATA-4 resume (decision path, Opus; autopilot 1231-1123-p14, 31 Dec)
 
-**All product code is written and compiles; no test exists and none was run** (CI-1's suite held the box).
-Design: [the build sheet](DATA-4-implementation.md); its section 7 lists what was built where, and what to check.
+**Product code and its test file are written; both compile; no test was ever run** (CI-1's suite held the box).
+Design: [the build sheet](DATA-4-implementation.md); section 7 says what was built where and what is checked.
 
-**Uncommitted on `main`, 29 files:** 27 changed, 2 new (`core/portfolio/provenance.py`,
-`src/backend/shared/pipeline/versions.py`); `git status` lists them, all are DATA-4's. CI-1 touches none, so it can
-merge over them: add its files by name, never `git add -A`.
+**Uncommitted on `main`, 31 files:** 28 changed, 3 new (`core/portfolio/provenance.py`,
+`src/backend/shared/pipeline/versions.py`, `tests/unit/test_provenance_data4.py`); all in `git status` are DATA-4's.
+CI-1 touches none, so it can merge over them: add its files by name, never `git add -A`.
 
 **Decisions**
-- An advice's fields are set in `pipeline._say_what_it_rests_on`, after `decide`, just before `append_advice`.
 - `rationale_hash`, `advice_ref`, `txn_id` and `score_history.run_at` are unchanged.
 - An idea shelved before this keeps no run ("" = not known) until its re-dive.
-- The watch judges a trade by its verdict, not by `basis`.
+- The watch judges a trade by its verdict, not by `basis`, and reads all of a stock's analyses, not the newest 90.
+- `/history/{ticker}/latest` sent the whole stored report: `versions` is now taken out there too.
 
-**Failing tests:** none written.
+**Failing tests:** not known. Expect some of the new file's own stubs to need a correction at the first run.
 
 **Next, in this order**
-1. `autopilot.sh suite status`: while a suite runs, write but run nothing. Then `git checkout -b story/DATA-4`.
-2. Write `tests/unit/test_provenance_data4.py`: section 5 of the sheet, items 1 to 4, and the watch's check. Fixtures to
-   reuse: `db` in `test_request_attempts_sa025.py`, `_store` and `_switch` in `test_autopilot_executor_switch.py`, the
-   fakes of `test_pipeline_end_to_end` in `test_portfolio_pipeline.py`, `_history` in `test_top_up_needs_buy_fix055.py`.
-3. Run them and the tests of each changed file; read the whole diff once, with section 7's list.
-4. Item 5 of section 5: a day's data through old and new code.
-5. Architecture map, living documents, `proof`, self-review, suite in the clean copy.
+1. `autopilot.sh suite status`: while a suite runs, run nothing. Then `git checkout -b story/DATA-4`.
+2. Run `tests/unit/test_provenance_data4.py`, then the tests of each changed file; read the whole diff once.
+3. Time `provenance.advice_runs` on a stock with 90 large rows.
+4. Section 5, item 5: a day's data through old and new code (which copy: not settled; `analysis_data/` has 1.3 GB, one
+   folder per story; `_pipeline_world` in `test_deploy_idle_cash_sa049.py` runs a day with no network).
+5. Architecture map, living documents, `proof`, self-review, suite in the clean copy (not while a push waits in its window).
 6. No Opus check is owed (Opus builds). Stop at `review_required`: a fresh session reviews it.

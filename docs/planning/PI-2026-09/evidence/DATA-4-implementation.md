@@ -1,8 +1,8 @@
 # DATA-4 implementation: build sheet (31 Dec 2026)
 
-**The product code is written and compiles; nothing is tested.** Autopilot 1231-1107-p11 wrote this design, 1231-1112-p12 read what
-section 6 had left open and wrote the call logs, 1231-1118-p13 wrote the rest (all Opus 5.6; section 7). Each reached its context
-budget. The 29 files are uncommitted on `main`; no test and no branch exists. Lines are those of main at `bb5866d7`. Card: [DATA-4](../stories/DATA-4.md).
+**The product code and the test file are written and compile; no test was run.** Autopilot 1231-1107-p11 wrote this design, 1231-1112-p12 read what
+section 6 had left open and wrote the call logs, 1231-1118-p13 wrote the rest, 1231-1123-p14 the tests (all Opus 5.6; section 7). Each reached
+its context budget. The 31 files are uncommitted on `main`; no branch exists. Lines are those of main at `bb5866d7`. Card: [DATA-4](../stories/DATA-4.md).
 
 | Task | What it does | Before | It helped if | After |
 |---|---|---|---|---|
@@ -122,9 +122,17 @@ The walk back is a small read-only module, used by test 1 and by the production 
 Not in the design: `bare_judge`'s call is also marked `measure:bare_judge`, as `challenge`'s already was, since it now carries the dive's
 run id and would otherwise count as the run's own cost in `scripts/ops/run_cost.py`.
 
-**To check, not yet looked at:**
-- Whether a member's screen, the chat or an export passes a whole stored report (`report_json`) or advice row on, `versions` included.
-- Whether any code compares, hashes or caches a whole report, envelope, idea or trade (the new fields would change it).
-- `advice_runs` reads the score history twice more for each holding: time it on a real-size database.
-- The API's answers and the frontend's types for a trade, which now shows three new fields.
-- Whether `walk_back` finds a run for a stock renamed since, or whose history is longer than the 90 newest rows.
+**Checked by reading (p14):**
+- A whole stored report did reach a member: `GET /history/{ticker}/latest` returns the score row with its `report_json`. `versions` is now
+  taken out there (`history._without_versions`). The chat, the advice audit and the other screens take named fields only.
+- No code was found that compares or hashes a whole report, envelope, idea or trade (searched for `==` on dumps and for hashes).
+- `GET /portfolio/transactions` and the hand-trade answers show a trade's `basis`, `advice_id` and `source_run_id`: ids only, left in. No
+  screen in `src/frontend/prototypes` lists a trade's fields by looping over them.
+- The watch read only a stock's 90 newest analyses, so an older trade could have counted as wrong: it reads all of them now.
+- A renamed stock: the walk looks under the advice's symbol and the trade's; the analysis was stored under the advice's.
+
+**Still to check:** the time of `advice_runs`, which reads the score history twice more for each holding, on a real-size database.
+
+**Tests written (p14), not run:** `tests/unit/test_provenance_data4.py` covers section 5, items 1 to 4: the walk back through the real
+`analyse`, pipeline, advisor and executor; every kind of trade; old rows; the call logs with an old and an unmigrated database; the stamp; dives
+and ideas; the four member routes; the watch, a guest book included. Item 5 is not started.

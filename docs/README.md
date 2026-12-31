@@ -15,7 +15,8 @@ Two kinds of documents live here. Know which kind you're reading.
 | [architecture-map/atlas.html](architecture-map/README.md#the-atlas) | The Atlas (opens offline by double click): the product as one tree, and a book with a chapter for each module and part: when it runs, its stores, settings and code, with search. | Developers and technology managers |
 | [architecture-map/README.md](architecture-map/README.md) | The architecture map's guide: what the Atlas holds, how to open and rebuild it, how the model is kept true | Developers and technology managers |
 | [architecture-map/TREES.md](architecture-map/TREES.md) | The architecture as trees: modules, logic, flows, stores, the daily clock and one stock's life. Generated from the code and the curated model in `tools/architecture_map/model/` (`model.json` beside it); the CI guard fails when they disagree. [The dated reading copy of 26 Nov](architecture-map/walkthrough-2026-11-26.md) is the owner's | Developers and technology managers |
-| [../README.md](../README.md) | Product-level tour: what it does, sectors, verdicts, portfolio features, FAQ | Users / evaluators |
+| [../README.md](../README.md) | What the project is, how one analysis and one trade are decided, what has been measured, how to run it | Everyone new to the project |
+| [USER_GUIDE.md](USER_GUIDE.md) | Product tour: sectors, verdicts, portfolio rules, chat, screens, FAQ, glossary | Users / evaluators |
 | [../CODEBASE.md](../CODEBASE.md) | Module map, API endpoint census, sector registry, configuration reference | Developers |
 | [RL_DESIGN.md](RL_DESIGN.md) | The learning loop in full: envelopes, the daily review's steps and input checks, the learning mode, weight formulas, lessons, the Knowledge Layer, the Living Envelope | RL developers |
 | [AUTOPILOT_GUIDE.md](AUTOPILOT_GUIDE.md) | Compass money path: advisor cascade, data and identity holds, execution rules, cash deployment, ledgers | Portfolio developers |

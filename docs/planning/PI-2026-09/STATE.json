@@ -138,7 +138,8 @@
       "check": "Read-only (evidence/FIX-052-review.md, 'Decision and follow-up'), the live tree data/predictions and the paper tree data/rl/paper/predictions: (a) every live <TICKER>_2027-01_prompt_enhancements.json has the same generated_at as the <TICKER>_2027-01 envelope in its folder, and none sits in a folder without one; (b) no live thesis_calls.jsonl row dated a Saturday on or after the deploy day, unless a live review ran that Saturday; (c) the paper tree holds 2027-01 hints files (none is not a fail). Pass: (a) and (b). Fail: a FIX card.",
       "trigger": "The first continue from that date (a read-only check: the owner's standing word of 28 Nov, CLAUDE.md section 9).",
       "record_in": "docs/planning/PI-2026-09/evidence/FIX-052-review.md (a 'Production' section) and STATE/HANDOFF"
-    }
+    },
+    {"id": "CI-1-W1", "story": "CI-1", "due_ist": "from Fri 8 Jan 2027, once 10 pushes are compared; deadline Thu 21 Jan 2027", "status": "pending", "check": "`.stockai/bin/python scripts/ci/ci_trial.py report` (reads GitHub without a token; records in analysis_data/ci-trial/). Pass rule, set before the trial (stories/CI-1.md): in 10 compared pushes GitHub found every fault the box suite found (no MISS, and each line 'GitHub did not name it' checked by hand) and its p90 is under 6 minutes. Also compare the 'CI counts' with the box's passed count. Pass: a card for changing the push gate, with the 10 results in it. One miss: the box suite stays the gate, the side-by-side jobs stay. Either way delete the ci-trial/* branches on GitHub.", "trigger": "The first continue from the due date with 10 compared pushes."}
   ],
   "status_definitions": {
     "todo": "Not started; ready when every dependency is done.",

@@ -6939,9 +6939,12 @@ Limits, exit codes and the log:
 ### Continuous integration
 
 The CI workflow, [.github/workflows/ci.yml](../.github/workflows/ci.yml), runs
-three jobs on Linux with Python 3.11 and no secrets:
+its jobs side by side on Linux with Python 3.11 and no secrets, on a push to
+`main` or to `ci-trial/**`:
 
-- the whole `tests/` tree; in GitHub Actions each failed test, each errored setup or
+- the whole `tests/` tree, in four processes (pytest-xdist). A process's network
+  calls and checkout writes outside any test are handed to the main process, so
+  they still fail the run, and one notice gives the run's counts. In GitHub Actions each failed test, each errored setup or
   teardown and each network call or checkout write outside any test is also written
   as an annotation (`tests/ci_annotations.py`), so a red run names what failed;
 - the dependency-lock guard (`scripts/ci/check_lock.py`, §3), the broad-exception guard
@@ -6955,11 +6958,10 @@ three jobs on Linux with Python 3.11 and no secrets:
   (`scripts/ci/check_handoff_size.py`: the planning handoff's current section
   stays within 8 KB);
 - the browser suites in Chromium (`npm run test:frontend`): chat rendering, the
-  member screens, no invented figures, the Atlas and every main screen. It
-  runs one test file at a time, in three steps (the app's screens, the Atlas,
-  every screen with axe-core and Lighthouse), so a runner with more processors does
-  not run several browsers at once, and each step runs even when an earlier one
-  failed. In GitHub Actions each failed test is also written as an annotation
+  member screens, no invented figures, the Atlas and every main screen. Each of
+  five groups (`screens`, `member`, `figures`, `atlas`, `ui`) is a job of its
+  own, which runs one test file at a time, so no runner runs several browsers at
+  once, and a failed group does not stop the others. In GitHub Actions each failed test is also written as an annotation
   (`scripts/ci/gha_test_annotations.mjs`), which can be read without a token on a
   public repository; the job's log needs repository admin.
 
@@ -6967,6 +6969,12 @@ three jobs on Linux with Python 3.11 and no secrets:
 default the one at `origin/main`: green, red with the failed jobs, steps and
 annotations, no verdict yet, or unreadable. Only green exits 0. Every push to
 `main` is checked with it (AGENTS.md).
+
+**Trial (CI-1): GitHub before the push.** The push gate also gives the commit it is
+about to test to `ci-trial/<sha>` and notes the box suite's verdict
+(`scripts/ci/ci_trial.py`; records in `analysis_data/ci-trial/`, which git
+ignores). Neither step can hold a push. It stops after ten compared pushes;
+`ci_trial.py report` sets the two side by side. The box's suite stays the gate.
 
 The architecture map's guard fails when `docs/architecture-map/model.json` or
 `TREES.md` differs from a fresh run of its generator, when the map names a

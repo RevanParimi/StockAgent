@@ -903,3 +903,13 @@ watches:
     due: 2027-01-03
     deadline: 2027-01-31
     action: "STATE pending_production_checks, row PR-025-W1, has the check and the pass rule."
+
+  - id: CI-1-W1
+    story: CI-1
+    title: "GitHub finds what the box suite finds, over ten pushes, in under six minutes"
+    check: manual_confirmation
+    needs: read
+    since: 2026-12-31
+    due: 2027-01-08
+    deadline: 2027-01-21
+    action: "STATE pending_production_checks, row CI-1-W1, has the check and the pass rule."

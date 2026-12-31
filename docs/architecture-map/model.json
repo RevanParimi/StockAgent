@@ -2459,7 +2459,7 @@
   },
   {
    "imports": [],
-   "lines": 139,
+   "lines": 147,
    "owner": "shared",
    "path": "scripts/ci/check_github_ci.py"
   },
@@ -2489,6 +2489,12 @@
    "lines": 105,
    "owner": "shared",
    "path": "scripts/ci/check_watches.py"
+  },
+  {
+   "imports": [],
+   "lines": 194,
+   "owner": "shared",
+   "path": "scripts/ci/ci_trial.py"
   },
   {
    "imports": [],
@@ -12726,6 +12732,7 @@
    "scripts/ci/check_lock.py",
    "scripts/ci/check_resume.py",
    "scripts/ci/check_watches.py",
+   "scripts/ci/ci_trial.py",
    "scripts/ci/guard_forced_memory.py",
    "scripts/ci/guarded_suite.py",
    "scripts/ci/push_window.py",
@@ -12742,7 +12749,7 @@
   ]
  },
  "stamp": {
-  "commit": "18886a86ec1ae97471cd33d18273d5d5e9fb4b12",
+  "commit": "8a2ec6f04f4fa34ef02436dc273c75b3504ed328",
   "uncommitted_code": true
  },
  "stores": [

@@ -167,7 +167,7 @@ class TestStatementShapes:
             assert "Operating margin: not reported" in res.text, case
             assert "Net interest income (quarterly):" in res.text, case
         else:
-            assert "EBITDA Margin:" in res.text and "Net interest income" not in res.text, case
+            assert " Margin: " in res.text and "Net interest income" not in res.text, case
 
     def test_the_cases_are_not_vacuous(self):
         """Every bank case lacks every row operating income is read from;
@@ -190,22 +190,24 @@ class TestNoInventedZero:
         res = get_fundamentals_result("YESBANK")
 
         assert res.status == OK and res.as_of == q[0], res
-        assert res.text.splitlines()[:4] == [
+        assert res.text.splitlines()[:5] == [
             "=== Fundamentals: YESBANK ===",
             f"Revenue (quarterly): {q[0]}: ₹4655.98Cr | {q[1]}: ₹4562.86Cr | "
             f"{q[2]}: ₹4469.74Cr | {q[3]}: ₹4376.62Cr",
             f"Net interest income (quarterly): {q[0]}: ₹2785.48Cr | {q[1]}: ₹2729.77Cr | "
             f"{q[2]}: ₹2674.06Cr | {q[3]}: ₹2618.35Cr",
-            # QoQ 4655.98 / 4562.86 - 1 = +2.04%; "YoY" is the code's newest vs
-            # oldest read quarter, 4655.98 / 4376.62 - 1 = +6.38%.
-            "Revenue QoQ: +2.0% | Revenue YoY: +6.4% | "
+            # QoQ 4655.98 / 4562.86 - 1 = +2.04%; YoY (FIX-098: the quarter 364
+            # days before) 4655.98 / 4283.5 and 2785.48 / 2562.64, both +8.70%.
+            f"Same quarter a year earlier ({q[4]}): Revenue ₹4283.5Cr | "
+            "Net interest income ₹2562.64Cr",
+            "Revenue QoQ: +2.0% | Revenue YoY: +8.7% | Net interest income YoY: +8.7% | "
             "Operating margin: not reported (bank-format statement, no operating-income line)",
         ]
 
-    def test_a_standard_statement_reads_exactly_as_before(self, market, monkeypatch):
-        """SA-002's text is unchanged for every other statement: revenue
-        1000/900/850/800 Cr and operating income 200/180/170/160 Cr give a
-        20.0% margin, QoQ +11.1%, and +25.0% against the oldest quarter."""
+    def test_a_standard_statement_reads_as_its_figures(self, market, monkeypatch):
+        """Revenue 1000/900/850/800 Cr and operating income 200/180/170/160 Cr
+        give a 20.0% margin and QoQ +11.1%; a year earlier they were 750 and
+        150 Cr, so both grew 33.3% (FIX-098; +25.0% was the oldest quarter shown)."""
         monkeypatch.setattr(settings, "FINANCIALS_LOOKBACK_QUARTERS", 4)
         market.statement["TATAMOTORS"] = _frame(
             {"Total Revenue": [1000.0, 900.0, 850.0, 800.0, 750.0],
@@ -215,13 +217,15 @@ class TestNoInventedZero:
         res = get_fundamentals_result("TATAMOTORS")
 
         assert res.status == OK and res.reason is None, res
-        assert res.text.splitlines()[:4] == [
+        assert res.text.splitlines()[:5] == [
             "=== Fundamentals: TATAMOTORS ===",
             f"Revenue (quarterly): {q[0]}: ₹1000.0Cr | {q[1]}: ₹900.0Cr | "
             f"{q[2]}: ₹850.0Cr | {q[3]}: ₹800.0Cr",
-            f"EBITDA  (quarterly): {q[0]}: ₹200.0Cr | {q[1]}: ₹180.0Cr | "
+            f"Operating income (quarterly): {q[0]}: ₹200.0Cr | {q[1]}: ₹180.0Cr | "
             f"{q[2]}: ₹170.0Cr | {q[3]}: ₹160.0Cr",
-            "Revenue QoQ: +11.1% | Revenue YoY: +25.0% | EBITDA Margin: 20.0%",
+            f"Same quarter a year earlier ({q[4]}): Revenue ₹750.0Cr | Operating income ₹150.0Cr",
+            "Revenue QoQ: +11.1% | Revenue YoY: +33.3% | Operating income YoY: +33.3% | "
+            "Operating income Margin: 20.0%",
         ]
 
     def test_the_structured_result_carries_no_operating_figure(self, market):
@@ -237,7 +241,8 @@ class TestNoInventedZero:
     def test_peer_margins_leave_a_bank_out_rather_than_show_zero(self, market):
         market.statement["YESBANK"] = _frame(YES)
         market.statement["MARUTI"] = _frame(
-            {"Total Revenue": _series(1000.0), "Operating Income": _series(200.0)})
+            {"Total Revenue": _series(1000.0), "Normalized EBITDA": _series(200.0),
+             "Reconciled Depreciation": _series(40.0)})
         assert get_peer_margins(["YESBANK", "MARUTI"]) == {"MARUTI": 20.0}
 
 

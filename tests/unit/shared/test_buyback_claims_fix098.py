@@ -13,6 +13,9 @@ What stands in their place says nothing the analyst can score. A first version
 said why ("NSE has no share buyback filed by DALMIASUG", "over half the
 company's book value"); in a replay of 8 analyses each, three then counted "no
 buyback filed" as a risk and one the book-value rule as a fact of the company.
+The second said "not this company's" of whatever went, and the review of
+31 Dec 2026 found it said of the company's own headline, dividend and pledge:
+`TestTheCompanysOwnNewsStays` holds production's lines, titles as printed.
 """
 from __future__ import annotations
 
@@ -28,13 +31,40 @@ from services.data.context.bundle_builder import build_sector_bundle
 from services.data.fetchers import fundamentals, news, nse_announcements, second_search
 
 TODAY = date(2026, 12, 12)
-VRL_LINE = ("• [Date: 2026-08-04] VRL Logistics posts record Q1FY27 profit, approves ₹2800 cr "
-            "buyback: VRL Logistics Limited reported a strong quarter ...")
-DALMIA_TITLE = "• [Date: date unknown] 🚀 DALMIA BHARAT SUGAR INDUSTRIES CMP: ₹524.15 📊 ...: "
-DALMIA_LINE = (f"{DALMIA_TITLE}Dalmia Bharat Share Buyback: ₹700 Crore at 18.28% Premium Over BSE "
-               "Price Dalmia Bharat approved a share buyback of up to ₹700 crore, representing an "
-               "18.28% ...")
-NOT_ITS_OWN = "[left out: not this company's]"
+VRL_HEAD = "VRL Logistics posts record Q1FY27 profit, approves ₹2800 cr buyback"
+VRL_LINE = f"• [Date: 2026-08-04] {VRL_HEAD}: VRL Logistics Limited reported a strong quarter ..."
+DALMIA_HEAD = "🚀 DALMIA BHARAT SUGAR INDUSTRIES CMP: ₹524.15 📊 ..."
+DALMIA_TITLE = f"• [Date: date unknown] {DALMIA_HEAD}: "
+DALMIA_TEXT = ("Dalmia Bharat Share Buyback: ₹700 Crore at 18.28% Premium Over BSE Price Dalmia Bharat "
+               "approved a share buyback of up to ₹700 crore, representing an 18.28% ...")
+DALMIA_LINE = DALMIA_TITLE + DALMIA_TEXT
+LEFT_OUT = "[left out]"
+# The two pages of the second search and three rows of the company news that
+# the first filter spoiled (8 to 28 Dec 2026). SIS's sentence stands on every
+# results page of that site.
+SIS = ("SIS Limited will also consider a share buyback, Pearl Global Industries a bonus issue and "
+       "stock split, Industrial Investment Trust a buyback, and Tips Music a buyback alongside their "
+       "results. ")
+EMCURE = {"url": "https://www.cnbctv18.com/market/earnings/emcure-pharma-growth-outlook-domestic-"
+                 "global-pipeline-alpha-article-20026649.htm",
+          "title": "Emcure confident of 20% FY27 growth as domestic business and global pipeline gain "
+                   "traction - CNBC TV18",
+          "text": "Summary Samit Mehta, COO and Whole-time Director of Emcure Pharmaceuticals sees "
+                  "sustained growth ahead, backed by a stronger domestic business."}
+GULF = {"url": "https://www.cnbctv18.com/market/earnings/gulf-oil-lubricants-capacity-expansion-march-"
+               "results-boardroom-alpha-article-20023153.htm",
+        "title": "Gulf Oil to invest ₹55 crore in expansion as plants run near full capacity - CNBC TV18",
+        "text": "Summary ## Gulf Oil Lubricants India is investing ₹55 crore to expand its Chennai and "
+                "Silvassa facilities as strong demand pushes existing plants close to full capacity."}
+METROPOLIS = {"title": "She quit her job and built a Rs 13000 crore company. ...",
+              "snippet": "At 36, Metropolis Healthcare's Ameera Shah pledged all her company shares to "
+                         "secure a Rs 600 crore loan at 20% interest and buy back Warburg Pincus' stake."}
+SHARDA = {"title": "Sharda Motor Industries Dividends and Buybacks",
+          "snippet": "Sharda Motor Industries' (NSEI:SHARDAMOTR) dividend yield is 1.74%. Dividend "
+                     "payments have increased over the last 10 years and are covered by earnings with ..."}
+ALIVUS = {"title": "Stock Market Today: All You Need To Know Before Going ...",
+          "snippet": "Alivus Life Sciences: Acquired an additional 10.99% stake in IQGEN-X Pharma. "
+                     "Holding in the company now stands at 76%. Buyback opens Dec. 1 and closes Dec. 7."}
 OTHER_LINE = "• [Date: 2026-11-19] Q2 Results: revenue ₹1,060.81 crore, up 7% on the year"
 FILED = {"error": None, "buyback": {"filings_read": 608, "newest": "2026-08-04"}}
 NONE_FILED = {"error": None, "buyback": {"filings_read": 656, "newest": None}}
@@ -55,8 +85,16 @@ def company(monkeypatch):
     return box
 
 
-def _check(text, nse_data, ticker="VRLLOG", today=TODAY):
-    return buyback_check.check_buybacks(text, ticker, nse_data, today=today)
+def _check(text, nse_data, ticker="VRLLOG", today=TODAY, heads=(DALMIA_HEAD,)):
+    return buyback_check.check_buybacks(text, ticker, nse_data, heads, today=today)
+
+
+def _news(nse_data, text, head="A post", ticker="DALMIASUG"):
+    """(what the analyst reads after the date of one result, the note)."""
+    tag = "• [Date: 2026-12-01] "
+    out, note = _check(f"{tag}{head}: {text}", nse_data, ticker, heads=(head,))
+    assert out.startswith(tag)
+    return out[len(tag):], note
 
 
 class TestAnotherCompanysBuyback:
@@ -66,31 +104,60 @@ class TestAnotherCompanysBuyback:
 
     def test_a_buyback_nse_never_heard_of_is_taken_out(self, company):
         text, note = _check(f"{OTHER_LINE}\n{DALMIA_LINE}", NONE_FILED, "DALMIASUG")
-        assert text == f"{OTHER_LINE}\n{DALMIA_TITLE}{NOT_ITS_OWN}"
+        assert text == f"{OTHER_LINE}\n{DALMIA_TITLE}{LEFT_OUT}"
         assert note == "1 buyback sentence left out: no NSE filing by this company"
 
     @pytest.mark.parametrize("news,left", [
         ("Q2 profit up 9% on the year. Dalmia Bharat Ltd. approves a Rs. 700 crore buyback. Sugar "
          "prices rose in November.",
-         f"Q2 profit up 9% on the year. {NOT_ITS_OWN} Sugar prices rose in November."),
+         f"Q2 profit up 9% on the year. {LEFT_OUT} Sugar prices rose in November."),
         ("Dalmia Bharat buyback opens! The buyback closes on 9 Dec. Ethanol output rose 12.5% ...",
-         f"{NOT_ITS_OWN} Ethanol output rose 12.5% ..."),
+         f"{LEFT_OUT} Ethanol output rose 12.5% ..."),
         ("Crushing began on 2 Nov ... Dalmia Bharat buys back shares; buyback at ₹2,300 ... "
          "The mill at Ramgarh reopened",
-         f"Crushing began on 2 Nov ... {NOT_ITS_OWN} The mill at Ramgarh reopened"),
-        ("Buyback at Dalmia Bharat", NOT_ITS_OWN),
+         f"Crushing began on 2 Nov ... {LEFT_OUT} The mill at Ramgarh reopened"),
+        ("Buyback at Dalmia Bharat", LEFT_OUT),
+        ("Dalmia Bharat Ltd to buy back 30.4 lakh shares at ₹2,300 each. Sugar prices rose.",
+         f"{LEFT_OUT} Sugar prices rose."),
+        ("Dalmia Bharat approves buy back worth ₹700 crore. Sugar prices rose.",
+         f"{LEFT_OUT} Sugar prices rose."),
+        ("Dalmia Bharat approves a buyback of approx. ₹700 crore. Sugar prices rose.",
+         f"{LEFT_OUT} Sugar prices rose."),
+        ("Dalmia Bharat may pay a dividend or buyback of ₹700 crore. Sugar prices rose.",
+         f"{LEFT_OUT} Sugar prices rose."),
+        ("Buyback opens Dec. 1 and closes Dec. 7. Ethanol output rose in Dec. Sugar prices too",
+         f"{LEFT_OUT} Ethanol output rose in Dec. Sugar prices too"),
+        ("Crushing rose 9% • Dalmia Bharat approves a ₹700 crore buyback • Ethanol output rose",
+         f"Crushing rose 9% {LEFT_OUT} • Ethanol output rose"),
     ])
     def test_the_other_sentences_stay(self, company, news, left):
         text, _ = _check(f"• [Date: 2026-12-01] {news}", NONE_FILED, "DALMIASUG")
         assert text == f"• [Date: 2026-12-01] {left}"
 
     def test_what_stands_there_says_nothing_of_a_buyback(self, company):
+        """Nor whose it is: the check does not know, it only has no filing."""
         text, _ = _check(DALMIA_LINE, NONE_FILED, "DALMIASUG")
-        assert not buyback_check.BUYBACK.search(text) and "700" not in text and "NSE" not in text
+        assert not buyback_check.BUYBACK.search(text)
+        assert not any(word in text for word in ("700", "NSE", "company", "filed", "filing"))
+
+    def test_a_headline_that_names_it_goes_and_its_text_stays(self, company):
+        text, note = _news(NONE_FILED, "Sugar prices rose in November.",
+                           head="Dalmia Bharat approves ₹700 crore buyback")
+        assert text == f"{LEFT_OUT}: Sugar prices rose in November."
+        assert note == "1 buyback sentence left out: no NSE filing by this company"
+
+    def test_a_link_that_names_it_goes_too(self, company):
+        head = ("Dalmia Bharat approves ₹700 crore buyback - X "
+                "(https://x.example/dalmia-bharat-share-buyback-700-crore)")
+        assert _news(NONE_FILED, "Sugar prices rose.", head=head)[0] == f"{LEFT_OUT}: Sugar prices rose."
+
+    def test_a_line_break_inside_a_result_hides_nothing(self, company):
+        text, _ = _news(NONE_FILED, "Sugar prices rose.\nDalmia Bharat approves a ₹700 crore buyback.")
+        assert text == f"A post: Sugar prices rose.\n{LEFT_OUT}"
 
     def test_an_old_buyback_does_not_vouch_for_a_new_one(self, company):
         old = {"error": None, "buyback": {"filings_read": 90, "newest": "2024-08-05"}}
-        assert _check(DALMIA_LINE, old, "DALMIASUG")[0] == DALMIA_TITLE + NOT_ITS_OWN
+        assert _check(DALMIA_LINE, old, "DALMIASUG")[0] == DALMIA_TITLE + LEFT_OUT
 
     @pytest.mark.parametrize("case,nse_data", [
         ("the prefetch never ran", {}),
@@ -103,9 +170,47 @@ class TestAnotherCompanysBuyback:
         assert _check(DALMIA_LINE, nse_data, "DALMIASUG") == (DALMIA_LINE, None), case
 
 
+class TestTheCompanysOwnNewsStays:
+    """No buyback filed, and the words that name one are not another's news."""
+
+    @pytest.mark.parametrize("row", [METROPOLIS, SHARDA], ids=["METROPOLIS", "SHARDAMOTR"])
+    def test_the_rows_of_the_company_news(self, company, row):
+        text, note = _news(NONE_FILED, row["snippet"], head=row["title"])
+        assert (text, note) == (f"{row['title']}: {row['snippet']}", None)
+
+    @pytest.mark.parametrize("page", [EMCURE, GULF], ids=["EMCURE", "GULFOILLUB"])
+    def test_the_pages_of_the_second_search_keep_headline_link_and_text(self, company, page):
+        head = f"{page['title']} ({page['url']})"
+        text, note = _news(NONE_FILED, SIS + page["text"], head=head)
+        assert text == f"{head}: {LEFT_OUT} {page['text']}"
+        assert note == "1 buyback sentence left out: no NSE filing by this company"
+
+    def test_a_short_month_does_not_end_the_sentence(self, company):
+        text, _ = _news(NONE_FILED, ALIVUS["snippet"], head=ALIVUS["title"])
+        assert text == (f"{ALIVUS['title']}: Alivus Life Sciences: Acquired an additional 10.99% stake "
+                        f"in IQGEN-X Pharma. Holding in the company now stands at 76%. {LEFT_OUT}")
+
+    @pytest.mark.parametrize("own", [
+        # Production's words on IGIL, MOTILALOFS, GHCLTEXTIL and PVRINOX.
+        "Cash priorities are reinvestment, M&A, then dividends or buybacks.",
+        "Net worth compounded at 25%, after three buybacks and consistent dividend payouts.",
+        "Focus on growth and reinvestment; no current plans for buyback despite healthy cash flow.",
+        "It returns 30% of annual surplus cash via dividend and/or buyback at Board's discretion.",
+        # The same faults in other words.
+        "The founder will buy back his 12% holding from the fund.",
+        "It approved a buyback of its 9.5% debentures due in 2028.",
+    ])
+    def test_a_policy_or_a_purchase_from_others_is_no_buyback(self, company, own):
+        assert _news(NONE_FILED, own) == (f"A post: {own}", None)
+
+    def test_a_result_whose_headline_is_not_known_is_still_checked(self, company):
+        text, _ = _check(DALMIA_LINE, NONE_FILED, "DALMIASUG", heads=())
+        assert "700" not in text and "18.28" not in text
+
+
 class TestAnAmountNoBuybackCanHave:
     def test_the_misprint_does_not_reach_the_analyst(self, company):
-        text, note = _check(VRL_LINE, FILED)
+        text, note = _check(VRL_LINE, FILED, heads=(VRL_HEAD,))
         assert "2800" not in text and "buyback" in text
         assert text == VRL_LINE.replace("₹2800 cr", "[amount unclear]")
         assert note == "1 buyback amount left out as impossible"
@@ -130,6 +235,13 @@ class TestAnAmountNoBuybackCanHave:
     def test_a_possible_amount_or_another_figure_stays(self, company, claim):
         line = f"• [Date: 2026-08-04] {claim}"
         assert _check(line, FILED) == (line, None)
+
+    @pytest.mark.parametrize("own", [
+        "The founders buy back Warburg Pincus' stake for ₹2,800 crore",
+        "It returned cash by buybacks of ₹2,800 crore since 2010",
+    ])
+    def test_the_price_of_something_else_stays(self, company, own):
+        assert _news(FILED, own, ticker="VRLLOG") == (f"A post: {own}", None)
 
     def test_the_book_after_the_buyback_still_allows_it(self, company):
         """A completed buyback has left the book: ₹280 Cr of ₹880 Cr is 32%."""
@@ -158,9 +270,9 @@ class TestTheRestIsUntouched:
         assert company["asked"] == 0
 
     def test_both_faults_in_one_line(self, company):
-        """The sentence goes, and its amount with it."""
-        text, note = _check(VRL_LINE, NONE_FILED)
-        assert text == f"• [Date: 2026-08-04] {NOT_ITS_OWN}"
+        """The headline goes, and its amount with it."""
+        text, note = _check(VRL_LINE, NONE_FILED, heads=(VRL_HEAD,))
+        assert text == f"• [Date: 2026-08-04] {LEFT_OUT}: VRL Logistics Limited reported a strong quarter ..."
         assert note == "1 buyback sentence left out: no NSE filing by this company"
         assert company["asked"] == 0
 
@@ -246,6 +358,8 @@ class TestNsesList:
 
 
 class TestThePrompt:
+    """Production's rows, through the code that prints them."""
+
     @pytest.fixture(autouse=True)
     def _only_the_company_section(self, monkeypatch, company):
         company["info"] = DALMIA
@@ -255,30 +369,54 @@ class TestThePrompt:
                      "_fetch_flows_sentiment", "_fetch_peers_valuation", "_fetch_dossier"):
             monkeypatch.setattr(bb, name, lambda *a, **k: "x")
 
-    def _query(self, nse_data):
-        return StockQuery(ticker="DALMIASUG", company_name="Dalmia Bharat Sugar and Industries",
-                          nse_data=nse_data)
+    @staticmethod
+    def _bundle(monkeypatch, rows, **kw):
+        monkeypatch.setattr(news, "search_serper", lambda *a, **k: [dict(r) for r in rows])
+        query = StockQuery(ticker="DALMIASUG", company_name="Dalmia Bharat Sugar and Industries",
+                           nse_data=NONE_FILED)
+        return build_sector_bundle(query, "generic", **kw)
 
     def test_the_analyst_never_reads_it_and_the_shadow_keeps_the_raw_line(self, monkeypatch):
-        row = {"title": "DALMIA BHARAT SUGAR INDUSTRIES", "date": "", "link": "u",
-               "snippet": "Dalmia Bharat approved a share buyback of up to ₹700 crore"}
-        monkeypatch.setattr(news, "search_serper", lambda *a, **k: [dict(row)])
-        bundle = build_sector_bundle(self._query(NONE_FILED), "generic")
-        assert NOT_ITS_OWN in bundle.to_prompt_text()
-        assert "₹700 crore" not in bundle.to_prompt_text()
+        rows = [{"title": DALMIA_HEAD, "date": "", "link": "u", "snippet": DALMIA_TEXT},
+                {**SHARDA, "date": "", "link": "u"}, {**METROPOLIS, "date": "", "link": "u"}]
+        bundle = self._bundle(monkeypatch, rows)
+        prompt = bundle.to_prompt_text()
+        assert f"{DALMIA_HEAD}: {LEFT_OUT}\n" in prompt and "₹700 crore" not in prompt
+        for row in (SHARDA, METROPOLIS):
+            assert f"{row['title']}: {row['snippet']}" in prompt
         assert bundle.section_status["company_news"] == "ok"
         assert "no NSE filing" in bundle.section_provenance["company_news"]["reason"]
-        assert bundle.company_search["results"] == [row]
+        assert bundle.company_search["results"] == rows
 
-    def test_the_second_searchs_excerpts_are_checked_too(self, monkeypatch):
-        monkeypatch.setattr(news, "search_serper", lambda *a, **k: [
-            {"title": "t", "date": "", "link": "u", "snippet": "s"}])
-        line = "• [Date: 2026-12-01] Dalmia Bharat (https://x): approves ₹700 crore buyback"
-        monkeypatch.setattr(second_search, "read", lambda *a, **k: {
-            "status": "ok", "engine": "exa", "reason": None, "cost_usd": 0, "seconds": 0,
-            "items": [{}], "left_out": {}, "block": f"Web pages\n{line}", "entry": {}})
-        bundle = build_sector_bundle(self._query(NONE_FILED), "generic", second_search_on=TODAY)
-        assert f"• [Date: 2026-12-01] {NOT_ITS_OWN}" in bundle.company_excerpts
-        assert "₹700 crore" not in bundle.company_excerpts
+    def test_a_result_with_only_a_description_has_a_headline_too(self, monkeypatch):
+        """The printer's own fallback: the description stands for both."""
+        row = {"description": "Sugar prices rose. Dalmia Bharat approves a ₹700 crore buyback",
+               "publishedAt": "", "url": "u"}
+        monkeypatch.setattr(news, "search_newsapi", lambda *a, **k: [dict(row)])
+        prompt = self._bundle(monkeypatch, []).to_prompt_text()
+        kept = f"Sugar prices rose. {LEFT_OUT}"
+        assert f"{kept}: {kept}" in prompt
+
+    def test_the_second_searchs_pages_keep_their_headline(self, monkeypatch, tmp_path):
+        from services.data.fetchers import search_shadow as ss
+        for where in (second_search.settings, ss.settings):
+            monkeypatch.setattr(where, "OPENROUTER_API_KEY", "sk-or-test-never-sent")
+        monkeypatch.setattr(second_search.settings, "DISCOVERY_SECOND_SEARCH_ENGINE", {"engine": "exa"})
+        monkeypatch.setattr(ss, "BUDGET_FILE", tmp_path / "budget.json")
+        monkeypatch.setattr("services.clients.llm_client.record_llm_call", lambda *a, **k: None)
+        pages = [{"url": p["url"], "title": p["title"], "excerpt": SIS + p["text"]} for p in (EMCURE, GULF)]
+        monkeypatch.setattr(ss, "search_web", lambda *a, **k: {
+            "engine": "exa", "params": {"engine": "exa"}, "status": "ok", "reason": None, "model": "m",
+            "cost_usd": 0.0, "seconds": 1.0, "http_status": 200, "tokens": {"in": 1, "out": 1},
+            "results": [dict(p) for p in pages]})
+        monkeypatch.setattr(ss, "read_page_date", lambda url: {
+            "date": "2026-12-01", "date_source": "page metadata", "date_strength": "strong", "fetch": "html"})
+        bundle = self._bundle(monkeypatch, [{"title": "t", "date": "", "link": "u", "snippet": "s"}],
+                              second_search_on=TODAY)
+        for page in (EMCURE, GULF):
+            assert (f"• [Date: 2026-12-01] {page['title']} ({page['url']}): {LEFT_OUT} "
+                    f"{page['text'][:60]}") in bundle.company_excerpts
+        assert "SIS Limited" not in bundle.company_excerpts
         record = bundle.section_provenance["company_news"]["second_search"]
-        assert record["buyback_check"] == "1 buyback sentence left out: no NSE filing by this company"
+        assert record["buyback_check"] == "2 buyback sentences left out: no NSE filing by this company"
+        assert SIS in bundle.company_search["engines"][0]["results"][0]["excerpt"]

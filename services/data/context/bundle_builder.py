@@ -361,16 +361,16 @@ def _fetch_company_news(query: StockQuery, sector: str, serper_key: str,
         f"{query.company_name} {query.ticker} latest news {terms} "
         f"{today.strftime('%B')} {today.year}"
     ]
-    searches: list | None = None
+    searches: list = []
     if capture is not None:
         capture["query"] = queries[0]
-        searches = []
     result = fetch_news_result(queries, max_queries=1, api_key=serper_key, searches=searches)
     if capture is not None and searches:
         capture["source"] = searches[0]["source"]
         capture["results"] = searches[0]["results"]
     # FIX-098: a buyback in the news is this company's, and a possible one.
-    text, note = check_buybacks(result.text, query.ticker, query.nse_data)
+    heads = [r.get("title") or r.get("description", "") for s in searches for r in s["results"]]
+    text, note = check_buybacks(result.text, query.ticker, query.nse_data, heads)
     return replace(result, text=text, reason=join_reasons([result.reason, note])) if note else result
 
 
@@ -675,7 +675,8 @@ def _second_search(query: StockQuery, company_search: dict, prov: dict[str, dict
               "left_out": out["left_out"]}
     if out.get("reason"):
         record["reason"] = out["reason"]
-    block, note = check_buybacks(block, query.ticker, query.nse_data)      # FIX-098
+    heads = [f"{item.get('title')} ({item.get('url')})" for item in out["items"]]
+    block, note = check_buybacks(block, query.ticker, query.nse_data, heads)      # FIX-098
     if note:
         record["buyback_check"] = note
     prov[COMPANY_SECTION] = {**(prov.get(COMPANY_SECTION) or {}), "second_search": record}

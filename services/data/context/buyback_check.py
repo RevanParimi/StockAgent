@@ -5,33 +5,52 @@ FIX-098: a buyback in the company's news is checked before the analyst reads it.
 
 Two buys of 23 Dec 2026 and the day before rested on one the company never
 made: a headline's misprint (₹2,800 Cr for ₹280 Cr) and a namesake's buyback
-in a post about the company. Two checks, on each news line that names a
+in a post about the company. Two checks, on each sentence that tells of a
 buyback:
 
 - **Whose it is.** A listed company tells NSE before its board considers a
   buyback. When NSE's list for this company (`nse_data["buyback"]`, set by the
-  prefetch) was read and names none in WINDOW_DAYS, the sentence that names it
-  is taken out; the line's other sentences stay. No answer from NSE takes
-  nothing out.
+  prefetch) was read and names none in WINDOW_DAYS, the sentence is taken out;
+  the result's others stay. No answer from NSE takes nothing out.
 - **How large it is.** The law allows a buyback of a quarter of the company's
   capital and free reserves (Companies Act 2013, section 68). An amount over
   the limit below is taken out of the line.
 
-What stands in their place gives no reason: told that NSE has no buyback, the
-analyst scored the missing buyback as a risk.
+The company's own news must stay. A result's headline, its link and its text are
+judged apart, and words that name no share buyback under way are left: a stake
+bought back from a fund, "dividends or buybacks", "no plans for a buyback"
+(`_tells_of_one`).
 
-A misprint under the limit, and any other wrong figure in the news, still
-passes.
+What stands in their place gives no reason and says nothing unchecked: told that
+NSE has no buyback, the analyst scored the missing buyback as a risk.
+
+Still passes: a misprint under the limit, a sentence that goes on about another
+company's buyback without the word, and any other wrong figure in the news.
 """
 from __future__ import annotations
 
 import logging
 import re
 from datetime import date, timedelta
+from typing import Iterable
 
 logger = logging.getLogger(__name__)
 
-BUYBACK = re.compile(r"\bbuy[\s-]?backs?\b|\bshare repurchase", re.I)
+BUYBACK = re.compile(r"\bbuy[\s-]?backs?\b|\bshare repurchase", re.I)      # any mention
+
+# One share buyback. The plural is a policy or a history ("dividends or
+# buybacks"). "Buy back" in two words is a verb after "to" or "and", and then
+# counts only with shares as its object; a stake or a bond never counts.
+_WORD = r"[^\s;:|•]*[^\s,;:|•]\s+"                          # a word of the same clause
+_THING = r"(?:stakes?|holdings?|bonds?|debentures?|ncds?|debt|loans?|land|gold)\b"
+_ONE = re.compile(
+    rf"\b(?:buy-?back|share repurchase)\b(?!\s+of\s+(?:{_WORD}){{0,3}}{_THING})"
+    rf"|\bbuy back\s+(?:{_WORD}){{0,6}}(?:shares?|equity|stock|securities)\b"
+    r"|(?<!\bto )(?<!\band )(?<!\bwill )(?<!\bwould )(?<!\bcan )(?<!\bcould )(?<!\bmay )"
+    rf"\bbuy back\b(?!\s+(?:{_WORD}){{0,6}}{_THING})", re.I)
+# What stands right before it when none is meant: "or buyback", "no plans for a buyback".
+_NONE_MEANT = re.compile(r"(?:\bor|/|\b(?:no|not|never|without)\b(?:\s+(?!only\b)[\w']+){0,4})"
+                         r"\s*(?:\b(?:an?|share|equity)\s+)*$", re.I)
 WINDOW_DAYS = 365
 # The limit is the larger of two shares. Half the book value: twice what the
 # law allows, because a finished buyback has already left the book. A tenth of
@@ -53,11 +72,25 @@ _AFTER = re.compile(r"(?P<lead>(?:buy[\s-]?backs?|share repurchase)\b"
                     r"(?:[^,;.|•]|[,.](?=\d))){0,60}?)" + _AMOUNT, re.I)
 _LEFT_OUT = "[amount unclear]"
 
-# A sentence ends at . ! ? or an ellipsis before a space, not at "Rs. 700" or
-# "Bharat Ltd. approves"; the date tag at the line's start is no part of one.
+# A sentence ends at . ! ? or an ellipsis before a space, not at "Rs. 700",
+# "Bharat Ltd. approves" or "Dec. 1"; also before a bullet, a heading or a table
+# row (a web page's text comes on one line) and before a headline's link.
+_MONTH = "|".join(rf"(?<=\b{m}\.)" for m in
+                  "jan feb mar apr jun jul aug sep sept oct nov dec".split())
+_SENTENCE_END = re.compile(
+    r"((?<!\brs)(?<!\bltd)(?<!\bco)(?<!\bno)(?<!\bcr)(?<!\bapprox)"
+    rf"[.!?…]+(?!(?:{_MONTH})\s+\d)[:)\"']*\s+"
+    r"|\s+(?=(?:[•*]|#{1,6}|\|\s+\|)\s)|\s+(?=\(https?://))", re.I)
 _DATE_TAG = re.compile(r"• (?:\[Date: [^\]]*\] )?")
-_SENTENCE_END = re.compile(r"((?<!\brs)(?<!\bltd)(?<!\bco)(?<!\bno)(?<!\bcr)[.!?…]+[:)\"']*\s+)", re.I)
-_NOT_ITS_OWN = "[left out: not this company's]"
+_RESULT = re.compile(r"\n(?=• )")                         # each result starts with a bullet
+_LEFT_OUT_SENTENCE = "[left out]"
+
+
+def _tells_of_one(sentence: str) -> bool:
+    """True when the sentence tells of a share buyback, not of buybacks in
+    general nor of a purchase from somebody else. One with its amount counts."""
+    return any(not _NONE_MEANT.search(sentence[:one.start()]) or _AFTER.match(sentence, one.start())
+               for one in _ONE.finditer(sentence))
 
 
 def _limit_crore(ticker: str) -> float | None:
@@ -73,15 +106,15 @@ def _crore(match: re.Match) -> float:
     return float(match["n"].replace(",", "")) * _IN_CRORE[match["unit"][0].lower()]
 
 
-def _drop_impossible(line: str, ticker: str, limits: list) -> tuple[str, int]:
-    """(the line without amounts over the limit, how many were taken out). The
-    limit is asked for once, and only when a line names an amount."""
-    if not (_BEFORE.search(line) or _AFTER.search(line)):
-        return line, 0
+def _drop_impossible(sentence: str, ticker: str, limits: list) -> tuple[str, int]:
+    """(the sentence without amounts over the limit, how many were taken out).
+    The limit is asked for once, and only when a sentence names an amount."""
+    if not (_BEFORE.search(sentence) or _AFTER.search(sentence)):
+        return sentence, 0
     if not limits:
         limits.append(_limit_crore(ticker))
     if limits[0] is None:
-        return line, 0
+        return sentence, 0
     dropped = 0
 
     def judge(match: re.Match) -> str:
@@ -91,22 +124,26 @@ def _drop_impossible(line: str, ticker: str, limits: list) -> tuple[str, int]:
         dropped += 1
         return match.groupdict().get("lead", "") + _LEFT_OUT
 
-    return _AFTER.sub(judge, _BEFORE.sub(judge, line)), dropped
+    return _AFTER.sub(judge, _BEFORE.sub(judge, sentence)), dropped
 
 
-def _drop_sentences(line: str) -> tuple[str, int]:
-    """(the line without the sentences that name a buyback, how many went)."""
-    start = _DATE_TAG.match(line).end()
-    parts = _SENTENCE_END.split(line[start:])            # sentence, its end, sentence, ...
+def _judge(text: str, none_filed: bool, ticker: str, limits: list) -> tuple[str, int]:
+    """(a headline or a result's text after the check, how many sentences, or
+    amounts when the company did file a buyback, were taken out)."""
+    parts = _SENTENCE_END.split(text)                    # sentence, its end, sentence, ...
     kept, dropped = [], 0
     for sentence, end in zip(parts[::2], parts[1::2] + [""]):
-        if not BUYBACK.search(sentence):
+        if not _tells_of_one(sentence):
             kept.append(sentence + end)
-            continue
-        dropped += 1
-        if not (kept and kept[-1].startswith(_NOT_ITS_OWN)):
-            kept.append(_NOT_ITS_OWN + " ")
-    return line[:start] + "".join(kept).rstrip(), dropped
+        elif none_filed:
+            dropped += 1
+            if not (kept and kept[-1].startswith(_LEFT_OUT_SENTENCE)):
+                kept.append(_LEFT_OUT_SENTENCE + " ")
+        else:
+            sentence, n = _drop_impossible(sentence, ticker, limits)
+            dropped += n
+            kept.append(sentence + end)
+    return ("".join(kept).rstrip() if dropped and none_filed else "".join(kept)), dropped
 
 
 def _filed_none(nse_data: dict, today: date) -> bool:
@@ -122,31 +159,34 @@ def _plural(n: int, what: str) -> str:
     return f"{n} buyback {what}{'s' if n > 1 else ''}"
 
 
-def check_buybacks(text: str, ticker: str, nse_data: dict, *,
+def check_buybacks(text: str, ticker: str, nse_data: dict, heads: Iterable[str] = (), *,
                    today: date | None = None) -> tuple[str, str | None]:
-    """(the news text with its buyback lines checked, what was done or None).
-    Each result is one line that starts with a bullet; other lines are left.
+    """(the news text with its buybacks checked, what was done or None). Each
+    result starts on a new line with a bullet; `heads` are the results'
+    headlines (with their links), as printed before the ": " of their texts.
     Never raises: a failure returns the text as it came."""
     if not text or not BUYBACK.search(text):
         return text, None
     try:
         none_filed = _filed_none(nse_data, today or date.today())
+        heads = sorted({h for h in heads if h}, key=len, reverse=True)
         limits: list = []
-        lines, sentences, amounts = text.split("\n"), 0, 0
-        for i, line in enumerate(lines):
-            if not line.startswith("• ") or not BUYBACK.search(line):
+        results, dropped = _RESULT.split(text), 0
+        for i, result in enumerate(results):
+            if not result.startswith("• ") or not BUYBACK.search(result):
                 continue
-            if none_filed:
-                lines[i], n = _drop_sentences(line)
-                sentences += n
-            else:
-                lines[i], n = _drop_impossible(line, ticker, limits)
-                amounts += n
+            start = _DATE_TAG.match(result).end()
+            head = next((h for h in heads if result.startswith(h + ": ", start)), None)
+            pieces = [result[start:]] if head is None else [head, result[start + len(head) + 2:]]
+            judged = [_judge(piece, none_filed, ticker, limits) for piece in pieces]
+            results[i] = result[:start] + ": ".join(piece for piece, _ in judged)
+            dropped += sum(n for _, n in judged)
     except Exception as exc:
         logger.warning("[buyback_check] %s: the news is read unchecked: %s", ticker, exc, exc_info=True)
         return text, None
-    note = (_plural(sentences, "sentence") + " left out: no NSE filing by this company" if sentences
-            else _plural(amounts, "amount") + " left out as impossible" if amounts else None)
-    if note:
-        logger.info("[buyback_check] %s: %s", ticker, note)
-    return "\n".join(lines), note
+    if not dropped:
+        return text, None
+    note = (_plural(dropped, "sentence") + " left out: no NSE filing by this company" if none_filed
+            else _plural(dropped, "amount") + " left out as impossible")
+    logger.info("[buyback_check] %s: %s", ticker, note)
+    return "\n".join(results), note

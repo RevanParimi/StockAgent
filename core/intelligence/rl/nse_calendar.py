@@ -11,15 +11,16 @@ Public functions
     next_trading_day(d)        → date
     reload_holidays()          → None   (re-reads data/nse_holidays.json — called after Dec 31 update)
 
-Holiday source priority
------------------------
+Holiday sources, merged: a date in either one is a holiday
+----------------------------------------------------------
 1. data/nse_holidays.json  — written by calendar_updater.py every Dec 31
    Format: {"2025": ["2025-01-26", ...], "2026": [...], "2027": [...]}
-2. Hardcoded fallback below — always present so the system works even if the
-   file doesn't exist or the update job hasn't run yet.
+2. The built-in list below — always present, so the system works even if the
+   file doesn't exist, and the update job cannot drop a date that is in it.
 
-Hardcoded values cover 2025 and 2026 (preliminary).
-The Dec 31 auto-update job fills in accurate dates for the next year.
+The built-in list covers 2025, 2026 and 2027. The Dec 31 job asks NSE for the
+next year; when NSE has nothing it writes only the fixed national dates, which
+reload_holidays() warns about. Then add NSE's circular to the built-in list.
 """
 
 from __future__ import annotations
@@ -29,6 +30,7 @@ import logging
 import calendar as _cal
 from datetime import date, datetime, time as _time, timedelta, timezone
 from pathlib import Path
+from typing import Iterable
 
 logger = logging.getLogger(__name__)
 
@@ -43,7 +45,18 @@ _MARKET_CLOSE   = _time(15, 30)  # continuous trading ends
 # Path where calendar_updater.py writes fetched holidays
 _HOLIDAY_FILE = Path("data/nse_holidays.json")
 
-# ── Hardcoded fallback (2025 + 2026 preliminary) ────────────────────────────
+# The market holidays that never change date, as (month, day). A year that holds
+# only these lacks every moveable one (Holi, Eid, Diwali, ...).
+FIXED_HOLIDAYS_MD: tuple[tuple[int, int], ...] = (
+    (1, 26),   # Republic Day
+    (4, 14),   # Dr. Baba Saheb Ambedkar Jayanti
+    (5,  1),   # Maharashtra Day
+    (8, 15),   # Independence Day
+    (10, 2),   # Mahatma Gandhi Jayanti
+    (12, 25),  # Christmas Day
+)
+
+# ── Built-in list (2025 to 2027) ────────────────────────────────────────────
 _HARDCODED_HOLIDAYS: frozenset[date] = frozenset({
     # 2025
     date(2025,  1, 26),   # Republic Day
@@ -81,6 +94,27 @@ _HARDCODED_HOLIDAYS: frozenset[date] = frozenset({
     date(2026, 11, 10),   # Diwali Balipratipada
     date(2026, 11, 24),   # Prakash Gurpurb Sri Guru Nanak Dev
     date(2026, 12, 25),   # Christmas
+    # 2027 — NSE circular NSE/CMTR/78111, 22 Dec 2026 (FIX-104).
+    date(2027,  1, 26),   # Republic Day
+    date(2027,  3, 10),
+    date(2027,  3, 22),
+    date(2027,  3, 26),
+    date(2027,  4, 14),   # Dr. Baba Saheb Ambedkar Jayanti
+    date(2027,  4, 15),
+    date(2027,  4, 19),
+    date(2027,  5, 17),
+    date(2027,  6, 16),
+    date(2027, 10, 29),   # Diwali; the Muhurat evening is not a session here
+    # The same circular's weekend dates: closed anyway.
+    date(2027,  3,  6),
+    date(2027,  5,  1),   # Maharashtra Day
+    date(2027,  8, 15),   # Independence Day
+    date(2027,  9,  4),
+    date(2027, 10,  2),   # Mahatma Gandhi Jayanti
+    date(2027, 10,  9),
+    date(2027, 10, 30),
+    date(2027, 11, 14),
+    date(2027, 12, 25),   # Christmas
 })
 
 
@@ -131,11 +165,32 @@ _NSE_HOLIDAYS: frozenset[date] = _build_holiday_set()
 def reload_holidays() -> None:
     """
     Re-read data/nse_holidays.json and rebuild the in-memory set.
-    Called by calendar_updater.py after writing updated holiday data.
+    Called by calendar_updater.py after writing updated holiday data, and by the
+    worker that starts the background work. Warns when this year or the next
+    holds only the fixed national dates.
     """
     global _NSE_HOLIDAYS
     _NSE_HOLIDAYS = _build_holiday_set()
     logger.info("[nse_calendar] Holiday set reloaded — %d holidays active", len(_NSE_HOLIDAYS))
+    this_year = now_ist().year
+    for year in (this_year, this_year + 1):
+        if only_fixed_dates(d for d in _NSE_HOLIDAYS if d.year == year):
+            logger.warning(
+                "[nse_calendar] %d holds only the fixed national dates: its moveable holidays "
+                "would count as trading days. Add NSE's circular for %d to _HARDCODED_HOLIDAYS.",
+                year, year)
+
+
+def only_fixed_dates(holidays: Iterable[date]) -> bool:
+    """True when there are dates and every one is a fixed national holiday."""
+    held = {(d.month, d.day) for d in holidays}
+    return bool(held) and held <= set(FIXED_HOLIDAYS_MD)
+
+
+def built_in_list_holds(year: int) -> bool:
+    """True when the built-in list has the year's moveable holidays too."""
+    held = [d for d in _HARDCODED_HOLIDAYS if d.year == year]
+    return bool(held) and not only_fixed_dates(held)
 
 
 # ── Public API ───────────────────────────────────────────────────────────────

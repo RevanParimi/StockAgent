@@ -65,8 +65,8 @@ guest_book_daily:
   flows: ["M7>M5", "M2>M3", "M3>M4", "M4>M5", "M5>M9", "M9>ext.user"]
 bhavcopy_daily_sync:
   module: M2.1
-  does: "NSE end-of-day file for all stocks, then NSE's corporate-action list"
-  lights: [M2.1, S.eod, S.corp_actions]
+  does: "NSE end-of-day file for all stocks, then NSE's corporate-action list, then the close of every held stock"
+  lights: [M2.1, S.eod, S.corp_actions, S.portfolio, S.settled_closes]
   flows: []
 atlas_universe_recompute:
   module: M1.4

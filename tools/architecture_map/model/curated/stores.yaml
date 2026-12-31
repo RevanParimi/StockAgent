@@ -36,9 +36,16 @@
   name: Settled closes
   path: data/portfolio/settled_closes.json (beside the user folders; five newest sessions, market data only)
   holds: the closes of held stocks at sessions that have settled, so a restart of the app downloads none (B-285)
+  writers: [M10.1, M2.1]
+  readers: [M10.1]
+  code: ["services/api/routes/portfolio_api.py::_marked_close", "services/api/routes/portfolio_api.py::store_held_closes"]
+- id: S.market_snapshot
+  name: Market snapshot
+  path: data/market/snapshot.json (one for all users; market data only)
+  holds: the Today screen's prices, sector moves and Nifty lines, each with its date, and when they were read (FIX-101)
   writers: [M10.1]
   readers: [M10.1]
-  code: ["services/api/routes/portfolio_api.py::_marked_close"]
+  code: ["services/data/stores/market_snapshot.py::due", "services/api/routes/ui_data.py::refresh_market_snapshot"]
 - id: S.advice
   name: Advice ledger
   path: data/portfolio/<user>/advice_ledger.jsonl and switch_evaluations.jsonl

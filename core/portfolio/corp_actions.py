@@ -475,14 +475,16 @@ def _rows_by_code(rows) -> dict[str, list[dict]]:
     return by_code
 
 
-def known_rows(held: list[Holding], on: date) -> tuple[dict[str, list[dict]], dict[str, str]]:
+def known_rows(held: list[Holding], on: date,
+               ask: bool = True) -> tuple[dict[str, list[dict]], dict[str, str]]:
     """FIX-079: ({NSE code: its rows} from their buys to `on`, {symbol: why} of
     each of `held` that no list answers for).
 
     A company on NSE's main board with no row in the whole market's list had no
     action (FIX-076's rule). A fund or a small company (SME) is never in that
     list, so NSE is asked for the stock itself: its own list has a fund's splits."""
-    return _rows_since({h.symbol: day for h in held if (day := _bought_on(h)) is not None}, on)
+    return _rows_since({h.symbol: day for h in held if (day := _bought_on(h)) is not None},
+                       on, ask)
 
 
 def _empty_own_list(code: str) -> str:
@@ -518,7 +520,8 @@ def rows_to_sell(holding: Holding, on: date) -> tuple[dict[str, list[dict]], str
     return {}, f"{why}; {own_why or _empty_own_list(code)}"
 
 
-def _rows_since(since: dict[str, date], on: date) -> tuple[dict[str, list[dict]], dict[str, str]]:
+def _rows_since(since: dict[str, date], on: date,
+                ask: bool = True) -> tuple[dict[str, list[dict]], dict[str, str]]:
     """`known_rows` for any stocks: {symbol: the day after which its actions
     count}. No rows at all beside an unread stock: the whole market's list did
     not answer (one that answers has some)."""
@@ -527,7 +530,7 @@ def _rows_since(since: dict[str, date], on: date) -> tuple[dict[str, list[dict]]
     from services.data.fetchers.bhavcopy import load_listing
     if not since:
         return {}, {}
-    listed, why = known_actions(min(since.values()), on)
+    listed, why = known_actions(min(since.values()), on, ask)
     if listed is None:
         return {}, dict.fromkeys(since, why)
     by_code = _rows_by_code(listed.rows)
@@ -537,7 +540,7 @@ def _rows_since(since: dict[str, date], on: date) -> tuple[dict[str, list[dict]]
     for symbol, code in unnamed.items():
         if _always_listed(code, listing):
             continue
-        rows, why = known_rows_of(code, on, since[symbol])
+        rows, why = known_rows_of(code, on, since[symbol], ask)
         if rows is None:
             unread[symbol] = why
         else:
@@ -588,22 +591,23 @@ def pending_actions(holding: Holding, by_code: dict[str, list[dict]],
     return sync_reading(holding, rows, action_record(rows, holding.symbol), on)[0]
 
 
-def counted_at(portfolio: Portfolio,
-               days: dict[str, date]) -> tuple[Portfolio, list[TransactionRecord]]:
+def counted_at(portfolio: Portfolio, days: dict[str, date],
+               ask: bool = True) -> tuple[Portfolio, list[TransactionRecord]]:
     """FIX-079: shares and price belong together. A copy of `portfolio` in
     which each position of `days` ({symbol: the day of the close it is valued
     at}) has the shares, the average and the dividends of that day, though the
     sync has not booked them yet, and the DIV rows it will write. A close from
     before an ex-date keeps the old count. A position no list answers for is as
-    it is stored. Writes nothing; never raises."""
+    it is stored. Writes nothing; never raises. `ask` False (FIX-101, a screen):
+    only the lists on hand are read, and NSE is not asked."""
     from core.portfolio.parking import positions
     try:
         held = [h for h in positions(portfolio) if h.symbol in days]
         if not held:
             return portfolio, []
-        by_code, unread = known_rows(held, max(days[h.symbol] for h in held))
+        by_code, unread = known_rows(held, max(days[h.symbol] for h in held), ask)
         if unread:
-            logger.warning("[corp_actions] shares are shown as stored for %s: %s",
+            (logger.warning if ask else logger.debug)("[corp_actions] shares are shown as stored for %s: %s",
                            ", ".join(sorted(unread)), "; ".join(sorted(set(unread.values()))))
         book, rows = portfolio.model_copy(deep=True), []
         for holding in positions(book):

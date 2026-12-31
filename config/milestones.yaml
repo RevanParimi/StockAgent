@@ -744,6 +744,16 @@ watches:
     deadline: 2027-01-23
     action: "STATE pending_production_checks, row FIX-093-W1, has the check and the pass rule."
 
+  - id: FIX-101-W1
+    story: FIX-101
+    title: "Portfolio and Today answer in under 500 ms on the first open after a deploy"
+    check: manual_confirmation
+    needs: read
+    since: 2026-12-31
+    due: 2027-01-08
+    deadline: 2027-01-15
+    action: "STATE pending_production_checks, row FIX-101-W1, has the check and the pass rule."
+
   - id: DATA-1-W1
     story: DATA-1
     title: "Three local copies, the bucket's rota, nightly sizes and a date for the full disk"

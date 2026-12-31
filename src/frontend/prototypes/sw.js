@@ -42,7 +42,9 @@
 // code or a sign-in wait; drop the cached screens without them.
 // v24 (PR-020): the Portfolio screen's "The record, on one page" (its own record-view.jsx); drop
 // the cached screen and stylesheet without it.
-const VERSION = 'v24';
+// v25 (FIX-101): the screens open from stored prices, each with its date; drop the cached
+// screens that show none.
+const VERSION = 'v25';
 const SHELL_CACHE = `sa-shell-${VERSION}`;
 const RUNTIME_CACHE = `sa-runtime-${VERSION}`;
 

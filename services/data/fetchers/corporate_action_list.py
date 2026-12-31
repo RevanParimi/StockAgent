@@ -347,7 +347,28 @@ def _on_hand(first: date, on: date) -> ActionList | None:
     return stored
 
 
-def known_actions(first: date, on: date) -> tuple[ActionList | None, str]:
+def read_short_of(on: date) -> date | None:
+    """The last day the list on hand covers, when it is before `on` and NSE has
+    not just failed to give a newer one; None otherwise (FIX-101: a screen that
+    does not wait values a stock at a close that list still answers for)."""
+    listed = _kept
+    if listed is None or min(listed.fetched_on, listed.covers_to) < on.isoformat():
+        stored = load_action_list()
+        if stored is not None and (listed is None or stored.fetched_on > listed.fetched_on):
+            listed = stored
+    if listed is None:
+        return None
+    failed = _ask_failed.get("the whole market's list")
+    if failed is not None and _now() - failed[0] < _ASK_AGAIN_S:
+        return None
+    try:
+        read_to = date.fromisoformat(min(listed.fetched_on, listed.covers_to))
+    except ValueError:
+        return None
+    return read_to if read_to < on else None
+
+
+def known_actions(first: date, on: date, ask: bool = True) -> tuple[ActionList | None, str]:
     """(a list that answers for every equity's ex-dates from `first` to `on`,
     ""), or (None, why). FIX-079: for a screen or a hand sale, which come many
     a minute, where `actions_between` serves the one evening sync.
@@ -359,10 +380,15 @@ def known_actions(first: date, on: date) -> tuple[ActionList | None, str]:
 
     A stock with no row in it had no action only if the list would hold one: it
     never holds a fund or a small company (SME), whose own list `known_rows_of`
-    reads. A `first` from before NSE's list began is its first day (FIX-094)."""
-    first = max(first, _LISTED_SINCE)
+    reads. A `first` from before NSE's list began is its first day (FIX-094).
 
-    def ask() -> ActionList:
+    `ask` False (FIX-101): the list on hand or nothing; NSE is not asked."""
+    first = max(first, _LISTED_SINCE)
+    if not ask:
+        found = _on_hand(first, on)
+        return found, "" if found is not None else "the whole market's list is not read yet"
+
+    def read() -> ActionList:
         global _kept
         asked_from = min(first, _two_months_to(on))
         if _kept is not None:                  # never less than was known: one list serves all
@@ -373,7 +399,7 @@ def known_actions(first: date, on: date) -> tuple[ActionList | None, str]:
                            fetched_on=datetime.now(IST).date().isoformat())
         return _kept
 
-    return _ask_once("the whole market's list", lambda: _on_hand(first, on), ask, _ask_lock)
+    return _ask_once("the whole market's list", lambda: _on_hand(first, on), read, _ask_lock)
 
 
 def _starts(rows: list[dict]) -> str:
@@ -407,8 +433,8 @@ def _read_whole(code: str, newest: list[dict], on: date) -> list[dict]:
     return rows
 
 
-def known_rows_of(code: str, on: date,
-                  since: date | None = None) -> tuple[list[dict] | None, str]:
+def known_rows_of(code: str, on: date, since: date | None = None,
+                  ask: bool = True) -> tuple[list[dict] | None, str]:
     """(NSE's rows for the stock `code` by itself, ""), or (None, why). They hold
     every ex-date after `since` up to `on`. Without `since` the list may be one
     NSE cut, and its reader judges by its first row (`entry_basis`).
@@ -426,7 +452,11 @@ def known_rows_of(code: str, on: date,
         read_on, rows, starts = _kept_own.get(code, ("", [], ""))
         return rows if read_on >= on.isoformat() and reaches(starts) else None
 
-    def ask() -> list[dict]:
+    if not ask:                                # FIX-101: what is on hand, or nothing
+        found = on_hand()
+        return found, "" if found is not None else f"NSE's own list for {code} is not read yet"
+
+    def read() -> list[dict]:
         from services.data.fetchers.corporate_events import read_corp_actions
         today = datetime.now(IST).date()
         rows = [r for r in read_corp_actions(code) if isinstance(r, dict)]
@@ -437,4 +467,4 @@ def known_rows_of(code: str, on: date,
             _kept_own[code] = (today.isoformat(), rows, "")
         return rows
 
-    return _ask_once(f"NSE's own list for {code}", on_hand, ask, _own_lock)
+    return _ask_once(f"NSE's own list for {code}", on_hand, read, _own_lock)

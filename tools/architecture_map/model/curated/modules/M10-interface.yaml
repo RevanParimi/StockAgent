@@ -89,9 +89,11 @@ submodules:
     summary: the installable web app
     files:
       - src/frontend/prototypes
+      - scripts/frontend/build.mjs
       - scripts/seed_fixture_ui.py
     logic: |
-      index.html loads the JSX files; they become JavaScript in the browser (no build step)
+      the image's build stage compiles the JSX files (scripts/frontend/build.mjs):
+        /assets/<name>.<hash>, React production; a checkout compiles in the browser
         every account: Today, Portfolio, Ideas, Settings, and Ask (the chat)
           home.jsx ........ market pulse, scores, trending, watchlist
           portfolio.jsx ... holdings, P/L vs Nifty, trades, why a BUY was not bought,

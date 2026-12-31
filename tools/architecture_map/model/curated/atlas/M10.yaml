@@ -98,7 +98,7 @@ chapters:
         source: "services/api/routes/auth_api.py::login"
   M10.3:
     why:
-      - "People see the product through a web app of plain files that the server hands out and the browser turns into pages, with no build step."
+      - "People see the product through a web app of plain files: they are compiled once when the server's image is built, and the server hands them out."
       - "This part decides which screens each role gets, what is kept on the device and how a model's reply is shown safely."
     example:
       title: What the app's cache answers

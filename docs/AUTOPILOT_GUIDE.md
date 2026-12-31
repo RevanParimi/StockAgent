@@ -1024,7 +1024,7 @@ has holdings or transactions.
 | `POST /portfolio/deposit` | Owner or machine key: add paper capital to the caller's own portfolio. Body `{"amount": 200000, "reference": "rollout"}`. One `DEPOSIT` row dated that IST day; cash and `capital_in` rise by exactly the amount. Idempotent on (date, amount, reference): a retry answers `"duplicate": true` and writes nothing. 409 without cash accounting; 422 for an amount not above 0 or an empty reference. The Nifty comparison buys the same money's units at the close of the session the first valuation holding it reviews: made before the 16:30 run on day T, the previous session's close; after it, T's close |
 
 **Screen** ([portfolio.jsx](../src/frontend/prototypes/portfolio.jsx),
-in-browser JSX, no build step). With live data and cash accounting on, it
+compiled when the image is built). With live data and cash accounting on, it
 shows total equity with an AUTOPILOT pill, its valuation date, the day's
 change, a stats row (Capital added, In stocks and Cash with their shares,
 Total return, Realized P&L), what the same deposits would be worth in the

@@ -5952,7 +5952,7 @@ controls), Analytics, Logs and RL Monitor. While the role is unknown none
 show, and a member sent to an operator screen lands on Today. Their code is
 the owner's too: `index.html` loads only the member screens' scripts, and
 requests `agents-page.jsx`, `analytics.jsx`, `logs.jsx`, `rl-data.jsx` and
-`rl-monitor.jsx` (`SA_OPERATOR_FILES`, through Babel's script loader) once the
+`rl-monitor.jsx` (`SA_OPERATOR_FILES`) once the
 role is `owner`; `sw.js` precaches none of them. The agents' task catalogue
 lives in `agents-page.jsx`. The app's files come
 from the network first (FIX-062): the server sends them with `Cache-Control:
@@ -5961,6 +5961,23 @@ newest it has had) only without a network, on a server error or, for any file
 but the page, after 4 s, and a new `VERSION` reopens an open app once, so a
 deploy shows on the first open. `index.html` still renders any screen it does
 not know as Today, for a cached script of an older version.
+The served app is compiled ahead (SA-028). The image's first stage
+(`node`, pinned by digest) runs `scripts/frontend/build.mjs`: each `.jsx` file
+and the page's inline app script go through the same Babel presets the browser
+used and are minified, one file each, in the same order; React's production
+build, marked and DOMPurify come from `package-lock.json`, at the versions
+`index.html` names, and the build fails when the installed bytes do not match
+`index.html`'s integrity hashes. Every script and the stylesheet is served as
+`/assets/<name>.<hash of its bytes>`, gzipped, `Cache-Control: immutable` for a
+year; `sw.js` answers those from its cache, lists them, and takes a `VERSION`
+with the build's hash, so every frontend deploy installs a new worker and
+reopens an open app once. A built worker keeps for offline only the page it
+installed with all its files. The running image holds no Node, and the served
+page asks no other host for code (web fonts still come from Google). A checkout
+run locally serves the source folder, compiled in the browser as before. No
+Content-Security-Policy is sent yet. Back-out: redeploy the previous image; its
+`sw.js` differs, so phones install it and drop the compiled files.
+
 Hiding is not the protection: the server keeps `require_owner` on every
 tuning write and on the log reads. The Agents page states the learning mode
 beside the weight controls (from `/ui/rl/weights/<ticker>`), and that its

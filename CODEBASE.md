@@ -126,8 +126,9 @@ StockAgent-main/
 │   │           └── feedback.py    # Feedback/RL schemas (src path)
 │   └── frontend/
 │       ├── UI_SPEC.md             # Internal UI spec (outside the served folder)
-│       └── prototypes/            # THE real frontend — vanilla-React JSX (Babel standalone),
-│                                  #  served statically at /app; PWA (sw.js + VAPID push).
+│       └── prototypes/            # THE real frontend — vanilla-React JSX; the image serves it
+│                                  #  compiled (scripts/frontend/build.mjs), a checkout as it
+│                                  #  is (Babel in the browser); PWA (sw.js + VAPID push).
 │                                  #  chat-markdown.js = the chat reply → HTML boundary;
 │                                  #  demo-fixtures.js = sample data, requested only with
 │                                  #  ?demo=1 (no screen falls back to it); members load the

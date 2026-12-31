@@ -571,7 +571,8 @@ the browser.
 
 ### 14.3 Frontend — `src/frontend/prototypes/`
 
-A single-page PWA transformed in the browser with no build step. A member's
+A single-page PWA, compiled when the image is built (`scripts/frontend/build.mjs`;
+a checkout run locally still compiles in the browser). A member's
 browser loads 12 screen modules: `home` (Today, with the brief panel),
 `inbox` (that panel: brief, digest, weekly, alerts), `brief-view`,
 `digest-view`, `weekly-view`, `portfolio`, `settings`, `auth`, `data`,

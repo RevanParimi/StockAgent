@@ -871,3 +871,12 @@ another thing). In production's data "hard-cap gate" is written 65 times in fore
 dossier (counts only; the dropped files not counted). The sentences were not read: whether a rule was meant to be enforced, or
 whether it moves a buy or sell, is not known. **Do:** read a few in place; build the gate, or let the lesson say it is advice.
 **Trigger:** LEARN-1's phase, or a phase that changes lessons.
+
+**B-415 · low · decision path · 31 Dec 2026 (FIX-104's fresh review, F1 to F5, each reproduced): the holiday calendar takes any one moveable
+date for a full year.** `nse_calendar.py::only_fixed_dates` asks only whether a year holds something besides the six fixed dates. So one
+election day in 2028 silences the warning and lets the 31 Dec job's note say "no holiday is missing"; an NSE answer of two dates is `ok`;
+a current year with no date at all does not warn; and the note asks the built-in list only, not the file. Beside it, older:
+`calendar_updater.py::_fetch_from_yfinance` counts today as a weekday though Yahoo's `end` leaves it out, so a start with this year missing
+from the file and NSE down writes today down as a holiday. None touches 2027, whose list is built in with FIX-104. **Do:** judge a year by
+how many dates it holds (NSE's lists have 15 to 19) over the merged set, and end Yahoo's weekdays at yesterday. (B-414 is on `story/FIX-098`.)
+**Trigger:** NSE's 2028 list (December 2027), or a year's list built by the Yahoo step.

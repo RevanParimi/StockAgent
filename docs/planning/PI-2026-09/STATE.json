@@ -7223,6 +7223,10 @@
       "status": "in_progress",
       "origin": "The owner, 29 Dec 2026, in a manual chat; evidence/DATA-RESEARCH-2026-12-29.md.",
       "depends_on": [],
+      "waits_for_run": {
+        "done_file": "/home/coder/project/autopilot/runs/suite/219646c40f32e944a8728fe587712061529dd499.done",
+        "look_at": "2026-12-31 23:20"
+      },
       "review_lane": "light: CI and scripts; the push gate changes only after the trial",
       "implementation_receipt": null,
       "review_receipt": null,

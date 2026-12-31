@@ -355,8 +355,8 @@ resolved at import, so editing a file does not imply live reconfiguration.
 | `rl.learning_diagnostics_enabled: false` | Off: no observe-mode weight proposal, no monthly scorecard and no learning evidence. On: all three. The scorecard's control line reads the stored control logs of the months before the daily second model call was removed; later months show n 0. Not proof of valid prospective comparison. |
 | `ipo.enabled: true`; `ipo.gmp_enabled: false` | IPO refresh and grey-market-price fetching have separate gates. |
 | `delivery.enabled: true`; `delivery.email_enabled: false`; `delivery.push_enabled: true` | Job scheduling, transport enablement and credentials are separate conditions. |
-| `watchdog.enabled: true`; `watchdog.prep_enabled: true` | Monitoring can perform configured prep as well as report results. `watchdog.volume_free_warn_mb: 500`, env `VOLUME_FREE_WARN_MB`: the watchdog warns the owner while the data volume has less free space than this (section 10). |
-| `logging.console_archive.enabled: true`, env `CONSOLE_ARCHIVE_ENABLED` | The console archive on the volume (section 10). `warn_above_mb: 250`, env `LOG_ARCHIVE_WARN_MB`, is the size above which the watchdog warns the owner. `false` is the rollback: the console is then only in Railway's logs. |
+| `watchdog.enabled: true`; `watchdog.prep_enabled: true` | Monitoring can perform configured prep as well as report results. `watchdog.volume_free_warn_mb: 500`, env `VOLUME_FREE_WARN_MB`: the watchdog warns the owner while the data volume has less free space than this, and `watchdog.volume_warn_days_ahead: 60`, env `VOLUME_WARN_DAYS_AHEAD`, that many days before it will (section 10). |
+| `logging.console_archive.enabled: true`, env `CONSOLE_ARCHIVE_ENABLED` | The console archive on the volume (section 10). `warn_above_mb: 250`, env `LOG_ARCHIVE_WARN_MB`, is the size above which the watchdog warns the owner. `stop_below_free_mb: 300`, env `LOG_ARCHIVE_STOP_FREE_MB`: under this much free space on the volume the archive writes one marker line and stops until there is room again; 0 is no brake. `false` is the rollback: the console is then only in Railway's logs. |
 | `error_backlog.*` | The operations backlog's windows and bounds (section 10): new 2 days, quiet 7 (35 for an acknowledged issue), fix verification 7, retention 90, at most 2,000 issues. Notices come from the watchdog's `error_backlog_triaged` entry. |
 | `audit.enabled: true` | Nightly outcome grading configured. |
 
@@ -5639,13 +5639,7 @@ steps:
    (...)"); a list that names an archived file, names one file twice or
    disagrees with the sidecar is an error. The drill's verdict is then written
    into the archive's sidecar (`drill.ok`).
-3. **Rotate** the local copies to the newest 7, each with its sidecar. Two
-   older ones are never deleted: the newest archive whose drill passed, and
-   the newest that passed with nothing left out. Seven failed drills in a row
-   therefore cannot delete the last good archive, and while a database stays
-   bad the last archive that holds its good version is kept. So up to 9
-   archives can sit under `data/backups/`.
-4. **Off-site.** Only an archive that passed its drill leaves the volume.
+3. **Off-site.** Only an archive that passed its drill leaves the volume.
    One with a file left out passed (its copy of everything else is
    faithful), so it goes: the ledgers keep a nightly copy off the volume
    while a database waits for repair.
@@ -5657,11 +5651,26 @@ steps:
    manifest last; each must read back at its uploaded size. Only then is the
    copy "confirmed". An upload interrupted halfway is never confirmed, and its
    leftover ciphertext is deleted once a newer copy is confirmed. Retention
-   keeps the newest `BACKUP_OFFSITE_KEEP` confirmed copies (30 by default; 0
-   or less keeps all). It never touches objects not named like a backup, and
+   is a rota (`rota`, DATA-1): the newest copy of each of the last
+   `BACKUP_OFFSITE_KEEP` nights (7 by default; 0 or less keeps all), then one
+   a week for 4 weeks, then one a month for 12 months, 23 in all after a
+   year. Each copy is whole, so one is enough to restore. For example, in
+   March a file that went bad unseen in October can still be taken from
+   October's copy. It never touches objects not named like a backup, and
    it deletes a copy's manifest before its ciphertext.
+4. **Rotate** the local copies, each with its sidecar: to the newest 3 when
+   tonight's off-site copy is confirmed, else to 7, since the volume then
+   holds the only new ones (DATA-1). Two older ones are never deleted: the
+   newest archive whose drill passed, and the newest that passed with nothing
+   left out. Many failed drills in a row therefore cannot delete the last
+   good archive, and while a database stays bad the last archive that holds
+   its good version is kept. So up to 5, or 9, archives can sit under
+   `data/backups/`.
 5. **Record** `data/backups/backup_status.json`. A failed drill then raises,
    so the scheduler's job-error alert fires.
+6. **Measure** every store on the volume (`store_sizes.py`, DATA-1), also when
+   the backup failed: one row a store in `telemetry.db` `store_sizes`, with
+   its bytes, files and rows. "Free space" below says who reads them.
 
 The archive is never emailed. At about 20 MB a night the mail filled the
 owner's mailbox, and the owner chose on 17 November 2026 to go without it.
@@ -5686,7 +5695,7 @@ Friday's drill fails, Saturday's watchdog warns anyway.
 
 A ledger rewrite is reported on one morning only, because the next night
 compares against the rewritten archive. The earlier history then survives
-only in the older off-site copies, for `BACKUP_OFFSITE_KEEP` nights.
+only in the older off-site copies, as long as the rota keeps them.
 
 **Owner configuration (not provisioned by code).** Create a private bucket
 and an access key limited to it. The archive is about 9 MB, and several
@@ -6445,7 +6454,14 @@ watchdog reads only the last delivery time from `outbox_archive`, FIX-057)
 - **Free space.** The archives only grow, so the watchdog's
   `volume_free_space_enough` invariant warns the owner each morning while the
   data volume has less than `watchdog.volume_free_warn_mb` (500 MB) free.
-  It never deletes. On 30 Nov 2026 the volume had 4,100 MB free and the
+  It never deletes. From the nightly `store_sizes` of the last 30 days the
+  same check says how fast the volume grows, which stores grow most and the
+  day that line is reached (DATA-1). It warns `watchdog.volume_warn_days_ahead`
+  (60) days before that day, weekly, and names a store that doubled in a night
+  by 5 MB or more. A store that shrank counts as no growth, so the day is early
+  rather than late; with under 7 days of history it names none. For example, at
+  14 MB a day with 1,900 MB free the line is 100 days off, and nothing is sent.
+  On 30 Nov 2026 the volume had 4,100 MB free and the
   archives were estimated at about 17 MB a month (about 20 MB with step C1's
   trims; an estimate).
 

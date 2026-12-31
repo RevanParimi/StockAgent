@@ -10,9 +10,10 @@
   },
   "active_task": "FIX-098",
   "next_task": "FIX-098",
-  "next_phase": "FIX-098 first (resume file): steps 1 and 2 are on story/FIX-098 (2d823acf, 93d93281; proven, not reviewed, suite not run); then the replay (did it change the buys), documents and map, suite, fresh review. EXAM-1 goes before it when its run ends (waits_for_run). Then FIX-104, DATA-4. PAPER-3 waits for the owner to file amendment 3; then its step 3 goes first. A P0 goes before all. FIX-101, CI-1, FIX-099, FIX-097, SA-028 step 1 are cloud sessions', DATA-1 a manual chat's. 04907ed is live, CI green.",
+  "next_phase": "FIX-098 first (resume file): story/FIX-098 at ee905251 holds all three steps and the documents; proven, not reviewed. Merge main in (DATA-1 landed), rebuild the map, read the whole diff, guards, full suite in the clean copy, review_required. EXAM-1 goes before it when its run ends (waits_for_run). Then FIX-104, DATA-4. PAPER-3 waits for the owner to file amendment 3; then its step 3 goes first. A P0 goes before all. FIX-101, CI-1, FIX-099, FIX-097, SA-028 step 1 are cloud sessions'. DATA-1 is done. 04907ed is live, CI green.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
+    {"id": "DATA-1-W1", "story": "DATA-1", "due_ist": "after the deploy carrying DATA-1; first look Fri 8 Jan 2027, deadline Sun 31 Jan 2027", "status": "pending", "check": "Read-only, names, sizes and counts only: (1) after a night whose off-site copy is confirmed, 3 archives under data/backups; (2) the bucket holds each of the last 7 nights and no more than 23 copies; (3) telemetry.db store_sizes has one row a store for each night; (4) after 7 nights the 06:30 volume_free_space result names a growth and a date. Fail: a FIX card. Record the growth on B-198.", "trigger": "The first continue from Fri 8 Jan 2027.", "record_in": "docs/planning/PI-2026-09/evidence/DATA-1.md (Left for production) and STATE/HANDOFF"},
     {"id": "FIX-089-W1", "story": "FIX-089", "due_ist": "after the deploy carrying 50a79a05; first look Sun 10 Jan 2027, deadline Sun 31 Jan 2027", "status": "pending", "check": "Read-only, after the deploy: the first Sunday scorecard row after a week with a Friday sale or valuation carries booked_late, and its \"You vs the Nifty\" week reads \"since\" the previous Thursday. No Friday sale or valuation in any week by the deadline: close on the tests. Fail: a FIX card.", "trigger": "The first continue after the scorecard of Sun 10 Jan 2027.", "record_in": "docs/planning/PI-2026-09/evidence/FIX-089.md (Production verification) and STATE/HANDOFF"},
     {"id": "FIX-088-W1", "story": "FIX-088", "due_ist": "after the deploy carrying 50a79a05; first look Tue 29 Dec, deadline Fri 8 Jan 2027", "status": "pending", "check": "Read-only, after the deploy: the next morning's stored brief of a cash-accounting book has basis \"equity\", and its total and total return are the Portfolio screen's. A brief built from a digest stored before the deploy reads \"open holdings\": wait one day. Fail: a FIX card.", "trigger": "The first continue after the morning brief of 29 Dec 2026.", "record_in": "docs/planning/PI-2026-09/evidence/FIX-088.md (Production verification) and STATE/HANDOFF"},
     {"id": "PR-021-W1", "story": "PR-021", "due_ist": "after two weeks of rows, two Saturday discovery runs among them, from the deploy carrying PR-021; first look Sun 17 Jan 2027, deadline Sun 14 Feb 2027", "status": "pending", "check": "Read-only, counts only: data/logs/reported_financials.jsonl, and store.coverage() over data/financials. Pass: one row for each analysis that scored something (compare with data_health.jsonl of the same days, guests left out); no row 'failed'; no period in a block filed after the row's own time; under 5% of the documents asked failed; of the companies with nothing left to read (fill.left 0), at least half have 12 or more quarters and half 5 or more years (measured on 30 stocks: 19 and 18 of 30). Record, with no pass rule: the block's length (median and longest; a section is cut at 2,500 characters), seconds a row on the first Saturday, fields never given, and the newest quarter's sales against today's text where both show it: name why for each over 2% apart (basis, a lender, Yahoo behind). Fail: a FIX card. The figures decide whether a later story may let the analysis read the block, after the 100 graded ideas.", "trigger": "The first continue after 17 Jan 2027.", "record_in": "docs/planning/PI-2026-09/evidence/PR-021-implementation.md (a 'Production' section) and STATE/HANDOFF"},
@@ -7390,18 +7391,18 @@
       "points": 3,
       "priority": "P1",
       "scope": "planned",
-      "status": "blocked",
+      "status": "done",
       "origin": "The owner, 29 Dec 2026, in a manual chat; evidence/DATA-RESEARCH-2026-12-29.md.",
       "depends_on": [],
       "review_lane": "light; the restore drill is part of it",
-      "implementation_receipt": null,
+      "implementation_receipt": "docs/planning/PI-2026-09/evidence/DATA-1.md",
       "review_receipt": null,
       "reviewed_revision": null,
       "production_verification": {
-        "status": "not_started",
-        "evidence": null
+        "status": "pending",
+        "evidence": "watch DATA-1-W1"
       },
-      "blocked_reason": "Owner, 31 Dec 2026 (\"Yes, start both on account a\"): a manual chat on account a builds it in its own worktree on story/DATA-1; not the autopilot's. If its line leaves the inbox with DATA-1 not merged, set it back to todo."
+      "blocked_reason": null
     },
     {
       "id": "CI-1",
@@ -7937,6 +7938,8 @@
     }
   ],
   "history": [
+    {"date": "2026-12-31", "event": "DATA-1 done (light), a manual chat on account a: the newest off-site copy restored on the box, 7 of 7 databases readable, before any local copy was touched. Built: 7 nights, 4 weeks and 12 months in the bucket, 3 local copies on a confirmed night (else 7), nightly sizes a store, the 60-day warning, the console archive's brake (B-92). Full suite on e3853924: 12,982 and 59 passed. FIX-101's cloud run started 06:09 on account a. Push pending (Thu 31 Dec 09:05); watch DATA-1-W1."},
+    {"date": "2026-12-31", "event": "FIX-098, third session (autopilot 1231-0628-p20, Opus 5.6): replayed the three buys (216 answers, $0.08): with the right figures no stock's mean falls under the 0.55 buy line, so no sign that the wrong figures made the buys. The check's own notes misled the analyst, so another company's buyback is now taken out of the news. Documents and map done; ee905251 on story/FIX-098, proven. The full suite and the fresh review are left."},
     {"date": "2026-12-31", "event": "FIX-098, first session (autopilot 1231-0540-p18, Opus 5.6): VRLLOG's buyback, WELSPUNLIV's margin and three of DALMIASUG's figures were wrong. Two causes are ours and touch every analysis: \"Revenue YoY\" compared with three quarters back, and \"EBITDA\" was Yahoo's operating income. Fixed and proven on story/FIX-098 (2d823acf); not reviewed, not merged. DATA-1 marked blocked (a manual chat's)."},
     {"date": "2026-12-30", "event": "EXAM-1, second step (autopilot 1230-2017-p5, Sonnet 5.6, Opus check in three rounds; exam 5da43a7): planted review faults written without the mutant's marks (24 of 37 had one; 32 left), review and test-writing texts set, src/ files added to the answers, texts per version, FIX-020's key; 16 and 11 tests pass. Second reading, more real faults and the proofs are left. PR-021's suite passed on 975f4b17."},
     {"date": "2026-12-30", "event": "FIX-103 done (light, tests only; by hand in a chat with the owner): the tests' network block now drops the machine's proxy variables; a request could leave through a local proxy. The full suite passes in a Claude Code cloud session: 12,836 and 59, 0 failed (3 before)."},

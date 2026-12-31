@@ -192,8 +192,9 @@ invariants:
     check: volume_free_space
     action: >
       The data volume (/app/data) has less free space than
-      watchdog.volume_free_warn_mb. Records are archived, never deleted (LOG-2),
-      so it only grows. See what is largest (data/archive, data/logs,
+      watchdog.volume_free_warn_mb, or will within watchdog.volume_warn_days_ahead. Records are archived, never deleted (LOG-2),
+      so it only grows; the notice names the stores that grow most, or one that
+      doubled in a night (DATA-1). See what is largest (data/archive, data/logs,
       data/backups); then grow the volume in Railway or copy old archives off
       it. Removing anything is your call.
     docs: docs/modules/DELETIONS.md
@@ -742,6 +743,16 @@ watches:
     due: 2027-01-02
     deadline: 2027-01-23
     action: "STATE pending_production_checks, row FIX-093-W1, has the check and the pass rule."
+
+  - id: DATA-1-W1
+    story: DATA-1
+    title: "Three local copies, the bucket's rota, nightly sizes and a date for the full disk"
+    check: manual_confirmation
+    needs: read
+    since: 2026-12-31
+    due: 2027-01-08
+    deadline: 2027-01-31
+    action: "STATE pending_production_checks, row DATA-1-W1, has the check and the pass rule."
 
   - id: FIX-089-W1
     story: FIX-089

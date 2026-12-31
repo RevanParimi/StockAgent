@@ -14,7 +14,7 @@ submodules:
       - core/ops/watchdog/*.py
     code: ["core/ops/watchdog/engine.py::evaluate", "core/ops/watchdog/runner.py::run_watchdog",
            "core/ops/expiry.py::load"]
-    config: [watchdog.enabled, watchdog.volume_free_warn_mb]
+    config: [watchdog.enabled, watchdog.volume_free_warn_mb, watchdog.volume_warn_days_ahead]
     logic: |
       06:30: config/milestones.yaml + named checks; the ladder is a pure function
         ?! satisfied ─► "resolved" once if it was not before, then silent
@@ -108,16 +108,21 @@ submodules:
       - services/data/backup.py
       - services/data/offsite.py
       - services/data/restore.py
-    code: ["services/data/backup.py::run_backup_job", "services/data/backup.py::BACKUP_KEEP"]
+      - services/data/stores/store_sizes.py
+    code: ["services/data/backup.py::run_backup_job", "services/data/backup.py::BACKUP_KEEP",
+           "services/data/offsite.py::rota", "services/data/stores/store_sizes.py::growth"]
     logic: |
       23:30: zip of everything that cannot be rebuilt (today's console log goes in from
       | the next night, gzipped)
         SQLite through its backup API
         > manifest: SHA-256, integrity, row counts
         > restore drill
-        > keep 7
         > off-site copy (AES-256-GCM) of an archive that passed, once a target is set; the
         | watchdog says when none is confirmed
+        > off-site keep 7 nights, 4 weeks, 12 months
+        > here keep 3; ?! no copy confirmed tonight ─► keep 7
+        > the size of every store ─► telemetry.db store_sizes; the 06:30 watchdog reads
+        | the pace and the day the volume is full
         nothing is emailed
   - id: M12.5
     name: Logs
@@ -133,7 +138,7 @@ submodules:
            "services/data/stores/console_archive.py::compress_finished_days",
            "services/data/stores/console_archive.py::mask"]
     config: [logging.console_archive.enabled, logging.console_archive.warn_above_mb,
-             ops.source_health_enabled]
+             logging.console_archive.stop_below_free_mb, ops.source_health_enabled]
     logic: |
       every log record, one setup for every entry point (configure_logging)
         WARNING+ ─► telemetry.db app_logs (beside model calls, run summaries, data health)
@@ -147,6 +152,7 @@ submodules:
         > ?! the day has ended (00:15 IST) ─► gzipped; the plain file goes only after the
         | gzipped copy reads back the same; an archive is never rewritten
         > nothing deletes it; the 06:30 watchdog warns above 250 MB
+        > ?! under 300 MB free on the volume ─► one marker line, then nothing until there is room
         > ?! the write fails ─► the log call carries on; one warning an hour
         > not kept: print(), and the uvicorn supervisor's few lines
         an in-memory buffer for /ui/logs

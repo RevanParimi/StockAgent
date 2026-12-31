@@ -54,7 +54,45 @@ Measured 31 Dec on Yahoo's statements of the 106 shelf and held stocks that have
 - Tests: `test_buyback_claims_fix098.py`, 33, on the dives' own lines; seen failing first. The 40 related test files: 1,759 passed (31 Dec, 06:27).
 - `autopilot.sh proof main..story/FIX-098`: `proven  FIX-098: fails without the fix, passes with it` (both steps under one id).
 - One small test run (33 tests, 2 s) overlapped the start of the DATA-1 chat's suite: it had started a minute before, unseen.
-- **Not known yet:** whether the analyst obeys the mark, and whether a buy would have been refused (the replay is written, not run).
+- **Changed in session 3:** the mark and the amount's note misled the analyst (below); see step 3.
+
+## Step 3, the replay (session 3: autopilot `1231-0628-p20`, Opus 5.6)
+
+**Did the wrong figures make the three buys? No sign of it: with the right figures no stock's mean falls under the 0.55 buy line.**
+The rule was written before the first run: "moved" is a difference over twice its standard error; "would not have been bought" only when
+the right figures' mean is under 0.55 and the wrong ones' over it.
+
+| Stock | Wrong figures, mean (at or over 0.55) | Right figures, mean (at or over 0.55) | Reading |
+|---|---|---|---|
+| WELSPUNLIV | 0.553 (4 of 8), 0.556 (11 of 16) | 0.557 (6 of 8), 0.555 (8 of 16) | no difference; it stands on the line either way |
+| VRLLOG | 0.592 (8 of 8), 0.595 (16 of 16) | 0.618 (8 of 8), 0.601 (16 of 16) | not told from noise; a buy either way |
+| DALMIASUG | 0.549 (6 of 8), 0.549 (8 of 16) | 0.593 (8 of 8), 0.595 (16 of 16) | the wrong figures made it look worse, in both runs |
+
+Each cell holds run 1 (8 answers an arm, the first wording) and run 2 (16, the wording now on the branch).
+
+- **The noise is larger than the rule assumed.** WELSPUNLIV's news has no buyback line to change, so two of its arms are the same
+  prompt; they came out 0.018 apart in both runs, over twice the standard error. A difference of that size is not evidence here.
+- **Part of DALMIASUG's rise is not the figures.** Without the false buyback the analyst more often says "no data" for business,
+  management and macro (12 of 16 answers, against 7), and the score is then the mean of the rest. On the five parts every answer has:
+  0.568 wrong, 0.598 with the growth and margin put right, 0.603 with both.
+- **The first wording misled the analyst.** Told that NSE has no buyback, 3 of 8 DALMIASUG answers listed the missing buyback as a risk;
+  one VRLLOG answer read "over half book value" as a fact of the company. By the resume file's rule the sentence is now taken out
+  ("[left out: not this company's]") and the amount reads "[amount unclear]" (`ee905251`). In run 2 no DALMIASUG answer names a buyback.
+- **The wrong figures are gone from the answers:** VRLLOG's 2,800 stood in 8 of 8 and now in none; DALMIASUG's 52% in 8 of 8, WELSPUNLIV's
+  30.6 in 7 of 8, now none (run 1).
+- **What it does not show:** prices, statements and filings are today's, only the news is the dive day's; sector and macro news are
+  missing (no search key here); the gates after the score were not replayed.
+- **How it ran:** no model key is on this box. The prompts were built and scored here; a sender that imports no product module made the calls
+  from the production container (216 calls, no retry, no failure; 22 s and 32 s; $0.082 by the provider's own count, the estimate was $0.50).
+  It wrote no record there, so the calls are not in production's call log. Model: `deepseek/deepseek-v4-flash`, the dives' own.
+- Raw answers: the ignored `analysis_data/fix098/` (`run1/` holds the first).
+
+**Tests:** `test_buyback_claims_fix098.py` now 38 (17 seen failing first); with the growth file 56 passed. `autopilot.sh proof
+main..story/FIX-098`: `proven  FIX-098: fails without the fix (1 error in 1.45s), passes with it (139 passed)`. Broad-except guard OK.
+**Not run on `ee905251`: the full suite, the other guards, the fresh review.**
+
+**Documents** (same commit): TECHNICAL_DESIGN ("Growth and the profit line", "A buyback in the news", the SUZLON example), USER_GUIDE,
+TEAM_TESTING_GUIDE 02-Y, M2, CODEBASE, PRODUCT_MAP, SA-045's notes answered, BACKLOG B-414 (undated old articles), the map and the Atlas.
 
 ## Left
 

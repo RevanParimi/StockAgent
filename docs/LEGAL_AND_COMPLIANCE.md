@@ -73,8 +73,10 @@ position-sized personal instructions.
   - A working "delete my account and data" path (the per-user data layout makes this
     genuinely easy — one user_id scope to erase).
   - Backups containing user data are access-controlled; know where they live
-    (currently: seven nightly archives on the Railway volume, never emailed; an off-site
-    bucket, once configured, holds multi-user PII and needs the same care as the DB).
+    (currently: three to seven nightly archives on the Railway volume, never emailed, and
+    encrypted copies in a private bucket, up to a year old; the bucket holds multi-user PII
+    and needs the same care as the DB. An erased account stays in the older copies until
+    the rota drops them).
   - Push subscription endpoints and email addresses are PII too — prune on logout/delete.
 - **Status — mostly built (Atlas):**
   - ✅ **Consent gate:** M0 signup requires an explicit `consent` (422 without it).

@@ -285,6 +285,18 @@ CREATE TABLE IF NOT EXISTS budget_readings (
 );
 CREATE INDEX IF NOT EXISTS idx_budget_readings ON budget_readings (provider, ts);
 
+-- DATA-1 — per (IST day, store under data/), its size after the nightly backup.
+-- `rows` is NULL when the store has no database and no .jsonl file, or could
+-- not be counted: unknown, not empty.
+CREATE TABLE IF NOT EXISTS store_sizes (
+    day    TEXT NOT NULL,
+    store  TEXT NOT NULL,
+    bytes  INTEGER NOT NULL,
+    files  INTEGER NOT NULL,
+    rows   INTEGER,
+    PRIMARY KEY (day, store)
+);
+
 -- SA-040 — per (IST day, source), the live calls that worked and failed.
 CREATE TABLE IF NOT EXISTS source_health_day (
     day             TEXT NOT NULL,
@@ -835,6 +847,43 @@ def budget_reading_rows(provider: str, since: str | None = None,
         return [dict(zip(BUDGET_READING_COLUMNS, r)) for r in rows]
     except Exception as exc:
         logger.warning("[log_store] budget reading read failed (non-fatal): %s", exc)
+        return []
+
+
+def log_store_sizes(day: str, sizes: list[dict]) -> bool:
+    """Persist one night's size of every store (DATA-1); a second run that
+    day updates its rows. Never raises; False when they could not be written."""
+    try:
+        conn = _get_conn()
+        if conn is None:
+            return False
+        values = [(day, s["store"], int(s["bytes"]), int(s["files"]), s.get("rows"))
+                  for s in sizes]
+        with _lock:
+            conn.executemany("INSERT INTO store_sizes (day, store, bytes, files, rows) "
+                             "VALUES (?, ?, ?, ?, ?) ON CONFLICT (day, store) DO UPDATE SET "
+                             "bytes = excluded.bytes, files = excluded.files, rows = excluded.rows",
+                             values)
+            conn.commit()
+        return True
+    except Exception as exc:
+        logger.warning("[log_store] store sizes write failed (non-fatal): %s", exc)
+        return False
+
+
+def store_size_rows(since: str) -> list[dict]:
+    """The nightly sizes from IST day `since` on, oldest first. [] when
+    unavailable; never raises."""
+    try:
+        conn = _get_conn()
+        if conn is None:
+            return []
+        with _lock:
+            rows = conn.execute("SELECT day, store, bytes, files, rows FROM store_sizes "
+                                "WHERE day >= ? ORDER BY day, store", (since,)).fetchall()
+        return [dict(zip(("day", "store", "bytes", "files", "rows"), r)) for r in rows]
+    except Exception as exc:
+        logger.warning("[log_store] store sizes read failed (non-fatal): %s", exc)
         return []
 
 

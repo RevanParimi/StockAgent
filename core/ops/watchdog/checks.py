@@ -514,27 +514,49 @@ def log_archive_size() -> CheckResult:
                        f"the {limit_mb} MB line ({held}).", evidence)
 
 
+def _store_size_rows() -> list[dict]:
+    from services.data.stores import log_store
+    from services.data.stores.store_sizes import WINDOW_DAYS
+    since = _now_ist().date() - timedelta(days=WINDOW_DAYS)
+    return log_store.store_size_rows(since.isoformat())
+
+
 @check("volume_free_space")
 def volume_free_space() -> CheckResult:
     """LOG-2 step B. Records that retention rules used to delete are archived
     on the volume, so the volume only grows: say when its free space falls
     below `watchdog.volume_free_warn_mb`. A volume that cannot be read raises,
-    so the check reads unknown, never full or empty."""
+    so the check reads unknown, never full or empty.
+
+    DATA-1: the nightly sizes say how fast it grows, which stores grow most and
+    the day that line is reached. It warns `watchdog.volume_warn_days_ahead`
+    days before that day (weekly), and names a store that doubled in a night."""
     import shutil
     from core.config import settings
+    from services.data.stores.store_sizes import growth
 
     usage = shutil.disk_usage(_data_dir())
     limit_mb = int(settings.VOLUME_FREE_WARN_MB)
     free_mb, total_mb = usage.free / 1_000_000, usage.total / 1_000_000
     evidence = {"free_bytes": usage.free, "total_bytes": usage.total,
                 "used_bytes": usage.used, "limit_mb": limit_mb}
+    pace = growth(_store_size_rows(), room_bytes=usage.free - limit_mb * 1_000_000,
+                  today=_now_ist().date())
+    evidence["growth"] = pace.as_dict()
     if usage.free < limit_mb * 1_000_000:
         return CheckResult("pending", f"The data volume has {free_mb:.0f} MB free of "
                            f"{total_mb:.0f} MB, below the {limit_mb} MB line. Nothing is "
                            "deleted to make room: grow the volume, or copy the archives "
                            "(data/archive, data/logs) off it.", evidence)
+    if pace.doubled:
+        return CheckResult("pending", f"{'; '.join(pace.doubled)}. The data volume has "
+                           f"{free_mb:.0f} MB free of {total_mb:.0f} MB. {pace.text}", evidence)
+    if pace.days_left is not None and pace.days_left <= int(settings.VOLUME_WARN_DAYS_AHEAD):
+        return CheckResult("pending", f"The data volume reaches its {limit_mb} MB line in about "
+                           f"{pace.days_left} days: {free_mb:.0f} MB free now. {pace.text}",
+                           evidence, repeat_days=7)
     return CheckResult("satisfied", f"The data volume has {free_mb:.0f} MB free of "
-                       f"{total_mb:.0f} MB (warns below {limit_mb} MB).", evidence)
+                       f"{total_mb:.0f} MB (warns below {limit_mb} MB). {pace.text}", evidence)
 
 
 def _openrouter_key_expiry() -> dict:

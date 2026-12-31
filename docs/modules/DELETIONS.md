@@ -255,10 +255,11 @@ The table counts only what keeping more would add. The volume grows already: how
 measured. If the whole of today's 498 MB (about five months, with a one-time 107 MB price
 backfill in it) were growth, it would be about 100 MB a month, so with 30 MB more the free
 space would last about two and a half years (**an inference, on the high side for growth**). The catch
-is the backups: each of the 7 local copies holds everything, so what is kept is stored up to 8
-times (compressed in the copies). **Estimate, not measured.** From step B the watchdog warns
+is the backups: each local copy holds everything, so what is kept was stored up to 8 times
+(compressed in the copies), and up to 4 since DATA-1 (3 copies once one is confirmed off-site). **Estimate, not measured.** From step B the watchdog warns
 each morning while the volume has less than `watchdog.volume_free_warn_mb` (500 MB) free
-(`volume_free_space_enough`, check `volume_free_space`); before it, only the console and
+(`volume_free_space_enough`, check `volume_free_space`), and since DATA-1 60 days before that
+day comes, from nightly sizes (`telemetry.db` `store_sizes`); before step B, only the console and
 model-call archives were watched (250 MB).
 
 ## The guard

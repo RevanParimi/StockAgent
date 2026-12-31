@@ -91,6 +91,9 @@ logging:
   console_archive:
     enabled: true
     warn_above_mb: 250
+    # DATA-1: under this many MB free on the volume the archive stops writing, with one
+    # marker line, and goes on once there is room again. It deletes nothing. 0: no brake.
+    stop_below_free_mb: 300
 
 agent_execution:
   timeout_seconds: 180   # was 120; prod ran 180 via env var — unified 2026-07-06
@@ -197,6 +200,9 @@ watchdog:
   # grows. The watchdog warns the owner each morning while its free space is
   # below this many MB (1 MB = 1,000,000 bytes). 4,100 MB were free on 30 Nov 2026.
   volume_free_warn_mb: 500
+  # DATA-1: also warn this many days before the free space will reach that line, at the
+  # pace of the last month's nightly sizes (telemetry.db store_sizes).
+  volume_warn_days_ahead: 60
   # FIX-057: a channel (email, push) is failing once this many of its messages
   # have died since the last one that went out, and stuck while one has waited
   # longer than this many minutes. The morning brief and the Sunday review are

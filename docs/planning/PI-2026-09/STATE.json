@@ -8,9 +8,9 @@
     "report": "docs/audit/2026-09-10-repository-production-review.md",
     "production_modified": false
   },
-  "active_task": "CI-1",
-  "next_task": "CI-1",
-  "next_phase": "CI-1 (light, Sonnet): step 1 of its resume file: merge main into story/CI-1 (FIX-098 is there), one full suite on that commit (a push goes first: autopilot.sh pushing), then steps 2 to 4. paper/experiment/reviews.pause goes once main is pushed (void 15:55). PAPER-3: step 3 of its resume file when reviews.done is there. EXAM-1 when its run ends. Then DATA-4. A P0 goes before all. FIX-099 and FIX-104 (both accepted; their chat merges them), FIX-097, SA-028 step 1 are not the autopilot's.",
+  "active_task": "DATA-4",
+  "next_task": "DATA-4",
+  "next_phase": "DATA-4 (decision path, Opus): build it. CI-1 waits on its story suite (210ed1b6): no test, proof, packet or install while `autopilot.sh suite status` says running; once its done file is there CI-1 goes first (its resume file). Remove paper/experiment/reviews.pause once main is pushed (void 15:55). PAPER-3: step 3 of its resume file when reviews.done is there. EXAM-1 when its run ends. A P0 goes before all. FIX-099, FIX-104 (accepted; their chat merges them), FIX-097, SA-028 step 1 are not the autopilot's.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {"id": "FIX-098-W1", "story": "FIX-098", "due_ist": "after the first Saturday discovery run on a deploy carrying FIX-098; first look Sun 3 Jan 2027, deadline Sun 17 Jan 2027", "status": "pending", "check": "Read-only (testing guide 02-Y). (1) today.text of every row since the deploy in data/logs/reported_financials.jsonl: a \"Same quarter a year earlier\" line, no \"nan\", and no \"EBITDA Margin\" beside a line that is EBIT. (2) Three companies of that Saturday against their own published quarter: Revenue YoY within 1 point or \"not available\", a margin called EBITDA within 3 points. (3) Every buyback note since the deploy (section_provenance in data_health.jsonl: company_news reason, second_search.buyback_check): the raw row in search_shadow.jsonl shows what went; none of it is the company's own fact, and no analysis that read \"[left out]\" counts it as a risk. No \"the news is read unchecked\" warning. No note at all by the deadline: close (3) on the tests. Fail: a FIX card, or B-416 promoted if its wording is seen.", "trigger": "The first continue from Sun 3 Jan 2027.", "record_in": "docs/planning/PI-2026-09/evidence/FIX-098-implementation.md (Production) and STATE/HANDOFF"},
@@ -7233,6 +7233,7 @@
         "status": "not_started",
         "evidence": null
       },
+      "waits_for_run": {"done_file": "/home/coder/project/autopilot/runs/suite/210ed1b6acbc2004bc4701cabf157bc7460b931d.done", "look_at": "2026-12-31 12:48"},
       "blocked_reason": null
     },
     {
@@ -7941,6 +7942,10 @@
     }
   ],
   "history": [
+    {
+      "date": "2026-12-31",
+      "event": "CI-1 (autopilot 1231-1056-p10, Sonnet 5.6): main merged into story/CI-1 (210ed1b6; story code diff unchanged, proven). GitHub green on it on ci-trial/first (275 s, 13,151 passed). Its story suite started 11:03 in the clean copy; in_progress until that passes."
+    },
     {"date": "2026-12-31", "event": "FIX-099's fresh review (autopilot 1231-1046-p9, Opus 5.6): ACCEPTED at e4891703. 1,500 tokens is enough (median answer 259, 93 of 631 stopped at 300); a whole answer acts as before; nine planted faults caught; 139 story and 658 older tests pass, 16 of 18 new ones fail on the old code. In December 34 of 363 reviews were lost, 12 of them over an earlier \"not intact\". One document line to fix in the merge; B-417 new. Its chat merges it. CI-1 no longer waits: FIX-098 is on main."},
     {"date": "2026-12-31", "event": "FIX-098's second fresh review (autopilot 1231-1034-p8, Opus 5.6): ACCEPTED at e54ee87b and merged into main (2e865194). On production's 57 buyback rows the check now takes out nothing of a company's own; growth and margin agree with eleven hand-made and seven live statements; 27 of 27 planted faults caught; proven; suite 13,081 and 59. Three low findings: B-416. Not live until main is pushed; FIX-098-W1 opened."},
     {"date": "2026-12-31", "event": "FIX-104's fresh review (autopilot 1231-1002-p7, Opus 5.6): ACCEPTED at 49e3d6f0. All 19 dates equal NSE's circular, read at its source; only the 10 weekday holidays change (2020 to 2031); 35 story and 485 older tests pass, 29 of the 35 fail on the old code. Five low findings: B-415. Its chat merges it. FIX-098's suite passed on e54ee87b (13,081 and 59)."},

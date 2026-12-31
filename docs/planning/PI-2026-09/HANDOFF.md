@@ -1,4 +1,4 @@
-# Current handoff - 2026-12-31 (04907ed live; FIX-098 merged, push pending; FIX-099 accepted; next CI-1)
+# Current handoff - 2026-12-31 (04907ed live; FIX-098 merged, push pending; FIX-099 accepted; next DATA-4)
 
 ## Now
 
@@ -20,8 +20,8 @@
 - `pytest` here exits 1 with all passed: a local file ([076](evidence/FIX-076.md), "Session 6"). Money fixes 075 to 095 are live: entries in the archive.
 - **[EXAM-1](stories/EXAM-1.md) waits on its run** (73 of 143 at 08:30; it stands still while others test): two old tests depend on the
   day they run; exam code uncommitted, one Opus check owed ([resume](evidence/EXAM-1-resume.md)). Then [EXAM-2](stories/EXAM-2.md).
-- **[CI-1](stories/CI-1.md) built, not accepted** (`story/CI-1`, `219646c4`; [resume](evidence/CI-1-resume.md)): next to land:
-  merge main in first (FIX-098 is there), one full suite on that. Then DATA-4. [OPS-008](evidence/OPS-008.md) done 30 Dec.
+- **[CI-1](stories/CI-1.md) waits on its suite** (`story/CI-1`, `210ed1b6`, started 11:03; GitHub green on it in 275 s;
+  [resume](evidence/CI-1-resume.md)), then merges. Next DATA-4. [OPS-008](evidence/OPS-008.md) done 30 Dec.
 - **[FIX-098](evidence/FIX-098-review.md) done 31 Dec, not live** (merged `2e865194`): growth is a year's growth, only EBITDA is called EBITDA, and
   a buyback in the news is checked against NSE's list and a size limit. Live once main is pushed; `FIX-098-W1`, 3 Jan. B-416.
 - **Evening triage, 30 Dec** (7 causes, no P0, all marked): 5 are thesis reviews cut at 300 tokens, 4 of 23 calls

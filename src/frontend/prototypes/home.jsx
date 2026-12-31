@@ -25,6 +25,18 @@ function fmtIstTime(iso) {
     hour: '2-digit', minute: '2-digit', hour12: false });
 }
 
+// FIX-101: the market is served from a stored reading. A figure from another day is
+// shown with its date; '' for today's (or when the server named none).
+function saOldDate(isoDate) {
+  const today = new Date().toLocaleDateString('en-CA', { timeZone: IST });
+  return !isoDate || isoDate === today ? '' : fmtIstDate(isoDate);
+}
+
+function PriceDate({ t }) {
+  const day = t.price ? saOldDate(t.priceDate) : '';
+  return day ? <div className="sa-price-date" style={{ fontSize:10, color:'var(--ink-3)' }}>on {day}</div> : null;
+}
+
 function fmtPct(v) {
   return (v >= 0 ? '+' : '') + v.toFixed(2) + '%';
 }
@@ -39,7 +51,8 @@ function firstName(user) {
 function tickerFigures(t) {
   const parts = [];
   if (t.hasData) parts.push(`Score ${t.score.toFixed(2)}`);
-  if (t.price) parts.push(`₹${t.price.toLocaleString('en-IN', { minimumFractionDigits: 2 })}`);
+  if (t.price) parts.push(`₹${t.price.toLocaleString('en-IN', { minimumFractionDigits: 2 })}`
+                          + (saOldDate(t.priceDate) ? ` on ${saOldDate(t.priceDate)}` : ''));
   return parts.length ? parts.join(' · ') : 'Not analysed yet';
 }
 
@@ -542,7 +555,8 @@ function Hero({ openChat }) {
   const n50 = window.NIFTY50;                 // {value, changePct, asOf} or null
   const today = window.MARKET_TODAY;
   const state = window.__apiState;
-  const badge = state === 'ready' ? `Updated ${fmtIstTime(window.__apiFetchedAt)} IST`
+  const badge = state === 'ready' ? (window.__apiFetchedAt
+      ? `Updated ${fmtIstTime(window.__apiFetchedAt)} IST` : 'Reading market prices…')
     : state === 'failed' ? 'Market data unavailable'
     : state === 'demo' ? 'Sample data'
     : 'Loading market data…';
@@ -623,7 +637,7 @@ function TodayPane({ data, onDriverClick }) {
         <NiftyBox/>
         {data && (data.sectorChange || []).length > 0 && (
           <div className="card" style={{ padding:20, minWidth:0 }}>
-            <div className="eyebrow" style={{ marginBottom:12 }}>Sectors today</div>
+            <div className="eyebrow" style={{ marginBottom:12 }}>{sectorTitle(data.sectorChange)}</div>
             <div style={{ display:'flex', flexDirection:'column', gap:8 }}>
               {data.sectorChange.map(s => <SectorRow key={s.name} s={s}/>)}
             </div>
@@ -897,7 +911,7 @@ function WatchlistPane({ onAnalyze }) {
                   : <span style={{ fontSize:10, fontWeight:600, padding:'3px 8px', borderRadius:999, background:'var(--bg-tinted)', color:'var(--ink-3)' }}>Not analysed</span>}
               </div>
               <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', fontSize:13 }}>
-                <span className="mono">{t.price ? '₹' + t.price.toLocaleString('en-IN',{minimumFractionDigits:2}) : '—'}</span>
+                <span className="mono">{t.price ? '₹' + t.price.toLocaleString('en-IN',{minimumFractionDigits:2}) : '—'}<PriceDate t={t}/></span>
                 {t.price
                   ? <span style={{ color: t.change >= 0 ? 'var(--buy-strong)' : 'var(--sell-strong)', fontWeight:700 }}>{fmtPct(t.change)}</span>
                   : <span style={{ color:'var(--ink-3)' }}>—</span>}
@@ -1047,7 +1061,7 @@ function TickerRow({ t, onAnalyze, onRemove }) {
       </td>
       {/* A failed price fetch arrives as 0, an unanalysed stock with hasData false:
           both show "—", never a ₹0.00 price or a default 0.50 NEUTRAL. */}
-      <td style={td}><span className="mono">{t.price ? '₹' + t.price.toLocaleString('en-IN', {minimumFractionDigits:2}) : '—'}</span></td>
+      <td style={td}><span className="mono">{t.price ? '₹' + t.price.toLocaleString('en-IN', {minimumFractionDigits:2}) : '—'}</span><PriceDate t={t}/></td>
       <td style={{...td, color: !t.price ? 'var(--ink-3)' : t.change >= 0 ? 'var(--buy-strong)' : 'var(--sell-strong)', fontWeight:700 }}>
         {t.price ? fmtPct(t.change) : '—'}
       </td>
@@ -1140,6 +1154,13 @@ function DriverRow({ d, onClick }) {
   );
 }
 
+// "Sectors today" only when every figure shown is today's (FIX-101).
+function sectorTitle(rows) {
+  const days = [...new Set(rows.filter(s => s.pct != null).map(s => saOldDate(s.asOf)))];
+  if (days.every(d => !d)) return 'Sectors today';
+  return days.length === 1 ? `Sectors on ${days[0]}` : 'Sectors, latest read';
+}
+
 function SectorRow({ s }) {
   // pct is null when that index could not be fetched: no bar, a dash.
   if (s.pct == null) {
@@ -1155,7 +1176,9 @@ function SectorRow({ s }) {
   const w = Math.min(Math.abs(s.pct) * 50, 100);
   return (
     <div style={{ display:'grid', gridTemplateColumns:'70px 1fr 60px', alignItems:'center', gap:10, fontSize:13 }}>
-      <span style={{ color:'var(--ink-2)', fontWeight:600 }}>{s.name}</span>
+      <span style={{ color:'var(--ink-2)', fontWeight:600 }}>{s.name}
+        {saOldDate(s.asOf) && <span style={{ display:'block', fontSize:10, color:'var(--ink-3)', fontWeight:400 }}>{saOldDate(s.asOf)}</span>}
+      </span>
       <div style={{ display:'flex', justifyContent:'center', height:6, background:'var(--bg-tinted)', borderRadius:999, position:'relative' }}>
         <span style={{
           position:'absolute', left: positive ? '50%' : `calc(50% - ${w/2}%)`,

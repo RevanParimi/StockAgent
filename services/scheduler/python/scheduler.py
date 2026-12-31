@@ -771,8 +771,8 @@ class AutomobileScheduler:
         corporate-action list for every stored session (FIX-034: the price
         view converts splits and bonuses with it, so the weekday review's
         watchlist levels read a list as fresh as the prices). Then FIX-101:
-        the settled close of every held stock is kept and the market snapshot
-        read, so no screen waits for them. Non-fatal by construction. SA-036:
+        the settled close of every held stock is kept, so no screen waits for
+        it. Non-fatal by construction. SA-036:
         failed when the sync raised; partial when a day, the action list or
         the stored closes could not be done."""
         from services.data.fetchers.bhavcopy import sync_recent
@@ -810,11 +810,6 @@ class AutomobileScheduler:
             error = error or exc
             stored_error = f"held closes not stored: {type(exc).__name__}"
             logger.error("[Scheduler] Held closes FAILED: %s", exc, exc_info=True)
-        try:
-            from services.api.routes.ui_data import refresh_market_snapshot
-            refresh_market_snapshot()
-        except Exception as exc:                   # the pages read it again themselves
-            logger.warning("[Scheduler] Market snapshot not read: %s", type(exc).__name__)
         _job_banner("Daily Bhavcopy Sync", done=True)
 
         days_failed = [str(d) for d in (result or {}).get("failed") or []]

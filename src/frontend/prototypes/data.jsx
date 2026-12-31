@@ -90,6 +90,31 @@ if (window.saDemoMode) {
   if (window.saDemoFixtures) saApplyDemoFixtures();
   else window.addEventListener('sa-demo-fixtures', saApplyDemoFixtures, { once: true });
 } else {
+  // FIX-101: the server answers from stored prices. When it says a newer reading is on
+  // its way, the market's figures are read again, a few times at most.
+  let rereads = 0;
+  const readAgain = (d) => {
+    if (!d._refreshing || rereads >= 3) return;
+    rereads += 1;
+    setTimeout(async () => {
+      try {
+        const res = await fetch('/ui/bootstrap');
+        if (!res.ok) return;
+        const next = await res.json();
+        for (const key of ['TICKERS', 'TRENDING', 'SUGGESTIONS']) {
+          if (Array.isArray(next[key])) window[key] = next[key];
+        }
+        if (next.MARKET_TODAY) window.MARKET_TODAY = next.MARKET_TODAY;
+        if (next.MARKET_MONTH) window.MARKET_MONTH = next.MARKET_MONTH;
+        window.NIFTY50 = next.NIFTY50 || null;
+        if (Array.isArray(next.NIFTY_AUTO_HISTORY)) window.NIFTY_AUTO_HISTORY = next.NIFTY_AUTO_HISTORY;
+        window.__apiFetchedAt = next._fetchedAt;
+        saApiSettled('ready');
+        readAgain(next);
+      } catch (e) { /* what is on the screen stays, with its dates */ }
+    }, 4000);
+  };
+
   (async function loadFromAPI() {
     try {
       const res = await fetch('/ui/bootstrap');
@@ -116,6 +141,7 @@ if (window.saDemoMode) {
       window.__apiLive      = d._liveData ?? false;
       window.__apiFetchedAt = d._fetchedAt;
       saApiSettled('ready');
+      readAgain(d);
     } catch (e) {
       console.warn('[StockAgent] Bootstrap API unavailable — market data shown as unavailable.', e);
       saApiSettled('failed');

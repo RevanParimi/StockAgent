@@ -158,10 +158,12 @@ def test_a_base_image_written_in_lower_case_still_needs_a_digest(repo):
     assert "digest" in _problems(repo)
 
 
-def test_a_base_image_that_can_move_fails(repo):
+@pytest.mark.parametrize("image", ["node", "python"])   # the client's build (SA-028), the app
+def test_a_base_image_that_can_move_fails(repo, image):
     """A moved python:3.11-slim tag rebuilt every layer on 27 Sep 2026."""
     path = repo / "Dockerfile"
-    text, n = re.subn(r"@sha256:[0-9a-f]{64}", "", path.read_text(encoding="utf-8"))
+    text, n = re.subn(rf"(?m)^(FROM {image}:[\w.-]+)@sha256:[0-9a-f]{{64}}", r"\1",
+                      path.read_text(encoding="utf-8"))
     assert n == 1
     path.write_text(text, encoding="utf-8")
     assert "digest" in _problems(repo)

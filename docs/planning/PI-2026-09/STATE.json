@@ -10,7 +10,7 @@
   },
   "active_task": "FIX-098",
   "next_task": "FIX-098",
-  "next_phase": "EXAM-1 waits on its marking-copy run (waits_for_run; resume file): exam code uncommitted in /home/coder/project/exam, one Opus check of the last fixes owed. Else FIX-098, FIX-104, DATA-4. PAPER-3 waits for the owner to file amendment 3; then its step 3 goes first. A P0 goes before all. FIX-101, CI-1, FIX-099, FIX-097, SA-028 step 1 are cloud sessions'. 04907ed is live.",
+  "next_phase": "FIX-098 first (resume file): step 1 is on story/FIX-098 (2d823acf, proven, not reviewed, suite not run); then the news figures, whether the buys would have changed, documents, suite, fresh review. EXAM-1 goes before it when its run ends (waits_for_run). Then FIX-104, DATA-4. PAPER-3 waits for the owner to file amendment 3; then its step 3 goes first. A P0 goes before all. FIX-101, CI-1, FIX-099, FIX-097, SA-028 step 1 are cloud sessions', DATA-1 a manual chat's. 04907ed is live, CI green.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {"id": "FIX-089-W1", "story": "FIX-089", "due_ist": "after the deploy carrying 50a79a05; first look Sun 10 Jan 2027, deadline Sun 31 Jan 2027", "status": "pending", "check": "Read-only, after the deploy: the first Sunday scorecard row after a week with a Friday sale or valuation carries booked_late, and its \"You vs the Nifty\" week reads \"since\" the previous Thursday. No Friday sale or valuation in any week by the deadline: close on the tests. Fail: a FIX card.", "trigger": "The first continue after the scorecard of Sun 10 Jan 2027.", "record_in": "docs/planning/PI-2026-09/evidence/FIX-089.md (Production verification) and STATE/HANDOFF"},
@@ -7197,11 +7197,11 @@
       "points": 2,
       "priority": "P1",
       "scope": "planned",
-      "status": "todo",
+      "status": "in_progress",
       "origin": "The owner's inbox, 28 Dec 2026 (autopilot 1228-1830-p1).",
       "depends_on": [],
       "review_lane": "decision path: a wrong figure may have moved a buy; fresh-session review",
-      "implementation_receipt": null,
+      "implementation_receipt": "docs/planning/PI-2026-09/evidence/FIX-098-implementation.md",
       "review_receipt": null,
       "reviewed_revision": null,
       "production_verification": {
@@ -7390,7 +7390,7 @@
       "points": 3,
       "priority": "P1",
       "scope": "planned",
-      "status": "todo",
+      "status": "blocked",
       "origin": "The owner, 29 Dec 2026, in a manual chat; evidence/DATA-RESEARCH-2026-12-29.md.",
       "depends_on": [],
       "review_lane": "light; the restore drill is part of it",
@@ -7401,7 +7401,7 @@
         "status": "not_started",
         "evidence": null
       },
-      "blocked_reason": null
+      "blocked_reason": "Owner, 31 Dec 2026 (\"Yes, start both on account a\"): a manual chat on account a builds it in its own worktree on story/DATA-1; not the autopilot's. If its line leaves the inbox with DATA-1 not merged, set it back to todo."
     },
     {
       "id": "CI-1",
@@ -7937,6 +7937,7 @@
     }
   ],
   "history": [
+    {"date": "2026-12-31", "event": "FIX-098, first session (autopilot 1231-0540-p18, Opus 5.6): VRLLOG's buyback, WELSPUNLIV's margin and three of DALMIASUG's figures were wrong. Two causes are ours and touch every analysis: \"Revenue YoY\" compared with three quarters back, and \"EBITDA\" was Yahoo's operating income. Fixed and proven on story/FIX-098 (2d823acf); not reviewed, not merged. DATA-1 marked blocked (a manual chat's)."},
     {"date": "2026-12-30", "event": "EXAM-1, second step (autopilot 1230-2017-p5, Sonnet 5.6, Opus check in three rounds; exam 5da43a7): planted review faults written without the mutant's marks (24 of 37 had one; 32 left), review and test-writing texts set, src/ files added to the answers, texts per version, FIX-020's key; 16 and 11 tests pass. Second reading, more real faults and the proofs are left. PR-021's suite passed on 975f4b17."},
     {"date": "2026-12-30", "event": "FIX-103 done (light, tests only; by hand in a chat with the owner): the tests' network block now drops the machine's proxy variables; a request could leave through a local proxy. The full suite passes in a Claude Code cloud session: 12,836 and 59, 0 failed (3 before)."},
     {"date": "2026-12-30", "event": "FIX-102 built (autopilot 1230-0311-p19, Opus 5.6): PR-021's suite on 0088df03 had failed on 1 of 71 browser cases; with every answer 1.5 s late 5 cases fail, each read after a fixed pause. The app's two browser files now wait for the answers, and a failed file names its case (35491096 on story/PR-021, tests only). The full suite runs there since 04:00."},

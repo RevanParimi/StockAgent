@@ -47,11 +47,12 @@ Design notes
 from __future__ import annotations
 
 import logging
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import date
 
 from core.config import settings
 from core.schemas.pipeline import StockQuery
+from services.data.context.buyback_check import check_buybacks
 from services.data.context.fetch_result import (  # noqa: F401 — re-exported
     LIVE_STATUSES,
     STATUS_CACHE_HIT,
@@ -368,7 +369,9 @@ def _fetch_company_news(query: StockQuery, sector: str, serper_key: str,
     if capture is not None and searches:
         capture["source"] = searches[0]["source"]
         capture["results"] = searches[0]["results"]
-    return result
+    # FIX-098: a buyback in the news is this company's, and a possible one.
+    text, note = check_buybacks(result.text, query.ticker, query.nse_data)
+    return replace(result, text=text, reason=join_reasons([result.reason, note])) if note else result
 
 
 def _fetch_sector_policy_news(query: StockQuery, sector: str, serper_key: str,
@@ -672,6 +675,9 @@ def _second_search(query: StockQuery, company_search: dict, prov: dict[str, dict
               "left_out": out["left_out"]}
     if out.get("reason"):
         record["reason"] = out["reason"]
+    block, note = check_buybacks(block, query.ticker, query.nse_data)      # FIX-098
+    if note:
+        record["buyback_check"] = note
     prov[COMPANY_SECTION] = {**(prov.get(COMPANY_SECTION) or {}), "second_search": record}
     return block, out
 

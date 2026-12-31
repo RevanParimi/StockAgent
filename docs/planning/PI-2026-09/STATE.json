@@ -10,7 +10,7 @@
   },
   "active_task": "HARNESS-38",
   "next_task": "HARNESS-38",
-  "next_phase": "HARNESS-38 (light, in progress): tested and Opus-checked on branch harness-38; only the merge, box.sh mv and a run in the live folder are left (evidence/HARNESS-38-resume.md). DATA-4 (Opus): its suite on 68f11900 never ran (refused, B-419): start it again (suite start), then its resume file. PAPER-3, EXAM-1: when their runs end. A P0 goes before all. FIX-097, SA-028 step 1 are not the autopilot's.",
+  "next_phase": "HARNESS-38 (light, in progress): tested and Opus-checked on branch harness-38; only the merge, box.sh mv and a run in the live folder are left (evidence/HARNESS-38-resume.md). DATA-4 (Opus): its suite on 68f11900 never ran (refused, B-419): start it again (suite start), then its resume file. PAPER-3, EXAM-1: when their runs end. A P0 goes before all. FIX-097 is not the autopilot's.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {"id": "FIX-098-W1", "story": "FIX-098", "due_ist": "after the first Saturday discovery run on a deploy carrying FIX-098; first look Sun 3 Jan 2027, deadline Sun 17 Jan 2027", "status": "pending", "check": "Read-only (testing guide 02-Y). (1) today.text of every row since the deploy in data/logs/reported_financials.jsonl: a \"Same quarter a year earlier\" line, no \"nan\", and no \"EBITDA Margin\" beside a line that is EBIT. (2) Three companies of that Saturday against their own published quarter: Revenue YoY within 1 point or \"not available\", a margin called EBITDA within 3 points. (3) Every buyback note since the deploy (section_provenance in data_health.jsonl: company_news reason, second_search.buyback_check): the raw row in search_shadow.jsonl shows what went; none of it is the company's own fact, and no analysis that read \"[left out]\" counts it as a risk. No \"the news is read unchecked\" warning. No note at all by the deadline: close (3) on the tests. Fail: a FIX card, or B-416 promoted if its wording is seen.", "trigger": "The first continue from Sun 3 Jan 2027.", "record_in": "docs/planning/PI-2026-09/evidence/FIX-098-implementation.md (Production) and STATE/HANDOFF"},
@@ -31,6 +31,15 @@
       "check": "Read-only, on production's telemetry.db, counted from the deploy: over at least 5 review days, no thesis_reviewer row in llm_calls with output_tokens >= 1500 and none of class invalid_output (docs/modules/M4-learning.md section 8, command 3, with the deploy's date for its 30 days). Fail: a row of either kind; name how the answer ended, and the card goes on.",
       "trigger": "The first continue from Fri 8 Jan 2027 with FIX-099 live for a week.",
       "record_in": "docs/planning/PI-2026-09/evidence/FIX-099.md (Left for production) and STATE/HANDOFF"
+    },
+    {
+      "id": "SA-028-W1",
+      "story": "SA-028",
+      "due_ist": "a week after the deploy carrying SA-028 step 1; first look Fri 8 Jan 2027, deadline Fri 15 Jan 2027",
+      "status": "pending",
+      "check": "Read-only, from Railway's request log, one call per deployment (paths, times and status only): over 7 days no /assets/ name that the live page lists answered 404 or 5xx, and an open of the app asks for no .jsx file. Beside it, one open of the live page on the phone profile (evidence/SA-028.md, 'On production'): the sign-in screen draws in half the time of before or less. Fail: a missing file or a blank page; BACKLOG B-421 names the known weak places.",
+      "trigger": "The first continue from Fri 8 Jan 2027 with SA-028 step 1 live for a week.",
+      "record_in": "docs/planning/PI-2026-09/evidence/SA-028.md (On production) and STATE/HANDOFF"
     },
     {"id": "FIX-101-W1", "story": "FIX-101", "due_ist": "after the deploy carrying FIX-101; first look Fri 8 Jan 2027, deadline Fri 15 Jan 2027", "status": "pending", "check": "Read-only, from Railway's request log, one call per deployment (times and status only): for 7 days, the first GET /portfolio of a book with holdings and the first GET /ui/bootstrap after each deploy both took under 500 ms. Also: the 19:00 job's record names held_closes, and its note on held stocks without a settled close is empty or explained. Fail: the card goes on, with the slowest part named. Pass: close B-285.", "trigger": "The first continue from Fri 8 Jan 2027.", "record_in": "docs/planning/PI-2026-09/evidence/FIX-101.md (Left for production) and STATE/HANDOFF"},
     {"id": "DATA-1-W1", "story": "DATA-1", "due_ist": "after the deploy carrying DATA-1; first look Fri 8 Jan 2027, deadline Sun 31 Jan 2027", "status": "pending", "check": "Read-only, names, sizes and counts only: (1) after a night whose off-site copy is confirmed, 3 archives under data/backups; (2) the bucket holds each of the last 7 nights and no more than 23 copies; (3) telemetry.db store_sizes has one row a store for each night; (4) after 7 nights the 06:30 volume_free_space result names a growth and a date. Fail: a FIX card. Record the growth on B-198.", "trigger": "The first continue from Fri 8 Jan 2027.", "record_in": "docs/planning/PI-2026-09/evidence/DATA-1.md (Left for production) and STATE/HANDOFF"},
@@ -7366,29 +7375,6 @@
       "blocked_reason": null
     },
     {
-      "id": "SA-028",
-      "title": "Repair packaging and compile the browser client",
-      "story": "docs/planning/PI-2026-09/stories/SA-028.md",
-      "sprint": "stretch",
-      "points": 5,
-      "priority": "P1",
-      "scope": "planned",
-      "status": "blocked",
-      "depends_on": [
-        "SA-001",
-        "SA-005"
-      ],
-      "implementation_receipt": null,
-      "review_receipt": null,
-      "reviewed_revision": null,
-      "production_verification": {
-        "status": "not_started",
-        "evidence": null
-      },
-      "blocked_reason": "Owner, 30 Dec 2026: a Claude Code cloud session builds step 1 on cloud/SA-028 (autopilot runs/cloud/FIX-101.plan.md, \"The proof set\"); not the autopilot's. That chat checks and merges it. If its line leaves the inbox with SA-028 not merged, set it back to todo.",
-      "scope_note": "29 Dec 2026: step 1 (the browser client) goes first, right after DATA-4: timed that evening, the first view on a phone profile fell from 21.1 s to 1.1 s; see the card's last note. Promoted from stretch, last in the queue: its dependencies are done and it changes no buy or sell. Split it if it does not fit one review. 25 Dec 2026, about 12:00 IST, the owner in a manual chat: 'If i was the one told to pause, check if they can be used now as we are out of tasks for account a', 'do not ask me to review ... you need to review'. Before: stretch."
-    },
-    {
       "id": "FIX-101",
       "title": "Portfolio and Today open from stored prices",
       "story": "docs/planning/PI-2026-09/stories/FIX-101.md",
@@ -7677,6 +7663,29 @@
         "evidence": null
       },
       "blocked_reason": null
+    },
+    {
+      "id": "SA-028",
+      "title": "Repair packaging and compile the browser client",
+      "story": "docs/planning/PI-2026-09/stories/SA-028.md",
+      "sprint": "stretch",
+      "points": 5,
+      "priority": "P2",
+      "scope": "planned",
+      "status": "todo",
+      "depends_on": [
+        "SA-001",
+        "SA-005"
+      ],
+      "implementation_receipt": "docs/planning/PI-2026-09/evidence/SA-028.md",
+      "review_receipt": "docs/planning/PI-2026-09/evidence/SA-028-review.md",
+      "reviewed_revision": "b69f5f74 (step 1)",
+      "production_verification": {
+        "status": "pending",
+        "evidence": "step 1: watch SA-028-W1"
+      },
+      "blocked_reason": null,
+      "scope_note": "31 Dec 2026: step 1 (the browser client) is done, reviewed and merged. What is left is step 2, the Python packaging (P2), so the row is back at the place of its promotion of 25 Dec, after PR-022. 29 Dec 2026: step 1 (the browser client) goes first, right after DATA-4: timed that evening, the first view on a phone profile fell from 21.1 s to 1.1 s; see the card's last note. Promoted from stretch, last in the queue: its dependencies are done and it changes no buy or sell. Split it if it does not fit one review. 25 Dec 2026, about 12:00 IST, the owner in a manual chat: 'If i was the one told to pause, check if they can be used now as we are out of tasks for account a', 'do not ask me to review ... you need to review'. Before: stretch."
     },
     {
       "id": "PR-029",

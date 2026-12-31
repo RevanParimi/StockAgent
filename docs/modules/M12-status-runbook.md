@@ -112,6 +112,8 @@ With this list under **Watch Paths**, a push that touches none of these deploys 
 /.dockerignore
 /requirements.txt
 /requirements.lock
+/package.json
+/package-lock.json
 /config.yaml
 /config/**
 /core/**
@@ -121,7 +123,8 @@ With this list under **Watch Paths**, a push that touches none of these deploys 
 /src/frontend/prototypes/**
 ```
 
-It is what the Dockerfile copies, and the two files that change the build. A test
+It is what the Dockerfile copies (SA-028 added `package.json` and `package-lock.json`, from which the client's build stage
+installs), and the two files that change the build. A test
 (`tests/unit/ops/test_deploy_watch_paths_sa037.py`) fails when the Dockerfile copies something that is not on it. **Then
 change the setting in Railway too:** nothing else tells that a push of code did not go live.
 

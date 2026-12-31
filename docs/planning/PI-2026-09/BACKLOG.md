@@ -917,6 +917,13 @@ its closing lines still say the search shadow's requests are in no run. Fix: lea
 lock first; the guard then refuses the story suite (exit 6: 12:22 to 12:55, never ran). Fix: on exit 6 wait for the box lock and run the guard again.
 HARNESS-38 covers the waiting push only. **Trigger:** seen; it recurs whenever a browser check waits while a story suite waits for a push.
 
+**B-421 · low · light · 31 Dec 2026 (SA-028's fresh review, R2 to R6; R1 was repaired in the merge): weak places of the compiled app.** (a) A
+service worker whose install was cut never tries again: the app works, but its page is not kept for offline until the next build (`sw.js`, install and
+`wholeOrSource`). (b) On the first compiled deploy the old worker keeps the new page, so after a torn deploy a missing core file leaves the app blank
+offline until one good open. (c) A page left open signed out across a deploy, where the owner then signs in: Logs says "could not load. Reload the page",
+and a reload repairs it. (d) Demo mode only: a failed `demo-fixtures.js` with a late app script leaves the page blank. (e) The page itself (15 KB) is sent
+uncompressed. **Trigger:** a report of a blank or offline-dead app after a deploy, a second container, or a phase that touches `sw.js`.
+
 **B-420 · low · light · 31 Dec 2026 (HARNESS-38's Opus check, by reading, not run): `autopilot.sh stop now` during a push also ends queued browser checks.**
 `push_holders` lists every process that has `flags/push.lock` open (except `flock`), and `harness-ui/run/box.sh` keeps it open for its whole life.
 **Trigger:** a `stop now` that ends a browser check, or a phase that touches `push_holders`.

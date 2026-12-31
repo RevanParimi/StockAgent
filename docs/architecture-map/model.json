@@ -46,7 +46,7 @@
    "path": "src/backend/"
   },
   {
-   "note": "the PWA (JSX turned into JavaScript in the browser, no build step)",
+   "note": "the PWA (JSX, compiled when the image is built)",
    "path": "src/frontend/prototypes/"
   },
   {
@@ -3184,7 +3184,7 @@
     "services/scheduler/python/review_runs.py",
     "services/scheduler/python/scheduler.py"
    ],
-   "lines": 698,
+   "lines": 714,
    "owner": "M1.1",
    "path": "services/api/server.py"
   },
@@ -10893,12 +10893,17 @@
      "config": [],
      "files": [
       "src/frontend/prototypes",
+      "scripts/frontend/build.mjs",
       "scripts/seed_fixture_ui.py"
      ],
      "id": "M10.3",
      "logic": [
       {
        "children": [
+        {
+         "children": [],
+         "text": "/assets/<name>.<hash>, React production; a checkout compiles in the browser"
+        },
         {
          "children": [
           {
@@ -10937,7 +10942,7 @@
          "text": "sw.js + manifest.json ─► installable app, web push"
         }
        ],
-       "text": "index.html loads the JSX files; they become JavaScript in the browser (no build step)"
+       "text": "the image's build stage compiles the JSX files (scripts/frontend/build.mjs):"
       }
      ],
      "name": "Screens",
@@ -12765,7 +12770,7 @@
   ]
  },
  "stamp": {
-  "commit": "fbdadaaeba2efccf43cff16a0fb791b25a579193",
+  "commit": "392780631107b9f8d29f11bb2d1f8a8efc711eea",
   "uncommitted_code": true
  },
  "stores": [

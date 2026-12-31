@@ -11,9 +11,9 @@
 - **CLEAN-003 step B's light half done** (25 Dec 01:15; [receipt](evidence/CLEAN-003-B-implementation.md)): the daily weight
   proposal and the monthly forecast scorecard are off (`rl.learning_diagnostics_enabled: false`); the 1st's mail is the money
   audit alone. Live. The story is blocked on PR-048. Watch `CLEAN-003-W1` (1 Jan).
-- **PAPER-3's main run is going** on account b since 31 Dec 09:28 (amendment 3 is filed; 316 reviews; ends 11 Jan): start no second one. Unpaused 14:38 ([resume](evidence/PAPER-3-resume.md)). FIX-097, SA-028 step 1: cloud sessions'.
+- **PAPER-3's main run is going** on account b since 31 Dec 09:28 (amendment 3 is filed; 316 reviews; ends 11 Jan): start no second one. Unpaused 14:38 ([resume](evidence/PAPER-3-resume.md)). FIX-097: a cloud session's.
 - **[FIX-104](evidence/FIX-104.md) done 31 Dec, not live** (NSE's 2027 holidays; `FIX-104-W1`, 4 Jan), nor is
-  [FIX-099](evidence/FIX-099.md) (cut thesis reviews; `FIX-099-W1`, 8 Jan).
+  [FIX-099](evidence/FIX-099.md) (cut thesis reviews; `FIX-099-W1`, 8 Jan), nor [SA-028](evidence/SA-028.md) step 1 (the app compiled ahead; `SA-028-W1`, 8 Jan; B-421).
 - **[PR-021](evidence/PR-021-review.md) and [FIX-102](evidence/FIX-102.md) live since 31 Dec:** each company's reported results are
   kept with the date they became public, beside the analysis; no analysis reads them. `PR-021-W1` keeps its dates.
 - `pytest` here exits 1 with all passed: a local file ([076](evidence/FIX-076.md), "Session 6"). Money fixes 075 to 095 are live: entries in the archive.
@@ -28,8 +28,8 @@
   noise `7ad3b1a8` (the backup watch closed: copy off-site). B-413 new.
 - **Your inbox, 28 Dec:** [FIX-097](stories/FIX-097.md) (the reasons users read), [FIX-098](stories/FIX-098.md) (three buy facts),
   [OPS-008](stories/OPS-008.md) (the eyes checks are Claude's), [PAPER-5](stories/PAPER-5.md) (the blind scorer).
-- **New tasks, 29 Dec** (yours; [research](evidence/DATA-RESEARCH-2026-12-29.md)): **DATA-4: [review](evidence/DATA-4-review.md) accepts it if its suite (never ran, B-419: start again) and two runs pass; `story/DATA-4`** ([resume](evidence/DATA-4-resume.md)), then [HARNESS-38](stories/HARNESS-38.md) (tested on a branch, merge left: [resume](evidence/HARNESS-38-resume.md)), [LEARN-1](evidence/LEARNING-2026-12-29.md), SA-028 step 1
-  (phone 21 s to 1.1 s), DATA-2, DATA-3, HARNESS-37, in STATE after FIX-099. **[DATA-1](evidence/DATA-1.md) done 31 Dec:** the off-site copy restored, 7 of 7 databases readable; `DATA-1-W1`, 8 Jan.
+- **New tasks, 29 Dec** (yours; [research](evidence/DATA-RESEARCH-2026-12-29.md)): **DATA-4: [review](evidence/DATA-4-review.md) accepts it if its suite (never ran, B-419: start again) and two runs pass; `story/DATA-4`** ([resume](evidence/DATA-4-resume.md)), then [HARNESS-38](stories/HARNESS-38.md) (tested on a branch, merge left: [resume](evidence/HARNESS-38-resume.md)), [LEARN-1](evidence/LEARNING-2026-12-29.md),
+  DATA-2, DATA-3, HARNESS-37, in STATE after FIX-099. **[DATA-1](evidence/DATA-1.md) done 31 Dec:** the off-site copy restored, 7 of 7 databases readable; `DATA-1-W1`, 8 Jan.
 - **PR-025 step 1 is in** (light; `8ae47ad9`; [receipt](evidence/PR-025-implementation.md)): for 14 days discovery asks up to 20
   analyses twice and records both; nothing acts on it. Live. Watch `PR-025-W1` (3 Jan).
 - **Promoted 25 Dec** (yours): PR-025, 024, 021, 026, 023, 022, SA-028, after the money fixes; each only records or

@@ -571,7 +571,8 @@ the browser.
 
 ### 14.3 Frontend — `src/frontend/prototypes/`
 
-A single-page PWA transformed in the browser with no build step. A member's
+A single-page PWA, compiled when the image is built (`scripts/frontend/build.mjs`;
+a checkout run locally still compiles in the browser). A member's
 browser loads 12 screen modules: `home` (Today, with the brief panel),
 `inbox` (that panel: brief, digest, weekly, alerts), `brief-view`,
 `digest-view`, `weekly-view`, `portfolio`, `settings`, `auth`, `data`,
@@ -602,8 +603,7 @@ Responsive check: `node scripts/ui_responsive_audit.mjs` (runs on the
 `?demo=1` samples; `--live` for the server's answers). Browser tests
 (`npm run test:frontend`) cover the chat boundary, the Logs screen, the
 real-figures and owner-only rules, and the member screens and the files each
-role downloads. **Planned:** packaging and a compiled
-client (SA-028, stretch).
+role downloads. **Planned:** packaging (SA-028, step 2).
 
 ---
 

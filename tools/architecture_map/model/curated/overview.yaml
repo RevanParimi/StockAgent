@@ -27,7 +27,7 @@ code_map:
       - {path: src/backend/shared/pipeline/, note: "orchestrator, unified analyst, aggregator, decision gate"}
       - {path: src/backend/shared/config/, note: "settings (core/config is a shim to them)"}
       - {path: src/backend/sectors/, note: "registry and five paths: automobile, banking_bfsi, it_sector, renewable_energy, generic"}
-  - {path: src/frontend/prototypes/, note: "the PWA (JSX turned into JavaScript in the browser, no build step)"}
+  - {path: src/frontend/prototypes/, note: "the PWA (JSX, compiled when the image is built)"}
   - path: core/
     note: the product logic
     children:

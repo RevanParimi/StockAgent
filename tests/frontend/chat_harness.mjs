@@ -1,10 +1,10 @@
 /**
  * Browser harness for the chat Markdown boundary (SA-001).
  *
- * Serves src/frontend/prototypes/ from a fake origin and mounts the real
- * ChatOverlay (sphere.jsx) under index.html's own <head>, so the same pinned
- * CDN scripts, SRI hashes and chat-markdown.js run as in production. CDN URLs
- * are answered from node_modules copies; the browser still enforces the SRI
+ * Serves the built client (scripts/frontend/build.mjs, as the image holds it)
+ * from a fake origin and mounts the real ChatOverlay (sphere.jsx, compiled)
+ * under the built index.html's own <head>, so the same libraries, integrity
+ * hashes and chat-markdown.js run as in production; the browser enforces the
  * hashes, so a byte mismatch fails the test instead of passing silently.
  * Every other request is aborted and recorded: no real network.
  *
@@ -12,21 +12,45 @@
  * ReadableStream that emits the planned SSE token events with a gap between
  * them, so each partial text reaches the sink as its own React render.
  *
- * SA_FRONTEND_ROOT=<dir> points the harness at another copy of the prototype
- * files (used to show the fixtures execute on the pre-fix revision).
+ * SA_FRONTEND_ROOT=<dir> points the harness at another copy of the source
+ * files, served unbuilt, as the app ran before SA-028 (used to show the
+ * fixtures execute on the pre-fix revision). The CDN URLs of such a page are
+ * answered from node_modules.
  */
 import { chromium } from 'playwright';
-import { readFileSync, existsSync } from 'node:fs';
+import { mkdtempSync, readFileSync, existsSync, rmSync } from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { buildClient } from '../../scripts/frontend/build.mjs';
 
 export const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
-export const FRONTEND = process.env.SA_FRONTEND_ROOT || path.join(REPO, 'src', 'frontend', 'prototypes');
+export const SOURCE = path.join(REPO, 'src', 'frontend', 'prototypes');
+
+/** What a user is served: the build of this checkout, made once per test process. */
+function built() {
+  const tmp = mkdtempSync(path.join(os.tmpdir(), 'sa-client-'));
+  process.on('exit', () => rmSync(tmp, { recursive: true, force: true }));
+  const dir = path.join(tmp, 'dist');
+  return { dir, assets: buildClient({ src: SOURCE, out: dir }).assets };
+}
+const client = process.env.SA_FRONTEND_ROOT ? { dir: process.env.SA_FRONTEND_ROOT, assets: {} } : built();
+export const FRONTEND = client.dir;
+/** The name a source file is served under: 'home.jsx' -> 'assets/home.<hash>.js'. */
+export const assetOf = (file) => (client.assets[file] ? client.assets[file].slice(1) : file);
+/** And back, for a request's path without its leading slash. */
+export const sourceOf = (name) => Object.keys(client.assets).find((f) => client.assets[f] === `/${name}`) || name;
+/** The tag that runs a source file, as the served page would. */
+export const scriptTag = (file) => (client.assets[file] ? `<script src="${client.assets[file]}"></script>`
+  : `<script type="text/babel" src="${file}"></script>`);
+/** A test's own lines after the screens' files: plain JavaScript, so both pages run it. */
+export const inlineTag = (code) => (client.assets['app.jsx'] ? `<script>${code}</script>`
+  : `<script type="text/babel">${code}</script>`);
 export const ORIGIN = 'http://sa.test';
 export const PAGE_URL = `${ORIGIN}/harness.html`;
 export const LINK_ORIGIN = 'https://example.test';
 
-// CDN script URL -> node_modules file. Version-agnostic on purpose: the SRI
+// A CDN script URL of an unbuilt page -> node_modules file. Version-agnostic on purpose: the SRI
 // hash in index.html, not this table, decides whether the bytes are right.
 export const CDN_FILES = [
   [/^https:\/\/unpkg\.com\/react@[^/]+\/umd\/react\.development\.js$/, 'react/umd/react.development.js'],
@@ -35,6 +59,9 @@ export const CDN_FILES = [
   [/^https:\/\/cdn\.jsdelivr\.net\/npm\/marked@[^/]+\/marked\.min\.js$/, 'marked/marked.min.js'],
   [/^https:\/\/cdn\.jsdelivr\.net\/npm\/dompurify@[^/]+\/dist\/purify\.min\.js$/, 'dompurify/dist/purify.min.js'],
 ];
+
+// The built page's libraries, by the source name the build lists them under.
+const LIBRARY_FILES = { 'marked/marked.min.js': 'marked', 'dompurify/dist/purify.min.js': 'dompurify' };
 
 export const CONTENT_TYPES = { '.js': 'text/javascript', '.jsx': 'text/babel', '.css': 'text/css',
                         '.html': 'text/html', '.json': 'application/json' };
@@ -81,11 +108,9 @@ function harnessHtml() {
   const index = readFileSync(path.join(FRONTEND, 'index.html'), 'utf8');
   const head = index.slice(0, index.indexOf('<body>'));
   return head + `<body><div id="root"></div>
-<script type="text/babel" src="icons.jsx"></script>
-<script type="text/babel" src="sphere.jsx"></script>
-<script type="text/babel">
-ReactDOM.createRoot(document.getElementById('root')).render(<ChatOverlay open={true} onClose={() => {}}/>);
-</script>
+${scriptTag('icons.jsx')}
+${scriptTag('sphere.jsx')}
+${inlineTag("ReactDOM.createRoot(document.getElementById('root')).render(React.createElement(ChatOverlay, { open: true, onClose() {} }));")}
 </body></html>`;
 }
 
@@ -160,7 +185,7 @@ function pageInit() {
 /**
  * Open the harness in a fresh browser context.
  * options.cdn: { [packageName]: 'missing' | 'tampered' } breaks one library.
- * options.missing: same-origin file names to answer with 404.
+ * options.missing: source file names to answer with 404.
  */
 export async function openChat(browser, options = {}) {
   const context = await browser.newContext({ serviceWorkers: 'block' });
@@ -173,10 +198,15 @@ export async function openChat(browser, options = {}) {
     if (url.startsWith(ORIGIN + '/')) {
       const name = decodeURIComponent(new URL(url).pathname.slice(1));
       const file = path.join(FRONTEND, name);
-      if ((options.missing || []).includes(name) || !name || name.includes('..') || !existsSync(file)) {
+      if ((options.missing || []).map(assetOf).includes(name) || !name || name.includes('..') || !existsSync(file)) {
         return route.fulfill({ status: 404, body: 'not found' });
       }
-      return route.fulfill({ status: 200, body: readFileSync(file),
+      let body = readFileSync(file);
+      const library = LIBRARY_FILES[sourceOf(name)];
+      const mode = library && (options.cdn || {})[library];
+      if (mode === 'missing') return route.fulfill({ status: 404, body: 'not found' });
+      if (mode === 'tampered') body = Buffer.concat([body, Buffer.from('\n/* tampered */\n')]);
+      return route.fulfill({ status: 200, body,
                              contentType: CONTENT_TYPES[path.extname(file)] || 'application/octet-stream' });
     }
     for (const [pattern, rel] of CDN_FILES) {

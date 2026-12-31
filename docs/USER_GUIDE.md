@@ -522,7 +522,7 @@ A surprise government order, a sudden exchange circuit breaker, or a geopolitica
 | Data — NSE exchange | nsepython — live FII/DII flows, bulk deals, upcoming earnings events |
 | Data — MF flows | mfapi.in (AMFI) — sector ETF 30-day NAV momentum (herding signal) |
 | Data — factor regime | IIMA Indian Fama-French 4-Factor dataset — long-run momentum/style regime prior |
-| Frontend | React (Babel standalone, no build step) |
+| Frontend | React, compiled when the image is built |
 | Database | SQLite (analysis history) + JSON files (RL memory) |
 | Deployment | Railway (Docker) |
 

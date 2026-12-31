@@ -6,7 +6,7 @@
   (shadow, watch `PR-024-W1`, 3 Jan) is live; FIX-083 to 096 are live since 28 Dec 14:18, none seen working yet.
 - **Watches:** 32 passed 25 Dec. `FIX-014-W1`, `067-W1`, `070-W1`, `071-W1`, `SA-041-W1` passed 26 Dec. Sunday report of
   27 Dec (recorded 28 Dec): `FIX-028-W1` passed, none failed; `FIX-019-W1` extended to 27 Feb 2027 (no occasion yet). CI
-  green on `ee7a149`.
+  green on `04907ed`.
 - **SA-041 is live:** `. ~/.ops_env; python scripts/ops/fetch_status.py` reads status.
 - **CLEAN-003 step B's light half done** (25 Dec 01:15; [receipt](evidence/CLEAN-003-B-implementation.md)): the daily weight
   proposal and the monthly forecast scorecard are off (`rl.learning_diagnostics_enabled: false`); the 1st's mail is the money
@@ -20,8 +20,12 @@
 - `pytest` here exits 1 with all passed: a local file ([076](evidence/FIX-076.md), "Session 6"). Money fixes 075 to 095 are live: entries in the archive.
 - **[EXAM-1](stories/EXAM-1.md) waits on its run** (31 Dec 05:35): logic 102, the 100 and 0 check on the marking copy running;
   exam code uncommitted, one Opus check owed ([resume](evidence/EXAM-1-resume.md)). Then [EXAM-2](stories/EXAM-2.md).
-  **Next: [FIX-098](stories/FIX-098.md)**, FIX-104, DATA-4.
+  **Next: [FIX-098](stories/FIX-098.md)**, FIX-104, DATA-4 (DATA-1 is a manual chat's).
   [OPS-008](evidence/OPS-008.md) done 30 Dec.
+- **FIX-098 in progress** (31 Dec, `story/FIX-098`, `93d93281`, not merged; [resume](evidence/FIX-098-resume.md),
+  [receipt](evidence/FIX-098-implementation.md)): every analysis read a "YoY" of three quarters and operating income as "EBITDA"
+  (DALMIASUG "+52%"; it grew 7%); two buys read a buyback that was not the company's or was misprinted. Both are fixed there,
+  **live until merged and pushed.** Next: the replay, documents, suite.
 - **Evening triage, 30 Dec** (7 causes, no P0, all marked): 5 are thesis reviews cut at 300 tokens, 4 of 23 calls
   (`41afeaf9`, `22d1e740`, `6bd576a8`, `96267233`, `db465582`) ─► [FIX-099](stories/FIX-099.md); `7c508ae6` sector keys ─► B-13;
   noise `7ad3b1a8` (the backup watch closed: copy off-site). B-413 new. **FIX-101 is a cloud session's** (blocked here).

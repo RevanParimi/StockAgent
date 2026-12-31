@@ -1,7 +1,8 @@
 # DATA-4 implementation: build sheet (31 Dec 2026)
 
-**Nothing is built.** Autopilot 1231-1107-p11 (Opus 5.6) read the code and wrote this design, then reached its context budget.
-No code, no test and no branch exists. Lines are those of main at `bb5866d7`. Card: [DATA-4](../stories/DATA-4.md).
+**Partly written, nothing tested.** Autopilot 1231-1107-p11 (Opus 5.6) wrote this design; 1231-1112-p12 (Opus 5.6) read what section 6 had
+left open and wrote the middle of section 4 (its state is there). Both reached their context budget. The four changed files are
+uncommitted on `main`; no test and no branch exists. Lines are those of main at `bb5866d7`. Card: [DATA-4](../stories/DATA-4.md).
 
 | Task | What it does | Before | It helped if | After |
 |---|---|---|---|---|
@@ -46,16 +47,24 @@ No code, no test and no branch exists. Lines are those of main at `bb5866d7`. Ca
 
 ## 4. Model calls and outside requests
 
-- `llm_calls` gets `run_id` and `ticker`, in `_SCHEMA` and in `_migrate` (`log_store.py` lines 145 and 394), by default from
-  `current_run_id` and `current_ticker`. The insert's fallback for a missing column (line 509) must know both names, or a migration
-  that met a lock loses every call. `run_logger.log_llm_call` is given both today and drops them at its mirror: pass them on.
-- `request_attempts` has the run id already; give it `ticker` the same way.
-- `search_shadow._job` and `financials/shadow._job` run on threads of their own with no run open, though both are given the run id and
-  the stock. Open `run_context` there; the page reader's pool (`search_shadow.py` line 538) needs the context copied too.
-- Calls outside a run that know their stock (narrator, thesis review, feedback, event ingestor, dossier, price path, cases,
-  explain, challenge, bare judge): optional `ticker=` and `run_id=` on `record_llm_call`.
-- **Do not open a stock context around the daily review.** `error_backlog._norm_text` takes the row's run id and ticker out of the message, so
-  stamping more warnings can change the groups of known errors. Check the two shadow threads for the same effect.
+**Written, only compiled:** `log_store.py`, `run_logger.py`, `search_shadow.py`, `financials/shadow.py`.
+- `llm_calls` has `run_id` and `ticker`, `request_attempts` has `ticker`, in `_SCHEMA` and `_migrate`. `_insert` leaves out any later column the
+  database does not have and writes the row anyway (it replaces the old two-column fallback).
+- Both logs take the run in flight and its stock (`current_run_id`, `current_ticker`), else those of the new `calls_about(ticker, run_id=None)`.
+  `calls_about` stamps these two tables only, never `app_logs`: the error backlog takes a row's run id and ticker out of its message, so
+  stamping more warnings would regroup known errors. This replaces the earlier plan of `ticker=` on every `record_llm_call`: most of
+  those calls sit in helpers that are given two prompts and no stock.
+- `run_logger` passes its run id and ticker on, but no ticker for the call that resolves a stock: that is the text a person typed.
+- The two shadow threads run inside `calls_about(ticker, run_id)` and `because("measure:search_shadow")` or `because("measure:financials_shadow")`,
+  so `scripts/ops/run_cost.py` shows them as measurements under their run. Each page-reading thread gets its own copy of the context.
+
+**Still to write:**
+- `@about_its_ticker` (in `log_store.py`, for a function whose first argument is `ticker`) on `run_daily_review`, `generate_forecast` and
+  `regenerate_envelope`. That covers the feedback, thesis, event, question, dossier and price-path calls.
+- `with calls_about(symbol):` around `narrate(rec, signals)` in `pipeline.py`; around the model call of `cases.py` (near 869), `explain.py`
+  (541), `challenge.py` (362) and `bare_judge.py` (211). For the last two give the dive's `source_run_id` too.
+- Left without a stock, since they are about several or none: event classification, the weekly and morning mails, macro news, the
+  pre-open check, IPO papers.
 
 ## 5. Tests, written first
 
@@ -69,10 +78,31 @@ No code, no test and no branch exists. Lines are those of main at `bb5866d7`. Ca
 
 The walk back is a small read-only module, used by test 1 and by the production watch `DATA-4-W1` (10 trading days).
 
-## 6. Not read yet, so not decided
+## 6. What was open, now read and decided
 
-- Which run the exit rule's research verdict came from (`exit_shadow.EvidenceReader`), and what guest books read (`guest_reads.py`).
-- Whether `portfolio_api.py` lines 872 and 904 return whole advice and trade rows to a member: if so, decide whether `versions` belongs there.
-- The re-forecast's writer, how the other watches are measured, and test fakes of `record_llm_call` with a fixed signature
-  (`test_role_models_pr012.py`, `test_second_search_pr044.py`, `test_portfolio_narrator.py`).
+- **The runs an advice read** come from one new function that reads the same rows again; `decide`, `holding_score`, `top_up_wait` and
+  `EvidenceReader` are not touched (a test replaces `top_up_wait` with a two-argument fake). For a symbol and day: the row of
+  `exit_shadow.latest_actionable_verdict(records(symbol), symbol, on, date.min)` (the holding's score), the row of
+  `latest_before(symbol, session_close_at(on))` (the top-up check), and the row whose `run_at` is `evidence.research_run_at` (the exit rule).
+  Readers: `ScoreStore().get_records` and `get_latest_before`, or for a guest `reads.records` and `reads.latest_before`. Forecast runs first,
+  then these, each once. A failure logs and keeps the forecast's runs: it must never cost the advice.
+- **A row's run id:** `candidates._report(record)["decision_gate"]["run_id"]`, beside `_gate_status`.
+- **Switches in the stamp:** `decision_gate.mode` (`dg.gate_mode()`), `advisor.exit_rule` (by `cfg`, fallback "shadow"),
+  `settings.RL_HARD_BIND_VERDICT_ENABLED`, `settings.RL_LEARNING_MODE`.
+- **Prompt hash, per sector:** the upper-case constants of the sector's prompt module (`unified_analyst.SECTOR_SPECS[sector].prompts_module`,
+  else the `generic` one's) and of `backend.shared.prompts.signal_aggregator`; kept per process. An advice uses its holding's sector.
+- **Order in `_apply_decision_gate`:** stamp the report first; the stamp never raises, and a part it cannot read is "".
+- **The re-forecast** sets its fields at `generate_forecast.py` lines 849 to 853 (`envelope.decision_gate = ...`): put `versions` there too, from the
+  report, as at line 626.
+- **What a member sees:** `portfolio_api.get_advice` returns whole advice rows, and `analyse.py` line 78 and `stream.py` line 138 whole reports. Leave
+  `versions` out of all three (`exclude={"versions"}`). The ids and `basis` on trades may show.
+- **Trades of no advice:** a hand trade, a file import, a seed and a deposit keep `basis` "": `source` and `side` say it.
+- **The walk back:** `core/portfolio/provenance.py`, read-only, given the trade, the advice rows, a reader of score rows by symbol and the
+  telemetry database. It answers the basis, the advice, each run with its analysis, searches (`request_attempts`, kind `search`) and model calls,
+  and whether an analysis was reached. A run counts as found only when its score row is there.
+- **The watch:** a coded check in `core/ops/watchdog/watches.py` (`@watch_check("trade_leads_to_analysis")`), made like `renamed_identity` (read-only
+  sqlite, `_account_dirs`, `_ledger`). Occasion: an autopilot BUY or SELL with verdict EXIT, TRIM, SWITCH or ADD since the watch began, judged by
+  the verdict, not by `basis`, so a trade whose basis went missing counts as wrong. The guest books' score history is at
+  `guest_lane.scores_path()`. Its registry row and STATE row open when the story is accepted.
+- **Fakes of `record_llm_call`** take any keywords except `test_chat_llm_hardening.py` line 27; the function's signature does not change now.
 - A new module needs the architecture map made again, and the Atlas if the curated model changes.

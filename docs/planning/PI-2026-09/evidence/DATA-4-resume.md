@@ -1,26 +1,24 @@
-# DATA-4 resume (decision path, Opus; autopilot 1231-1107-p11, 31 Dec)
+# DATA-4 resume (decision path, Opus; autopilot 1231-1112-p12, 31 Dec)
 
-**Designed, not built.** No code, no test, no branch, nothing uncommitted. The design is
-[DATA-4-implementation.md](DATA-4-implementation.md): build from it. Its section 6 lists what was not read.
+**Partly written, nothing tested.** Section 4 of [the build sheet](DATA-4-implementation.md) is half done; sections 1 to 3 have no code.
+The sheet now answers its section 6: build from it, and open only the lines it names.
+
+**Uncommitted on `main` (compiled, no test run):** `services/data/stores/log_store.py`, `services/data/stores/run_logger.py`,
+`services/data/fetchers/search_shadow.py`, `services/data/financials/shadow.py`. CI-1 touches none of them, so it can merge over
+them; add files by name there, never `git add -A`.
 
 **Decisions**
+- `calls_about(ticker, run_id)` stamps the two call logs only, never the error log.
 - Ids, versions and time are set in `core/portfolio/pipeline.py` just before `append_advice`, never in `decide`.
-- `rationale_hash`, `advice_ref` and `txn_id` stay as they are.
-- An advice names its forecast's runs and the runs of the analyses it read.
-- A trade says what it rests on: advice, idea, parking or corporate action.
-- One stamp: code, model, prompt, config. On the report, the envelope (not its rows), the advice and the dive.
-- `score_history.run_at` stays naive UTC; the zoned time goes in the report.
-- No stock context around the daily review: it can regroup known errors in the backlog.
-
-**Files:** `schemas/portfolio.py`, `schemas/discovery.py`, `schemas/pipeline.py`, `schemas/feedback.py`; `core/portfolio/pipeline.py`,
-`autopilot.py` 203 and 732, `parking.py` 233, `corp_actions.py` 446; `core/discovery/deep_dive.py`, `dive_record.py`, `shelf.py`,
-`candidates.py`; `base_orchestrator.py` 905; `generate_forecast.py` 626; `log_store.py` 145, 394, 479 to 520; `run_logger.py`;
-`llm_client.py` 158; the `_job` of `search_shadow.py` and of `financials/shadow.py`.
+- `rationale_hash`, `advice_ref`, `txn_id` and `score_history.run_at` stay as they are.
+- `versions` is left out of what a member's API answers show.
 
 **Failing tests:** none written.
 
 **Next, in this order**
-1. `autopilot.sh suite status`: while CI-1's suite runs, write code and tests but run none.
-2. Branch `story/DATA-4` from main. Read section 6's files. Write test 1 (the walk back) and see it fail.
-3. Build sections 1 to 4, then the other tests, map, documents, proof, checker and suite.
-4. Stop at `review_required`: a fresh session reviews it.
+1. `git checkout -b story/DATA-4` (the four files come along); `autopilot.sh suite status`: while a suite runs, write but run nothing.
+2. Write test 1 (the walk back), then tests for section 4: an old database, a missing column, a call inside a run, one under
+   `calls_about`, one outside; `app_logs` stays unstamped.
+3. Sections 1, 2, 3, the rest of 4, the walk back, the watch check; then the other tests, map, documents, proof, Opus
+   self-review, suite.
+4. No Opus check is owed (Opus builds). Stop at `review_required`: a fresh session reviews it.

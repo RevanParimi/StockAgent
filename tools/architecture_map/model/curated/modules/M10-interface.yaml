@@ -7,6 +7,7 @@ summary: API routes, login, screens, chat assistant
 files:
   - services/api/__init__.py
   - services/api/swallow_log.py
+  - services/api/behind.py
 submodules:
   - id: M10.1
     name: API routes
@@ -25,6 +26,7 @@ submodules:
       - services/api/routes/rl_monitor.py
       - services/api/routes/scheduler_api.py
       - services/api/routes/stream.py
+      - services/data/stores/market_snapshot.py
     code: ["services/api/server.py::app"]
     logic: |
       FastAPI app

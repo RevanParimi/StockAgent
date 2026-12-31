@@ -28,6 +28,7 @@ import logging
 import re
 import time
 import uuid
+from contextvars import ContextVar
 from datetime import date, datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -46,7 +47,9 @@ from services.api.auth import (
     require_owner,
 )
 from services.data.stores import atlas_store   # Atlas C5 per-user watchlist gate (flag)
+from services.data.stores import market_snapshot
 from services.data.stores import record_archive
+from services.api import behind
 from services.api.swallow_log import warn_swallowed
 
 logger = logging.getLogger(__name__)
@@ -384,8 +387,14 @@ def _agent_score(value) -> float | None:
 
 def _fetch_yf_price(yf_ticker: str,
                     failed: list[type[BaseException]] | None = None) -> tuple[float, float]:
+    """(current_price, change_pct) of `_fetch_yf_dated`."""
+    return _fetch_yf_dated(yf_ticker, failed)[:2]
+
+
+def _fetch_yf_dated(yf_ticker: str, failed: list[type[BaseException]] | None = None,
+                    ) -> tuple[float, float, str | None]:
     """
-    Return (current_price, change_pct). Sync — call via asyncio.to_thread.
+    Return (current_price, change_pct, the bar's ISO date). Sync.
 
     Uses period="1mo" — NSE tickers on yfinance frequently return empty on
     short periods due to exchange delays or weekend gaps.
@@ -393,14 +402,14 @@ def _fetch_yf_price(yf_ticker: str,
     Fallback chain for NSE tickers (.NS):
       1. Try .NS with period="1mo"
       2. Try .BO (BSE) — Yahoo Finance sometimes serves BSE data when NSE is stale
-      3. Return (0.0, 0.0) — caller handles gracefully
+      3. Return (0.0, 0.0, None) — caller handles gracefully
 
     A try that raises warns. A caller that fetches many prices passes `failed` instead: the
     error's type is added to it and the caller warns once.
     """
     import yfinance as yf
 
-    def _try(ticker: str) -> tuple[float, float] | None:
+    def _try(ticker: str) -> tuple[float, float, str | None] | None:
         try:
             hist = yf.Ticker(ticker).history(period="1mo", auto_adjust=True)
             if hist.empty or len(hist) < 1:
@@ -408,7 +417,9 @@ def _fetch_yf_price(yf_ticker: str,
             current = float(hist["Close"].iloc[-1])
             prev    = float(hist["Close"].iloc[-2]) if len(hist) >= 2 else current
             change  = (current - prev) / prev * 100 if prev else 0.0
-            return round(current, 2), round(change, 2)
+            stamp = hist.index[-1]
+            day = stamp.date().isoformat() if hasattr(stamp, "date") else None
+            return round(current, 2), round(change, 2), day
         except Exception as exc:
             if failed is None:
                 warn_swallowed(logger, "_fetch_yf_price", type(exc), symbol=_log_symbol(ticker))
@@ -429,7 +440,7 @@ def _fetch_yf_price(yf_ticker: str,
             return result
 
     logger.debug("[ui_data] yfinance price unavailable for %s", yf_ticker)
-    return 0.0, 0.0
+    return 0.0, 0.0, None
 
 
 def _fetch_yf_series(yf_ticker: str, days: int = 30) -> list[float]:
@@ -455,8 +466,9 @@ def _fetch_sector_changes() -> list[dict]:
     results = []
     failed: list[type[BaseException]] = []
     for sector in _SECTOR_INDICES:
-        price, pct = _fetch_yf_price(sector["yf"], failed)
-        results.append({"name": sector["name"], "pct": pct if price else None})
+        price, pct, day = _fetch_yf_dated(sector["yf"], failed)
+        results.append({"name": sector["name"], "pct": pct if price else None,
+                        "asOf": day if price else None})
     if failed:
         warn_swallowed(logger, "_fetch_sector_changes", failed[0], count=len(failed))
     return results
@@ -629,6 +641,7 @@ def _build_ticker_row(
     db_row: dict | None,
     price: float,
     change: float,
+    price_date: str | None = None,
 ) -> dict:
     """Merge DB record + live price into one ticker object for the UI."""
     sym = ticker_def["sym"]
@@ -645,6 +658,7 @@ def _build_ticker_row(
         "name":    ticker_def["name"],
         "price":   price if price else 0.0,
         "change":  change,
+        "priceDate": price_date if price else None,     # the bar the price is from
         "score":   score,
         "verdict": verdict,
         "trend":   _verdict_to_trend(verdict),
@@ -775,38 +789,98 @@ def _build_month_agent_scores(latest_rows: list[dict]) -> list[dict]:
 # Expensive IO assembled once per request
 # ---------------------------------------------------------------------------
 
+def refresh_market_snapshot() -> None:
+    """FIX-101: read the Today screen's market once, for every user, and store it.
+    What could not be read keeps its earlier value and date. Run behind a page when
+    the stored reading is due. One reader at a time."""
+    from concurrent.futures import ThreadPoolExecutor
+
+    from core.intelligence.rl.nse_calendar import now_ist
+
+    with market_snapshot.only_reader() as mine:
+        if not mine:
+            return
+        old = market_snapshot.load() or {}
+        started = now_ist().isoformat()
+        failed: list[type[BaseException]] = []
+
+        def price(t: dict):
+            return t["sym"], _fetch_yf_dated(t["yf"], failed)
+
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            sectors_job = pool.submit(_fetch_sector_changes)
+            auto_job = pool.submit(_fetch_yf_series, "^CNXAUTO", 30)
+            nifty_job = pool.submit(_fetch_index_history, "^NSEI", 5)
+            prices = list(pool.map(price, _BOOTSTRAP_TICKERS))
+            sectors, auto, nifty = sectors_job.result(), auto_job.result(), _index_quote(nifty_job.result())
+        if failed:
+            warn_swallowed(logger, "_gather_ticker_data", failed[0], count=len(failed))
+
+        got_prices = {sym: {"price": p, "change": c, "date": d} for sym, (p, c, d) in prices if p}
+        got_sectors = {s["name"]: {"pct": s["pct"], "asOf": s.get("asOf")}
+                       for s in sectors if s["pct"] is not None}
+        anything = bool(got_prices or got_sectors or auto or nifty)
+        market_snapshot.store({
+            "tried_at": started,
+            "read_at": started if anything else old.get("read_at"),
+            "tickers": {**(old.get("tickers") or {}), **got_prices},
+            "sectors": {**(old.get("sectors") or {}), **got_sectors},
+            "nifty_auto": auto or old.get("nifty_auto") or [],
+            "nifty50": nifty or old.get("nifty50"),
+        })
+
+
+# One answer is made from one reading: a route that asks twice holds the first one here.
+_answer_reading: ContextVar[dict | None] = ContextVar("answer_reading", default=None)
+
+
+def _market() -> dict:
+    """The stored reading of the market, at once; a due one is read behind the page.
+    Its `refreshing` says that this one is still due: a newer one is on its way, read by
+    this web worker or by the other."""
+    held = _answer_reading.get()
+    if held:
+        return held
+    stored = market_snapshot.load()
+    if market_snapshot.due(stored):
+        behind.run("market", refresh_market_snapshot)
+        stored = market_snapshot.load()
+    reading = {**(stored or {}), "refreshing": market_snapshot.due(stored)}
+    if held is not None:
+        held.update(reading)
+    return reading
+
+
 async def _gather_ticker_data() -> tuple[list[dict], list[dict]]:
     """
-    Fetch all ticker scores from DB + live prices from yfinance concurrently.
-    Returns (ticker_rows, db_latest_map).
+    The ticker scores from the DB beside the stored prices (FIX-101: nothing here
+    waits for a provider). Returns (ticker_rows, db_latest_map).
     """
     store = _score_store()
     db_latest = store.get_all_latest()                       # [{ticker, final_score, verdict, ...}]
     db_map    = {row["ticker"]: row for row in db_latest}
+    prices    = (await asyncio.to_thread(_market)).get("tickers") or {}
 
-    # Fetch live prices concurrently
-    failed: list[type[BaseException]] = []
-
-    async def fetch_one(t: dict) -> dict:
-        price, change = await asyncio.to_thread(_fetch_yf_price, t["yf"], failed)
-        db_row = db_map.get(t["sym"])
-        return _build_ticker_row(t, db_row, price, change)
-
-    ticker_rows = await asyncio.gather(*(fetch_one(t) for t in _BOOTSTRAP_TICKERS))
-    if failed:
-        warn_swallowed(logger, "_gather_ticker_data", failed[0], count=len(failed))
-    return list(ticker_rows), db_latest
+    ticker_rows = []
+    for t in _BOOTSTRAP_TICKERS:
+        kept = prices.get(t["sym"]) or {}
+        ticker_rows.append(_build_ticker_row(t, db_map.get(t["sym"]), kept.get("price") or 0.0,
+                                             kept.get("change") or 0.0, kept.get("date")))
+    return ticker_rows, db_latest
 
 
 async def _gather_market_data(db_latest: list[dict]) -> dict:
-    """Fetch sector changes, the Nifty Auto sparkline and the Nifty 50 concurrently."""
-    sector_changes, nifty_history, nifty50_history = await asyncio.gather(
-        asyncio.to_thread(_fetch_sector_changes),
-        asyncio.to_thread(_fetch_yf_series, "^CNXAUTO", 30),
-        asyncio.to_thread(_fetch_index_history, "^NSEI", 5),
-    )
-    return {"sector_changes": sector_changes, "nifty_history": nifty_history,
-            "nifty50": _index_quote(nifty50_history)}
+    """Sector changes, the Nifty Auto sparkline and the Nifty 50, from the stored reading."""
+    stored = await asyncio.to_thread(_market)
+    sectors = stored.get("sectors") or {}
+    return {"sector_changes": [{"name": s["name"],
+                                "pct": (sectors.get(s["name"]) or {}).get("pct"),
+                                "asOf": (sectors.get(s["name"]) or {}).get("asOf")}
+                               for s in _SECTOR_INDICES],
+            "nifty_history": stored.get("nifty_auto") or [],
+            "nifty50": stored.get("nifty50"),
+            "read_at": stored.get("read_at"),
+            "refreshing": stored.get("refreshing", False)}
 
 
 # ---------------------------------------------------------------------------
@@ -1013,6 +1087,7 @@ async def bootstrap(viewer: dict | None = Depends(_bootstrap_viewer)) -> dict:
     its `WATCHLIST` is empty and its suggestions leave out no stock on
     account of a watchlist; it never names a list read from a file.
     """
+    _answer_reading.set({})                  # FIX-101: prices and index lines of one reading
     watchlist = _load_watchlist() if viewer else []
     store = _score_store()
     ticker_rows, db_latest = await _gather_ticker_data()
@@ -1168,7 +1243,10 @@ async def bootstrap(viewer: dict | None = Depends(_bootstrap_viewer)) -> dict:
 
         # Meta
         "AGENT_SOURCES": {m["key"]: m["sources"] for m in _AGENT_META},
-        "_fetchedAt": datetime.now(timezone.utc).isoformat(),
+        # FIX-101: when the prices shown were read (None: never yet), and whether a
+        # newer reading is on its way.
+        "_fetchedAt": market_data.get("read_at"),
+        "_refreshing": market_data.get("refreshing", False),
         "_liveData": bool(db_latest),
     }
 

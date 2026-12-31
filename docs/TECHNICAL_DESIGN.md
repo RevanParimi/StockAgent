@@ -3560,16 +3560,30 @@ The same-size line is unavailable whenever any deposit up to that day could not
 be valued (the mix weighs every deposit), as in `yardstick`; the reason a line
 shows is the one that stops its last point.
 
-**Settled closes on disk (B-285).** The Portfolio list prices each holding at the
-last settled session through one shared cache (`_marked_close`). A close that has
-settled (its bar is the session, fetched after 18:00 IST on the day or on any later
-day) never changes, so it is also written to `settled_closes.json` beside the
-portfolio files, five sessions kept, and a restarted app reads it back instead of
-downloading one close per holding (9 to 12 s on the first open after each deploy).
-A provisional bar, a bar carried from an earlier session, a miss and a damaged
+**Settled closes on disk (B-285, FIX-101).** The Portfolio list prices each
+holding at the last settled session through one shared cache (`_marked_close`). A
+close that has settled (its bar is the session, fetched after 18:00 IST on the day
+or on any later day, or read from the exchange's own day file) never changes, so it
+is also written to `settled_closes.json` beside the portfolio files, five sessions
+kept. A provisional bar, a bar carried from an earlier session, a miss and a damaged
 file are never read from or written to disk; a failed write only logs. The app
 runs two worker processes, so a save takes a file lock first (`settled_closes.lock`)
-and reads the file again under it.
+and reads the file again under it. The 19:00 job stores the close of every held
+stock of every account (`store_held_closes`; a stock the day file holds costs no
+request), and reads NSE's action list from the oldest purchase where its usual one
+begins later.
+
+**The screen never waits (FIX-101).** `GET /portfolio` answers from what is on the
+machine: the cache, the settled file, the session's day file, and failing those the
+newest close kept for an earlier session, under that close's own date. What is
+missing is fetched behind the page (`services/api/behind.py`: NSE's action list
+first, then the closes), and the answer says `refreshing`, so the screen reads again
+a few times. A stock with nothing stored shows no price until then. Shares and price
+still belong together (FIX-079): a close newer than the action list on hand gives
+way, for that open, to a stored one the list answers for. For example, at 16:00 on a
+Tuesday the screen shows Monday's close dated Monday, and a moment later Tuesday's.
+`_newest_close` and what a trade by hand books are unchanged; `GET
+/portfolio/record` and `/portfolio/buys` still fetch before they answer.
 
 **"Are the newer picks better than the Nifty?" (PORT-UI-4).** A folded row on the
 Portfolio screen, asked for on its first tap from `GET /portfolio/buys` (the
@@ -5013,7 +5027,7 @@ All times are **Asia/Kolkata (IST)** defaults.
 | `ipo_refresh_pm` | Daily 17:45 | Evening IPO update before Sunday weekly review; IPO gate. |
 | `company_events_pm` | Mon–Fri 18:30 | Company-event feed: the day's filings, disclosures and news, after the close and the 16:30 review; events gate; skips NSE holidays. |
 | `ipo_deep_dive` | Daily 19:00 | T−1 IPO research + post-close re-read into the dark verdict store; IPO gate. |
-| `bhavcopy_daily_sync` | Mon–Fri 19:00 | Official EOD cache, then NSE's corporate-action list for every stored session (`data/discovery/corporate_actions.json`, the price view's ratios, section 8); discovery gate. |
+| `bhavcopy_daily_sync` | Mon–Fri 19:00 | Official EOD cache, then NSE's corporate-action list for every stored session (`data/discovery/corporate_actions.json`, the price view's ratios, section 8), then the settled close of every held stock of every account (FIX-101); discovery gate. |
 | `guest_book_daily` | Mon–Fri 20:00 | A guest book's day (a second paper portfolio, marked by `guest_book.json` beside it, that trades by the main book's switches and never changes the main book's inputs). It reads `failed` and runs nothing unless the main book's run of that day has ended. Then, for the stocks the main book's reviews do not cover daily, all in stores of their own (`portfolio.guest_data_dir`): company events, the review of the last session, this month's forecast where missing; none starts after `portfolio.guest_review_budget_minutes` (120). Then the portfolio pipeline for the guest books alone ([guest_book.py](../services/scheduler/python/guest_book.py)). No switch: with no guest book it is skipped. [open_guest_book.py](../scripts/ops/open_guest_book.py) opens one; how, and how it ends: section 6, "A guest book". |
 | `atlas_universe_recompute` | Daily 23:00 | Demand/cadence; no-op if Atlas disabled. |
 | `atlas_cost_rollup` | Daily 23:15 | Cost aggregation; Atlas gate in handler. |
@@ -5755,7 +5769,18 @@ date, or the screen says it is unavailable. For example, at 09:00 IST the home
 hero reads "Good morning, Ravi." for the signed-in account, whatever the
 phone's time zone. Below it is "Nifty 50 −0.42% on 12 Oct.", from
 `/ui/bootstrap`'s `NIFTY50`: the last close, its change on the close before,
-and that close's date. When that fetch fails the line is left out. The index
+and that close's date. When there is none yet the line is left out.
+
+The market figures on Today come from one stored reading for all users
+(`data/market/snapshot.json`, FIX-101), so `/ui/bootstrap`, `/ui/tickers` and
+`/ui/market/summary` answer without waiting for Yahoo. A reading that is due is
+made behind the page: every 5 minutes while the market trades, every 15 from the
+close to 19:30, else every 6 hours, and once after each close; one reader at a
+time, and a failed read is asked again after a minute. What a read did not bring
+keeps its earlier value and date. Each price carries its bar's date (`priceDate`,
+`asOf`), the screen writes the date beside any figure that is not today's, and the
+hero's "Updated ..." is the time the reading was made. For example, on Tuesday at
+09:00 IST the first open shows Monday's prices "on 7 Dec". The index
 box reads `/ui/nifty-ranges`, which returns the Nifty 50's closes over the
 named calendar span, the last value and its date. The Today and This month
 panes state the age of the newest analysis of a shared stock, read as UTC

@@ -207,6 +207,13 @@ def bhavcopy_session_close(ticker: str, session: date) -> float | None:
     NSE's answer cannot be read; Friday's file holds the stock's EQ row at
     1,004.00 with 52,000 shares traded: 1,004.00. Without that row: None.
     """
+    return bhavcopy_session_closes([ticker], session).get(ticker)
+
+
+def bhavcopy_session_closes(tickers: list[str], session: date) -> dict[str, float]:
+    """`bhavcopy_session_close` of many stocks from one read of the day's file
+    (FIX-101): {ticker: close}, a stock without one left out. Never raises."""
+    out: dict[str, float] = {}
     try:
         import pathlib
         from backend.shared.data.fetchers.symbol_resolver import nse_symbol
@@ -214,25 +221,29 @@ def bhavcopy_session_close(ticker: str, session: date) -> float | None:
         from services.data.stores.eod_store import EodStore
 
         folder = pathlib.Path(settings.DISCOVERY_BHAVCOPY_DIR)
-        if not folder.is_dir():
-            return None
+        if not tickers or not folder.is_dir():
+            return out
         day = EodStore(str(folder)).load_day(session)
         if day is None or day.empty:
-            return None
-        rows = day[(day["symbol"] == nse_symbol(ticker, session))
-                   & (day["date"].astype(str) == session.isoformat())]
-        for series in _SERIES_PREFERENCE:
-            for _, row in rows[rows["series"] == series].iterrows():
-                volume = float(row["volume"])
-                if math.isfinite(volume) and volume > 0:
-                    close = _sanitize(float(row["close"]))
-                    if close is not None:
-                        return close
-        return None
+            return out
+        dated = day[day["date"].astype(str) == session.isoformat()]
     except Exception as exc:
-        logger.warning("[close_verifier] %s: bhavcopy close for %s unread: %s",
-                       ticker, session, exc)
-        return None
+        logger.warning("[close_verifier] bhavcopy closes for %s unread: %s", session, exc)
+        return out
+    for ticker in tickers:
+        try:
+            rows = dated[dated["symbol"] == nse_symbol(ticker, session)]
+            for series in _SERIES_PREFERENCE:
+                for _, row in rows[rows["series"] == series].iterrows():
+                    volume = float(row["volume"])
+                    if math.isfinite(volume) and volume > 0:
+                        close = _sanitize(float(row["close"]))
+                        if close is not None:
+                            out.setdefault(ticker, close)
+        except Exception as exc:
+            logger.warning("[close_verifier] %s: bhavcopy close for %s unread: %s",
+                           ticker, session, exc)
+    return out
 
 
 # ---------------------------------------------------------------------------

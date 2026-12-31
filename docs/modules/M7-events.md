@@ -38,8 +38,8 @@ borrows its parsers. Four things hold the rest together.
    is kept until then (`exit_shadow.py::recent_negative_events`; `advisor.py::case_broken_reasons`). For an announcement, "negative" and "high" are the model's
    words; each stored event names its model (`classifier`). They are not enough: NSE's own words must also name a
    thing to sell on, such as the auditor or the chief executive leaving (`sale_kinds.py`; `exit_shadow.py::what_sells`), else the filing is
-   watched. One event filed twice counts once, and one already filed when the stock was bought does not count when it
-   is filed again (`sale_kinds.py::same_event`). 17 announcements and 1 SAST filing read high and negative in
+   watched. One event filed twice is told once (`sale_kinds.py::same_event`): words only, no sale rests on it. News
+   filed before the purchase never sells, but the same news filed again after it can. 17 announcements and 1 SAST filing read high and negative in
    six weeks; 9 events reached the exit shadow, in 24 rows for 7 stocks. The 8 rows that say SWITCH were all
    made in `shadow` mode, where the old rule acts; the 9 rows made in `evidence` mode say HOLD (8) or ADD (1).
    So no NSE label had sold a holding by 2 Dec **[M]**; two did after (EMCURE 7 Dec, MOTILALOFS 16 Dec), and

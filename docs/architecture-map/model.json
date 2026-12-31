@@ -826,7 +826,7 @@
   },
   {
    "imports": [],
-   "lines": 455,
+   "lines": 593,
    "owner": "M7.1",
    "path": "core/events/sale_kinds.py"
   },
@@ -2064,7 +2064,7 @@
     "src/backend/shared/pipeline/decision_gate.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 1439,
+   "lines": 1426,
    "owner": "M5.5",
    "path": "core/portfolio/exit_shadow.py"
   },
@@ -2137,7 +2137,7 @@
     "services/clients/llm_client.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 208,
+   "lines": 222,
    "owner": "M5.2",
    "path": "core/portfolio/narrator.py"
   },
@@ -2776,7 +2776,7 @@
     "core/portfolio/plain_words.py",
     "core/portfolio/store.py"
    ],
-   "lines": 213,
+   "lines": 260,
    "owner": "M5.8",
    "path": "scripts/reword_reasons.py"
   },
@@ -8609,7 +8609,7 @@
           },
           {
            "children": [],
-           "text": "case_broken (evidence rule, after 10 sessions) .. a material negative disclosure, or\nsuch an NSE filing whose own words name a thing to sell on (sale_kinds, M7)\n(one filed during the wait is kept for it; one event filed twice counts once, and one\nknown at the purchase never counts), a fresh actionable SELL\nanalysis, or the close at the invalidation price"
+           "text": "case_broken (evidence rule, after 10 sessions) .. a material negative disclosure, or\nsuch an NSE filing whose own words name a thing to sell on (sale_kinds, M7)\n(one filed during the wait is kept for it; one event filed twice is told once, which\nchanges no sale), a fresh actionable SELL\nanalysis, or the close at the invalidation price"
           },
           {
            "children": [],
@@ -10166,7 +10166,7 @@
         },
         {
          "children": [],
-         "text": "what may sell (sale_kinds, read by the exit rule): a high negative announcement only\nwhen NSE's own words name the auditor or chief executive leaving, a rating cut, 2% of\nthe company sold, a default or insolvency; one event filed twice is one",
+         "text": "what may sell (sale_kinds, read by the exit rule): a high negative announcement only\nwhen NSE's own words name the auditor or chief executive leaving, a rating cut, 2% of\nthe company sold, a default or insolvency; one event filed twice is told once",
          "then": true
         },
         {
@@ -12786,8 +12786,8 @@
   ]
  },
  "stamp": {
-  "commit": "df1793895cc356991533a5ff87192ec9d5be6fd4",
-  "uncommitted_code": false
+  "commit": "994280214f06d4dd2385981f60339849b9ffb79b",
+  "uncommitted_code": true
  },
  "stores": [
   {

@@ -63,6 +63,11 @@ _VERDICT_TEXT = {
     "EXIT": "sell all of it", "TRIM": "sell part of it", "ADD": "buy more of it",
     "HOLD": "keep it as it is", "SWITCH": "sell all of it and move the money into another stock",
 }
+# A crisis rule that fired on the mood of an earlier day: the day's own was not read (FIX-024).
+_CRISIS_KEPT = ("the market was in a severe downturn when its condition was last known, and the forecast for "
+                "the stock points down")
+# Notes under which a rule was met and held back, or no rule was asked.
+_HELD_BACK = {"IDENTITY", "REGIME_UNAVAILABLE", "ADD_NEEDS_BUY", "ENVELOPE_AFTER_CLOSE", "DATA_GATE"}
 # A code that has no words yet: said as unknown, never shown.
 _RULE_UNNAMED = "one of the tool's rules was met"
 _NOTE_UNNAMED = "a remark with no wording is kept with it"
@@ -93,10 +98,18 @@ def _reasons(rec: AdviceRecord, broken: list[dict] | None = None) -> list[str]:
         text = _TRIGGER_TEXT.get(code, _RULE_UNNAMED)
         if code == "bought_on_other_analysis" and other:
             text = other
+        elif code == "crisis_regime_bearish" and rec.regime_unavailable:
+            text = _CRISIS_KEPT
         elif code == "case_broken" and broken:
             text += ": " + "; and ".join(broken_phrase(p) for p in broken)
         out.append(text)
     return out
+
+
+def _no_reason(rec: AdviceRecord, otherwise: str) -> str:
+    """What is said when no rule acted: `otherwise`, unless one was met and
+    held back or none was asked; the remarks say which."""
+    return "no rule acted today" if _HELD_BACK & set(rec.notes) else otherwise
 
 
 def _notes(rec: AdviceRecord) -> list[str]:
@@ -121,7 +134,8 @@ def fallback_narrative(rec: AdviceRecord, broken: list[dict] | None = None) -> s
     if "ACTIONS_UNREAD" in rec.notes:
         return f"{rec.verdict} — {_NOTE_TEXT['ACTIONS_UNREAD']}."
     reasons, notes = _reasons(rec, broken), _notes(rec)
-    parts = [f"{rec.verdict} — " + ("; ".join(reasons) if reasons else "no rule fired, thesis intact")]
+    parts = [f"{rec.verdict} — " + ("; ".join(reasons) if reasons
+                                   else _no_reason(rec, "no rule fired, thesis intact"))]
     if notes:
         parts.append("Also: " + "; ".join(notes) + ".")
     return " ".join(parts)
@@ -167,7 +181,7 @@ def narrate(rec: AdviceRecord, signals: AdvisorSignals) -> str:
             messages=[{"role": "user", "content": _PROMPT.format(
                 verdict=_VERDICT_TEXT.get(rec.verdict, "no action named"), symbol=rec.symbol,
                 close=rec.close, market=_market(signals),
-                reasons=reasons or "none: no selling or buying rule was met",
+                reasons=reasons or f"none: {_no_reason(rec, 'no selling or buying rule was met')}",
                 notes="; ".join(_NOTE_TEXT.get(n, _NOTE_UNNAMED) for n in rec.notes) or "none",
             )}],
             temperature=settings.LLM_TEMPERATURE,

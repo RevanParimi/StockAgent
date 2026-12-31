@@ -17,8 +17,9 @@ Monday 19 October (test_early_bad_news_fix082.py counts the sessions).
 from __future__ import annotations
 
 import json
+import random
 import re
-from datetime import date
+from datetime import date, timedelta
 from types import SimpleNamespace
 
 import pytest
@@ -189,6 +190,34 @@ def test_a_day_whose_mood_was_not_read_is_not_told_the_kept_one(prompts):
     assert "Market: not known for this day" in prompts[0] and "Cautious" not in prompts[0]
 
 
+@pytest.mark.parametrize("note", ["IDENTITY", "REGIME_UNAVAILABLE", "ADD_NEEDS_BUY", "ENVELOPE_AFTER_CLOSE",
+                                  "DATA_GATE"])
+def test_a_rule_that_was_held_back_or_never_asked_is_not_told_as_unmet(prompts, note):
+    """IDENTITY: no rule was asked. The others: the rule to buy more was met, and withheld."""
+    rec = _rec("HOLD", (), [note, "POSITION_LARGE"])
+    narrator.narrate(rec, _signals())
+    assert "Reasons: none: no rule acted today\n" in prompts[0] and "was met" not in prompts[0]
+    assert narrator.fallback_narrative(rec).startswith("HOLD — no rule acted today")
+
+
+def test_a_day_on_which_no_rule_was_met_still_says_so(prompts):
+    narrator.narrate(_rec("HOLD", (), ["POSITION_LARGE"]), _signals())
+    assert "Reasons: none: no selling or buying rule was met\n" in prompts[0]
+
+
+def test_a_crisis_sale_on_a_kept_mood_does_not_say_what_the_market_is(prompts):
+    """FIX-024: the day's mood was not read, and the crisis of an earlier day still sells."""
+    why = "market regime unavailable for 2026-10-19: India VIX did not answer"
+    kept = _signals(regime_label="MACRO_CRISIS", envelope_direction="DOWN", regime_unavailable=why)
+    rec = decide(kept, _holding(), "balanced", exit_rule="evidence", evidence=_evidence())
+    assert (rec.verdict, rec.triggers) == ("EXIT", ["crisis_regime_bearish"])
+    narrator.narrate(rec, kept)
+    assert "Market: not known for this day" in prompts[0] and "is in a severe downturn" not in prompts[0]
+    assert "was in a severe downturn when its condition was last known" in prompts[0]
+    narrator.narrate(_rec(triggers=["crisis_regime_bearish"]), _signals(regime_label="MACRO_CRISIS"))
+    assert "the whole market is in a severe downturn" in prompts[1]
+
+
 def test_two_books_with_different_reasons_do_not_share_one_text(prompts):
     """One stock, one day, one code: one book's own price level broke, the other's news did."""
     news = words.case_broken_parts(_evidence(_filing(CHIEF)).model_dump(), 500.0)
@@ -304,6 +333,7 @@ def _pit(n, count, at="2026-10-15T15:00:00+05:30") -> CompanyEvent:
     from core.events.disclosures import shares
     return _filing(("Insider trading disclosure (7(2))", ""), n, at, source="nse_insider",
                    category="insider", id=f"nsepit:{n}", classifier="rules",
+                   occurred_from="2026-10-14", occurred_to="2026-10-14",
                    what=f"The promoter group sold {shares(count)} shares worth ₹40.0 crore in the "
                         "market on 14 Oct 2026. Filed with NSE on 15 Oct 2026.")
 
@@ -357,39 +387,166 @@ def test_an_old_filing_told_twice_before_the_purchase_stays_in_the_record():
     assert _ids(evidence.negative_events) == ["nse:1"] and _ids(evidence.watch_events) == ["nse:2"]
 
 
-@pytest.mark.parametrize("second, reasons", [("3", 1), ("4.5", 2)])
-def test_a_size_said_only_as_a_share_of_the_company_is_compared_too(second, reasons):
-    """1,00,000 of 33,33,333 shares is 3.00%: "3% stake" is that sale, "4.5% stake" another."""
-    told = ("Updates", f"Promoters sold {second}% stake in the Company through a block deal.")
-    evidence = _evidence(_pit(1, 100_000), _filing(told, 2, "2026-10-15T17:00:00+05:30"),
-                         outstanding=3_333_333.0)
-    assert len(evidence.negative_events) == reasons
+def _old_rule(negative, outstanding=None) -> list:
+    """What broke the case at 026df8c2, before this story, written out: every filing typed by
+    rule, and the first announcement of each kind that may sell."""
+    from core.events import sale_kinds
+    breaks, named = [], set()
+    for e in negative:
+        if e.source in ("nse_insider", "nse_sast", "nse_pledge", "nse_shareholding"):
+            breaks.append(e)
+        elif e.source in sale_kinds.MODEL_TYPED_SOURCES:
+            kind, _ = sale_kinds.may_sell(e, outstanding, "")
+            if kind and kind not in named:
+                breaks.append(e)
+            named.add(kind)
+    return breaks
+
+
+def _told(kind, words):
+    return (kind, f"Garware Hi-Tech Films Limited has informed the Exchange {words}")
+
+
+CUT = _told("Credit Rating", "that CRISIL has downgraded the rating of the Company from A to BBB.")
+CUT_AGAIN = _told("Credit Rating", "that CRISIL has downgraded the rating of the Company from BBB to D.")
+OTHER_CUT = _told("Credit Rating", "that ICRA has downgraded the rating of the Company from A to BBB.")
+LOAN = _told("Defaults on Payment of Interest/Principal", "about a default on its term loan from A Bank.")
+OTHER_LOAN = _told("Defaults on Payment of Interest/Principal", "about a default on its debentures.")
+MD_LEFT = _told("Resignation", "about Resignation of Managing Director")
+CEO_LEFT = _told("Resignation", "about Resignation of Chief Executive Officer")
+SHAH = _told("Resignation", "regarding Resignation of Amit Shah as Managing Director")
+RAO = _told("Resignation", "regarding Resignation of Ravi Rao as Managing Director")
+BANKRUPT = _told("Corporate Insolvency Resolution Process", "that the petition was admitted.")
+NOTHING = _told("Updates", "about a new order.")
+SECOND_EVENTS = {
+    "a second rating cut": (CUT, CUT_AGAIN), "another agency's cut": (CUT, OTHER_CUT),
+    "a second default": (LOAN, OTHER_LOAN), "two posts": (MD_LEFT, CEO_LEFT),
+    "two people without Mr.": (SHAH, RAO),
+    "two people whose post follows the name": (
+        _told("Resignation", "regarding Resignation of Mr. Amit Shah Chief Executive Officer"),
+        _told("Resignation", "regarding Resignation of Mr. Ravi Rao Chief Executive Officer")),
+    "two people in capitals": (
+        _told("Resignation", "REGARDING RESIGNATION OF MR. AMIT SHAH FROM THE POST OF THE MANAGING DIRECTOR"),
+        _told("Resignation", "REGARDING RESIGNATION OF MR. RAVI RAO FROM THE POST OF THE MANAGING DIRECTOR")),
+    "two people of one surname": (
+        _told("Resignation", "regarding Resignation of Mr. Amit Shah as Managing Director"),
+        _told("Resignation", "regarding Resignation of Mr. Raj Shah as Managing Director")),
+    "two people who tell of it themselves": (
+        ("Resignation", "Amit Shah has informed the Company of his resignation as Managing Director"),
+        ("Resignation", "Ravi Rao has informed the Company of his resignation as Managing Director")),
+    "one who left, then two": (
+        _told("Resignation", "regarding Resignation of Mr. Amit Shah as Managing Director"),
+        _told("Resignation", "regarding Resignation of Mr. Amit Shah and Mr. Ravi Rao as Managing Director")),
+    "two firms of auditors": (
+        _told("Resignation", "regarding Resignation of M/s. S R B C & Co LLP as Statutory Auditors"),
+        _told("Resignation", "regarding Resignation of M/s. S R Batliboi & Co LLP as Statutory Auditors")),
+}
+
+
+@pytest.mark.parametrize("told, again", SECOND_EVENTS.values(), ids=SECOND_EVENTS)
+@pytest.mark.parametrize("bought_between", [True, False])
+def test_a_real_second_event_sells_as_before_and_is_told(told, again, bought_between):
+    """The review's cases: known on Friday 2 October, bought on the 5th, the second on the 14th;
+    then both on one day after the purchase, where each must be told."""
+    first_at = "2026-10-02T14:00:00+05:30" if bought_between else "2026-10-14T13:00:00+05:30"
+    first, second = _filing(told, 1, first_at), _filing(again, 2, "2026-10-14T14:00:00+05:30")
+    evidence = _evidence(first, second)
+    assert _verdict(evidence) == "EXIT"
+    assert _ids(evidence.negative_events) == (["nse:2"] if bought_between else ["nse:1", "nse:2"])
 
 
 @pytest.mark.parametrize("told, again", [(AUDITOR, AUDITOR), (CHIEF, CHIEF_AGAIN)])
-def test_news_known_at_the_purchase_does_not_sell_when_it_is_told_again(told, again):
-    """Filed on Friday 2 October, bought on Monday the 5th, filed again on the 7th. The first
-    filing never sells (it was known when we bought); the second is the same event."""
+def test_one_resignation_filed_before_and_after_the_purchase_still_sells(told, again):
+    """As before this story: what was known at the purchase never sells, but filed again it does.
+    A rule for that belongs in a story of its own (evidence/FIX-097.md)."""
     before = _filing(told, 1, "2026-10-02T14:00:00+05:30")
     after = _filing(again, 2, "2026-10-07T14:00:00+05:30")
     assert _verdict(_evidence(before)) == "HOLD"
     evidence = _evidence(before, after)
-    assert evidence.negative_events == [] and _ids(evidence.watch_events) == ["nse:2"]
-    assert _verdict(evidence) == "HOLD"
-
-
-def test_a_second_real_event_after_the_purchase_still_sells():
-    """The managing director's resignation was known; the chief executive's was not."""
-    evidence = _evidence(_filing(CHIEF, 1, "2026-10-02T14:00:00+05:30"),
-                         _filing(OTHER_CHIEF, 2, "2026-10-07T14:00:00+05:30"))
     assert _ids(evidence.negative_events) == ["nse:2"] and _verdict(evidence) == "EXIT"
 
 
+def _made_up(rng) -> list[CompanyEvent]:
+    """One to five filings of any kind, filed from before the purchase to after the review."""
+    told = [*{t for pair in SECOND_EVENTS.values() for t in pair}, CHIEF, CHIEF_AGAIN, AUDITOR,
+            UNNAMED, DIRECTOR, BANKRUPT, NOTHING,
+            ("Updates", "The promoter has sold 1,00,000 equity shares of the Company in the market."),
+            ("Updates", "Promoters sold 1% stake in the Company through a block deal.")]
+    told.sort()
+    out = []
+    for n in range(rng.randint(1, 5)):
+        day = date(2026, 9, 28) + timedelta(days=rng.randint(0, 22))
+        at = f"{day}T{rng.choice(('10:00', '14:50', '18:00'))}:00+05:30"
+        size = rng.choice((100_000, 250_000))
+        over = dict(direction=rng.choice(("negative",) * 4 + ("neutral",)),
+                    materiality=rng.choice(("high",) * 4 + ("medium",)))
+        made = rng.choice((lambda: _filing(rng.choice(told), n, at), lambda: _filing(rng.choice(told), n, at),
+                           lambda: _pit(n, size, at), lambda: _sast(n, size, rng.choice("AB"), at),
+                           lambda: _filing(rng.choice(told), n, at, source="news")))()
+        out.append(made.model_copy(update=over))
+    return out
+
+
+def test_what_sells_is_what_sold_before_this_story():
+    """3,000 made-up lists: the case breaks exactly when the old rule broke it, on session 10, the first
+    on which the rule may act, and no filing is lost from the record."""
+    rng, sold = random.Random(97), 0
+    for _ in range(3000):
+        events = _made_up(rng)
+        shares = rng.choice((None, 3_333_333.0))
+        negative = xs.recent_negative_events(events, "AAA", REVIEW, bought=date(2026, 10, 5))
+        old, evidence = _old_rule(negative, shares), _evidence(*events, outstanding=shares)
+        assert _verdict(evidence) == ("EXIT" if old else "HOLD"), events
+        assert sorted(_ids([*evidence.negative_events, *evidence.watch_events])) == sorted(e.id for e in negative)
+        sold += bool(old)
+    assert 1000 < sold < 2900                       # both answers were asked for, often
+
+
+def test_a_failure_to_group_the_tellings_costs_no_sale(monkeypatch):
+    from core.events import sale_kinds
+    monkeypatch.setattr(sale_kinds, "tellings", lambda events: 1 / 0)
+    evidence = _evidence(_filing(CHIEF, 1), _filing(CHIEF_AGAIN, 2))
+    assert len(evidence.negative_events) == 2 and _verdict(evidence) == "EXIT"
+
+
 def test_the_same_words_long_after_are_a_new_event():
-    """An auditor who left on 1 September is not the one who leaves on 7 October."""
-    evidence = _evidence(_filing(AUDITOR, 1, "2026-09-01T14:00:00+05:30"),
-                         _filing(AUDITOR, 2, "2026-10-07T14:00:00+05:30"))
-    assert _verdict(evidence) == "EXIT"
+    """The managing director's departure of 1 September is not the one of 7 October."""
+    from core.events.sale_kinds import same_event
+    first, last = (_filing(CHIEF, n, f"2026-{day}T14:00:00+05:30") for n, day in ((1, "09-01"), (2, "10-07")))
+    assert not same_event(first, last)
+    assert same_event(first, _filing(CHIEF, 3, "2026-09-15T14:00:00+05:30"))
+
+
+@pytest.mark.parametrize("told, again, at, groups", [
+    (AUDITOR, AUDITOR, "15T18:00", 1),                       # one day, the same words
+    (AUDITOR, AUDITOR, "16T14:00", 2),                       # nobody named, another day: in doubt
+    (MD_LEFT, SHAH, "15T18:00", 1),                          # one day, one post, one name
+    (SHAH, SHAH, "19T14:00", 1),                             # the same name
+    (CUT, CUT, "15T18:00", 1), (CUT, CUT, "16T14:00", 2),
+    (("Resignation", "Resignation of M/s. S R B C & Co LLP as Statutory Auditors of the Company"),
+     ("Updates", "M/s. S R B C & Co, Statutory Auditors, have resigned"), "16T14:00", 1),
+])
+def test_when_two_announcements_are_one_event(told, again, at, groups):
+    from core.events.sale_kinds import tellings
+    events = [_filing(told, 1, "2026-10-15T14:00:00+05:30"), _filing(again, 2, f"2026-10-{at}:00+05:30")]
+    assert len(tellings(events)) == groups
+
+
+def test_one_insider_filing_does_not_make_two_sellers_one():
+    """A and B each sold 1,00,000 shares on one day; the insider filing names neither."""
+    evidence = _evidence(_pit(1, 100_000), _sast(2, 100_000, "A Promoter"), _sast(3, 100_000, "B Promoter"))
+    assert _ids(evidence.negative_events) == ["nsepit:1", "nsesast:3"]
+
+
+@pytest.mark.parametrize("second", [
+    _sast(2, 100_000).model_copy(update=dict(occurred_from="2026-10-01", occurred_to="2026-10-01")),
+    _filing(("Updates", "Mr. B Rao, promoter, has sold 1,00,000 shares of the Company."), 2),
+    _filing(("Updates", "The promoter has sold 1,00,000 equity shares of the Company."), 2,
+            "2026-10-16T14:00:00+05:30")])
+def test_one_share_count_alone_does_not_make_two_sales_one(second):
+    """Sold on another day, by a named seller, or announced on another day: in doubt they are two."""
+    evidence = _evidence(_pit(1, 100_000), second, outstanding=3_333_333.0)
+    assert len(evidence.negative_events) == 2
 
 
 @pytest.mark.parametrize("events", [
@@ -478,7 +635,7 @@ def test_the_script_counts_and_writes_nothing_without_the_flag(old_book):
     from pathlib import Path
     files = {p: p.read_bytes() for p in Path(old_book).rglob("*.json*")}
     assert _reword(old_book) == {"goal": 1, "holdings": 1, "top_ups": 1, "told_twice": 1, "cause_unknown": 1,
-                                 "no_digest": 1, "no_words": 0, "rows": 3, "written": 0}
+                                 "no_digest": 1, "no_words": 0, "no_events": 0, "rows": 3, "written": 0}
     assert {p: p.read_bytes() for p in Path(old_book).rglob("*.json*")} == files
 
 
@@ -507,7 +664,79 @@ def test_the_script_rewords_the_screens_and_a_second_run_finds_nothing(old_book)
     assert again["rows"] == again["written"] == 0 and told.read_bytes() == once
 
 
-def test_the_script_reads_one_user_only(old_book):
-    from scripts.reword_reasons import reword
-    assert reword("other", before="2027-01-05", apply=True, base_dir=old_book,
-                  out=lambda line: None)["written"] == 0
+def _files(base) -> dict:
+    from pathlib import Path
+    return {p: p.read_bytes() if p.is_file() else None for p in Path(base).rglob("*")}
+
+
+@pytest.mark.parametrize("user", ["nobody", "", "../pf", "u/digests"])
+def test_the_script_refuses_a_user_with_no_folder_and_makes_none(old_book, user, monkeypatch, capsys):
+    from core.config import settings
+    from scripts.reword_reasons import main
+    monkeypatch.setattr(settings, "PORTFOLIO_DATA_DIR", old_book)
+    before = _files(old_book)
+    for flag in ([], ["--apply"]):
+        assert main(["--user", user, "--before", "2027-01-05", *flag]) == 2
+    assert "refused" in capsys.readouterr().err and _files(old_book) == before
+
+
+@pytest.mark.parametrize("damage", ["gone", "one line", "shadow line"])
+def test_a_sale_whose_evidence_is_not_whole_is_left_until_it_is_back(old_book, damage, tmp_path):
+    """Its row would say "the record does not say how", and a later run would not correct that."""
+    from pathlib import Path
+    path = tmp_path / "events" / "AAA.jsonl"
+    if damage == "shadow line":
+        path = Path(old_book) / "u" / "exit_shadow.jsonl"
+    whole = path.read_text(encoding="utf-8")
+    if damage == "gone":
+        path.unlink()
+    else:
+        path.write_text("{damaged\n" + "".join(whole.splitlines(True)[1:]), encoding="utf-8")
+    counts = _reword(old_book, apply=True)
+    assert (counts["no_events"], counts["cause_unknown"], counts["told_twice"], counts["written"]) == (
+        2 if damage == "shadow line" else 1, 0, 0, 2)         # the damaged line may be either sale's
+    assert "recorded_as" not in explain.ExplanationStore("u", old_book).load()["txn:s0"]
+    path.write_text(whole, encoding="utf-8")
+    counts = _reword(old_book, apply=True)
+    assert (counts["no_events"], counts["cause_unknown"], counts["written"]) == (0, 1, 1)
+    assert "A director resigned" in explain.ExplanationStore("u", old_book).load()["txn:s0"]["recorded_as"]
+
+
+@pytest.mark.parametrize("damaged", ["[1]", "{not json", '{"deployment": [1]}', '"text"',
+                                     '{"deployment": {"reasons": 5}, "trades": [1]}'])
+def test_a_damaged_digest_is_counted_and_the_rest_goes_on(old_book, damaged):
+    from pathlib import Path
+    (Path(old_book) / "u" / "digests" / "2026-12-28.json").write_text(damaged, encoding="utf-8")
+    counts = _reword(old_book, apply=True)
+    assert (counts["no_digest"], counts["top_ups"], counts["goal"], counts["written"]) == (2, 0, 1, 2)
+
+
+def test_a_sale_told_in_fixed_words_keeps_them(old_book):
+    """The fixed words name the rule that fired: nothing was guessed."""
+    from pathlib import Path
+    ledger = Path(old_book) / "u" / "transactions.jsonl"
+    rows = [json.loads(line) for line in ledger.read_text(encoding="utf-8").splitlines()]
+    rows[0]["reason"] = "SWITCH — the reason to own the stock broke. Your position: +3.4% vs a 8.0% stop."
+    ledger.write_text("".join(json.dumps(row) + "\n" for row in rows), encoding="utf-8")
+    counts = _reword(old_book, apply=True)
+    assert (counts["cause_unknown"], counts["told_twice"]) == (0, 1)
+    assert "recorded_as" not in explain.ExplanationStore("u", old_book).load()["txn:s0"]
+
+
+def test_two_filings_of_one_sellers_sales_on_two_days_are_both_told():
+    """Same seller, same number of shares, two days of sale: two sales."""
+    later = _sast(2, 100_000).model_copy(update=dict(occurred_from="2026-10-15", occurred_to="2026-10-15"))
+    assert len(_evidence(_sast(1, 100_000), later).negative_events) == 2
+    assert len(_evidence(_sast(1, 100_000), _sast(3, 100_000)).negative_events) == 1
+
+
+@pytest.mark.parametrize("bare, named, again", [
+    ("Motilal Oswal Financial Services announced the resignation of a director.", "Ajay Menon resigned.", 1),
+    ("Mr. Ravi Rao resigned as a director.", "Mr. Ajay Menon resigned as a director.", 0),
+    ("A director resigned.", "The statutory auditor resigned.", 0),
+    ("The managing director resigned.", "Mr. Ajay Menon resigned as a director.", 0)])
+def test_the_scripts_wider_rule_for_the_words_of_an_old_sale(bare, named, again):
+    from scripts.reword_reasons import retold
+    events = [_filing(("Resignation", ""), n, what=what, symbol="MOTILALOFS")
+              for n, what in enumerate((bare, named))]
+    assert len(retold(events)) == again

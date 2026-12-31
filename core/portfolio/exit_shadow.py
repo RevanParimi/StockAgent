@@ -410,50 +410,38 @@ def level_in_basis(level: float, dived: date, holding, on: date,
     return level / factor, note, ""
 
 
-def known_when_bought(events: Iterable, symbol: str, bought: date | None) -> list:
-    """What was filed about `symbol` before the close of the day it was
-    `bought`, whatever its label: the purchase was made knowing it."""
-    if bought is None:
-        return []
-    closed = session_close_at(bought)
-    return [e for e in events if e.symbol == symbol and e.source in CASE_EVENT_SOURCES
-            and (at := published_time(e)) is not None and at < closed]
-
-
 def what_sells(negative: Iterable, outstanding: float | None = None,
-               unknown: str = "", known: Iterable = ()) -> tuple[list, list, list[str]]:
+               unknown: str = "") -> tuple[list, list, list[str]]:
     """The high negative events `negative`, oldest first, as (those that break
     the case, those only watched, the gaps). A disclosure typed by rule breaks
     it. An announcement does when its own words name a thing to sell on
     (`sale_kinds.may_sell`, FIX-092). News never does.
 
-    FIX-097: one event told twice is one reason, and its later filing is
-    watched (`sale_kinds.same_event`); two people who left, or two sales, are
-    two. An event already `known` when the holding was bought
-    (`known_when_bought`) is not new when it is filed again. Example: the
-    auditor's resignation is filed on Friday, the stock is bought on Monday and
-    the same resignation is filed again on Wednesday: watched.
+    FIX-097: one event told twice is told once: the later filing is watched
+    (`sale_kinds.tellings`). That changes no sale, since the first filing of
+    each event always stays among those that break the case, and one is enough.
 
     `outstanding`: the company's share count, for the size of a share
     sale; None with why it is `unknown`. Example: 30 Nov 2026, a promoter's
     gift of 0.20% of the company, is watched."""
-    selling, watched, gaps = [], [], []
-    known = {e.id: e for e in known}
+    negative, selling, gaps = list(negative), [], []
     for e in negative:
         if e.source not in CASE_EVENT_SOURCES:
-            watched.append(e)
             continue
-        sells_on = True
         if e.source in sale_kinds.MODEL_TYPED_SOURCES:
             kind, gap = sale_kinds.may_sell(e, outstanding, unknown)
             if gap:
                 gaps.append(gap)
-            sells_on = bool(kind)
-        # A filing from before the purchase is itself no second telling of what was known.
-        earlier = selling if e.id in known else [*known.values(), *selling]
-        retold = sells_on and any(sale_kinds.same_event(e, told, outstanding) for told in earlier)
-        (selling if sells_on and not retold else watched).append(e)
-    return selling, watched, gaps
+            if not kind:
+                continue
+        selling.append(e)
+    try:
+        told = [group[0] for group in sale_kinds.tellings(selling)]
+    except Exception as exc:                  # words only: a failure here never costs a sale
+        logger.warning("[exit_shadow] filings of one event not grouped (non-fatal): %s", exc)
+        told = selling
+    first = {id(e) for e in told}
+    return told, [e for e in negative if id(e) not in first], gaps
 
 
 def share_count_changed(holding, record, since: date, on: date) -> str:
@@ -492,10 +480,9 @@ def exit_evidence(holding, on: date, *, events: Iterable = (), records: Iterable
     symbol = holding.symbol.strip().upper()
     bought = _buy_day(holding)
     held = sessions_held(bought, on) if bought else None
-    events = list(events)
     selling, watch, unsized = what_sells(
         recent_negative_events(events, symbol, on, bought=bought), outstanding,
-        outstanding_unknown, known_when_bought(events, symbol, bought))
+        outstanding_unknown)
     gaps = [*gaps, *unsized]
     # An unreadable buy date: no verdict can be shown to postdate the buy.
     verdict = latest_actionable_verdict(records, symbol, on, bought) if bought else None

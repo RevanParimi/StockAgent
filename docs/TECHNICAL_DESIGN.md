@@ -1859,7 +1859,10 @@ in words, never as a code. When the case broke, the reason names which part
 did, from the same evidence the rule read: the filing and its date, the
 research verdict, or the price level. It is told to add no other cause. Given
 only `case_broken`, it once told a sale on a director's resignation as "a
-structural breakdown in its price action" (MOTILALOFS, 16 Dec 2026). Books share
+structural breakdown in its price action" (MOTILALOFS, 16 Dec 2026). When a rule was
+met and held back, or none was asked, it is told that no rule acted, not that none was
+met. A crisis sale on an earlier day's mood says when the market was last known to be in a
+downturn, not that it is in one. Books share
 a day's text only when they were given the same reasons. That narrative
 is the audit text, kept in the ledger and the advice record. What a reader
 sees first are the plain words beside it ("Plain explanations", below), which
@@ -2117,17 +2120,21 @@ included, is the same code under both
   stored before the feed kept them has only the model's sentence, which is
   then read.
 
-  **One event told twice is one reason** (`sale_kinds.same_event`): the later
-  filing is a watch item. Two filings at most 14 days apart are one event when
-  they name the same thing to sell on and nothing tells them apart. Two people
-  who left are two events. So are two sizes of a share sale, or two sellers; one
-  sale filed as an insider trade, under Regulation 29 and as an announcement is
-  one, by its number of shares. An event filed before the close of the purchase
-  day never sells, since it was known, and neither does a second filing of it
-  afterwards. Example: an auditor's resignation filed on Friday, the stock bought
-  on Monday, the same resignation filed again on Wednesday: watched. When nothing
-  can show that two filings are one event (a pledge, two insider filings), both
-  count.
+  **One event told twice is told once** (`sale_kinds.same_event`): the later
+  filing is a watch item. This decides words only. The first filing of each
+  event always breaks the case, and one is enough, so it changes no sale. Two
+  filings at most 14 days apart are one event only when they show it: on one day
+  in the same words; one post and one name of somebody who left (a notice that
+  names nobody, on the same day only); or one number of shares sold, on the same
+  trade days, by no two sellers, filed as an insider trade, under Regulation 29
+  or announced. In doubt they are two and both are told: a second rating cut, a
+  second default, two people who left.
+
+  **News known at the purchase can still sell when it is filed again.** An event
+  filed before the close of the purchase day never sells, but a second filing of
+  it afterwards does. Example: an auditor's resignation filed on Friday, the
+  stock bought on Monday, the same resignation filed again on Wednesday: the
+  review of session 10 sells.
 
   **Example.** 30 Nov 2026, MOTILALOFS: the model read "collectively sold an
   aggregate of 12,29,600 Equity Shares of the Company", a gift to charity, as
@@ -3022,7 +3029,9 @@ grade reads the plain words.
   twice, a cause a model guessed from `case_broken`). With `--apply` it appends a
   corrected row for each to `explanations.jsonl`, and the trade history's
   "details" then shows the re-worded reason and says it was re-worded. The ledger
-  is not changed, and a second run finds nothing.
+  is not changed, and a second run finds nothing. A sale whose events cannot all
+  be read is counted and left, so a run after the event file is back corrects it;
+  so is a card whose digest is gone or damaged. A user with no folder is refused.
 - **Not covered:** the sector's move since purchase (the product keeps no sector
   index series); news since the last review that did not break a case is not
   mentioned, so a sale never reads as caused by it; a sale made before this has

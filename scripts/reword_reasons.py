@@ -27,12 +27,17 @@ What it looks for, among one user's stored rows:
   it from the bare code, so whatever cause it names is a guess. It is replaced by
   what the day's evidence kept, and the new text says so.
 
-Counted and left: a card whose digest is gone (`no_digest`), and a sale with no
-stored plain words (`no_words`): scripts/explain_trades.py drafts those first.
+Counted and left: a card whose digest is gone or damaged (`no_digest`); a sale with
+no stored plain words (`no_words`), which scripts/explain_trades.py drafts first; and a
+sale whose evidence cannot be read whole (`no_events`): the exit shadow names an event
+that the event file no longer gives, or has a damaged line and none for that sale. Once
+the file is back, a second run corrects it.
+A user with no folder is refused, and none is made.
 """
 from __future__ import annotations
 
 import argparse
+import json
 import re
 import sys
 from collections import Counter
@@ -49,7 +54,11 @@ from core.portfolio import plain_words as words                   # noqa: E402
 from core.portfolio.store import PortfolioStore                   # noqa: E402
 
 KINDS = ("goal", "holdings", "top_ups", "told_twice", "cause_unknown")
-LEFT = ("no_digest", "no_words")
+LEFT = ("no_digest", "no_words", "no_events")
+
+
+class EvidenceLost(Exception):
+    """What a sale rested on cannot be read whole, so its cause is not told."""
 
 
 def review_faults(parts: dict, digest: dict) -> list[str]:
@@ -69,41 +78,64 @@ def review_faults(parts: dict, digest: dict) -> list[str]:
 
 
 def _one_departure(a, b) -> bool:
-    """Two filings of one day that somebody left, one of which names nobody: MOTILALOFS,
-    16 Dec 2026. Only the words of an old sale rest on this, never a sale."""
-    said = [e.text or e.what for e in (a, b)]
-    people = [sale_kinds._people(e) for e in (a, b)]
-    return (a.published_day() is not None and a.published_day() == b.published_day()
-            and all(e.source in sale_kinds.MODEL_TYPED_SOURCES for e in (a, b))
-            and all(sale_kinds._LEFT.search(f"{e.title}. {s}") for e, s in zip((a, b), said))
-            and (not (people[0] and people[1]) or bool(people[0] & people[1])))
+    """Two filings of one day that somebody left: one names nobody and no post that sells, the
+    other at most one person. MOTILALOFS, 16 Dec 2026: "Resignation of Director/KMP/SMP" beside
+    Mr. Ajay Menon's. Only the words of an old sale rest on this, never a sale."""
+    if (a.published_day() is None or a.published_day() != b.published_day()
+            or not all(e.source in sale_kinds.MODEL_TYPED_SOURCES for e in (a, b))):
+        return False
+    for bare, other in ((a, b), (b, a)):
+        read = sale_kinds.departure(bare)
+        said = f"{other.title}. {other.text or other.what}"
+        if (read and not read.name and not read.posts and sale_kinds._LEFT.search(said)
+                and not re.search(r"\bauditors?\b", said, re.I)
+                and len(re.findall(rf"\b{sale_kinds._HONORIFIC}", said, re.I)) <= 1):
+            return True
+    return False
 
 
 def retold(events: list) -> list:
     """The later filings among `events` that tell an earlier one's event again."""
-    kept, again = [], []
-    for e in sorted(events, key=lambda e: e.published_at or ""):
-        told = any(sale_kinds.same_event(e, k) or _one_departure(e, k) for k in kept)
-        (again if told else kept).append(e)
-    return again
+    groups = sale_kinds.tellings(sorted(events, key=lambda e: e.published_at or ""),
+                                 lambda e, k: sale_kinds.same_event(e, k) or _one_departure(e, k))
+    return [e for group in groups for e in group[1:]]
 
 
 def _brief(e) -> dict:
     return {"id": e.id, "published_at": e.published_at, "what": e.what, "source": e.source}
 
 
+def _shadow_is_damaged(store: PortfolioStore) -> bool:
+    """Whether the exit shadow has a line that `load_exit_shadow` skips."""
+    path = store._exit_shadow_path()
+    for line in path.read_text(encoding="utf-8").splitlines() if path.exists() else ():
+        try:
+            if line.strip() and not isinstance(json.loads(line), dict):
+                return True
+        except ValueError:
+            return True
+    return False
+
+
 def _sale_events(store: PortfolioStore, txn) -> tuple[dict | None, list]:
-    """(the evidence the exit shadow kept of the sale's day, the events it names)."""
+    """(the evidence the exit shadow kept of the sale's day, the events it names).
+    EvidenceLost when an event it names, or perhaps the row itself, cannot be read."""
     row = next((r for r in store.load_exit_shadow()
                 if r.get("date") == txn.date and r.get("symbol") == txn.symbol), None)
     if row is None:
+        if _shadow_is_damaged(store):
+            raise EvidenceLost(f"{txn.symbol} {txn.date}: a line of the exit shadow is damaged")
         return None, []
     evidence = dict(row.get("evidence") or {})
     ids = set(evidence.get("event_ids") or [])
     if not ids:
         return evidence, []
     from core.events.store import EventStore
-    return evidence, [e for e in EventStore().load(txn.symbol) if e.id in ids]
+    events = [e for e in EventStore().load(txn.symbol) if e.id in ids]
+    lost = ids - {e.id for e in events}
+    if lost:
+        raise EvidenceLost(f"{txn.symbol} {txn.date}: {len(lost)} of {len(ids)} events not found")
+    return evidence, events
 
 
 def recorded_as(txn, broken: list[dict], today: str) -> str:
@@ -151,21 +183,27 @@ def sale_fix(store: PortfolioStore, txn, row: dict, before: str, today: str) -> 
 def reword(user_id: str, *, before: str, apply: bool, base_dir: str | None = None,
            today: str | None = None, out=print) -> dict:
     """Count one user's false sentences, and with `apply` append the corrected
-    rows. Returns {kind: rows}, with "rows" and "written"."""
+    rows. Returns {kind: rows}, with "rows" and "written". LookupError for a
+    user with no folder, before anything is opened: a store makes its folder."""
     base = base_dir or settings.PORTFOLIO_DATA_DIR
+    if not Path(base).is_dir() or user_id not in {d.name for d in Path(base).iterdir() if d.is_dir()}:
+        raise LookupError(f"no portfolio of user {user_id!r} in {base}")
     today = today or datetime.now(explain.IST).date().isoformat()
     store, kept = PortfolioStore(user_id=user_id, base_dir=base), explain.ExplanationStore(user_id, base)
     have, counts, fixes = kept.load(), Counter(), []
     for row in have.values():
         if row.get("kind") != "review":
             continue
-        digest = store.load_digest(str(row.get("date")))
-        if not (digest or {}).get("deployment"):
+        try:
+            digest = store.load_digest(str(row.get("date")))
+            dep = digest["deployment"]              # TypeError: no digest, or no object
+            faults = review_faults(row["parts"], digest)
+            parts = explain.review_parts(dep, str(row["date"]), digest.get("trades")) if dep else {}
+        except (AttributeError, KeyError, TypeError, ValueError):
+            parts = {}
+        if not parts:
             counts["no_digest"] += 1
-            continue
-        faults = review_faults(row["parts"], digest)
-        if faults:
-            parts = explain.review_parts(digest["deployment"], str(row["date"]), digest.get("trades"))
+        elif faults:
             fixes.append((faults, {**row, "parts": parts}))
     for txn in store.load_transactions(limit=1_000_000):
         if txn.side != "SELL" or txn.source != "autopilot" or "case_broken" not in txn.triggers:
@@ -174,7 +212,12 @@ def reword(user_id: str, *, before: str, apply: bool, base_dir: str | None = Non
         if row is None:
             counts["no_words"] += 1
             continue
-        faults, fixed = sale_fix(store, txn, row, before, today)
+        try:
+            faults, fixed = sale_fix(store, txn, row, before, today)
+        except EvidenceLost as exc:
+            counts["no_events"] += 1
+            out(f"left as it is, {exc}")
+            continue
         if faults:
             fixes.append((faults, fixed))
     written = 0
@@ -205,7 +248,11 @@ def main(argv=None) -> int:
                         help="the first review day the fixed narrator wrote")
     parser.add_argument("--apply", action="store_true", help="append the corrected rows")
     args = parser.parse_args(argv)
-    counts = reword(args.user, before=args.before, apply=args.apply)
+    try:
+        counts = reword(args.user, before=args.before, apply=args.apply)
+    except LookupError as exc:
+        print(f"refused: {exc}", file=sys.stderr)
+        return 2
     return 0 if not args.apply or counts["written"] == counts["rows"] else 1
 
 

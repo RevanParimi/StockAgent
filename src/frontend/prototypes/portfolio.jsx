@@ -1211,7 +1211,7 @@ function ruleNote(note) {
 function lastBuysLine(dep, trades) {
   const buys = (trades || []).filter(t => t.side === 'BUY');
   const fresh = [...(dep.bought || []), ...buys.filter(t => t.verdict === 'SWITCH').map(t => t.symbol)];
-  const more = buys.filter(t => t.verdict === 'ADD').map(t => `${t.symbol} (${Math.round(t.qty)} shares)`);
+  const more = buys.filter(t => t.verdict === 'ADD').map(t => `${t.symbol} (${Math.round(t.qty)} share${Math.round(t.qty) === 1 ? '' : 's'})`);
   const first = fresh.length ? `Bought ${fresh.length}: ${fresh.join(', ')}` : more.length ? 'No new stock' : 'Bought nothing';
   return more.length ? `${first}. Bought more of ${more.join(', ')}` : first;
 }

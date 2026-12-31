@@ -41,10 +41,11 @@ filings, and corrected twice: on the three months before it, 52,341 more, and
 on all of 2026 to 25 Dec, 181,786 (FIX-095). Pure: the caller reads the share
 count (`needs_share_count`).
 
-**One event told twice** (`same_event`, FIX-097) is one reason to sell. NSE lists
-a resignation under two subjects, and one share sale as an insider filing, a
-Regulation 29 filing and an announcement. Two filings are of one event only when
-nothing they say tells them apart; two people, two sizes or two sellers are two.
+**One event told twice** (`tellings`, FIX-097) is told once. It decides words only:
+one filing that may sell is enough to sell, however many tell it. NSE lists a
+resignation under two subjects, and one share sale as an insider filing, a
+Regulation 29 filing and an announcement. Two filings are one event only when
+they show it (`same_event`); in doubt they are two, and both are told.
 """
 from __future__ import annotations
 
@@ -372,84 +373,221 @@ def may_sell(event, outstanding: float | None = None, unknown: str = "") -> tupl
     return (found.kind if percent >= SALE_MIN_PCT else ""), ""
 
 
-# -- One event told twice --------------------------------------------------------------------
+# -- One event told twice: words only, never a sale --------------------------------------------
 
 RETOLD_DAYS = 14                   # two filings further apart are two events
-_PERSON = re.compile(r"\b(?i:mr|ms|mrs|dr|shri|smt|m/s)\b\.?\s*((?:[A-Z][\w.'&-]*\s*(?:and\s+(?=[A-Z]))?){1,6})")
+_TITLES = {"mr", "ms", "mrs", "dr", "shri", "smt", "prof"}
+# Every word a plain notice of a departure may hold beside one name. A filing with any other
+# word is not read, so it is never called a second telling by its meaning.
+_NOTICE_WORDS = set("""
+    a about accountants accordance an and announced annexure are as at attached auditor
+    auditors be been board business by ceo chairman chartered chief close closing cmd company compliance
+    copy cum date dated details director directors directorship disclosure due effect effective enclosed
+    enclosure equity exchange exchanges executive financial for from further given has have he held hereby his her
+    hours immediate in inform information informed intimate intimated intimation is it kind kindly
+    key kmp letter listing llp m managerial managing management member non note obligations of office officer
+    on our pan para part personal personnel please position post pursuant read reason reasons received record
+    regarding regulation regulations requirements resign resignation resigned s schedule sebi senior she
+    smp statutory stating stepped down stock submitted take tendered that the their they this to under updates
+    vide view w we whole whole-time wef which will wish with would you your e f time
+    january february march april may june july august september october november december
+    jan feb mar apr jun jul aug sep sept oct nov dec""".split()) | _TITLES
+# What a name of somebody who left follows, when no "Mr." stands before it.
+_LEAVER = re.compile(r"\b(?:resignation|removal|dismissal|termination|resigned)\s+(?:letter\s+)?"
+                     r"(?:tendered\s+|submitted\s+|received\s+)?(?:of|by|from)\s+(?:the\s+)?$", _I)
+_WHO_FILED = re.compile(r"^(.{3,90}?) (?:has |have |had )?(?:informed|submitted|filed|intimated|announced"
+                        r"|disclosed|reported)\b(\s+(?:to )?(?:the )?(?:stock )?exchanges?\b)?", _I)
+_SALE_WORDS = set("""a aggregate an and by company equity exchange has have in informed market of open our
+    promoter promoters regarding sale share shares sold that the total""".split())
 _SOLD_COUNT = re.compile(r"\b(?:sold|disposed of) (\d[\d,]*) shares\b", _I)
 
 
-def _people(event) -> set[str]:
-    """The surnames and names a filing prints after "Mr." or "M/s.", in lower
-    case; initials and common words left out. Empty when it names nobody so."""
-    words = " ".join(_PERSON.findall(event.text or event.what))
-    return {w for w in re.findall(r"[a-z]{3,}", words.lower())
-            if w not in ("and", "company", "limited", "ltd", "llp", "associates", "chartered",
-                         "accountants", "resignation", "resigned", "director", "managing")}
+@dataclass(frozen=True)
+class Departure:
+    """What a plain notice that somebody left says: the posts that may sell
+    (`chief executive`, `managing director`, `auditor`), the one name in it as
+    its lower-case words, () when it names nobody, and its figures."""
+    posts: frozenset
+    name: tuple
+    figures: frozenset
 
 
-def _sale_size(event, outstanding: float | None) -> tuple[set[int], float | None]:
-    """({the counts of shares sold}, the percentage of the company) a filing gives."""
-    if event.source in MODEL_TYPED_SOURCES:
-        found = _kind_of(event)
-        counts, percent = ({int(found.shares)} if found.shares else set()), found.percent
-    elif event.facts.get("action") == "sale":                     # Regulation 29
-        shares = event.facts.get("shares")
-        counts, percent = ({int(shares)} if shares else set()), event.facts.get("change_pct")
-    else:                                                          # an insider filing's sentence
-        counts = {int(n.replace(",", "")) for n in _SOLD_COUNT.findall(event.what)}
-        percent = None
-    if percent is None and len(counts) == 1 and outstanding:
-        percent = 100.0 * next(iter(counts)) / outstanding
-    return counts, percent
+def _body(event) -> str:
+    return _plain(event.text or event.what)
 
 
-def _days_apart(a, b) -> int | None:
-    try:
-        first, last = (date.fromisoformat(str(e.published_at)[:10]) for e in (a, b))
-    except ValueError:
+def _without_filer(event) -> str:
+    """The filing's words without who filed it: "X Limited has informed the
+    Exchange". A person who "has informed the Company" of leaving stays, since
+    the name is what tells two such filings apart."""
+    text = _body(event)
+    m = _WHO_FILED.match(text)
+    if m is None or _LEFT.search(m.group()) or re.search(rf"\b{_HONORIFIC}", m.group(), _I):
+        return text
+    words = re.findall(r"[A-Za-z]+", m.group(1))
+    # A model's sentence names the company shortly: "Motilal Oswal Financial Services" (MOTILALOFS).
+    named = len(words) > 1 and len(words[0]) > 3 and event.symbol.startswith(words[0].upper())
+    company = m.group(2) or named or re.search(r"\b(?:limited|ltd)\b|^(?:the |our )?company$", m.group(1), _I)
+    return text[m.end():] if company else text
+
+
+def departure(event) -> Departure | None:
+    """The departure `event` tells, or None unless every word of it is known:
+    the set phrases of such a notice, and one name at most. Two names, an
+    unknown word or a post not known here give None: the filing may tell more
+    than was read. The name must follow "Mr." or "resignation of"."""
+    text = _without_filer(event)
+    if not _LEFT.search(text):
+        text = _plain(f"{event.title}. {text}")
+    if not _LEFT.search(text):
         return None
-    return abs((last - first).days)
+    names, last = [], None
+    for m in re.finditer(r"[^\W\d_]+", text):
+        word = m.group()
+        if word.lower() in _NOTICE_WORDS and not (last and len(word) == 1 and word.isupper()):
+            last = None
+            continue
+        if not word[0].isupper():
+            return None
+        if last is not None and re.fullmatch(r"[\s.&'’-]*", text[last:m.start()]):
+            names[-1][1].append(word.lower())
+            names[-1][2] = names[-1][2] or "&" in text[last:m.start()]
+        else:
+            names.append([m.start(), [word.lower()], False])
+        last = m.end()
+    if len(names) > 1:
+        return None
+    name = ()
+    if names:
+        start, words, firm = names[0]
+        before = text[:start]
+        # initials that are words of a notice too: "Mr. S. B. Garware", "Mr. A. Shah"
+        initials = re.search(r"(?:\b[A-Z]\b[\s.&]*)+$", before)
+        if initials:
+            before = before[:initials.start()]
+            words = [w.lower() for w in re.findall(r"[A-Z]", initials.group())] + words
+            firm = firm or "&" in initials.group()
+        if not (re.search(rf"\b{_HONORIFIC}\.?\s*$", before, _I) or _LEAVER.search(before)):
+            return None
+        name = (("&",) if firm else ()) + tuple(words)
+    posts = {kind for kind, said in (("managing director", r"managing director|cmd"), ("auditor", r"auditors?"),
+                                     ("chief executive", r"chief executive|ceo"))
+             if re.search(rf"\b(?:{said})\b", text, _I)}
+    return Departure(frozenset(posts), name, frozenset(re.findall(r"\d+", text)))
 
 
-def same_event(a, b, outstanding: float | None = None) -> bool:
-    """Whether the filings `a` and `b` tell one event of one company: published
-    at most RETOLD_DAYS apart, and
+def _one_name(a: tuple, b: tuple, firm: bool) -> bool:
+    """Whether two names are one. A firm's must be the same words: "S R
+    Batliboi & Co" is not "S R Batliboi & Associates". A person's need the same
+    surname and no other word against it, where "S." may stand for
+    "Shashikant"; a surname alone names nobody."""
+    if firm or "&" in a + b:
+        return a == b
+    if min(len(a), len(b)) < 2 or a[-1] != b[-1]:
+        return False
 
-    - two announcements that name one thing to sell on (`sale_kind`): the same
-      one, unless each names people and none of them is the same;
-    - share sales, from any two sources: the same number of shares, or the same
-      share of the company to a hundredth of a point. Two Regulation 29 filings
-      must also name one seller and the same days, and two insider filings are
-      never called one, since no name is kept.
+    def fit(x, y) -> bool:
+        return x == y or min(len(x), len(y)) == 1 and x[0] == y[0]
+    return fit(a[0], b[0]) and (min(len(a), len(b)) == 2 or len(a) == len(b)
+                                and all(map(fit, a, b)))
 
-    Anything else, a pledge or a change of ownership among them, is never called
-    a second telling: a filing taken for one does not sell. `outstanding`: the
-    company's share count, when it is known."""
+
+def _one_departure(a, b, one_day: bool) -> bool:
+    """One post, and one name; a notice that names nobody is taken for another
+    one of the same day only."""
+    x, y = departure(a), departure(b)
+    if x is None or y is None or x.posts != y.posts or not x.posts:
+        return False
+    if x.name and y.name:
+        return _one_name(x.name, y.name, "auditor" in x.posts)
+    return one_day and (x.figures == y.figures or not (x.figures and y.figures))
+
+
+def _announced_count(event) -> int | None:
+    """The number of shares an announcement of a sale gives, when it says
+    nothing else: no name, no day, no second figure."""
+    text = _without_filer(event)
+    figures = re.findall(r"\d[\d,]*", text)
+    if len(figures) != 1 or {w.lower() for w in re.findall(r"[^\W\d_]+", text)} - _SALE_WORDS:
+        return None
+    return int(figures[0].replace(",", ""))
+
+
+def _one_sale(a, b, one_day: bool) -> bool:
+    """One number of shares, and one seller and the same trade days as far as
+    the two sources give them."""
+    by = {e.source: e for e in (a, b)}
+    sast, insider = by.get("nse_sast"), by.get("nse_insider")
+    days = [(e.occurred_from, e.occurred_to) for e in (a, b)]
+    if a.source == b.source == "nse_sast":
+        said = [(str(e.facts.get("acquirer") or ""), e.facts.get("shares")) for e in (a, b)]
+        return (all(said[0]) and said[0] == said[1] and all(days[0]) and days[0] == days[1]
+                and a.facts.get("action") == b.facts.get("action") == "sale")
+    if len(by) == 1:
+        return False                          # two insider filings, or two announcements: no name is kept
+    counts = []
+    for e in (a, b):
+        if e is sast:
+            counts.append(int(e.facts.get("shares") or 0) if e.facts.get("action") == "sale" else 0)
+        elif e is insider:
+            sold = _SOLD_COUNT.findall(e.what)
+            alone = len(sold) == 1 and e.what.startswith("The promoter group sold ")
+            counts.append(int(sold[0].replace(",", "")) if alone else 0)
+        else:
+            counts.append(_announced_count(e) or 0)
+    if not counts[0] or counts[0] != counts[1]:
+        return False
+    if sast and insider:
+        return bool(sast.facts.get("promoter")) and all(days[0]) and days[0] == days[1]
+    return one_day
+
+
+def same_event(a, b) -> bool:
+    """Whether the filings `a` and `b` show that they tell one event of one
+    company, published at most RETOLD_DAYS apart:
+
+    - two announcements of one kind (`sale_kind`), on one day and in the same words;
+    - two notices of one departure: the same post and the same name (`departure`);
+    - a share sale in two sources: the same number of shares, the same trade
+      days or, for an announcement, the same day of filing, and no two sellers.
+
+    In doubt they are two, so a second rating cut, default or departure is told
+    beside the first. No sale rests on this (`exit_shadow.what_sells`).
+    Example: "Resignation of Dr. Shashikant B. Garware as Managing Director",
+    then "the resignation of Mr. S. B. Garware from the position of Managing
+    Director" are one; CRISIL's cut and then ICRA's are two."""
     if a.symbol != b.symbol:
         return False
     if a.id == b.id:
         return True
-    apart = _days_apart(a, b)
-    if apart is None or apart > RETOLD_DAYS:
+    try:
+        first, last = (date.fromisoformat(str(e.published_at)[:10]) for e in (a, b))
+    except ValueError:
+        return False
+    apart = abs((last - first).days)
+    if apart > RETOLD_DAYS:
         return False
     typed = [e.source in MODEL_TYPED_SOURCES for e in (a, b)]
     kinds = [_kind_of(e).kind if t else "shares_sold" if e.source in ("nse_insider", "nse_sast")
              else "" for e, t in zip((a, b), typed)]
     if not kinds[0] or kinds[0] != kinds[1]:
         return False
-    if kinds[0] != "shares_sold":
-        who = _people(a), _people(b)
-        return not (who[0] and who[1]) or bool(who[0] & who[1])
-    if a.source == b.source == "nse_insider":
-        return False
-    if a.source == b.source == "nse_sast":
-        def deal(e):
-            return (*(e.facts.get(k) for k in ("acquirer", "action", "shares")),
-                    e.occurred_from, e.occurred_to)
-        if deal(a) != deal(b):
-            return False
-    (counts, percent), (others, other) = _sale_size(a, outstanding), _sale_size(b, outstanding)
-    if counts and others:
-        return bool(counts & others)
-    return percent is not None and other is not None and abs(percent - other) < 0.01
+    if all(typed) and apart == 0 and _body(a).lower() == _body(b).lower():
+        return True
+    if kinds[0] in ("chief", "auditor"):
+        return _one_departure(a, b, apart == 0)
+    return kinds[0] == "shares_sold" and _one_sale(a, b, apart == 0)
+
+
+def tellings(events, same=same_event) -> list[list]:
+    """`events`, in their order, grouped by the event they tell. A filing joins
+    a group only when it is one event with every filing in it: one insider
+    filing cannot make two sellers' Regulation 29 filings one sale."""
+    groups: list[list] = []
+    for e in events:
+        group = next((g for g in groups if all(same(e, told) for told in g)), None)
+        if group is None:
+            groups.append([e])
+        else:
+            group.append(e)
+    return groups

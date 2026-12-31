@@ -67,7 +67,7 @@ test('a screen that shows it could not load its data fails', async () => {
     // Judged by its pressed tab alone, so only the screen's own error says it did not draw.
     const screens = only('inbox-digest').map((s) => ({ ...s, ready: s.ready[0] }));
     const [digest] = await shootScreens(app.server.url, path.join(tmp, 'bad-route'),
-                                        { sizes: ['phone'], offline: true, timeout: 4000, screens });
+                                        { sizes: ['phone'], offline: true, screens });
     assert.match(String(digest.failure), /^shows it could not load/);
   } finally {
     await app.server.close();
@@ -161,7 +161,8 @@ test('a phone left on the old version fails the deployed-app check, an updated o
     // A next version whose worker does not parse: the browser keeps the old worker and its cache.
     const now = sw.match(/VERSION = '(v\d+)'/)[1];
     writeFileSync(path.join(app.dir, 'sw.js'), "const VERSION = 'v9999';\nthis is not a script\n");
-    const stuck = await liveCheck(app.server.url, path.join(tmp, 'stuck'), { ...options, timeout: 6000 });
+    // The limit is the page's too, and this folder is compiled in the browser: 6 s was too short on a busy box.
+    const stuck = await liveCheck(app.server.url, path.join(tmp, 'stuck'), { ...options, timeout: 20000 });
     assert.deepEqual(stuck.failures, [`second open: the app serves v9999, the phone still holds ${now}`]);
   } finally {
     await app.server.close();

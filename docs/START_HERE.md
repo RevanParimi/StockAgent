@@ -72,7 +72,7 @@ Each session takes 45–60 minutes.
 
 ### Session 1: What it does, for a user
 - Open the live app: <https://stockagent-ai.up.railway.app/app/index.html>. Run one analysis, open the portfolio and the inbox.
-- Read [README.md](../README.md): "What Is StockAgent?", "How the Verdict Is Produced", "Compass".
+- Read [README.md](../README.md) up to "Who decides what", then "How the Verdict Is Produced" and "Compass" in the [user guide](USER_GUIDE.md).
 - Read [ARCHITECTURE.md](ARCHITECTURE.md) (short, 15 minutes).
 
 *Check yourself:* What are the three loops? Why does a BUY not buy anything? What does the morning brief contain?

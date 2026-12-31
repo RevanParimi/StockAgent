@@ -754,7 +754,7 @@ in the control half the same day, is analysed on Serper's five alone.
 A search result can name another company's buyback, or misprint its size. Each
 line of the company news and of the second search's excerpts that names a
 buyback is checked before the analyst reads it
-([buyback_check.py](../services/data/context/buyback_check.py)):
+(`services/data/context/buyback_check.py`):
 
 1. **Is it this company's?** A listed company files with NSE before its board
    considers a buyback. The NSE prefetch reads every row of the company's
@@ -762,7 +762,8 @@ buyback is checked before the analyst reads it
    a buyback (`nse_data["buyback"]`). With none in 365 days the buyback is
    another company's or was never filed, and each sentence that names it gives
    way to "[left out: not this company's]"; the line's other sentences stay.
-   When NSE did not answer, nothing is taken out.
+   When NSE did not answer, or a row names a buyback on a day that cannot be
+   read, nothing is taken out.
 2. **Is the amount possible?** The law allows a buyback of a quarter of a
    company's capital and free reserves. An amount said of the buyback itself is
    replaced by "[amount unclear]" when it is over the larger of half the book

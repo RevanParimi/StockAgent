@@ -213,10 +213,11 @@ _BUYBACK_FIELDS = {"announcements": (("desc", "attchmntText"), "an_dt"),
                    "actions": (("subject",), "exDate")}
 
 
-def _buyback_filed(filed: dict[str, list]) -> dict:
+def _buyback_filed(filed: dict[str, list]) -> dict | None:
     """{"filings_read": the announcements read, "newest": the newest day a row
     of any list names a buyback, or None}. Every row NSE sent is read, not only
-    the few kept for the prompt."""
+    the few kept for the prompt. None when a row names a buyback on a day that
+    cannot be read: "none filed" would be wrong, and the news is left as it is."""
     from services.data.context.buyback_check import BUYBACK
     days = []
     for name, (texts, day) in _BUYBACK_FIELDS.items():
@@ -227,7 +228,9 @@ def _buyback_filed(filed: dict[str, list]) -> dict:
             try:
                 days.append(datetime.strptime(str(row.get(day) or "")[:11], "%d-%b-%Y").date())
             except ValueError:
-                logger.debug("[NseIndiaApi] a %s row's day is unreadable: %r", name, row.get(day))
+                logger.warning("[NseIndiaApi] a buyback in %s has an unreadable day (%r): the news "
+                               "is not checked against NSE's list", name, row.get(day))
+                return None
     return {"filings_read": len(filed.get("announcements", [])),
             "newest": max(days).isoformat() if days else None}
 
@@ -325,7 +328,9 @@ def prefetch_nse_data(ticker: str) -> dict:
             mapping = discover_mapping(result["actions"], "actions")
             update_registry(ticker, "actions", mapping)
         result["key_mappings"]["actions"] = mapping
-        result["buyback"] = _buyback_filed(filed)
+        buyback = _buyback_filed(filed)
+        if buyback is not None:
+            result["buyback"] = buyback
 
         logger.info(
             "[NseIndiaApi] %s: %d announcements, %d board meetings, %d actions | "

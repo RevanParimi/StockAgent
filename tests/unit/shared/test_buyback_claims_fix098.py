@@ -229,6 +229,16 @@ class TestNsesList:
         got = nse_announcements.prefetch_nse_data("DALMIASUG")
         assert got["buyback"] == {"filings_read": 15, "newest": None}
 
+    @pytest.mark.parametrize("day", ["-", "", None, "2026-10-26 13:32:39"])
+    def test_a_buyback_on_a_day_that_cannot_be_read_is_not_none_filed(self, monkeypatch, company, day):
+        """The company did file one. Were its day passed over, NSE writing days
+        another way would take every true buyback out of the news."""
+        _nse(monkeypatch, announcements=ROUTINE + [{"an_dt": day, "desc": "Buyback"}])
+        got = nse_announcements.prefetch_nse_data("VRLLOG")
+        assert "buyback" not in got and got["error"] is None
+        line = "• [Date: 2026-10-26] VRL Logistics opens its ₹280 crore buyback"
+        assert _check(line, got) == (line, None)
+
     def test_a_failed_read_claims_nothing(self, monkeypatch):
         _nse(monkeypatch, announcements=ROUTINE, fail=TimeoutError("slow"))
         got = nse_announcements.prefetch_nse_data("DALMIASUG")

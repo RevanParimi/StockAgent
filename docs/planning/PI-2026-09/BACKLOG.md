@@ -871,3 +871,11 @@ another thing). In production's data "hard-cap gate" is written 65 times in fore
 dossier (counts only; the dropped files not counted). The sentences were not read: whether a rule was meant to be enforced, or
 whether it moves a buy or sell, is not known. **Do:** read a few in place; build the gate, or let the lesson say it is advice.
 **Trigger:** LEARN-1's phase, or a phase that changes lessons.
+
+**B-414 · low · decision path if promoted · 31 Dec 2026 (FIX-098): an old article without a date reads as today's news.** DALMIASUG's
+case said its earnings estimate was "just upgraded" from ₹38.10 to ₹45.50; the article is an old one (it calls ₹45.50 a fall of
+4.8%, so from about ₹47.8 trailing, and trailing is ₹30.68 now; an inference, its page was not dated). The search asks for the last
+month, yet a row can come back without a date (19 of 75 rows in the 16 analyses read for FIX-098); the prompt shows "date unknown" and
+the analyst used it. The second search already drops an undated item; the company section keeps it. **Do:** count first how many of a
+month's rows have no date (the search shadow keeps them), then leave undated rows out, or say in the line that the date is not known and it may be old.
+**Trigger:** DATA-2 or DATA-3, or a second buy that rests on an old article.

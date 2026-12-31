@@ -8,6 +8,11 @@ cement maker; none of the sugar company's 656 NSE filings names a buyback.
 
 The lines, filings, market values and book values are those of the two dives
 and of 31 Dec 2026.
+
+What stands in their place says nothing the analyst can score. A first version
+said why ("NSE has no share buyback filed by DALMIASUG", "over half the
+company's book value"); in a replay of 8 analyses each, three then counted "no
+buyback filed" as a risk and one the book-value rule as a fact of the company.
 """
 from __future__ import annotations
 
@@ -25,9 +30,11 @@ from services.data.fetchers import fundamentals, news, nse_announcements, second
 TODAY = date(2026, 12, 12)
 VRL_LINE = ("• [Date: 2026-08-04] VRL Logistics posts record Q1FY27 profit, approves ₹2800 cr "
             "buyback: VRL Logistics Limited reported a strong quarter ...")
-DALMIA_LINE = ("• [Date: date unknown] DALMIA BHARAT SUGAR INDUSTRIES CMP: ₹524.15: Dalmia Bharat "
-               "Share Buyback: ₹700 Crore at 18.28% Premium Over BSE Price Dalmia Bharat approved "
-               "a share buyback of up to ₹700 crore, representing an 18.28% ...")
+DALMIA_TITLE = "• [Date: date unknown] 🚀 DALMIA BHARAT SUGAR INDUSTRIES CMP: ₹524.15 📊 ...: "
+DALMIA_LINE = (f"{DALMIA_TITLE}Dalmia Bharat Share Buyback: ₹700 Crore at 18.28% Premium Over BSE "
+               "Price Dalmia Bharat approved a share buyback of up to ₹700 crore, representing an "
+               "18.28% ...")
+NOT_ITS_OWN = "[left out: not this company's]"
 OTHER_LINE = "• [Date: 2026-11-19] Q2 Results: revenue ₹1,060.81 crore, up 7% on the year"
 FILED = {"error": None, "buyback": {"filings_read": 608, "newest": "2026-08-04"}}
 NONE_FILED = {"error": None, "buyback": {"filings_read": 656, "newest": None}}
@@ -57,18 +64,33 @@ class TestAnotherCompanysBuyback:
     def _dalmia(self, company):
         company["info"] = DALMIA
 
-    def test_a_buyback_nse_never_heard_of_is_marked(self, company):
+    def test_a_buyback_nse_never_heard_of_is_taken_out(self, company):
         text, note = _check(f"{OTHER_LINE}\n{DALMIA_LINE}", NONE_FILED, "DALMIASUG")
-        first, second = text.split("\n")
-        assert first == OTHER_LINE
-        assert second.startswith(DALMIA_LINE)
-        assert "NSE has no share buyback filed by DALMIASUG in the last 12 months" in second
-        assert "Do not count it" in second
-        assert note == "1 buyback line without an NSE filing by this company"
+        assert text == f"{OTHER_LINE}\n{DALMIA_TITLE}{NOT_ITS_OWN}"
+        assert note == "1 buyback sentence left out: no NSE filing by this company"
+
+    @pytest.mark.parametrize("news,left", [
+        ("Q2 profit up 9% on the year. Dalmia Bharat Ltd. approves a Rs. 700 crore buyback. Sugar "
+         "prices rose in November.",
+         f"Q2 profit up 9% on the year. {NOT_ITS_OWN} Sugar prices rose in November."),
+        ("Dalmia Bharat buyback opens! The buyback closes on 9 Dec. Ethanol output rose 12.5% ...",
+         f"{NOT_ITS_OWN} Ethanol output rose 12.5% ..."),
+        ("Crushing began on 2 Nov ... Dalmia Bharat buys back shares; buyback at ₹2,300 ... "
+         "The mill at Ramgarh reopened",
+         f"Crushing began on 2 Nov ... {NOT_ITS_OWN} The mill at Ramgarh reopened"),
+        ("Buyback at Dalmia Bharat", NOT_ITS_OWN),
+    ])
+    def test_the_other_sentences_stay(self, company, news, left):
+        text, _ = _check(f"• [Date: 2026-12-01] {news}", NONE_FILED, "DALMIASUG")
+        assert text == f"• [Date: 2026-12-01] {left}"
+
+    def test_what_stands_there_says_nothing_of_a_buyback(self, company):
+        text, _ = _check(DALMIA_LINE, NONE_FILED, "DALMIASUG")
+        assert not buyback_check.BUYBACK.search(text) and "700" not in text and "NSE" not in text
 
     def test_an_old_buyback_does_not_vouch_for_a_new_one(self, company):
         old = {"error": None, "buyback": {"filings_read": 90, "newest": "2024-08-05"}}
-        assert "Do not count it" in _check(DALMIA_LINE, old, "DALMIASUG")[0]
+        assert _check(DALMIA_LINE, old, "DALMIASUG")[0] == DALMIA_TITLE + NOT_ITS_OWN
 
     @pytest.mark.parametrize("case,nse_data", [
         ("the prefetch never ran", {}),
@@ -85,9 +107,7 @@ class TestAnAmountNoBuybackCanHave:
     def test_the_misprint_does_not_reach_the_analyst(self, company):
         text, note = _check(VRL_LINE, FILED)
         assert "2800" not in text and "buyback" in text
-        assert "[amount left out: over half the company's book value; the law allows a " \
-               "buyback of a quarter]" in text
-        assert text.endswith("buyback: VRL Logistics Limited reported a strong quarter ...")
+        assert text == VRL_LINE.replace("₹2800 cr", "[amount unclear]")
         assert note == "1 buyback amount left out as impossible"
 
     @pytest.mark.parametrize("claim", [
@@ -97,7 +117,7 @@ class TestAnAmountNoBuybackCanHave:
     ])
     def test_however_it_is_written(self, company, claim):
         text, _ = _check(f"• [Date: 2026-08-04] {claim}", FILED)
-        assert "amount left out" in text and "800" not in text and "28 billion" not in text, text
+        assert "[amount unclear]" in text and "800" not in text and "28 billion" not in text, text
 
     @pytest.mark.parametrize("claim", [
         "approves ₹280 crore buyback at ₹320 a share",                       # the true one
@@ -138,10 +158,11 @@ class TestTheRestIsUntouched:
         assert company["asked"] == 0
 
     def test_both_faults_in_one_line(self, company):
+        """The sentence goes, and its amount with it."""
         text, note = _check(VRL_LINE, NONE_FILED)
-        assert "2800" not in text and text.endswith("Do not count it.]")
-        assert note == ("1 buyback line without an NSE filing by this company; "
-                        "1 buyback amount left out as impossible")
+        assert text == f"• [Date: 2026-08-04] {NOT_ITS_OWN}"
+        assert note == "1 buyback sentence left out: no NSE filing by this company"
+        assert company["asked"] == 0
 
     def test_a_failure_leaves_the_text(self, company, monkeypatch):
         def broken(ticker):
@@ -228,14 +249,15 @@ class TestThePrompt:
         return StockQuery(ticker="DALMIASUG", company_name="Dalmia Bharat Sugar and Industries",
                           nse_data=nse_data)
 
-    def test_the_analyst_reads_the_mark_and_the_shadow_keeps_the_raw_line(self, monkeypatch):
+    def test_the_analyst_never_reads_it_and_the_shadow_keeps_the_raw_line(self, monkeypatch):
         row = {"title": "DALMIA BHARAT SUGAR INDUSTRIES", "date": "", "link": "u",
                "snippet": "Dalmia Bharat approved a share buyback of up to ₹700 crore"}
         monkeypatch.setattr(news, "search_serper", lambda *a, **k: [dict(row)])
         bundle = build_sector_bundle(self._query(NONE_FILED), "generic")
-        assert "NSE has no share buyback filed by DALMIASUG" in bundle.to_prompt_text()
+        assert NOT_ITS_OWN in bundle.to_prompt_text()
+        assert "₹700 crore" not in bundle.to_prompt_text()
         assert bundle.section_status["company_news"] == "ok"
-        assert "without an NSE filing" in bundle.section_provenance["company_news"]["reason"]
+        assert "no NSE filing" in bundle.section_provenance["company_news"]["reason"]
         assert bundle.company_search["results"] == [row]
 
     def test_the_second_searchs_excerpts_are_checked_too(self, monkeypatch):
@@ -246,6 +268,7 @@ class TestThePrompt:
             "status": "ok", "engine": "exa", "reason": None, "cost_usd": 0, "seconds": 0,
             "items": [{}], "left_out": {}, "block": f"Web pages\n{line}", "entry": {}})
         bundle = build_sector_bundle(self._query(NONE_FILED), "generic", second_search_on=TODAY)
-        assert f"{line} [Check: NSE has no share buyback filed by DALMIASUG" in bundle.company_excerpts
+        assert f"• [Date: 2026-12-01] {NOT_ITS_OWN}" in bundle.company_excerpts
+        assert "₹700 crore" not in bundle.company_excerpts
         record = bundle.section_provenance["company_news"]["second_search"]
-        assert record["buyback_check"] == "1 buyback line without an NSE filing by this company"
+        assert record["buyback_check"] == "1 buyback sentence left out: no NSE filing by this company"

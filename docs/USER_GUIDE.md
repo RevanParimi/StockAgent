@@ -26,7 +26,7 @@ You can type either the NSE ticker (`MARUTI`) or the company name (`Maruti Suzuk
 Every analysis is scored across its sector's dimensions (9 automobile / 6 BFSI / 8 IT / 6 renewable). A single **Unified Sector Analyst** call assesses all of them from one shared data bundle (one set of fetches, one reasoning-model pass) — but each dimension still gets its own focused scoring lens, so a dimension that only cares about raw material prices cannot take shortcuts on the technical picture. There is no fallback: when that call fails there is no analysis that day.
 
 ### 1. Fundamentals (18% weight)
-Examines the last 4 quarters of P&L data: revenue growth, EBITDA margin vs sector peers, order book pipeline, FII/DII shareholding changes. A company that is growing revenue and expanding margins will score well here even if the stock price has not reacted yet.
+Examines the last 4 quarters of P&L data and the same quarter a year earlier: revenue growth, EBITDA margin (or operating profit after depreciation, named so, where EBITDA is not reported) vs sector peers, order book pipeline, FII/DII shareholding changes. A company that is growing revenue and expanding margins will score well here even if the stock price has not reacted yet.
 
 ### 2. Sales & Demand (15% weight)
 Digs into India-specific demand signals: FADA retail dispatch figures, SIAM wholesale data, Vahan EV registration trends, dealer inventory health, DGFT export volumes. This is the "on-the-ground" signal — wholesale numbers can look good while retail demand is actually weakening, and this agent is designed to catch that gap.

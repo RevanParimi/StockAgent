@@ -51,7 +51,10 @@ logger = logging.getLogger(__name__)
 
 DATA_DIR = Path("data")
 BACKUP_SUBDIR = "backups"
-BACKUP_KEEP = 7
+# DATA-1: three local copies are enough on a night whose off-site copy is
+# confirmed. Without one the volume holds the only copies, so seven stay.
+BACKUP_KEEP = 3
+BACKUP_KEEP_ALONE = 7
 
 FORMAT = "stockagent-backup/1"
 ARCHIVE_PREFIX = "stockagent-backup-"
@@ -359,7 +362,7 @@ def prune_backups(dest_dir: Path, keep: int = BACKUP_KEEP) -> int:
     """Delete all but the newest `keep` archives (never the newest one), each
     with its sidecar, plus sidecars and .part files left without an archive.
     The archives protected_archives() names are kept as well, even when
-    older, so seven nights of failed drills cannot delete the last good copy."""
+    older, so many nights of failed drills cannot delete the last good copy."""
     dest_dir = Path(dest_dir)
     archives = list_archives(dest_dir)
     protected = protected_archives(archives)
@@ -425,9 +428,10 @@ def _write_status(dest_dir: Path, sidecar: dict, drill, off,
 
 
 def run_backup_job(data_dir: Path = DATA_DIR) -> dict:
-    """Create the nightly archive, restore-drill it, rotate local copies, push
-    an encrypted copy off-site when a target is configured, and record the
-    outcome. The archive is never emailed: with no off-site target, the
+    """Create the nightly archive, restore-drill it, push an encrypted copy
+    off-site when a target is configured, rotate the local copies (to 3 when
+    tonight's off-site copy is confirmed, else to 7) and record the outcome.
+    The archive is never emailed: with no off-site target, the
     copies under data/backups/ are the only ones.
     Archive-creation errors and a failed drill RAISE (the scheduler's
     job-error alerting must hear about them); an off-site problem only
@@ -450,7 +454,6 @@ def run_backup_job(data_dir: Path = DATA_DIR) -> dict:
     drill = restore.verify_archive(archive, previous=earlier[-1] if earlier else None,
                                    protected=(data_dir,))
     mark_drill(archive, drill.ok)
-    pruned = prune_backups(dest_dir)
 
     cfg = offsite.config_from_settings()
     if drill.ok:
@@ -458,6 +461,7 @@ def run_backup_job(data_dir: Path = DATA_DIR) -> dict:
     else:
         off = offsite.OffsiteResult(cfg.target or None, False,
                                     reason="skipped: the archive failed its restore drill")
+    pruned = prune_backups(dest_dir, BACKUP_KEEP if off.confirmed else BACKUP_KEEP_ALONE)
     if not off.confirmed:
         logger.warning("[backup] no confirmed off-site copy for %s: %s", archive.name, off.reason)
 

@@ -158,9 +158,14 @@ TELEMETRY_DB_PATH: str = cfg("logging.telemetry_db_path", env="TELEMETRY_DB_PATH
 # LOG-1: the console archive on the volume (config.yaml `logging.console_archive`).
 CONSOLE_ARCHIVE_ENABLED: bool = cfg("logging.console_archive.enabled", env="CONSOLE_ARCHIVE_ENABLED", fallback=True)
 LOG_ARCHIVE_WARN_MB: int = cfg("logging.console_archive.warn_above_mb", env="LOG_ARCHIVE_WARN_MB", fallback=250)
+# DATA-1: the archive stops writing while the volume has less than this free, so that a
+# log loop cannot fill the disk the ledgers are on. 0 switches the brake off.
+LOG_ARCHIVE_STOP_FREE_MB: int = cfg("logging.console_archive.stop_below_free_mb", env="LOG_ARCHIVE_STOP_FREE_MB", fallback=300)
 # LOG-2 step B: nothing deletes records any more, so the watchdog warns when the
 # data volume's free space falls below this (config.yaml `watchdog`).
 VOLUME_FREE_WARN_MB: int = cfg("watchdog.volume_free_warn_mb", env="VOLUME_FREE_WARN_MB", fallback=500)
+# DATA-1: ... and this many days before that will happen at the last month's pace.
+VOLUME_WARN_DAYS_AHEAD: int = cfg("watchdog.volume_warn_days_ahead", env="VOLUME_WARN_DAYS_AHEAD", fallback=60)
 # FIX-057: when the watchdog calls a delivery channel failing or stuck, and how
 # long after the morning brief's or Sunday review's time it looks for the run.
 OUTBOX_DEAD_WARN_ROWS: int = cfg("watchdog.outbox_dead_rows", env="OUTBOX_DEAD_WARN_ROWS", fallback=2)
@@ -1305,10 +1310,11 @@ VAPID_CLAIM_EMAIL: str = os.getenv("VAPID_CLAIM_EMAIL", "admin@stockagent.app")
 #   Cloudflare R2, AWS S3) or "dir" (a separately mounted directory).
 #   BACKUP_ENCRYPTION_KEY: base64 of 32 random bytes. Keep a copy OUTSIDE
 #   Railway (a password manager): without it no off-site copy can be read.
-#   BACKUP_OFFSITE_KEEP: confirmed copies kept off-site (<= 0 keeps all).
+#   BACKUP_OFFSITE_KEEP: the newest nights kept off-site (<= 0 keeps every copy).
+#   One copy a week for 4 weeks and one a month for 12 months stay as well.
 BACKUP_OFFSITE_TARGET: str = os.getenv("BACKUP_OFFSITE_TARGET", "")
 BACKUP_ENCRYPTION_KEY: str = os.getenv("BACKUP_ENCRYPTION_KEY", "")
-BACKUP_OFFSITE_KEEP: str = os.getenv("BACKUP_OFFSITE_KEEP", "30")
+BACKUP_OFFSITE_KEEP: str = os.getenv("BACKUP_OFFSITE_KEEP", "7")
 BACKUP_OFFSITE_DIR: str = os.getenv("BACKUP_OFFSITE_DIR", "")
 BACKUP_S3_ENDPOINT: str = os.getenv("BACKUP_S3_ENDPOINT", "")
 BACKUP_S3_BUCKET: str = os.getenv("BACKUP_S3_BUCKET", "")

@@ -128,8 +128,9 @@ by directory rename, never copying or rewriting bytes
   owner-only counts and dead letters without payloads. The code observes
   transport acceptance, not receipt.
 - **Backups.** Each night's archive carries a manifest, passes a restore drill
-  with ledger-continuity checks, rotates locally (7 copies) and, once a target
-  is configured, goes off-site encrypted (AES-256-GCM). The watchdog's
+  with ledger-continuity checks, goes off-site encrypted (AES-256-GCM) once a
+  target is configured, and rotates locally (3 copies, 7 without a confirmed
+  off-site one). The watchdog's
   `backup_recoverable` check reports a failed drill, a stopped job or a missing
   off-site copy. `python -m services.data.restore fetch` is the restore
   runbook.

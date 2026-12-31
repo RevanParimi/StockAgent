@@ -1719,9 +1719,10 @@
     "services/data/stores/atlas_store.py",
     "services/data/stores/console_archive.py",
     "services/data/stores/log_store.py",
+    "services/data/stores/store_sizes.py",
     "services/data/stores/user_store.py"
    ],
-   "lines": 1220,
+   "lines": 1242,
    "owner": "M12.1",
    "path": "core/ops/watchdog/checks.py"
   },
@@ -3275,7 +3276,7 @@
     "services/data/restore.py",
     "services/data/stores/console_archive.py"
    ],
-   "lines": 476,
+   "lines": 480,
    "owner": "M12.4",
    "path": "services/data/backup.py"
   },
@@ -3621,7 +3622,7 @@
     "core/config/settings/__init__.py",
     "services/data/backup.py"
    ],
-   "lines": 512,
+   "lines": 557,
    "owner": "M12.4",
    "path": "services/data/offsite.py"
   },
@@ -3690,7 +3691,7 @@
    "imports": [
     "core/config/settings/__init__.py"
    ],
-   "lines": 431,
+   "lines": 486,
    "owner": "M12.5",
    "path": "services/data/stores/console_archive.py"
   },
@@ -3735,7 +3736,7 @@
     "services/data/stores/console_archive.py",
     "services/data/stores/source_health.py"
    ],
-   "lines": 1009,
+   "lines": 1058,
    "owner": "M12.5",
    "path": "services/data/stores/log_store.py"
   },
@@ -3774,6 +3775,14 @@
    "lines": 339,
    "owner": "M12.5",
    "path": "services/data/stores/source_health.py"
+  },
+  {
+   "imports": [
+    "services/data/stores/log_store.py"
+   ],
+   "lines": 165,
+   "owner": "M12.4",
+   "path": "services/data/stores/store_sizes.py"
   },
   {
    "imports": [],
@@ -3916,6 +3925,7 @@
     "services/data/stores/atlas_store.py",
     "services/data/stores/log_store.py",
     "services/data/stores/score_store.py",
+    "services/data/stores/store_sizes.py",
     "services/scheduler/python/catch_up.py",
     "services/scheduler/python/guest_book.py",
     "services/scheduler/python/job_runs.py",
@@ -3924,7 +3934,7 @@
     "src/backend/shared/config/settings/loader.py",
     "src/backend/shared/pipeline/no_analysis.py"
    ],
-   "lines": 2257,
+   "lines": 2261,
    "owner": "M1.2",
    "path": "services/scheduler/python/scheduler.py"
   },
@@ -4271,7 +4281,7 @@
    "imports": [
     "src/backend/shared/config/settings/loader.py"
    ],
-   "lines": 1327,
+   "lines": 1333,
    "owner": "M1.3",
    "path": "src/backend/shared/config/settings/base.py"
   },
@@ -11307,7 +11317,8 @@
      ],
      "config": [
       "watchdog.enabled",
-      "watchdog.volume_free_warn_mb"
+      "watchdog.volume_free_warn_mb",
+      "watchdog.volume_warn_days_ahead"
      ],
      "files": [
       "core/ops/__init__.py",
@@ -11596,13 +11607,16 @@
     {
      "code": [
       "services/data/backup.py::run_backup_job",
-      "services/data/backup.py::BACKUP_KEEP"
+      "services/data/backup.py::BACKUP_KEEP",
+      "services/data/offsite.py::rota",
+      "services/data/stores/store_sizes.py::growth"
      ],
      "config": [],
      "files": [
       "services/data/backup.py",
       "services/data/offsite.py",
-      "services/data/restore.py"
+      "services/data/restore.py",
+      "services/data/stores/store_sizes.py"
      ],
      "id": "M12.4",
      "logic": [
@@ -11624,12 +11638,22 @@
         },
         {
          "children": [],
-         "text": "keep 7",
+         "text": "off-site copy (AES-256-GCM) of an archive that passed, once a target is set; the\nwatchdog says when none is confirmed",
          "then": true
         },
         {
          "children": [],
-         "text": "off-site copy (AES-256-GCM) of an archive that passed, once a target is set; the\nwatchdog says when none is confirmed",
+         "text": "off-site keep 7 nights, 4 weeks, 12 months",
+         "then": true
+        },
+        {
+         "children": [],
+         "text": "here keep 3; ?! no copy confirmed tonight ─► keep 7",
+         "then": true
+        },
+        {
+         "children": [],
+         "text": "the size of every store ─► telemetry.db store_sizes; the 06:30 watchdog reads\nthe pace and the day the volume is full",
          "then": true
         },
         {
@@ -11644,7 +11668,8 @@
      "python_files": [
       "services/data/backup.py",
       "services/data/offsite.py",
-      "services/data/restore.py"
+      "services/data/restore.py",
+      "services/data/stores/store_sizes.py"
      ],
      "summary": "a nightly archive that is proven restorable"
     },
@@ -11660,6 +11685,7 @@
      "config": [
       "logging.console_archive.enabled",
       "logging.console_archive.warn_above_mb",
+      "logging.console_archive.stop_below_free_mb",
       "ops.source_health_enabled"
      ],
      "files": [
@@ -11708,6 +11734,13 @@
         {
          "children": [],
          "text": "nothing deletes it; the 06:30 watchdog warns above 250 MB",
+         "then": true
+        },
+        {
+         "children": [],
+         "ends": true,
+         "kind": "decision",
+         "text": "under 300 MB free on the volume ─► one marker line, then nothing until there is room",
          "then": true
         },
         {
@@ -12682,7 +12715,7 @@
   ]
  },
  "stamp": {
-  "commit": "46170b070e8ddb0fbc52e78c8caf16bb983ed3f7",
+  "commit": "f180f59e4b68a396931c3fcf24586f374c293436",
   "uncommitted_code": false
  },
  "stores": [
@@ -13843,6 +13876,12 @@
    "key": "logging.console_archive.enabled"
   },
   {
+   "default": 300,
+   "default_source": "config.yaml",
+   "env": "LOG_ARCHIVE_STOP_FREE_MB",
+   "key": "logging.console_archive.stop_below_free_mb"
+  },
+  {
    "default": 250,
    "default_source": "config.yaml",
    "env": "LOG_ARCHIVE_WARN_MB",
@@ -14288,6 +14327,12 @@
    "default_source": "config.yaml",
    "env": "VOLUME_FREE_WARN_MB",
    "key": "watchdog.volume_free_warn_mb"
+  },
+  {
+   "default": 60,
+   "default_source": "config.yaml",
+   "env": "VOLUME_WARN_DAYS_AHEAD",
+   "key": "watchdog.volume_warn_days_ahead"
   }
  ],
  "title": "StockAgent architecture, as trees",

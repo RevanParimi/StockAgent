@@ -846,4 +846,5 @@ class TestSizeWatch:
 def test_the_shipped_settings_switch_the_archive_on():
     import yaml
     shipped = yaml.safe_load((REPO / "config.yaml").read_text(encoding="utf-8"))
-    assert shipped["logging"]["console_archive"] == {"enabled": True, "warn_above_mb": 250}
+    assert shipped["logging"]["console_archive"] == {
+        "enabled": True, "warn_above_mb": 250, "stop_below_free_mb": 300}

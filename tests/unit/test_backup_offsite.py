@@ -218,12 +218,12 @@ def _seed_remote(root, stamps):
 
 def test_remote_retention_boundary(data_dir, tmp_path):
     root = tmp_path / "disk"
-    _seed_remote(root, ["20260901-180000", "20260902-180000", "20260903-180000"])
+    _seed_remote(root, ["20260902-170000", "20260902-180000", "20260903-180000"])
     (root / "stockagent-backup-20260902-190000.zip.enc").write_bytes(b"orphan")   # interrupted
     (root / "notes.txt").write_text("the owner's file")
     archive, sidecar = _archive(data_dir)                   # stamped now: the newest
     result = offsite.push(archive, sidecar, dir_cfg(root, keep=3), data_dir=data_dir)
-    assert result.confirmed and result.pruned == 1
+    assert result.confirmed and result.pruned == 1          # the older copy of one night
     assert sorted(p.name for p in root.iterdir()) == sorted([
         "notes.txt",
         "stockagent-backup-20260902-180000.zip.enc",
@@ -249,8 +249,8 @@ def test_prune_drops_the_manifest_before_the_ciphertext():
         def list(self):
             return ["stockagent-backup-20260901-180000.zip.enc",
                     "stockagent-backup-20260901-180000.zip.manifest.json",
-                    "stockagent-backup-20260902-180000.zip.enc",
-                    "stockagent-backup-20260902-180000.zip.manifest.json"]
+                    "stockagent-backup-20260901-190000.zip.enc",
+                    "stockagent-backup-20260901-190000.zip.manifest.json"]
 
         def delete(self, name):
             order.append(name)

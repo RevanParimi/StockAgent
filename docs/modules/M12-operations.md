@@ -410,6 +410,7 @@ seconds and you are told ([M1](M1-platform.md), section 7).
 | `watchdog.enabled`, `.hour`, `.minute` | true, 06:30 | the daily watchdog (`config.yaml:169`) |
 | `watchdog.prep_enabled` | true; no entry uses it | safe preparation steps |
 | `watchdog.volume_free_warn_mb` | 500 | warn below this free space |
+| `watchdog.volume_warn_days_ahead` | 60 | warn this many days before that line is reached, at the last month's pace (DATA-1) |
 | `watchdog.outbox_dead_rows`, `.outbox_waiting_minutes`, `.delivery_job_grace_hours` | 2, 120, 3 | a failing or stuck channel; a missing brief or review (FIX-057) |
 | `watchdog.degradation.*` | see `config.yaml` | a missed job, unread bid ladders, a stale IPO capture, a failing source, a search budget, an unreadable balance (SA-034) |
 | `provider_budget.enabled`, `.hour`, `.minute`, `.timeout_seconds` | true, 06:25, 10 | the balance read (`config.yaml:189`) |
@@ -418,17 +419,17 @@ seconds and you are told ([M1](M1-platform.md), section 7).
 | `error_backlog.new_days`, `quiet_days`, `ack_quiet_days`, `verify_days` | 2, 7, 35, 7 | what is raised (`config.yaml:206`) |
 | `error_backlog.spike_*`, `retention_days`, `max_issues`, `daily_days` | 14 / 3.0 / 10; 90; 2,000; 30 | spikes and pruning |
 | `logging.telemetry_db_path` | `data/telemetry.db` | the warning and telemetry store |
-| `logging.console_archive.enabled` (`CONSOLE_ARCHIVE_ENABLED`), `warn_above_mb` | true, 250 | the archive; its size warning |
+| `logging.console_archive.enabled` (`CONSOLE_ARCHIVE_ENABLED`), `warn_above_mb`, `stop_below_free_mb` | true, 250, 300 | the archive; its size warning; it stops writing under this free space (DATA-1) |
 | `LOG_LEVEL` | INFO; unset | section 1.6 |
 | `BACKUP_OFFSITE_TARGET`, `BACKUP_ENCRYPTION_KEY`, `BACKUP_S3_BUCKET`, `BACKUP_OFFSITE_DIR` | unset **[M]** (the other `BACKUP_S3_*` were not read) | off-site copies |
-| `BACKUP_OFFSITE_KEEP` | 30 | off-site rotation |
+| `BACKUP_OFFSITE_KEEP` | 7 | the newest nights kept off-site; one a week for 4 weeks and one a month for 12 stay as well (DATA-1) |
 | `HC_PING_KEY` | unset (environment only, a secret) | the outside witness: unset, off ([runbook](M12-witness-runbook.md)) |
 | `ops.witness.ping_url`, `.timeout_seconds`, `.checks` | `https://hc-ping.com`, 3, ten jobs | where it pings, how long one try waits, which jobs ping which check |
 | `ops.witness.status_green` | `ops_status_green` | the check pinged at 06:30 while the status is not RED; empty, none (SA-041) |
 | `OPS_READ_TOKEN` | unset (environment only, a secret) | who but the owner may read `/ops/status`: unset, nobody ([runbook](M12-status-runbook.md)) |
 | `ops.status_enabled` | true | the status route and its ping; off, 404 and no ping |
 | `ops.status.*` | see `config.yaml` | how long a fault is RED, the route's limits, the alerts that stand without a colour |
-| In code: 7 local backups; a streak of 10; a 6-hour throttle | `backup.py:54`, `ops_alerts.py:44-45` | |
+| In code: 3 local backups, 7 without a confirmed off-site copy; a streak of 10; a 6-hour throttle | `backup.py` `BACKUP_KEEP`, `BACKUP_KEEP_ALONE`, `ops_alerts.py:44-45` | |
 
 The comment above `provider_budget` (`config.yaml:187`) says nothing else reads the readings yet;
 the credits alert does (`ops_alerts.py::_last_reading`).
@@ -449,9 +450,9 @@ the credits alert does (`ops_alerts.py::_last_reading`).
 | A standing fault | the first 2 days | after that, only a spike (B-194) |
 | A web request or a thread crashes | the console; Railway's log | the backlog and the watchdog (B-95) |
 | `telemetry.db` cannot be opened | console lines; the archive keeps them | `app_logs`, the backlog |
-| The volume fills | warnings under 500 MB free, or the archive over 250 MB | nothing stops writing (B-92) |
+| The volume fills | warnings 60 days ahead and under 500 MB free, or the archive over 250 MB | the console archive stops under 300 MB free, with one marker line; the other stores go on (DATA-1) |
 | The volume is not mounted | an ERROR at start; `/ready` answers 503 | everything is written to the container's own disk, that ERROR too, and lost at the next redeploy |
-| The volume is lost | | everything: no off-site copy |
+| The volume is lost | | at most one day: the newest encrypted copy in the bucket (restored on 31 Dec 2026, every database readable) |
 | OpenRouter runs out | the first refused call; the streak | no early warning while the key has no limit (B-197) |
 
 **Space** **[M][I]**: 583 MB of 4,838 MB used, 4,238 MB free (decimal). On 30 Nov DELETIONS.md read
@@ -459,7 +460,8 @@ the credits alert does (`ops_alerts.py::_last_reading`).
 their contents grew 50 MB in six days (the search shadow's log 9, predictions 12, the learning
 loop's files 9, `scores.db` 6), and each of the seven copies grows with them. If that held, the
 500 MB warning would come in roughly five to seven months, not the two and a half years LOG-2
-estimated. **A short window with one-off additions in it: an inference.** B-198.
+estimated. **A short window with one-off additions in it: an inference.** B-198. Since DATA-1 the
+nightly `store_sizes` rows measure it, and the 06:30 check names the date.
 
 ## 8. Check it in production (read-only)
 

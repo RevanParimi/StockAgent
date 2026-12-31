@@ -3,6 +3,10 @@
 Priority: **P1** · Scope: **planned** · Estimate: **3 points** (provisional) · Lane: **light; the restore drill is part of it**. Status lives in
 [STATE.json](../STATE.json). Origin: the owner, 29 Dec 2026, in a manual chat. Measured facts and sources: [the research](../evidence/DATA-RESEARCH-2026-12-29.md).
 
+| Task | What it does | Before | It helped if | After |
+|---|---|---|---|---|
+| DATA-1 (done 31 Dec 2026) | tests restoring the off-site backup; warns before the disk fills | restore never tested | the newest copy restores with every database readable | restored 31 Dec, 7 of 7 readable: helped; the disk part is measured from its deploy |
+
 **Goal.** Losing the volume loses at most one day; and any morning says what grows, how fast, and when the disk is full.
 **Cost.** One phase, then cents a month for the bucket. The volume's growth falls by about a third to a half (estimate).
 **Worth it.** Yes. All seven backups are on the disk they protect; 43% of the used space is those copies.

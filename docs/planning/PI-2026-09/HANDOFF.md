@@ -20,7 +20,7 @@
 - `pytest` here exits 1 with all passed: a local file ([076](evidence/FIX-076.md), "Session 6"). Money fixes 075 to 095 are live: entries in the archive.
 - **[EXAM-1](stories/EXAM-1.md) waits on its run** (31 Dec 05:35): logic 102, the 100 and 0 check on the marking copy running;
   exam code uncommitted, one Opus check owed ([resume](evidence/EXAM-1-resume.md)). Then [EXAM-2](stories/EXAM-2.md).
-  **Next: [FIX-098](stories/FIX-098.md)**, FIX-104, DATA-4 (DATA-1 is a manual chat's).
+  **Next: [FIX-098](stories/FIX-098.md)**, FIX-104, DATA-4.
   [OPS-008](evidence/OPS-008.md) done 30 Dec.
 - **FIX-098 in progress** (31 Dec, `story/FIX-098`, `93d93281`, not merged; [resume](evidence/FIX-098-resume.md),
   [receipt](evidence/FIX-098-implementation.md)): every analysis read a "YoY" of three quarters and operating income as "EBITDA"
@@ -32,7 +32,7 @@
 - **Your inbox, 28 Dec:** [FIX-097](stories/FIX-097.md) (the reasons users read), [FIX-098](stories/FIX-098.md) (three buy facts),
   [OPS-008](stories/OPS-008.md) (the eyes checks are Claude's), [PAPER-5](stories/PAPER-5.md) (the blind scorer).
 - **New tasks, 29 Dec** (yours; [research](evidence/DATA-RESEARCH-2026-12-29.md)): **DATA-4 first** (a lost link cannot be made later; [why](evidence/DATA-MODULES-2026-12-29.md)), then [LEARN-1](evidence/LEARNING-2026-12-29.md), SA-028 step 1
-  (phone 21 s to 1.1 s), FIX-101, DATA-1, CI-1, DATA-2, DATA-3, HARNESS-37, in STATE after FIX-099. DATA-1's part 1 works: the first copy (61.8 MB) reached the bucket 29 Dec 23:30.
+  (phone 21 s to 1.1 s), FIX-101, CI-1, DATA-2, DATA-3, HARNESS-37, in STATE after FIX-099. **[DATA-1](evidence/DATA-1.md) done 31 Dec, not live:** the off-site copy restored, 7 of 7 databases readable; `DATA-1-W1`, 8 Jan.
 - **PR-025 step 1 is in** (light; `8ae47ad9`; [receipt](evidence/PR-025-implementation.md)): for 14 days discovery asks up to 20
   analyses twice and records both; nothing acts on it. Must be live before Sat 2 Jan. Watch `PR-025-W1` (3 Jan).
 - **Promoted 25 Dec** (yours): PR-025, 024, 021, 026, 023, 022, SA-028, after the money fixes; each only records or

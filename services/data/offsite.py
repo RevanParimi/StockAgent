@@ -37,16 +37,19 @@ import shutil
 import tempfile
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from pathlib import Path
 from urllib.parse import quote, urlsplit
 
-from services.data.backup import ARCHIVE_RE, SIDECAR_SUFFIX, file_digest
+from services.data.backup import ARCHIVE_PREFIX, ARCHIVE_RE, SIDECAR_SUFFIX, file_digest
 
 logger = logging.getLogger(__name__)
 
 ENC_SUFFIX = ".enc"
-DEFAULT_KEEP = 30
+# DATA-1: what stays off-site. Each copy is whole, so one is enough to restore.
+DEFAULT_KEEP = 7              # the newest nights, all of them
+KEEP_WEEKS = 4                # then one copy a week
+KEEP_MONTHS = 12              # then one copy a month
 EMPTY_SHA256 = hashlib.sha256(b"").hexdigest()
 _MAGIC = b"SABK\x01"
 _NONCE_LEN = 12
@@ -63,7 +66,7 @@ class OffsiteError(RuntimeError):
 class OffsiteConfig:
     target: str = ""                        # "" (off) | "s3" | "dir"
     encryption_key: str = field(default="", repr=False)
-    keep: int = DEFAULT_KEEP                # confirmed copies kept; <= 0 keeps all
+    keep: int = DEFAULT_KEEP                # newest nights kept, see rota(); <= 0 keeps all
     dir_path: str = ""
     s3_endpoint: str = ""
     s3_bucket: str = ""
@@ -419,9 +422,49 @@ def _confirmed_archives(names: list[str]) -> list[str]:
                   if n.endswith(SIDECAR_SUFFIX) and ARCHIVE_RE.fullmatch(n[:-len(SIDECAR_SUFFIX)]))
 
 
+def _archive_day(name: str) -> date | None:
+    """The UTC day in an archive's name; None when it is not a real date."""
+    try:
+        return datetime.strptime(name.removeprefix(ARCHIVE_PREFIX)[:8], "%Y%m%d").date()
+    except ValueError:
+        return None
+
+
+def rota(archives: list[str], nights: int) -> set[str]:
+    """The archive names to keep (DATA-1): the newest copy of each of the last
+    `nights` days that have one, then of KEEP_WEEKS older weeks, then of
+    KEEP_MONTHS older months. 7 nights make 23 copies after a year, never 365.
+
+    A week's or a month's copy is always its newest one, so the copy that will
+    stand for the week is still here when the week ends: it was a nightly one.
+    A name without a real date is kept: it cannot be placed."""
+    kept: set[str] = set()
+    days: set = set()
+    weeks: set = set()
+    months: set = set()
+    for name in sorted(archives, reverse=True):
+        day = _archive_day(name)
+        if day is None:
+            kept.add(name)
+            continue
+        week, month = day.isocalendar()[:2], (day.year, day.month)
+        if day in days or week in weeks:
+            continue                            # a newer copy stands for it
+        if len(days) < nights:
+            days.add(day)
+        elif len(weeks) < KEEP_WEEKS:
+            weeks.add(week)
+        elif month not in months and len(months) < KEEP_MONTHS:
+            months.add(month)
+        else:
+            continue
+        kept.add(name)
+    return kept
+
+
 def prune_remote(store, keep: int) -> int:
-    """Keep the newest `keep` confirmed copies (<= 0 keeps all). A pruned
-    copy loses its manifest first, so no manifest ever names a missing
+    """Keep the confirmed copies that rota() names for `keep` nights (<= 0
+    keeps all). A pruned copy loses its manifest first, so no manifest ever names a missing
     archive. Ciphertext without a manifest (an interrupted upload) is removed
     once a newer copy is confirmed. Objects not named like a backup are never
     touched. Returns the number of confirmed copies removed."""
@@ -429,7 +472,9 @@ def prune_remote(store, keep: int) -> int:
         return 0
     names = store.list()
     confirmed = _confirmed_archives(names)
-    for archive in confirmed[:-keep]:
+    kept = rota(confirmed, keep)
+    dropped = [archive for archive in confirmed if archive not in kept]
+    for archive in dropped:
         store.delete(archive + SIDECAR_SUFFIX)
         if archive + ENC_SUFFIX in names:
             store.delete(archive + ENC_SUFFIX)
@@ -439,7 +484,7 @@ def prune_remote(store, keep: int) -> int:
         if (archive and ARCHIVE_RE.fullmatch(archive) and archive not in confirmed
                 and newest and archive < newest):
             store.delete(n)
-    return max(0, len(confirmed) - keep)
+    return len(dropped)
 
 
 def push(archive: Path, sidecar: dict, cfg: OffsiteConfig, *, data_dir: Path,

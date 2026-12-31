@@ -26,6 +26,11 @@ addresses are masked too, because this archive is kept for good and an account
 can be erased. Only this archive is masked; the console and telemetry.db are
 as they were.
 
+A volume that is nearly full stops the archive, not the ledgers beside it
+(DATA-1): under `logging.console_archive.stop_below_free_mb` free it writes one
+marker line and then nothing, until there is room again; a second marker says
+how many records were not kept. The console and telemetry.db go on.
+
 Rules: never raise into the code that logs, and never log from inside the
 handler on the thread that is logging (it may hold a lock another handler
 needs); two uvicorn workers may write at once (each record is one append); a
@@ -58,6 +63,8 @@ IST = timezone(timedelta(hours=5, minutes=30))
 GRACE = timedelta(minutes=15)
 SWEEP_EVERY_S = 600.0
 COMPLAIN_EVERY_S = 3600.0
+SPACE_EVERY_S = 5.0          # how often the volume's free space is read, at most
+SPACE_MARGIN = 50_000_000    # writing goes on this far above the line, not at it
 LOCK_NAME = ".gzip.lock"
 SWEEP_THREAD = "console-archive-gzip"
 COMPLAINT_THREAD = "console-archive-complaint"
@@ -273,6 +280,14 @@ def compress_finished_days(directory: Path, now: datetime) -> list[str]:
     return written
 
 
+def _free_bytes(directory: Path) -> int:
+    """Free space on the volume that holds `directory`, which may not exist yet."""
+    folder = Path(directory).absolute()
+    while not folder.exists():
+        folder = folder.parent
+    return shutil.disk_usage(folder).free
+
+
 # ---------------------------------------------------------------------------
 # The handler
 # ---------------------------------------------------------------------------
@@ -301,6 +316,9 @@ class ConsoleArchiveHandler(logging.Handler):
         self._local = threading.local()
         self._next_sweep = float("-inf")
         self._next_complaint = float("-inf")
+        self._next_space_look = float("-inf")
+        self._stopped = False       # the brake is on: the volume is nearly full
+        self._not_kept = 0
 
     @property
     def directory(self) -> Path:
@@ -317,6 +335,9 @@ class ConsoleArchiveHandler(logging.Handler):
                     text = self.format(record)
                 except Exception:  # swallow-ok: kept unformatted, below
                     text = f"[unformattable record] [{record.name}] {record.msg!s}"
+                if self._out_of_room(record.created):
+                    self._not_kept += 1
+                    return
                 line = mask(text) + "\n"
                 self._append(ist_day(record.created),
                              line.encode("utf-8", errors="backslashreplace"))
@@ -330,6 +351,37 @@ class ConsoleArchiveHandler(logging.Handler):
                     self._complain("gzip", exc)
         finally:
             self._local.busy = False
+
+    def _out_of_room(self, created: float) -> bool:
+        """Whether the brake is on. The volume is read at most every
+        SPACE_EVERY_S; one that cannot be read does not stop the archive."""
+        now = self._clock()
+        if now < self._next_space_look:
+            return self._stopped
+        self._next_space_look = now + SPACE_EVERY_S
+        try:
+            from core.config import settings
+            limit = int(settings.LOG_ARCHIVE_STOP_FREE_MB) * 1_000_000
+            free = _free_bytes(self.directory)
+        except Exception:  # swallow-ok: unknown is not full; keep the records
+            return self._stopped
+        if not self._stopped and free < limit:
+            self._stopped, self._not_kept = True, 0
+            text = (f"STOPPED: the volume has {free / 1_000_000:.0f} MB free, under the "
+                    f"{limit / 1_000_000:.0f} MB line. Records from here on are not kept; "
+                    "nothing is deleted.")
+            self._warn("[console_archive] %s", text)
+            self._mark(created, text)
+        elif self._stopped and (limit <= 0 or free >= limit + SPACE_MARGIN):
+            self._stopped = False
+            self._mark(created, f"GOES ON: the volume has {free / 1_000_000:.0f} MB free. "
+                                f"{self._not_kept} record(s) of this process were not kept.")
+        return self._stopped
+
+    def _mark(self, created: float, text: str) -> None:
+        when = datetime.fromtimestamp(created, tz=IST)
+        self._append(ist_day(created), f"{when:%Y-%m-%d %H:%M:%S}.000 IST WARNING  [pid "
+                                       f"{os.getpid()}] [console_archive] {text}\n".encode())
 
     def _append(self, day: str, data: bytes) -> None:
         path = self.directory / f"{day}.log"
@@ -376,8 +428,11 @@ class ConsoleArchiveHandler(logging.Handler):
         if now < self._next_complaint:
             return
         self._next_complaint = now + COMPLAIN_EVERY_S
-        message = "[console_archive] %s failed (the console is unaffected): %s"
-        what = (step, type(exc).__name__)
+        self._warn("[console_archive] %s failed (the console is unaffected): %s",
+                   step, type(exc).__name__)
+
+    @staticmethod
+    def _warn(message: str, *what: str) -> None:
         try:
             threading.Thread(target=logger.warning, args=(message, *what),
                              name=COMPLAINT_THREAD, daemon=True).start()

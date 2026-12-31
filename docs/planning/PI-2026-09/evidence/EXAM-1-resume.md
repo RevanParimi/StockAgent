@@ -2,22 +2,20 @@
 
 Accepted without a fresh-session review (light).
 
-## Done (31 Dec, 1231-0227-p16; exam commit `2ecbf2f`)
+## Done (31 Dec, 1231-0502-p17; **exam code NOT committed**, base `2ecbf2f`)
 
-- **700 questions, all `ready`**; 67 exam tests pass. Planning 138, review 115, logic 87, finding gaps 84, bug fixing
-  82, diagnosis 78, coding 61, test writing 55.
-- Five cannot reach 100 from the history (one question a proven change; `docs/BLUEPRINT.md` section 13); the owner may
-  keep them as they are (silence does).
-- Opus second reading of the 158 new questions: unfair ones refused. Opus code check, four rounds: findings fixed with
-  tests.
+- Logic 87 ─► 102 (calls from `services/`, made calls; hashes and echo-only repeats not asked). 715 ready.
+- `mine/sit.py`: right and empty answer of coding and bug fixing on the marking copy. **Running** (tmux `-L exam`, session
+  `sit`, rows in `mine/out/sit.jsonl`, log `~/work/exam/sit.log`, about 70 min from 05:35 IST). First 12: 1 and 0.
+- `mine/selfcheck.py` covers eight papers: run, by rule, or not checked. 98 exam tests pass.
+- Opus checked twice (nine, then six findings), all fixed with tests.
 
 ## Next
 
-1. **Logic to 100** (13 short): record real calls again (`mine/record_calls.py`, `mine/logic.py`, letting `services.*`
-   in), four questions a function at most, keep the 284 proven. A long test run: never beside a suite.
-2. Optional: keys for the 8 older proven changes (SA-001, 004-009, 039): coding up to 69.
-3. More real review faults (9).
-4. PR-007, PR-011, SA-041, PR-018, PR-044 and others: `facts` close to a specification.
-5. Last: 100 and 0 on all eight papers (`mine/selfcheck.py` does logic alone), then fingerprints. Never beside a suite.
-6. Small: `escape_proof.py` lays a new conftest over old code. Scratch clones `~/work/exam/clone*` stay (a delete there
-   is refused); a new mine run reuses them.
+1. **Opus check of the second round's fixes, still owed** (`sit.py` `untouched`, `to_sit`, `row_of`; `by_hand.py`
+   `same_question`, `_words`; `logic.py` merge; `made_calls.py`), then commit the exam folder.
+2. Read the run: `python3 mine/selfcheck.py`; no row with `error`; FIX-079, 084, 083, 034, PR-007 hold at least 788, 110,
+   50, 56, 107. A change to `sit.py` that alters a mark: run its ids again (`sit.py CLONE OUT ID`).
+3. Decide: diagnosis, planning and gap marks need the two judges, which are EXAM-2's. Proposal: close EXAM-1 on the other
+   five and record that the three are proven by EXAM-2's judge test.
+4. Fingerprints. Optional: more real review faults (9), keys for 8 older changes, `facts` close to a specification.

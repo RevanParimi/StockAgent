@@ -8,9 +8,9 @@
     "report": "docs/audit/2026-09-10-repository-production-review.md",
     "production_modified": false
   },
-  "active_task": "EXAM-1",
-  "next_task": "EXAM-1",
-  "next_phase": "EXAM-1 (evidence/EXAM-1-resume.md): 700 questions, all ready; 67 exam tests pass; code Opus-checked. Next, the resume's item 1: logic to 100 (13 short), then more real review faults, the facts, and last the 100/0 check and fingerprints. Uncommitted: nothing. 04907ed is live. PAPER-3 waits for the owner to file amendment 3; then its step 3 goes first. After EXAM-1: EXAM-2, FIX-098, FIX-104, DATA-4. A P0 goes before all. FIX-101, CI-1, FIX-099, FIX-097, SA-028 step 1 are cloud sessions'.",
+  "active_task": "FIX-098",
+  "next_task": "FIX-098",
+  "next_phase": "EXAM-1 waits on its marking-copy run (waits_for_run; resume file): exam code uncommitted in /home/coder/project/exam, one Opus check of the last fixes owed. Else FIX-098, FIX-104, DATA-4. PAPER-3 waits for the owner to file amendment 3; then its step 3 goes first. A P0 goes before all. FIX-101, CI-1, FIX-099, FIX-097, SA-028 step 1 are cloud sessions'. 04907ed is live.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {"id": "FIX-089-W1", "story": "FIX-089", "due_ist": "after the deploy carrying 50a79a05; first look Sun 10 Jan 2027, deadline Sun 31 Jan 2027", "status": "pending", "check": "Read-only, after the deploy: the first Sunday scorecard row after a week with a Friday sale or valuation carries booked_late, and its \"You vs the Nifty\" week reads \"since\" the previous Thursday. No Friday sale or valuation in any week by the deadline: close on the tests. Fail: a FIX card.", "trigger": "The first continue after the scorecard of Sun 10 Jan 2027.", "record_in": "docs/planning/PI-2026-09/evidence/FIX-089.md (Production verification) and STATE/HANDOFF"},
@@ -2384,6 +2384,10 @@
       "comes_after": [
         "PAPER-3"
       ],
+      "waits_for_run": {
+        "done_file": "/home/coder/project/exam/mine/out/sit.jsonl.done",
+        "look_at": "2026-12-31 07:30"
+      },
       "lane": "light",
       "review_lane": "light: a private folder and harness tooling (no app code, no buy, sell, size, grade, ledger or access change)",
       "implementation_receipt": "docs/planning/PI-2026-09/evidence/EXAM-1-resume.md",

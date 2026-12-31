@@ -18,9 +18,9 @@
 - **[PR-021](evidence/PR-021-review.md) and [FIX-102](evidence/FIX-102.md) live since 31 Dec:** each company's reported results are
   kept with the date they became public, beside the analysis; no analysis reads them. `PR-021-W1` keeps its dates.
 - `pytest` here exits 1 with all passed: a local file ([076](evidence/FIX-076.md), "Session 6"). Money fixes 075 to 095 are live: entries in the archive.
-- **Next: [EXAM-1](stories/EXAM-1.md)** (in progress): 700 questions, all ready (31 Dec). Left: logic to 100,
-  more real review faults, the 100 and 0 check and fingerprints ([resume](evidence/EXAM-1-resume.md)). Then [EXAM-2](stories/EXAM-2.md),
-  ahead of FIX-097.
+- **[EXAM-1](stories/EXAM-1.md) waits on its run** (31 Dec 05:35): logic 102, the 100 and 0 check on the marking copy running;
+  exam code uncommitted, one Opus check owed ([resume](evidence/EXAM-1-resume.md)). Then [EXAM-2](stories/EXAM-2.md).
+  **Next: [FIX-098](stories/FIX-098.md)**, FIX-104, DATA-4.
   [OPS-008](evidence/OPS-008.md) done 30 Dec.
 - **Evening triage, 30 Dec** (7 causes, no P0, all marked): 5 are thesis reviews cut at 300 tokens, 4 of 23 calls
   (`41afeaf9`, `22d1e740`, `6bd576a8`, `96267233`, `db465582`) ─► [FIX-099](stories/FIX-099.md); `7c508ae6` sector keys ─► B-13;

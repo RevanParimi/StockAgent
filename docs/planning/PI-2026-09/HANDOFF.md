@@ -22,10 +22,10 @@
   exam code uncommitted, one Opus check owed ([resume](evidence/EXAM-1-resume.md)). Then [EXAM-2](stories/EXAM-2.md).
   **Next: [FIX-098](stories/FIX-098.md)**, FIX-104, DATA-4.
   [OPS-008](evidence/OPS-008.md) done 30 Dec.
-- **FIX-098 in progress** (31 Dec, `story/FIX-098`, `93d93281`, not merged; [resume](evidence/FIX-098-resume.md),
+- **FIX-098 in progress** (31 Dec, `story/FIX-098`, `ee905251`, not merged; [resume](evidence/FIX-098-resume.md),
   [receipt](evidence/FIX-098-implementation.md)): every analysis read a "YoY" of three quarters and operating income as "EBITDA"
-  (DALMIASUG "+52%"; it grew 7%); two buys read a buyback that was not the company's or was misprinted. Both are fixed there,
-  **live until merged and pushed.** Next: the replay, documents, suite.
+  (DALMIASUG "+52%"; it grew 7%); two buys read a buyback that was not theirs or was misprinted. Both are fixed there,
+  **live until merged and pushed.** Replayed: no sign they made the buys. Next: read the diff, suite, fresh review.
 - **Evening triage, 30 Dec** (7 causes, no P0, all marked): 5 are thesis reviews cut at 300 tokens, 4 of 23 calls
   (`41afeaf9`, `22d1e740`, `6bd576a8`, `96267233`, `db465582`) ─► [FIX-099](stories/FIX-099.md); `7c508ae6` sector keys ─► B-13;
   noise `7ad3b1a8` (the backup watch closed: copy off-site). B-413 new. **FIX-101 is a cloud session's** (blocked here).

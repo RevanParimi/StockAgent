@@ -61,21 +61,17 @@ def gate():
 
 def _settle() -> None:
     """Wait for what runs behind the pages, so it cannot outlive its test."""
-    try:
-        from services.api import behind
-    except ImportError:
-        return
+    from services.api import behind
     assert behind.wait_idle(20), "work behind a page did not end"
 
 
 @pytest.fixture(autouse=True)
 def _really_behind(monkeypatch):
     """The suite runs what goes behind a page at once (conftest); here it really goes behind."""
-    try:
-        from services.api import behind
-    except ImportError:
-        return
+    from services.api import behind
     monkeypatch.setattr(behind, "INLINE", False)
+    yield
+    _settle()
 
 
 def _until(check, seconds: float = 15.0):
@@ -139,7 +135,8 @@ def test_portfolio_does_not_wait_and_shows_each_stored_close_with_its_own_date(
             rows["CCC"]["pnl_pct"]) == (None, None, None)          # nothing stored: no figure
 
     gate.open.set()                                   # behind the page the fetch goes on
-    fresh = _until(lambda: (r := _rows(book))["CCC"]["last_close"] == 120.0 and r)
+    fresh = _until(lambda: (r := _rows(book)) and {x["last_close"] for x in r.values()} == {120.0}
+                   and r)                             # the three arrive one by one
     assert fresh and {r["last_close_date"] for r in fresh.values()} == {"2026-12-08"}
     assert sorted(set(gate.asked)) == sorted(STOCKS)
 
@@ -241,3 +238,23 @@ def test_bootstrap_does_not_wait_and_each_price_carries_its_own_date(
         slow.open.set()
     body = _until(lambda: (b := _boot(today_page))["NIFTY50"]["value"] == 102.0 and b)
     assert body and {t["priceDate"] for t in body["TICKERS"]} == {"2026-12-08"}
+
+
+def test_one_answer_is_made_from_one_reading(today_page, monkeypatch):
+    """A newer reading that lands while a page is being answered waits for the next open:
+    its prices, its index lines and its time are never mixed with the older one's."""
+    from services.data.stores import market_snapshot
+
+    def reading(day: str, price: float) -> dict:
+        return {"read_at": f"{day}T11:00:00+05:30", "tried_at": f"{day}T11:00:00+05:30",
+                "tickers": {"MARUTI": {"price": price, "change": 0.0, "date": day}},
+                "nifty50": {"name": "Nifty 50", "value": price, "changePct": 0.0, "asOf": day}}
+
+    landing = iter([reading("2026-12-07", 101.0)])
+    monkeypatch.setattr(market_snapshot, "load",
+                        lambda: next(landing, reading("2026-12-08", 102.0)))
+    monkeypatch.setattr(market_snapshot, "due", lambda _stored: False)
+    body = _boot(today_page)
+    maruti = next(t for t in body["TICKERS"] if t["sym"] == "MARUTI")
+    assert (maruti["priceDate"], body["NIFTY50"]["asOf"], body["_fetchedAt"][:10]) == (
+        "2026-12-07", "2026-12-07", "2026-12-07")

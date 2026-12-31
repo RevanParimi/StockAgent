@@ -28,6 +28,7 @@ import logging
 import re
 import time
 import uuid
+from contextvars import ContextVar
 from datetime import date, datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -829,13 +830,25 @@ def refresh_market_snapshot() -> None:
         })
 
 
+# One answer is made from one reading: a route that asks twice holds the first one here.
+_answer_reading: ContextVar[dict | None] = ContextVar("answer_reading", default=None)
+
+
 def _market() -> dict:
-    """The stored reading of the market, at once; a due one is read behind the page."""
-    stored = market_snapshot.load()
+    """The stored reading of the market, at once; a due one is read behind the page.
+    Its `refreshing` says that a newer one was on its way when this one was taken."""
+    held = _answer_reading.get()
+    if held:
+        return held
+    stored, refreshing = market_snapshot.load(), False
     if market_snapshot.due(stored):
         behind.run("market", refresh_market_snapshot)
+        refreshing = behind.busy("market")           # asked before the read, not after
         stored = market_snapshot.load()
-    return stored or {}
+    reading = {**(stored or {}), "refreshing": refreshing}
+    if held is not None:
+        held.update(reading)
+    return reading
 
 
 async def _gather_ticker_data() -> tuple[list[dict], list[dict]]:
@@ -866,7 +879,8 @@ async def _gather_market_data(db_latest: list[dict]) -> dict:
                                for s in _SECTOR_INDICES],
             "nifty_history": stored.get("nifty_auto") or [],
             "nifty50": stored.get("nifty50"),
-            "read_at": stored.get("read_at")}
+            "read_at": stored.get("read_at"),
+            "refreshing": stored.get("refreshing", False)}
 
 
 # ---------------------------------------------------------------------------
@@ -1073,6 +1087,7 @@ async def bootstrap(viewer: dict | None = Depends(_bootstrap_viewer)) -> dict:
     its `WATCHLIST` is empty and its suggestions leave out no stock on
     account of a watchlist; it never names a list read from a file.
     """
+    _answer_reading.set({})                  # FIX-101: prices and index lines of one reading
     watchlist = _load_watchlist() if viewer else []
     store = _score_store()
     ticker_rows, db_latest = await _gather_ticker_data()
@@ -1231,7 +1246,7 @@ async def bootstrap(viewer: dict | None = Depends(_bootstrap_viewer)) -> dict:
         # FIX-101: when the prices shown were read (None: never yet), and whether a
         # newer reading is on its way.
         "_fetchedAt": market_data.get("read_at"),
-        "_refreshing": behind.busy("market"),
+        "_refreshing": market_data.get("refreshing", False),
         "_liveData": bool(db_latest),
     }
 

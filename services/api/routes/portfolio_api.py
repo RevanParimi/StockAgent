@@ -493,6 +493,7 @@ def _screen_holdings(p, session: date) -> tuple[list[dict], bool]:
     _quotes, missing = _on_hand(symbols, session)
     work = f"marks:{p.user_id}:{session}:{','.join(missing)}"
     behind.run(work, lambda: _fetch_behind(p, missing, session))
+    running = behind.busy(work)          # asked before the reads below, so no arrival is missed
     quotes, missing = _on_hand(symbols, session)          # what already came in
     stored = _last_stored([s for s in symbols
                            if s not in quotes or quotes[s].bar_date != session], session)
@@ -514,7 +515,7 @@ def _screen_holdings(p, session: date) -> tuple[list[dict], bool]:
         quotes.update(_last_stored(newer, short))
     counted, _due = corp_actions.counted_at(
         p, {s: q.bar_date or session for s, q in quotes.items()}, ask=False)
-    return _holding_rows(counted, quotes), bool(missing) and behind.busy(work)
+    return _holding_rows(counted, quotes), bool(missing) and running
 
 
 @router.get("", summary="Portfolio with mark-to-market P&L")

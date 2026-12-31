@@ -136,3 +136,21 @@ See [the resume file](FIX-098-resume.md).
   amount, SIS's sentence on EMCURE's and GULFOILLUB's pages, ALIVUS's line, a picture's caption (PARAS), a 2018 table row (KPRMILL).
   EMCURE and GULFOILLUB keep headline and link; METROPOLIS and SHARDAMOTR are whole.
 - **Not done:** the documents that quote the old mark, `proof`, the guards, the map, the full suite, a model's reading of "[left out]", the review.
+
+## Session 6, the rework finished (autopilot `1231-0953-p6`, Opus 5.6, 31 Dec; head `e54ee87b`, not merged)
+
+- **One more kind of the same fault, found by trying sentences of my own** (`86cb181a`): the narrower rule still took out the company's own
+  "assured buyback" of a car, "buyback guarantee", "buy-back agreement" for its output, gold and battery buybacks, and a 26% *equity
+  stake* bought back; and it let "a buyback of equity shares and debt repayment" pass. Eight lines as tests: 8 failed, then 74 pass.
+  None of these stands in production's 57 rows; the car makers are the reason to cover them.
+- **Documents:** TECHNICAL_DESIGN "A buyback in the news", testing guide 02-Y and CODEBASE quote "[left out]" and say what counts.
+- **Self-review of the whole story diff** (the growth and profit-line half, NSE's list, the check, its two callers): nothing further.
+- **Replay on production's rows again:** the same 7 of 49 lines change, as in session 5. Slowest line in the rule: 5 ms on 4,000 characters.
+  1,000 dots in a row take 0.14 s; a dive reads at most 1,000 characters a page, so it is left.
+- **Tests on the branch:** the story's 74; 1,727 in the 41 files that touch the search, the bundle or NSE's prefetch, with the growth files.
+- **Main merged in** 31 Dec 09:59 (records only, no clash); map and Atlas page made again. CI's eight guards pass.
+  `autopilot.sh proof main..story/FIX-098`: `proven  FIX-098: fails without the fix, passes with it (175 passed)`; 0 not proven.
+- **The full suite** runs on `e54ee87b` in the clean copy since 10:00: `autopilot.sh suite result e54ee87b1be12fb1abb1ee135c8a51bcaf473440`.
+- **Still passes, known:** "bought back" and "buybacks its shares" (no such word in the rule), "a buyback scheme for old scooters" is
+  taken out, and a sentence after a removed one that goes on without the word.
+- **Not done:** the suite's result, a model's reading of "[left out]", the fresh review, the merge, production.

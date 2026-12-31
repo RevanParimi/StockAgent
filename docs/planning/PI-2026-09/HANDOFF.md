@@ -1,4 +1,4 @@
-# Current handoff - 2026-12-31 (04907ed live; FIX-098's rework half done; PAPER-3's run going)
+# Current handoff - 2026-12-31 (04907ed live; FIX-098 waits for its suite, then a fresh review; PAPER-3 paused for it)
 
 ## Now
 
@@ -11,8 +11,8 @@
 - **CLEAN-003 step B's light half done** (25 Dec 01:15; [receipt](evidence/CLEAN-003-B-implementation.md)): the daily weight
   proposal and the monthly forecast scorecard are off (`rl.learning_diagnostics_enabled: false`); the 1st's mail is the money
   audit alone. Live. The story is blocked on PR-048. Watch `CLEAN-003-W1` (1 Jan).
-- **PAPER-3's main run is going** on account b since 31 Dec 09:28 (amendment 3 is filed; 316 reviews; ends 11 Jan): start no second one; for a suite, push
-  or browser make `paper/experiment/reviews.pause`, then remove it ([resume](evidence/PAPER-3-resume.md)). FIX-097, SA-028 step 1: cloud sessions'.
+- **PAPER-3's main run is going** on account b since 31 Dec 09:28 (amendment 3 is filed; 316 reviews; ends 11 Jan): start no second one. **Paused by
+  `paper/experiment/reviews.pause` since 09:55** for FIX-098's suite and the push after it: then remove it (void from 15:55) ([resume](evidence/PAPER-3-resume.md)). FIX-097, SA-028 step 1: cloud sessions'.
 - **Two reviews owed** (inbox, read and judge only): FIX-104 (`origin/cloud/FIX-104`), then FIX-099.
 - **NSE's 2027 holidays** are published; production lacks 8 weekday ones: [FIX-104](stories/FIX-104.md), before 10 Mar.
 - **[PR-021](evidence/PR-021-review.md) and [FIX-102](evidence/FIX-102.md) live since 31 Dec:** each company's reported results are
@@ -20,10 +20,10 @@
 - `pytest` here exits 1 with all passed: a local file ([076](evidence/FIX-076.md), "Session 6"). Money fixes 075 to 095 are live: entries in the archive.
 - **[EXAM-1](stories/EXAM-1.md) waits on its run** (73 of 143 at 08:30; it stands still while others test): two old tests depend on the
   day they run; exam code uncommitted, one Opus check owed ([resume](evidence/EXAM-1-resume.md)). Then [EXAM-2](stories/EXAM-2.md).
-- **[CI-1](stories/CI-1.md) built, not accepted** (`story/CI-1`, `219646c4`; [resume](evidence/CI-1-resume.md)): its full suite waits
-  for the box lock, held by the paper's main run since 31 Dec 09:31. Then DATA-4. [OPS-008](evidence/OPS-008.md) done 30 Dec.
-- **FIX-098: the review's fix is built, not finished** (`story/FIX-098`, `2b60f2d1`, not merged;
-  [resume](evidence/FIX-098-resume.md)): documents, proof, suite, then a fresh review. Live until it lands: a "YoY" of three
+- **[CI-1](stories/CI-1.md) built, not accepted** (`story/CI-1`, `219646c4`; [resume](evidence/CI-1-resume.md)): lands after
+  FIX-098, with main merged in first and one full suite on that. Then DATA-4. [OPS-008](evidence/OPS-008.md) done 30 Dec.
+- **FIX-098: review required** (`story/FIX-098`, `e54ee87b`, not merged; [resume](evidence/FIX-098-resume.md)): its suite runs in the
+  clean copy since 31 Dec 10:00; a pass, then a fresh review. Live until it lands: a "YoY" of three
   quarters, operating income called "EBITDA" (DALMIASUG "+52%"; it grew 7%), others' buybacks. No sign they made the buys.
 - **Evening triage, 30 Dec** (7 causes, no P0, all marked): 5 are thesis reviews cut at 300 tokens, 4 of 23 calls
   (`41afeaf9`, `22d1e740`, `6bd576a8`, `96267233`, `db465582`) ─► [FIX-099](stories/FIX-099.md); `7c508ae6` sector keys ─► B-13;
@@ -33,7 +33,7 @@
 - **New tasks, 29 Dec** (yours; [research](evidence/DATA-RESEARCH-2026-12-29.md)): **DATA-4 first** (a lost link cannot be made later; [why](evidence/DATA-MODULES-2026-12-29.md)), then [LEARN-1](evidence/LEARNING-2026-12-29.md), SA-028 step 1
   (phone 21 s to 1.1 s), CI-1, DATA-2, DATA-3, HARNESS-37, in STATE after FIX-099. **[DATA-1](evidence/DATA-1.md) done 31 Dec, not live:** the off-site copy restored, 7 of 7 databases readable; `DATA-1-W1`, 8 Jan.
 - **PR-025 step 1 is in** (light; `8ae47ad9`; [receipt](evidence/PR-025-implementation.md)): for 14 days discovery asks up to 20
-  analyses twice and records both; nothing acts on it. Must be live before Sat 2 Jan. Watch `PR-025-W1` (3 Jan).
+  analyses twice and records both; nothing acts on it. Live. Watch `PR-025-W1` (3 Jan).
 - **Promoted 25 Dec** (yours): PR-025, 024, 021, 026, 023, 022, SA-028, after the money fixes; each only records or
   measures.
 - **HARNESS-25 done, switched off** (24 Dec, light; [receipt](evidence/HARNESS-25.md)): a script answers `autopilot status`

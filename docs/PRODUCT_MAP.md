@@ -154,6 +154,7 @@ its own data, and the typed result says how (KT section 4).*
 | Instrument registry parser | `src/backend/shared/data/instruments.py` | Effective-dated identity records |
 | Macro news feed | `services/background/macro_news_fetcher.py`, `macro_news_cache.py` | Market and policy headlines reviewed by the bulk model, one file a day |
 | Fetch result | `services/data/context/fetch_result.py` | The typed status every section producer returns |
+| Buyback check | `services/data/context/buyback_check.py` | A buyback in the news is this company's and of a possible size, or is taken out |
 | Bundle builder | `services/data/context/bundle_builder.py` | One fetch pass for the unified analyst (595 lines) |
 | Technical indicators | `core/intelligence/algorithms/indicators/fetcher.py` | Price history, indicators, sector benchmarks |
 

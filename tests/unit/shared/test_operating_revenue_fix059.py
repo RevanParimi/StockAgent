@@ -135,8 +135,8 @@ class TestFigures:
     def test_suzlon_reads_its_figures_in_crores(self, market, monkeypatch):
         """SUZLON's Sep quarter, expected text written from the fixture's
         figures by hand: revenue 4869.05/4771.67/4674.29/4576.91 Cr (each
-        older quarter 2% smaller), operating income 618.46/606.09/593.72/
-        581.35 Cr."""
+        older quarter 2% smaller), EBIT 640.79/627.97/615.16/602.34 Cr (Yahoo
+        listed no EBITDA for it here, so none is claimed: FIX-098)."""
         monkeypatch.setattr(settings, "FINANCIALS_LOOKBACK_QUARTERS", 4)
         market.statement["SUZLON"] = _frame(SUZLON)
         q = [d.isoformat() for d in _quarter_ends(FRESH)]
@@ -145,15 +145,16 @@ class TestFigures:
 
         assert res.status == OK and res.as_of == q[0], res
         assert res.reason == NOTE, res.reason
-        assert res.text.splitlines()[:4] == [
+        assert res.text.splitlines()[:5] == [
             "=== Fundamentals: SUZLON ===",
             f"Revenue (quarterly): {q[0]}: ₹4869.05Cr | {q[1]}: ₹4771.67Cr | "
             f"{q[2]}: ₹4674.29Cr | {q[3]}: ₹4576.91Cr",
-            f"EBITDA  (quarterly): {q[0]}: ₹618.46Cr | {q[1]}: ₹606.09Cr | "
-            f"{q[2]}: ₹593.72Cr | {q[3]}: ₹581.35Cr",
-            # 618.46 / 4869.05 = 12.70%; QoQ 4869.05 / 4771.67 - 1 = +2.04%;
-            # "YoY" is the newest vs the oldest read quarter, / 4576.91 - 1 = +6.38%.
-            "Revenue QoQ: +2.0% | Revenue YoY: +6.4% | EBITDA Margin: 12.7%",
+            f"EBIT (after depreciation; EBITDA not reported) (quarterly): {q[0]}: ₹640.79Cr | "
+            f"{q[1]}: ₹627.97Cr | {q[2]}: ₹615.16Cr | {q[3]}: ₹602.34Cr",
+            f"Same quarter a year earlier ({q[4]}): Revenue ₹4479.53Cr | EBIT ₹589.53Cr",
+            # 640.79 / 4869.05 = 13.16%; QoQ 4869.05 / 4771.67 - 1 = +2.04%;
+            # YoY 4869.05 / 4479.53 and 640.79 / 589.53, both +8.70%.
+            "Revenue QoQ: +2.0% | Revenue YoY: +8.7% | EBIT YoY: +8.7% | EBIT Margin: 13.2%",
         ]
 
     def test_the_prompt_is_the_same_under_either_row_name(self, market):
@@ -181,7 +182,7 @@ class TestFigures:
         fin = get_financials("BOTH")
         assert fin["revenue_row"] == "Total Revenue"
         assert fin["quarterly_revenue_cr"][0][1] == 1000.0
-        assert fin["ebitda_margin_pct"] == 20.0
+        assert fin["profit_margin_pct"] == 20.0
 
     @pytest.mark.parametrize("rows,expected", [
         (SUZLON, "Operating Revenue"),
@@ -197,8 +198,9 @@ class TestFigures:
 
     def test_peer_margins_read_operating_revenue(self, market):
         """Before FIX-059 a peer read today had revenue 0 and a 0.0 margin."""
-        market.statement["SUZLON"] = _frame(SUZLON)
-        assert get_peer_margins(["SUZLON"]) == {"SUZLON": 12.7}
+        market.statement["SUZLON"] = _frame({**SUZLON, "Normalized EBITDA": _series(700.0),
+                                             "Reconciled Depreciation": _series(60.0)})
+        assert get_peer_margins(["SUZLON"]) == {"SUZLON": 14.38}      # 700 / 4869.05
 
 
 class TestTheGateFollows:

@@ -871,3 +871,37 @@ another thing). In production's data "hard-cap gate" is written 65 times in fore
 dossier (counts only; the dropped files not counted). The sentences were not read: whether a rule was meant to be enforced, or
 whether it moves a buy or sell, is not known. **Do:** read a few in place; build the gate, or let the lesson say it is advice.
 **Trigger:** LEARN-1's phase, or a phase that changes lessons.
+
+**B-414 · low · decision path if promoted · 31 Dec 2026 (FIX-098): an old article without a date reads as today's news.** DALMIASUG's
+case said its earnings estimate was "just upgraded" from ₹38.10 to ₹45.50; the article is an old one (it calls ₹45.50 a fall of
+4.8%, so from about ₹47.8 trailing, and trailing is ₹30.68 now; an inference, its page was not dated). The search asks for the last
+month, yet a row can come back without a date (19 of 75 rows in the 16 analyses read for FIX-098); the prompt shows "date unknown" and
+the analyst used it. The second search already drops an undated item; the company section keeps it. **Do:** count first how many of a
+month's rows have no date (the search shadow keeps them), then leave undated rows out, or say in the line that the date is not known and it may be old.
+**Trigger:** DATA-2 or DATA-3, or a second buy that rests on an old article.
+
+**B-415 · low · decision path · 31 Dec 2026 (FIX-104's fresh review, F1 to F5, each reproduced): the holiday calendar takes any one moveable
+date for a full year.** `nse_calendar.py::only_fixed_dates` asks only whether a year holds something besides the six fixed dates. So one
+election day in 2028 silences the warning and lets the 31 Dec job's note say "no holiday is missing"; an NSE answer of two dates is `ok`;
+a current year with no date at all does not warn; and the note asks the built-in list only, not the file. Beside it, older:
+`calendar_updater.py::_fetch_from_yfinance` counts today as a weekday though Yahoo's `end` leaves it out, so a start with this year missing
+from the file and NSE down writes today down as a holiday. None touches 2027, whose list is built in with FIX-104. **Do:** judge a year by
+how many dates it holds (NSE's lists have 15 to 19) over the merged set, and end Yahoo's weekdays at yesterday.
+**Trigger:** NSE's 2028 list (December 2027), or a year's list built by the Yahoo step.
+
+**B-416 · low · decision path if promoted · 31 Dec 2026 (FIX-098's second review, R1 to R3, each tried): the buyback check goes by wording.**
+(a) Another company's buyback still passes as "announces buybacks worth ₹700 crore", "buys back 30 lakh shares", "bought back shares" or "to
+repurchase shares". (b) A company's own product buyback is taken out when it is worded another way than the ones known: "gold exchange and
+buyback policy", "60% buyback after three years" (a car), "buyback programme" (phones), "a buyback right" (an investor). (c) One sentence that holds the
+company's own figure and a peer's buyback goes whole. (d) The searches for a stock's dossier are not checked, and every analysis reads the dossier.
+None was seen: 0 of production's 57 rows that name a buyback (20 Nov to 30 Dec), 0 of 56 dossiers (31 Dec). **Do:** take the wording from the rows
+that show it, not from guesses; for (d) run the same check in `question_researcher.py::_search_question`.
+**Trigger:** FIX-098-W1 or a later read shows one of them, or a dossier names a buyback its company never filed.
+
+**B-417 · low · decision path if promoted · 31 Dec 2026 (FIX-099's fresh review): the thesis reviewer never says "nothing changed".** December's 46
+live logs: all 329 answers that were read cut confidence (0.85: 122, 0.7: 111, 0.5: 96), 177 of them while saying the thesis is intact; the prompt's 1.00
+was never given. Each cut multiplies the remaining rows again, and the advisor reads their confidence (a TRIM needs a fall of 0.05). Whether these cuts
+made forecasts or sales better was not measured. **Do:** compare rows cut with rows not cut on what the price did, then decide on the prompt or the
+rule. Beside it, three nits in `thesis_reviewer.py`: a multiplier of 400 digits leaves no `llm_calls` row (`:159`); the string "false" reads as true
+(`:164`); the cost note's figures are old (`:33-35`).
+**Trigger:** LEARN-1's phase, or a phase that changes the reviewer or what a TRIM reads.

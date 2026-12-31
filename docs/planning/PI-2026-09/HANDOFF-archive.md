@@ -7,6 +7,12 @@ only when a card points here (AGENTS.md, "Continuing the active PI", step 1).
 **Newest first.** When a story is accepted, its dated entry moves from HANDOFF.md to the top of
 this file, directly below the line that ends this note.
 
+## Moved from "Now", 31 Dec 2026 (autopilot 1231-1034-p8, FIX-098 accepted)
+
+- **FIX-098: review required** (`story/FIX-098`, `e54ee87b`, not merged; resume (evidence/FIX-098-resume.md, deleted)): its suite
+  passed 31 Dec 10:29; a fresh review is next. Live until it lands: a "YoY" of three
+  quarters, operating income called "EBITDA" (DALMIASUG "+52%"; it grew 7%), others' buybacks. No sign they made the buys.
+
 ## Moved from "Now", 30 Dec 2026 (autopilot 1230-2051-p6, PR-021 and FIX-102 merged)
 
 - **[PR-021](evidence/PR-021-review.md): accepted; its suite PASSED on `975f4b17`** (30 Dec ~20:45, with [FIX-102](evidence/FIX-102.md)):

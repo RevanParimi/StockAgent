@@ -749,6 +749,52 @@ with a month only and three with no date. The prompt shows the four, each with
 its date and link; `left_out` reads `old` 1, `weak date` 2, `no date` 3. XYZ,
 in the control half the same day, is analysed on Serper's five alone.
 
+### A buyback in the news
+
+A search result can name another company's buyback, or misprint its size. Each
+result of the company news and of the second search that names a buyback is
+checked before the analyst reads it (`services/data/context/buyback_check.py`).
+Its headline (with its link) and its text are judged apart, sentence by
+sentence:
+
+1. **Is it this company's?** A listed company files with NSE before its board
+   considers a buyback. The NSE prefetch reads every row of the company's
+   filings, board meetings and corporate actions for the newest one that names
+   a buyback (`nse_data["buyback"]`). With none in 365 days the buyback is
+   another company's or was never filed, and each sentence that names it gives
+   way to "[left out]"; the result's other sentences stay.
+   When NSE did not answer, or a row names a buyback on a day that cannot be
+   read, nothing is taken out.
+2. **Is the amount possible?** The law allows a buyback of a quarter of a
+   company's capital and free reserves. An amount said of the buyback itself is
+   replaced by "[amount unclear]" when it is over the larger of half the book
+   value and a tenth of the market value. Without a book value nothing is
+   taken out.
+
+The company's own news stays. Only a share buyback counts: not a stake or a
+bond bought back, not a product or an order taken back ("assured buyback", "a
+buyback agreement"), not a policy or a history ("dividends or buybacks", "no
+plans for a buyback").
+
+The marks give no reason and do not say whose the buyback is. Told that NSE has
+no buyback filed, the analyst counted the missing buyback as a risk in 3 of 8
+replayed analyses; and the check knows only that the company filed none.
+
+What was done stands in the section's provenance (`reason`, or
+`second_search.buyback_check`) and in one log line. The search shadow keeps the
+rows as they came. A failure of the check leaves the news as it was, with a
+warning. A misprint under the limit, a sentence that goes on about the other
+company's buyback without the word, and any other wrong figure in the news
+still pass.
+
+**Example:** a headline gives VRLLOG "a ₹2,800 Cr buyback". Its limit is about
+₹629 Cr (half its book value), so the amount is taken out, while the true
+₹280 Cr in another line stays. A post about DALMIASUG tells of a ₹700 Cr
+buyback, which is Dalmia Bharat's: NSE has none filed by DALMIASUG, so the post
+keeps its title and loses that sentence. A page headed "Emcure confident of 20%
+FY27 growth" whose text begins with SIS Limited's buyback loses that sentence
+and keeps its headline.
+
 ### Reported financials, each with the day it became public
 
 The fundamentals section reads Yahoo's latest quarters afresh each time, keeps
@@ -852,9 +898,35 @@ less its cost of revenue. Before the third row was read,
 every analysis read fundamentals `fallback` and the 16:30 review gated 42 of
 43 stocks.
 
-**Example:** SUZLON's Sep 2026 quarter lists "Operating Revenue" ₹4,869.05 Cr
-and operating income ₹618.46 Cr: fundamentals read `ok` with a 12.7% EBITDA
-margin, and the prompt text is the same as it was under "Total Revenue".
+**Example:** SUZLON's Sep 2026 quarter lists "Operating Revenue" ₹4,869.05 Cr:
+fundamentals read `ok`, as they did under "Total Revenue".
+
+### Growth and the profit line
+
+The fundamentals section names each figure for what it is; what the statement
+does not hold reads "not available", never 0.0%:
+
+- **Growth is measured between dates, not places in the list.** "Revenue YoY"
+  compares the newest quarter with the one that ended a year before it, "QoQ"
+  with the one three months before it, each within 20 days and looked for
+  among every column Yahoo lists. Yahoo leaves quarters out: on 31 Dec 2026,
+  40 of 106 stocks had no year-ago quarter. Growth from zero or from a loss is
+  not given. The year-ago quarter's own figures stand in the text, so the
+  model does not take the oldest quarter shown for it.
+- **The profit line goes by the name of its row:** the first of EBITDA, EBIT,
+  operating income and gross profit that has a figure for the newest quarter.
+  EBITDA is read only beside a depreciation row, because without one Yahoo's
+  "Normalized EBITDA" is its EBIT again. The text says so when it shows EBIT.
+- `get_financials` returns the line's name (`profit_line`), its quarters,
+  margin and yearly growth; `quarterly_ebitda_cr` and `ebitda_margin_pct` are
+  empty unless the line is EBITDA. A bank's line is its net interest income.
+
+**Example:** WELSPUNLIV, Sep 2026 quarter: revenue ₹2,838.12 Cr against
+₹2,440.91 Cr a year before is +16.3%, and EBITDA ₹369.62 Cr is a 13.0% margin;
+the company reported 12.9%. Measured against the oldest of four quarters
+(₹2,262.20 Cr, Dec 2025) the growth would read +25.5%, and Yahoo's operating
+income would read as a 30.6% margin. SUZLON has no Sep 2025 quarter at Yahoo,
+so its yearly growth reads "not available" beside a 15.4% EBITDA margin.
 
 ### Sector benchmarks
 

@@ -3310,6 +3310,7 @@
     "core/intelligence/rl/stores/prediction_store.py",
     "core/schemas/pipeline.py",
     "services/clients/tavily_fetcher.py",
+    "services/data/context/buyback_check.py",
     "services/data/context/fetch_result.py",
     "services/data/context/lenses.py",
     "services/data/context/peers.py",
@@ -3321,9 +3322,17 @@
     "services/data/fetchers/nse_market.py",
     "services/data/fetchers/second_search.py"
    ],
-   "lines": 756,
+   "lines": 763,
    "owner": "M2.2",
    "path": "services/data/context/bundle_builder.py"
+  },
+  {
+   "imports": [
+    "services/data/fetchers/fundamentals.py"
+   ],
+   "lines": 198,
+   "owner": "M2.2",
+   "path": "services/data/context/buyback_check.py"
   },
   {
    "imports": [
@@ -3418,7 +3427,7 @@
     "core/config/settings/__init__.py",
     "services/data/context/fetch_result.py"
    ],
-   "lines": 418,
+   "lines": 504,
    "owner": "M2.4",
    "path": "services/data/fetchers/fundamentals.py"
   },
@@ -3497,10 +3506,11 @@
   },
   {
    "imports": [
+    "services/data/context/buyback_check.py",
     "services/data/fetchers/nse_client.py",
     "services/data/fetchers/nse_key_registry.py"
    ],
-   "lines": 485,
+   "lines": 523,
    "owner": "M2.4",
    "path": "services/data/fetchers/nse_announcements.py"
   },
@@ -6820,6 +6830,7 @@
       "scripts/research/serp1.py",
       "services/data/context/__init__.py",
       "services/data/context/bundle_builder.py",
+      "services/data/context/buyback_check.py",
       "services/data/context/fetch_result.py",
       "services/data/context/lenses.py",
       "services/data/context/peers.py"
@@ -12749,7 +12760,7 @@
   ]
  },
  "stamp": {
-  "commit": "8a2ec6f04f4fa34ef02436dc273c75b3504ed328",
+  "commit": "219646c40f32e944a8728fe587712061529dd499",
   "uncommitted_code": true
  },
  "stores": [

@@ -1,25 +1,16 @@
-# CI-1 resume (light; autopilot 1231-0850-p2, 31 Dec 09:00)
+# CI-1 resume (light; autopilot 1231-0857-p3, 31 Dec 09:35)
 
-**Code written; nothing run, not Opus-checked, not committed.** A story suite held the box, then the context budget.
-FIX-098's review goes first (it needs a clean tree).
+**Built, Opus-checked and fixed, proven. Not accepted: the full suite has not run.** Branch `story/CI-1`, `219646c4` (base
+`8a2ec6f0`), nothing uncommitted. Receipt on the branch: `evidence/CI-1-implementation.md`. Harness half: agent-harness `f8c66ff`.
+`pytest-xdist==3.8.0` is installed in `.stockai`.
 
-Restore (both on `main`; `git stash list` shows the message):
-- StockAgent: `git stash pop` of "CI-1 code, untested, 31 Dec" (11 files)
-- `/home/coder/project/autopilot`: "CI-1 harness half, untested, 31 Dec" (6 files: `goals.py`, the trial step in
-  `prepush-suite.sh`, `evening.py`, docs, 2 tests). Stashed so no untested code runs at 18:30 or in a push.
-
-Built:
-- `ci.yml`: Python `pytest -n 4` on the absolute `tests` path; a matrix job per browser group (screens, member,
-  figures, atlas, ui); `ci-trial/**` triggers.
-- `tests/hermetic.py`: under xdist a worker's out-of-test network call would have passed; now handed to the main process.
-- `tests/ci_annotations.py`: a `CI counts` notice. `check_github_ci.py --branch`. `scripts/ci/ci_trial.py` (start, box, report).
-
-Decisions: xdist, not 4 parts; browser split by group, finer than the card's three (the screens step alone took 397 s);
-`pytest-xdist==3.8.0`; goals.py lives in the harness (it reuses the triage's log reader).
-
-Next:
-1. Pop both. `pip install pytest-xdist==3.8.0` into `.stockai`. Run the two CI test files, `test_ci_annotations_fix051`,
-   harness `test_goals`, `test_tidy`, `test_evening`, `test_harness10`, `test_harness34`, `test_box_events`, `test_scan_secrets`.
-2. Opus check, one packet per repo; guarded suite; commit; `autopilot.sh proof`.
-3. Push the commit to `ci-trial/first`; read job times and counts from GitHub (`check_github_ci.py --branch`).
-4. The card's trial then runs by itself on the next 10 pushes; give the row a watch or `waits_for_run` then.
+**Next, in this order**
+1. After FIX-098 has landed: remove the row's `waits_for_run`, merge main in (`generate.py`, the Atlas if they clash), make
+   `paper/experiment/reviews.pause` (the paper's run holds the box lock otherwise: exit 6), `autopilot.sh suite start <that commit>`,
+   then `suite result`; "219646c4" below is then that commit. Remove the pause file after.
+2. `git checkout story/CI-1` (only its copy knows `--branch`), then `check_github_ci.py --sha 219646c4 --branch ci-trial/first`: green, job times, the `CI counts` notice against the
+   box's passed count. Red: fix on the branch.
+3. Both pass: merge into main (the branch already holds the `CI-1-W1` watch in STATE and milestones.yaml); STATE `done`,
+   `implementation_receipt`, `production_verification.status` pending; `archive_done_tasks.py`; receipt: the two results and
+   "accepted without a fresh-session review"; HANDOFF; delete this file.
+4. Delete the `ci-trial/first` branch on GitHub once read.

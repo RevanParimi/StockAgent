@@ -207,9 +207,40 @@ def _matches_filter(value: str, keywords: list[str]) -> bool:
 _timeouts_in_a_row = 0
 
 
+# FIX-098: where each list says what a row is about, and its day.
+_BUYBACK_FIELDS = {"announcements": (("desc", "attchmntText"), "an_dt"),
+                   "board_meetings": (("bm_purpose", "bm_desc"), "bm_date"),
+                   "actions": (("subject",), "exDate")}
+
+
+def _buyback_filed(filed: dict[str, list]) -> dict | None:
+    """{"filings_read": the announcements read, "newest": the newest day a row
+    of any list names a buyback, or None}. Every row NSE sent is read, not only
+    the few kept for the prompt. None when a row names a buyback on a day that
+    cannot be read: "none filed" would be wrong, and the news is left as it is."""
+    from services.data.context.buyback_check import BUYBACK
+    days = []
+    for name, (texts, day) in _BUYBACK_FIELDS.items():
+        for row in filed.get(name, []):
+            if not (isinstance(row, dict)
+                    and BUYBACK.search(" ".join(str(row.get(t) or "") for t in texts))):
+                continue
+            try:
+                days.append(datetime.strptime(str(row.get(day) or "")[:11], "%d-%b-%Y").date())
+            except ValueError:
+                logger.warning("[NseIndiaApi] a buyback in %s has an unreadable day (%r): the news "
+                               "is not checked against NSE's list", name, row.get(day))
+                return None
+    return {"filings_read": len(filed.get("announcements", [])),
+            "newest": max(days).isoformat() if days else None}
+
+
 def prefetch_nse_data(ticker: str) -> dict:
     """
     Pre-fetch announcements, board meetings, and corporate actions from NseIndiaApi.
+
+    When all three were read, "buyback" says when this company last filed one
+    (`_buyback_filed`), for the check of its news (FIX-098).
 
     After each successful fetch, runs key-mapping discovery so the correct
     field names are embedded in nse_data["key_mappings"] and persisted to
@@ -252,6 +283,7 @@ def prefetch_nse_data(ticker: str) -> dict:
 
     dl_folder = pathlib.Path(tempfile.mkdtemp())
     nse = NSE(download_folder=dl_folder)
+    filed: dict[str, list] = {}
 
     try:
         # --- announcements() ---
@@ -259,6 +291,7 @@ def prefetch_nse_data(ticker: str) -> dict:
         items = raw if isinstance(raw, list) else raw.get("data", raw.get("announcements", []))
         if isinstance(items, list):
             result["announcements"] = items[:10]
+            filed["announcements"] = items
 
         mapping = get_mapping(ticker, "announcements")
         if not mapping and result["announcements"]:
@@ -273,6 +306,7 @@ def prefetch_nse_data(ticker: str) -> dict:
         items = raw if isinstance(raw, list) else raw.get("data", [])
         if isinstance(items, list):
             result["board_meetings"] = items[:5]
+            filed["board_meetings"] = items
 
         mapping = get_mapping(ticker, "board_meetings")
         if not mapping and result["board_meetings"]:
@@ -287,12 +321,16 @@ def prefetch_nse_data(ticker: str) -> dict:
         items = raw if isinstance(raw, list) else raw.get("data", [])
         if isinstance(items, list):
             result["actions"] = items[:5]
+            filed["actions"] = items
 
         mapping = get_mapping(ticker, "actions")
         if not mapping and result["actions"]:
             mapping = discover_mapping(result["actions"], "actions")
             update_registry(ticker, "actions", mapping)
         result["key_mappings"]["actions"] = mapping
+        buyback = _buyback_filed(filed)
+        if buyback is not None:
+            result["buyback"] = buyback
 
         logger.info(
             "[NseIndiaApi] %s: %d announcements, %d board meetings, %d actions | "

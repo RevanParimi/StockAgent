@@ -219,3 +219,18 @@ test('a deploy whose files do not all arrive leaves the last whole version for o
   assert.deepEqual(offline.errors, []);
   assert.match(offline.text, /Appearance one/i);
 });
+
+// How to go back: the previous image serves the source files and its own worker again.
+test('going back to the app as it was takes a phone off the compiled one', async (t) => {
+  const built = await build('back');
+  const site = await app(t, built.dir);
+  await site.open();
+  await site.open();
+  site.dir = sourceAsItWas();
+  await site.open('v25');                                              // the old worker installs
+  const seen = await site.open('v25');
+  assert.deepEqual(seen.errors, []);
+  assert.equal(seen.babel, 'object');
+  assert.deepEqual(seen.caches.filter((k) => k.startsWith('sa-shell-')), ['sa-shell-v25']);
+  assert.deepEqual(seen.held.filter((p) => p.startsWith('/assets/')), []);
+});

@@ -1,4 +1,4 @@
-# Current handoff - 2026-12-31 (04907ed live; EXAM-1 700 of 700 ready; amendment 3 is yours to file)
+# Current handoff - 2026-12-31 (04907ed live; FIX-098's rework half done; PAPER-3's run going)
 
 ## Now
 
@@ -11,21 +11,20 @@
 - **CLEAN-003 step B's light half done** (25 Dec 01:15; [receipt](evidence/CLEAN-003-B-implementation.md)): the daily weight
   proposal and the monthly forecast scorecard are off (`rl.learning_diagnostics_enabled: false`); the 1st's mail is the money
   audit alone. Live. The story is blocked on PR-048. Watch `CLEAN-003-W1` (1 Jan).
-- **PAPER-3 waits for you: file amendment 3** on OSF (`paper/prereg/AMENDMENT-3-PASTE.txt`; main run ends 11 Jan; 59 of 60
-  items, 316 reviews); then say it is filed ([resume](evidence/PAPER-3-resume.md)). Driver Opus-checked. FIX-097, 099, CI-1,
-  SA-028 step 1 are cloud sessions'.
+- **PAPER-3's main run is going** on account b since 31 Dec 09:28 (amendment 3 is filed; 316 reviews; ends 11 Jan): start no second one; for a suite, push
+  or browser make `paper/experiment/reviews.pause`, then remove it ([resume](evidence/PAPER-3-resume.md)). FIX-097, SA-028 step 1: cloud sessions'.
+- **Two reviews owed** (inbox, read and judge only): FIX-104 (`origin/cloud/FIX-104`), then FIX-099.
 - **NSE's 2027 holidays** are published; production lacks 8 weekday ones: [FIX-104](stories/FIX-104.md), before 10 Mar.
 - **[PR-021](evidence/PR-021-review.md) and [FIX-102](evidence/FIX-102.md) live since 31 Dec:** each company's reported results are
   kept with the date they became public, beside the analysis; no analysis reads them. `PR-021-W1` keeps its dates.
 - `pytest` here exits 1 with all passed: a local file ([076](evidence/FIX-076.md), "Session 6"). Money fixes 075 to 095 are live: entries in the archive.
-- **[EXAM-1](stories/EXAM-1.md) waits on its run** (31 Dec 05:35): logic 102, the 100 and 0 check on the marking copy running;
-  exam code uncommitted, one Opus check owed ([resume](evidence/EXAM-1-resume.md)). Then [EXAM-2](stories/EXAM-2.md).
-  **Next: [FIX-098](stories/FIX-098.md)**, FIX-104, DATA-4.
-  [OPS-008](evidence/OPS-008.md) done 30 Dec.
-- **FIX-098 in progress** (31 Dec, `story/FIX-098`, `ee905251`, not merged; [resume](evidence/FIX-098-resume.md),
-  [receipt](evidence/FIX-098-implementation.md)): every analysis read a "YoY" of three quarters and operating income as "EBITDA"
-  (DALMIASUG "+52%"; it grew 7%); two buys read a buyback that was not theirs or was misprinted. Both are fixed there,
-  **live until merged and pushed.** Replayed: no sign they made the buys. Next: read the diff, suite, fresh review.
+- **[EXAM-1](stories/EXAM-1.md) waits on its run** (73 of 143 at 08:30; it stands still while others test): two old tests depend on the
+  day they run; exam code uncommitted, one Opus check owed ([resume](evidence/EXAM-1-resume.md)). Then [EXAM-2](stories/EXAM-2.md).
+- **[CI-1](stories/CI-1.md) built, not accepted** (`story/CI-1`, `219646c4`; [resume](evidence/CI-1-resume.md)): its full suite waits
+  for the box lock, held by the paper's main run since 31 Dec 09:31. Then DATA-4. [OPS-008](evidence/OPS-008.md) done 30 Dec.
+- **FIX-098: the review's fix is built, not finished** (`story/FIX-098`, `2b60f2d1`, not merged;
+  [resume](evidence/FIX-098-resume.md)): documents, proof, suite, then a fresh review. Live until it lands: a "YoY" of three
+  quarters, operating income called "EBITDA" (DALMIASUG "+52%"; it grew 7%), others' buybacks. No sign they made the buys.
 - **Evening triage, 30 Dec** (7 causes, no P0, all marked): 5 are thesis reviews cut at 300 tokens, 4 of 23 calls
   (`41afeaf9`, `22d1e740`, `6bd576a8`, `96267233`, `db465582`) ─► [FIX-099](stories/FIX-099.md); `7c508ae6` sector keys ─► B-13;
   noise `7ad3b1a8` (the backup watch closed: copy off-site). B-413 new.
@@ -42,7 +41,7 @@
 - **PR-028 accepted** (a loss limit for the whole book, **off**; watches `PR-028-W1` 27 Dec, `PR-028-R1` 8 weeks; before you
   switch it on: a stopped book's idle cash still goes into the index fund).
 - **PAPER-2 done** (23 Dec, [receipt](evidence/PAPER-2.md)); **amendment 2 is on OSF** (yours, approved 23 Dec 12:03 IST), so
-  PAPER-3's main reviews wait for amendment 3 (the key's hash); ends **11 Jan**.
+  PAPER-3's main reviews run; ends **11 Jan**.
   [PAPER-4](evidence/PAPER-4.md)'s draft waits for your read.
 - **Box events:** 26 Dec 06:11 `TASK_KILL` at 717 tasks: the harness UI track's touch test left its pages open (587 browser tasks
   ended); that track repaired it, and it was marked as seen at 12:34. 24 Dec 04:01 `TASK_LIMIT` at 704: HARNESS-35 part A.

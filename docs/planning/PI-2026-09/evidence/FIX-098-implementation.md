@@ -97,3 +97,42 @@ TEAM_TESTING_GUIDE 02-Y, M2, CODEBASE, PRODUCT_MAP, SA-045's notes answered, BAC
 ## Left
 
 See [the resume file](FIX-098-resume.md).
+
+## Session 4 (autopilot `1231-0830-p1`, Opus 5.6, 31 Dec 2026): main merged in, the whole diff read
+
+- **Main merged in twice** (`9e64e0eb` with DATA-1; `7a80a019` with FIX-101, which landed on main during the session): each time only
+  the three generated map files clashed; made again for the branch. From the first merge to the second ready commit: about 20 minutes,
+  most of it waiting for another session's tests. No full suite repeated so far.
+- **The whole story diff read once** (three sessions built it), with every reader of the changed fields and of the changed text: no
+  other code reads `ebitda_margin_pct`, `quarterly_ebitda_cr` or the prompt's wording; the peers table takes only a true EBITDA margin.
+- **One gap found and fixed with a test.** A row of NSE's that names a buyback on a day that cannot be read was passed over, so the
+  company counted as having filed none and its own buyback was taken out of the news. Now nothing is claimed and a warning is logged.
+  4 cases, seen failing first (4 failed, 38 passed), then passing.
+- **How far back NSE's lists go** (read 31 Dec from this box, ten companies, nothing written): the announcements reach back to 2004 to
+  2008 for all ten, 656 to 3,401 rows, every day readable; board meetings and actions are the newest 20 rows. So "none in 12 months"
+  rests on a list that covers the 12 months. INFY, WIPRO, BAJAJ-AUTO and WELSPUNLIV show their own buybacks; DALMIASUG none.
+- **Not covered, on purpose:** talk of a buyback the company has not filed ("may consider a buyback") is taken out too, and the note
+  then says "not this company's". It is no fact to score either way.
+- **The docs guard failed once:** the design linked the new module, which its header's declared revision does not hold. It is now named
+  without a link, as other newer files are.
+- The fix is `4d59ddbe`; the head is the merge `7a80a019`. On its files: the four story test files with FIX-101's, the map tests, the seven
+  guards of CI and `autopilot.sh proof main..story/FIX-098`: all pass. The full suite was started on it in the clean copy; its result is not known yet.
+- **Not done: the suite's result, the fresh review, the merge, production.**
+
+## Session 5, the review's changes (autopilot `1231-0942-p5`, Opus 5.6, 31 Dec; `2b60f2d1`, not merged)
+
+[The review](FIX-098-review.md) found four of the company's own facts taken out with others' buybacks (F1) and "Dec. 1" ending a sentence (F2).
+
+- **Headline, link and text are judged apart.** The check gets each result's headline from the search's own rows, as printed; a result whose
+  headline is not known is judged as one text, as before.
+- **What counts as a share buyback is narrower:** not a stake or a bond bought back, not the plural ("dividends or buybacks"), not "no plans for
+  buyback". The same rule now guards the amount limit. NSE's own list keeps the wide search: any mention counts as filed.
+- **The mark is "[left out]"**: it does not say whose the buyback is. The section's provenance still says "no NSE filing by this company".
+- "Dec. 1" and "approx. ₹700 crore" do not end a sentence; a bullet, a heading and a table row do. A line break inside a result hides nothing.
+- **Still passes, by choice:** the sentence after a removed one that goes on about the offer without the word (the review's lead; none in the rows).
+- **Tests:** `test_buyback_claims_fix098.py` 66 passed. With only the new argument added to the old code, 23 of them failed. Eight neighbouring
+  files (second search, lenses, bundle, request attempts, macro rate, data health, growth): 575 passed.
+- **Replay on production's rows** (`analysis_data/fix098-review/replay2.py`, excerpts whole): 49 lines, 7 changed. DALMIASUG's buyback, VRLLOG's
+  amount, SIS's sentence on EMCURE's and GULFOILLUB's pages, ALIVUS's line, a picture's caption (PARAS), a 2018 table row (KPRMILL).
+  EMCURE and GULFOILLUB keep headline and link; METROPOLIS and SHARDAMOTR are whole.
+- **Not done:** the documents that quote the old mark, `proof`, the guards, the map, the full suite, a model's reading of "[left out]", the review.

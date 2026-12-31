@@ -752,16 +752,17 @@ in the control half the same day, is analysed on Serper's five alone.
 ### A buyback in the news
 
 A search result can name another company's buyback, or misprint its size. Each
-line of the company news and of the second search's excerpts that names a
-buyback is checked before the analyst reads it
-(`services/data/context/buyback_check.py`):
+result of the company news and of the second search that names a buyback is
+checked before the analyst reads it (`services/data/context/buyback_check.py`).
+Its headline (with its link) and its text are judged apart, sentence by
+sentence:
 
 1. **Is it this company's?** A listed company files with NSE before its board
    considers a buyback. The NSE prefetch reads every row of the company's
    filings, board meetings and corporate actions for the newest one that names
    a buyback (`nse_data["buyback"]`). With none in 365 days the buyback is
    another company's or was never filed, and each sentence that names it gives
-   way to "[left out: not this company's]"; the line's other sentences stay.
+   way to "[left out]"; the result's other sentences stay.
    When NSE did not answer, or a row names a buyback on a day that cannot be
    read, nothing is taken out.
 2. **Is the amount possible?** The law allows a buyback of a quarter of a
@@ -770,20 +771,29 @@ buyback is checked before the analyst reads it
    value and a tenth of the market value. Without a book value nothing is
    taken out.
 
-The notes give no reason on purpose. Told that NSE has no buyback filed, the
-analyst counted the missing buyback as a risk in 3 of 8 replayed analyses.
+The company's own news stays. Only a share buyback counts: not a stake or a
+bond bought back, not a product or an order taken back ("assured buyback", "a
+buyback agreement"), not a policy or a history ("dividends or buybacks", "no
+plans for a buyback").
+
+The marks give no reason and do not say whose the buyback is. Told that NSE has
+no buyback filed, the analyst counted the missing buyback as a risk in 3 of 8
+replayed analyses; and the check knows only that the company filed none.
 
 What was done stands in the section's provenance (`reason`, or
 `second_search.buyback_check`) and in one log line. The search shadow keeps the
 rows as they came. A failure of the check leaves the news as it was, with a
-warning. A misprint under the limit, and any other wrong figure in the news,
-still passes.
+warning. A misprint under the limit, a sentence that goes on about the other
+company's buyback without the word, and any other wrong figure in the news
+still pass.
 
 **Example:** a headline gives VRLLOG "a ₹2,800 Cr buyback". Its limit is about
 ₹629 Cr (half its book value), so the amount is taken out, while the true
 ₹280 Cr in another line stays. A post about DALMIASUG tells of a ₹700 Cr
 buyback, which is Dalmia Bharat's: NSE has none filed by DALMIASUG, so the post
-keeps its title and loses that sentence.
+keeps its title and loses that sentence. A page headed "Emcure confident of 20%
+FY27 growth" whose text begins with SIS Limited's buyback loses that sentence
+and keeps its headline.
 
 ### Reported financials, each with the day it became public
 

@@ -123,6 +123,8 @@ class TestAnotherCompanysBuyback:
          f"{LEFT_OUT} Sugar prices rose."),
         ("Dalmia Bharat approves a buyback of approx. ₹700 crore. Sugar prices rose.",
          f"{LEFT_OUT} Sugar prices rose."),
+        ("Dalmia Bharat approves a buyback of equity shares and debt repayment. Sugar prices rose.",
+         f"{LEFT_OUT} Sugar prices rose."),
         ("Dalmia Bharat may pay a dividend or buyback of ₹700 crore. Sugar prices rose.",
          f"{LEFT_OUT} Sugar prices rose."),
         ("Buyback opens Dec. 1 and closes Dec. 7. Ethanol output rose in Dec. Sugar prices too",
@@ -199,6 +201,14 @@ class TestTheCompanysOwnNewsStays:
         # The same faults in other words.
         "The founder will buy back his 12% holding from the fund.",
         "It approved a buyback of its 9.5% debentures due in 2028.",
+        # What a company sells or orders, taken back: no share is meant.
+        "It offers a 60% assured buyback on the Windsor EV.",
+        "Every electric scooter comes with a buyback guarantee of three years.",
+        "A buy-back agreement covers 80% of the plant's output.",
+        "The order has a buy back arrangement for engines worth ₹700 crore.",
+        "Gold buyback was 40% of jewellery sales.",
+        "The buyback of used batteries starts in May.",
+        "The founder may buy back the 26% equity stake sold to Actis.",
     ])
     def test_a_policy_or_a_purchase_from_others_is_no_buyback(self, company, own):
         assert _news(NONE_FILED, own) == (f"A post: {own}", None)

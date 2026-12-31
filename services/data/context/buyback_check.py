@@ -18,8 +18,8 @@ buyback:
 
 The company's own news must stay. A result's headline, its link and its text are
 judged apart, and words that name no share buyback under way are left: a stake
-bought back from a fund, "dividends or buybacks", "no plans for a buyback"
-(`_tells_of_one`).
+bought back from a fund, an assured buyback of a car, "dividends or buybacks",
+"no plans for a buyback" (`_tells_of_one`).
 
 What stands in their place gives no reason and says nothing unchecked: told that
 NSE has no buyback, the analyst scored the missing buyback as a risk.
@@ -40,14 +40,20 @@ BUYBACK = re.compile(r"\bbuy[\s-]?backs?\b|\bshare repurchase", re.I)      # any
 
 # One share buyback. The plural is a policy or a history ("dividends or
 # buybacks"). "Buy back" in two words is a verb after "to" or "and", and then
-# counts only with shares as its object; a stake or a bond never counts.
-_WORD = r"[^\s;:|•]*[^\s,;:|•]\s+"                          # a word of the same clause
-_THING = r"(?:stakes?|holdings?|bonds?|debentures?|ncds?|debt|loans?|land|gold)\b"
+# counts only with shares as its object. A stake, a bond or a product taken
+# back never counts, nor does a promise or a contract to take one back.
+_THING = (r"(?:stakes?|holdings?|bonds?|debentures?|ncds?|debt|loans?|land|gold|vehicles?|cars?|"
+          r"scooters?|batter(?:y|ies)|phones?|output|produce|power)\b")
+_SHARES = r"(?:shares?|securities|(?:equity|stock)\b(?!\s+(?:stakes?|holdings?)\b))\b"
+_WORD = rf"(?!{_SHARES})[^\s;:|•]*[^\s,;:|•]\s+"             # a word of the same clause, before the shares
+_NO_PRODUCT = r"(?<!\bassured )(?<!\bguaranteed )(?<!\bgold )"
+_NO_CONTRACT = r"(?!\s+(?:guarantee|assurance|agreement|arrangement)s?\b)"
 _ONE = re.compile(
-    rf"\b(?:buy-?back|share repurchase)\b(?!\s+of\s+(?:{_WORD}){{0,3}}{_THING})"
-    rf"|\bbuy back\s+(?:{_WORD}){{0,6}}(?:shares?|equity|stock|securities)\b"
-    r"|(?<!\bto )(?<!\band )(?<!\bwill )(?<!\bwould )(?<!\bcan )(?<!\bcould )(?<!\bmay )"
-    rf"\bbuy back\b(?!\s+(?:{_WORD}){{0,6}}{_THING})", re.I)
+    rf"{_NO_PRODUCT}\b(?:buy-?back|share repurchase)\b{_NO_CONTRACT}"
+    rf"(?!\s+of\s+(?:{_WORD}){{0,3}}{_THING})"
+    rf"|\bbuy back\s+(?:{_WORD}){{0,6}}{_SHARES}"
+    rf"|{_NO_PRODUCT}(?<!\bto )(?<!\band )(?<!\bwill )(?<!\bwould )(?<!\bcan )(?<!\bcould )(?<!\bmay )"
+    rf"\bbuy back\b{_NO_CONTRACT}(?!\s+(?:{_WORD}){{0,6}}{_THING})", re.I)
 # What stands right before it when none is meant: "or buyback", "no plans for a buyback".
 _NONE_MEANT = re.compile(r"(?:\bor|/|\b(?:no|not|never|without)\b(?:\s+(?!only\b)[\w']+){0,4})"
                          r"\s*(?:\b(?:an?|share|equity)\s+)*$", re.I)

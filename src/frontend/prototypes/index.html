@@ -296,7 +296,7 @@
     const fixtures = document.createElement('script');
     fixtures.src = 'demo-fixtures.js';
     fixtures.async = false;
-    fixtures.onload = function () {
+    fixtures.onload = fixtures.onerror = function () {      // without the file: no sample, and a page
       try { window.dispatchEvent(new Event('sa-demo-fixtures')); } catch (e) {}
     };
     document.head.appendChild(fixtures);
@@ -523,7 +523,12 @@ function App() {
   </>;
 }
 
-ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+const saStart = () => ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+// Demo mode: a screen reads the sample data when it is first drawn, so wait for it. data.jsx
+// listens first and has applied it by the time this runs.
+if (window.saDemoMode && !window.saDemoFixtures) {
+  window.addEventListener('sa-demo-fixtures', saStart, { once: true });
+} else saStart();
 </script>
 </body>
 </html>

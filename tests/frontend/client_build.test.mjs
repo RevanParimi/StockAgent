@@ -15,6 +15,7 @@ import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, statSync, writeF
 import os from 'node:os';
 import path from 'node:path';
 import { chromium } from 'playwright';
+import { startDemoServer } from '../../scripts/ui/screens.mjs';
 import { buildClient } from '../../scripts/frontend/build.mjs';
 import { CDN_FILES, CONTENT_TYPES, REPO } from './chat_harness.mjs';
 
@@ -121,6 +122,31 @@ async function app(t, dir) {
   };
   return site;
 }
+
+// The compiled screens start long before the browser-compiled ones did, so a slow sample-data file
+// can now arrive after them. It is read once, when a screen is first drawn: the page waits for it.
+test('in demo mode the screens wait for the sample data, however late it comes', async () => {
+  const built = await build('late');
+  const server = await startDemoServer(built.dir);
+  const browser = await chromium.launch();
+  try {
+    const context = await browser.newContext({ serviceWorkers: 'block' });
+    await context.addInitScript(() => localStorage.setItem('sa_auth_token', 'demo'));
+    await context.route(`**${built.assets['demo-fixtures.js']}`, async (route) => {
+      await new Promise((r) => setTimeout(r, 1500));
+      await route.continue();
+    });
+    const page = await context.newPage();
+    await page.goto(`${server.url}?demo=1`);
+    await page.getByText('Market pulse · today').waitFor({ timeout: 10000 });
+    await page.waitForTimeout(500);
+    const box = await page.locator('.sa-nifty-box').innerText();
+    assert.match(box, /24,850/, box);
+  } finally {
+    await browser.close();
+    await server.close();
+  }
+});
 
 const code = (paths) => paths.filter((p) => /\.(jsx?|mjs)$/.test(p) && p !== '/sw.js');
 

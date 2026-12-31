@@ -271,6 +271,15 @@ class AdviceRecord(BaseModel):
     # FIX-073: the day of the TRIM this review's own waits behind (note
     # ALREADY_TRIMMED); "" otherwise.
     trimmed_on: str = ""
+    # DATA-4: this row's own id ("<date>|<symbol>|<rationale_hash>" stands for
+    # more than one row on some days); the analysis runs it read, the forecast's
+    # first; what was running when it was made (backend/shared/pipeline/versions.py);
+    # and when, with its zone. Empty = not known, or written before DATA-4. A
+    # record only: nothing reads them into a decision.
+    advice_id: str = ""
+    source_run_ids: list[str] = Field(default_factory=list)
+    versions: dict = Field(default_factory=dict)
+    made_at: str = ""
     # DEPRECATED — never written by anything. See the class docstring.
     outcome_10td: float | None = None
     outcome_30td: float | None = None
@@ -334,6 +343,14 @@ class TransactionRecord(BaseModel):
     # symbol's analysis. "" = written before FIX-033, not recorded, or not a
     # buy from an idea (a top-up, a hand trade).
     analysed_symbol: str = ""
+    # DATA-4: what the trade rests on. `basis`: "advice" (the advice row
+    # `advice_id`), "idea" (idle cash bought an idea, no advice), "parking" (idle
+    # cash in the index), "corporate_action" (a dividend), or "": a hand trade, a
+    # seed or a deposit (`source` and `side` say so), or a row from before.
+    # `source_run_id`: the analysis of the idea a BUY opened from. "" = not known.
+    basis: Literal["", "advice", "idea", "parking", "corporate_action"] = ""
+    advice_id: str = ""
+    source_run_id: str = ""
 
 
 class CorporateEvent(BaseModel):

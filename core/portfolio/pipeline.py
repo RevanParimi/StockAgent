@@ -9,6 +9,7 @@ pipeline errors are telemetry, never training signal.
 from __future__ import annotations
 
 import logging
+import uuid
 from datetime import date
 
 from core.config import settings
@@ -17,6 +18,7 @@ from core.intelligence.algorithms.indicators.fetcher import get_price_history
 from core.intelligence.rl.nse_calendar import is_trading_day
 from services.data.verdict_store import VerdictStore  # plane boundary (Atlas C2)
 from backend.shared.pipeline import decision_gate as dg
+from backend.shared.pipeline import versions
 from core.portfolio.advisor import analysed_elsewhere, build_signals, data_gate_blocks, decide
 from core.portfolio import exit_shadow, explain
 from core.portfolio.corp_actions import positions_unread, sync_corp_actions
@@ -24,7 +26,8 @@ from core.portfolio.digest import build_digest, keep_day_record
 from core.portfolio.entry_basis import EntryBands
 from core.portfolio.identity_reconcile import holding_identity_issue, symbol_identity_issue
 from core.portfolio.narrator import narrate
-from core.portfolio import books, deployment, guest_reads, loss_limit, parking, sizing
+from core.portfolio import (
+    books, deployment, guest_reads, loss_limit, parking, provenance, sizing)
 from core.portfolio.pricing import PriceUnavailableError, session_close
 from core.portfolio.store import PortfolioStore, active_user_ids
 from services.data.fetchers.corporate_events import (
@@ -32,6 +35,7 @@ from services.data.fetchers.corporate_events import (
     refresh_events_calendar,
 )
 from services.data.fetchers.surveillance import float_mcap_read
+from services.data.stores.log_store import calls_about
 
 logger = logging.getLogger(__name__)
 
@@ -184,6 +188,22 @@ def gated_decide(signals, holding, risk_profile, *, shelf_ideas, sector_weights,
                     note="risk reduction is never blocked; it rests on the data named here")
         rec.data_gate = info
     return rec, (blocked if enforced else None)
+
+
+def _say_what_it_rests_on(rec, holding, signals, evidence, on: date, reads) -> None:
+    """DATA-4: the advice row's own id, the analyses it read, what was running
+    and when. Set once `rec` is decided and just before it is written: nothing
+    here can change a verdict, and a failure costs only these fields."""
+    try:
+        rec.advice_id, rec.made_at = uuid.uuid4().hex, versions.now_iso()
+        rec.versions = versions.current(holding.sector)
+        rec.source_run_ids = provenance.advice_runs(
+            holding.symbol, on, signals.forecast_run_ids,
+            getattr(evidence, "research_run_at", ""),
+            reads.records if reads else None, reads.latest_before if reads else None)
+    except Exception as exc:
+        logger.warning("[portfolio_pipeline] %s: what the advice rests on is not all kept "
+                       "(non-fatal): %s", holding.symbol, exc)
 
 
 def run_post_review_pipeline(review_date: date, guests: bool = False) -> dict:
@@ -480,8 +500,10 @@ def run_post_review_pipeline(review_date: date, guests: bool = False) -> dict:
                 rec.date = review_date.isoformat()
                 # SA-008: the advice keeps the instrument its close priced.
                 rec.instrument = resolve_identity(holding.symbol, review_date).stamp()
-                rec.narrative = narrate(rec, signals)
+                with calls_about(holding.symbol):          # DATA-4
+                    rec.narrative = narrate(rec, signals)
                 rec.close_source = quote.source   # FIX-037: "yfinance" = NSE unchecked
+                _say_what_it_rests_on(rec, holding, signals, evidence, review_date, reads)
                 store.append_advice(rec)
                 advice.append(rec)
                 try:

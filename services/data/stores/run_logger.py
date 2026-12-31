@@ -114,6 +114,10 @@ def log_llm_call(
             success=error is None,
             error_class=error_class,
             status_code=status_code,
+            run_id=run_id or None,
+            # DATA-4: the call that resolves a stock is given what was typed,
+            # which names no stock yet.
+            ticker=None if phase == "ticker_resolution" else ticker,
         )
     except Exception as exc:
         logger.warning("[run_logger] telemetry DB mirror failed (non-fatal): %s", exc)

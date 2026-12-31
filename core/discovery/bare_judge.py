@@ -43,6 +43,7 @@ from typing import Callable, Iterable
 
 from backend.shared.config.settings.loader import cfg
 from core.config import settings
+from services.data.stores.log_store import because, calls_about
 
 logger = logging.getLogger(__name__)
 
@@ -208,7 +209,10 @@ def judge(dives: Iterable, evidence: dict[str, object], *, on: date,
                            industry=d.industry or "unknown", dive_date=d.dive_date,
                            close=f"{float(d.close):.2f}", evidence=text)
         try:
-            raw, model = call(SYSTEM, user)
+            # DATA-4: about the dive's run, and a measurement, not part of it.
+            with calls_about(d.symbol, getattr(d, "source_run_id", "")), because(
+                    "measure:bare_judge"):
+                raw, model = call(SYSTEM, user)
             decision, conviction, reason = read_answer(raw)
         except Exception as exc:
             logger.warning("[bare_judge] %s call failed (non-fatal): %s", d.symbol, exc)

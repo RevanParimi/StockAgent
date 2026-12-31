@@ -288,6 +288,12 @@ class FinalReport(BaseModel):
     # report built outside the orchestrator.
     decision_gate: DecisionGate | None = None
 
+    # DATA-4: what was running when this analysis was made: code, model, prompt
+    # and the switches that decide (backend/shared/pipeline/versions.py), and
+    # when, with its zone. Empty = made before DATA-4, or outside the orchestrator.
+    versions: dict[str, Any] = Field(default_factory=dict)
+    made_at: str = ""
+
     # FIX-026: the analysis's answer to the deep dive's sector question, as the
     # model wrote it (unvalidated; core/discovery/sector_naming.py reads it).
     # None when no question was asked or the answer block is missing.

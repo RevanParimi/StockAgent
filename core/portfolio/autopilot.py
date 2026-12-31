@@ -204,7 +204,7 @@ def _txn(portfolio: Portfolio, rec: AdviceRecord, *, side: str, qty: float,
          realized: float, note: str, charges: TradeCosts,
          symbol: str | None = None,
          cost_basis: float | None = None,
-         analysed_symbol: str = "") -> TransactionRecord:
+         analysed_symbol: str = "", source_run_id: str = "") -> TransactionRecord:
     sym = symbol or rec.symbol
     ref = f"{rec.date}|{rec.symbol}|{rec.rationale_hash}"
     pnl_pct = None
@@ -221,6 +221,7 @@ def _txn(portfolio: Portfolio, rec: AdviceRecord, *, side: str, qty: float,
         triggers=list(rec.triggers), note=note,
         cost_basis=cost_basis, pnl_pct=pnl_pct, reason=rec.narrative,
         costs=charges, analysed_symbol=analysed_symbol,
+        basis="advice", advice_id=rec.advice_id, source_run_id=source_run_id,
     )
 
 
@@ -501,7 +502,8 @@ def _execute_buys(portfolio: Portfolio, advice: list[AdviceRecord],
         txns.append(_txn(portfolio, rec, side="BUY", qty=qty, price=price,
                          cash_before=cash_before, holding_qty_after=qty_after,
                          realized=0.0, note=note, charges=charges, symbol=cand,
-                         analysed_symbol=plain_symbol(getattr(idea, "analysed_symbol", ""))))
+                         analysed_symbol=plain_symbol(getattr(idea, "analysed_symbol", "")),
+                         source_run_id=str(getattr(idea, "source_run_id", "") or "")))
 
     adds = sorted((a for a in advice if a.verdict == "ADD"),
                   key=lambda a: (-a.confidence, a.symbol))
@@ -736,7 +738,8 @@ def _deploy_idle_cash(portfolio: Portfolio, closes: dict[str, float],
             holding_qty_after=qty_after, realized_pnl=0.0, source="autopilot",
             verdict="DEPLOY", advice_ref=ref, triggers=["deploy_idle_cash"], note=note,
             reason=str(getattr(idea, "thesis", "") or ""), costs=charges,
-            analysed_symbol=plain_symbol(getattr(idea, "analysed_symbol", ""))))
+            analysed_symbol=plain_symbol(getattr(idea, "analysed_symbol", "")),
+            basis="idea", source_run_id=str(getattr(idea, "source_run_id", "") or "")))
         existing_ids.add(txn_id)
         outcomes.append({**row, "outcome": "bought", "why": note})
     record = deployment.run_record(

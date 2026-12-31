@@ -60,6 +60,7 @@ from backend.shared.pipeline import decision_gate as dg
 from core.config import settings
 from core.discovery.dive_record import dive_ref
 from core.discovery.shelf import analysis_of_other, verdict_wait
+from services.data.stores.log_store import calls_about
 
 logger = logging.getLogger(__name__)
 
@@ -359,9 +360,10 @@ def _ask(dive, brief: dict, call: Callable[[str, str], tuple[str, str, dict]]) -
                  "objections": [], "challenged": None, "challenged_conviction": None,
                  "still_shelved": None}
     try:
-        raw, out["model"], out["tokens"] = call(SYSTEM, USER.format(
-            symbol=dive.symbol, dive_date=dive.dive_date, close=dive.close,
-            evidence=brief["evidence"]))
+        with calls_about(dive.symbol, getattr(dive, "source_run_id", "")):     # DATA-4
+            raw, out["model"], out["tokens"] = call(SYSTEM, USER.format(
+                symbol=dive.symbol, dive_date=dive.dive_date, close=dive.close,
+                evidence=brief["evidence"]))
         answer = read_answer(raw)
         if answer is None:
             out["error"] = "unreadable"

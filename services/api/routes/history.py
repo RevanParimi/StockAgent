@@ -9,6 +9,7 @@ These endpoints are consumed by the TypeScript dashboard.
 
 from __future__ import annotations
 
+import json
 import logging
 from typing import Any
 
@@ -21,6 +22,20 @@ router = APIRouter()
 def _get_store():
     from services.data.stores.score_store import ScoreStore
     return ScoreStore()
+
+
+def _without_versions(row: dict[str, Any]) -> dict[str, Any]:
+    """The row with DATA-4's `versions` (which code, model and switches were
+    running) taken out of its stored report: the operator's, not a member's. A
+    report that cannot be read is returned as it is stored."""
+    try:
+        report = json.loads(row.get("report_json") or "")
+    except (TypeError, ValueError):
+        return row
+    if not isinstance(report, dict) or "versions" not in report:
+        return row
+    del report["versions"]
+    return {**row, "report_json": json.dumps(report)}
 
 
 @router.get("/history/{ticker}", summary="Get score history for a ticker")
@@ -46,4 +61,4 @@ async def get_latest(ticker: str) -> dict[str, Any]:
     row = store.get_latest(ticker)
     if row is None:
         raise HTTPException(status_code=404, detail=f"No history found for {ticker}")
-    return row
+    return _without_versions(row)

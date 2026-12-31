@@ -237,7 +237,7 @@ def _row(portfolio, *, day: str, side: str, qty: float, price: float, cash_befor
         cash_after=round(portfolio.cash_deployable, 2), holding_qty_after=held_after,
         realized_pnl=realized, source="autopilot", verdict=PARK if side == "BUY" else UNPARK,
         advice_ref=ref, triggers=[TRIGGER], note=note, cost_basis=cost_basis,
-        pnl_pct=pnl_pct, reason=why, costs=charges)
+        pnl_pct=pnl_pct, reason=why, costs=charges, basis="parking")
 
 
 def _txn_id(portfolio, day: str, side: str, ref: str) -> str:

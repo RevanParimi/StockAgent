@@ -453,7 +453,8 @@ def book_actions(portfolio: Portfolio, holding: Holding, actions: list[AppliedCo
             value=round(credit, 2), cash_before=round(cash_before, 2),
             cash_after=portfolio.cash_deployable,
             holding_qty_after=holding.adj_qty, realized_pnl=0.0,
-            source="autopilot", note=f"dividend: {action.desc[:40]}"))
+            source="autopilot", note=f"dividend: {action.desc[:40]}",
+            basis="corporate_action"))
     return count, rows
 
 

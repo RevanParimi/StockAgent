@@ -43,7 +43,7 @@ from core.intelligence.rl.algorithms.price_interpolator import (
 )
 from services.data.fetchers.close_verifier import get_verified_close
 from services.data.stores import guest_lane
-from services.data.stores.log_store import configure_logging
+from services.data.stores.log_store import about_its_ticker, configure_logging
 from backend.shared.pipeline import decision_gate as dg
 from backend.shared.pipeline.no_analysis import AnalysisUnavailable
 
@@ -308,6 +308,13 @@ def _build_daily_forecasts(
     return forecasts
 
 
+def _report_versions(report: FinalReport) -> dict:
+    """DATA-4: what was running when the forecast's analysis was made; {} when
+    the report does not say."""
+    versions = getattr(report, "versions", None)
+    return dict(versions) if isinstance(versions, dict) else {}
+
+
 def _report_instrument(report: FinalReport) -> dict:
     """SA-008: the identity stamp the report's decision gate recorded ({} if none)."""
     gate = getattr(report, "decision_gate", None)
@@ -466,6 +473,7 @@ def _extract_agent_predictions(report: FinalReport) -> dict[str, dict]:
 
 
 @guest_lane.enters_lane
+@about_its_ticker          # DATA-4
 def generate_forecast(
     ticker: str, sector: str = "automobile", paper: bool = False, *, guest: bool = False
 ) -> PredictionEnvelope:
@@ -632,6 +640,7 @@ def generate_forecast(
         weight_version_used=wm.weight_version,
         learning_mode=mode,
         decision_gate=report.decision_gate.model_dump() if report.decision_gate else None,
+        versions=_report_versions(report),
         instrument=_report_instrument(report),
         forecast_profile_shape=forecast_profile.path_shape if forecast_profile else "linear",
         forecast_profile_monthly_pct=forecast_profile.monthly_return_pct if forecast_profile else 0.0,
@@ -659,6 +668,7 @@ def _closed_by(day: str, at: datetime) -> bool:
 
 
 @guest_lane.enters_lane
+@about_its_ticker          # DATA-4
 def regenerate_envelope(
     ticker: str,
     sector: str,
@@ -850,6 +860,7 @@ def regenerate_envelope(
         envelope.learning_mode = mode
         envelope.decision_gate = (report.decision_gate.model_dump()
                                   if report.decision_gate else None)
+        envelope.versions = _report_versions(report)
         envelope.instrument = _report_instrument(report)
 
         store.save_envelope(envelope)

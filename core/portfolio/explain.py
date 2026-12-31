@@ -45,6 +45,7 @@ from core.config import settings
 from core.intelligence.rl.nse_calendar import IST, session_close_at
 from core.portfolio import parking
 from core.portfolio import plain_words as words
+from services.data.stores.log_store import calls_about
 
 logger = logging.getLogger(__name__)
 
@@ -538,7 +539,8 @@ def draft_company(txn, facts: CompanyFacts, *, needs_risk: bool,
     """({"reason", "risk"}, "") when the model's whole answer passes the
     checks; ({}, why not) otherwise."""
     try:
-        data = _answer(call(SYSTEM_TRADE, trade_prompt(txn, facts, needs_risk=needs_risk)))
+        with calls_about(txn.symbol):          # DATA-4
+            data = _answer(call(SYSTEM_TRADE, trade_prompt(txn, facts, needs_risk=needs_risk)))
     except (ValueError, TypeError) as exc:
         return {}, f"unreadable answer: {exc}"
     except Exception as exc:

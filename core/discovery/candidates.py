@@ -145,6 +145,13 @@ def _gate_status(record: dict) -> str:
     return str((gate or {}).get("status") or dg.UNKNOWN) if isinstance(gate, dict) else dg.UNKNOWN
 
 
+def source_run_id(record: dict | None) -> str:
+    """The run id of the analysis a score-history row holds (DATA-4), as its
+    gate keeps it; "" when the row, its report or the id cannot be read."""
+    gate = _report(record or {}).get("decision_gate")
+    return str(gate.get("run_id") or "") if isinstance(gate, dict) else ""
+
+
 def _model_verdict(record: dict) -> str:
     """The verdict the analysis's own model wrote (PR-047: the report's
     `model_verdict`, kept beside the composite's band); "" for a report made
@@ -314,6 +321,7 @@ def watchlist_idea(item, on: date, analysis_before: Callable[[str, datetime], di
         close_at_add=close, source_screen_date=day, data_gate=gate, dived=day,
         source="watchlist", analysed_at=analysed_at.isoformat(),
         analysed_symbol=plain_symbol(record.get("ticker", symbol)),
+        source_run_id=source_run_id(record),
     ), ""
 
 

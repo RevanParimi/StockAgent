@@ -20,7 +20,7 @@
 - `pytest` here exits 1 with all passed: a local file ([076](evidence/FIX-076.md), "Session 6"). Money fixes 075 to 095 are live: entries in the archive.
 - **[EXAM-1](stories/EXAM-1.md) waits on its run** (73 of 143 at 08:30; it stands still while others test): two old tests depend on the
   day they run; exam code uncommitted, one Opus check owed ([resume](evidence/EXAM-1-resume.md)). Then [EXAM-2](stories/EXAM-2.md).
-- **Next: [CI-1](stories/CI-1.md)** (your word, 31 Dec), then DATA-4. [OPS-008](evidence/OPS-008.md) done 30 Dec.
+- **[CI-1](stories/CI-1.md) written, untested, in `git stash` ([resume](evidence/CI-1-resume.md)).** Then DATA-4. [OPS-008](evidence/OPS-008.md) done 30 Dec.
 - **FIX-098 waits on its suite** (`story/FIX-098`, `7a80a019`, not merged; [resume](evidence/FIX-098-resume.md),
   [receipt](evidence/FIX-098-implementation.md)): every analysis read a "YoY" of three quarters and operating income as "EBITDA"
   (DALMIASUG "+52%"; it grew 7%); two buys read a buyback that was not theirs or was misprinted. Both are fixed there,

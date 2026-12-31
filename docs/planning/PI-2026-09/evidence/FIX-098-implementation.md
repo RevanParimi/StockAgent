@@ -1,4 +1,4 @@
-# FIX-098 — implementation receipt (in progress)
+# FIX-098 — implementation receipt
 
 Card: [FIX-098](../stories/FIX-098.md) · lane: decision path (the figures every analysis scores) · branch `story/FIX-098`.
 Session 1: autopilot `1231-0540-p18`, Opus 5.6, 31 Dec 2026. Production was read only (four probes; output in the ignored
@@ -96,7 +96,7 @@ TEAM_TESTING_GUIDE 02-Y, M2, CODEBASE, PRODUCT_MAP, SA-045's notes answered, BAC
 
 ## Left
 
-See [the resume file](FIX-098-resume.md).
+Nothing of the build (the resume file, evidence/FIX-098-resume.md, was deleted at acceptance). Production: below.
 
 ## Session 4 (autopilot `1231-0830-p1`, Opus 5.6, 31 Dec 2026): main merged in, the whole diff read
 
@@ -154,3 +154,13 @@ See [the resume file](FIX-098-resume.md).
 - **Still passes, known:** "bought back" and "buybacks its shares" (no such word in the rule), "a buyback scheme for old scooters" is
   taken out, and a sentence after a removed one that goes on without the word.
 - **Not done:** the suite's result, a model's reading of "[left out]", the fresh review, the merge, production.
+
+## Landed (autopilot `1231-1034-p8`, 31 Dec 2026)
+
+- Accepted by its second fresh review at `e54ee87b` and merged into main at 10:43 IST ([review](FIX-098-review.md)). Not live until main is pushed.
+- **Landing, for CI-1's count:** 44 minutes from bringing main in (09:59) to landed, 30 of them the full suite; one clash (two new entries at one
+  place in BACKLOG.md, both kept); one suite repeated in all (`7a80a019`'s, before the first review's changes).
+
+## Production
+
+`FIX-098-W1` is open: the check and its pass rule are in STATE's `pending_production_checks`.

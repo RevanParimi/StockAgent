@@ -1,4 +1,4 @@
-# Current handoff - 2026-12-31 (04907ed live; FIX-098's suite passed, its fresh review is next; PAPER-3 paused for the push)
+# Current handoff - 2026-12-31 (04907ed live; FIX-098 accepted and merged, push pending; PAPER-3 paused for the push)
 
 ## Now
 
@@ -13,18 +13,17 @@
   audit alone. Live. The story is blocked on PR-048. Watch `CLEAN-003-W1` (1 Jan).
 - **PAPER-3's main run is going** on account b since 31 Dec 09:28 (amendment 3 is filed; 316 reviews; ends 11 Jan): start no second one. **Paused by
   `paper/experiment/reviews.pause` since 09:55**: remove it once main is pushed (void from 15:55) ([resume](evidence/PAPER-3-resume.md)). FIX-097, SA-028 step 1: cloud sessions'.
-- **One review owed** (inbox, read and judge only): FIX-099 (`origin/cloud/FIX-099`), after FIX-098's.
+- **One review owed** (inbox, read and judge only): FIX-099 (`origin/cloud/FIX-099`), next.
 - **[FIX-104](evidence/FIX-104-review.md) accepted, not merged** (NSE's 2027 holidays): its chat merges; best live before 27 Jan.
 - **[PR-021](evidence/PR-021-review.md) and [FIX-102](evidence/FIX-102.md) live since 31 Dec:** each company's reported results are
   kept with the date they became public, beside the analysis; no analysis reads them. `PR-021-W1` keeps its dates.
 - `pytest` here exits 1 with all passed: a local file ([076](evidence/FIX-076.md), "Session 6"). Money fixes 075 to 095 are live: entries in the archive.
 - **[EXAM-1](stories/EXAM-1.md) waits on its run** (73 of 143 at 08:30; it stands still while others test): two old tests depend on the
   day they run; exam code uncommitted, one Opus check owed ([resume](evidence/EXAM-1-resume.md)). Then [EXAM-2](stories/EXAM-2.md).
-- **[CI-1](stories/CI-1.md) built, not accepted** (`story/CI-1`, `219646c4`; [resume](evidence/CI-1-resume.md)): lands after
-  FIX-098, with main merged in first and one full suite on that. Then DATA-4. [OPS-008](evidence/OPS-008.md) done 30 Dec.
-- **FIX-098: review required** (`story/FIX-098`, `e54ee87b`, not merged; [resume](evidence/FIX-098-resume.md)): its suite
-  passed 31 Dec 10:29; a fresh review is next. Live until it lands: a "YoY" of three
-  quarters, operating income called "EBITDA" (DALMIASUG "+52%"; it grew 7%), others' buybacks. No sign they made the buys.
+- **[CI-1](stories/CI-1.md) built, not accepted** (`story/CI-1`, `219646c4`; [resume](evidence/CI-1-resume.md)): next to land:
+  merge main in first (FIX-098 is there), one full suite on that. Then DATA-4. [OPS-008](evidence/OPS-008.md) done 30 Dec.
+- **[FIX-098](evidence/FIX-098-review.md) done 31 Dec, not live** (merged `2e865194`): growth is a year's growth, only EBITDA is called EBITDA, and
+  a buyback in the news is checked against NSE's list and a size limit. Live once main is pushed; `FIX-098-W1`, 3 Jan. B-416.
 - **Evening triage, 30 Dec** (7 causes, no P0, all marked): 5 are thesis reviews cut at 300 tokens, 4 of 23 calls
   (`41afeaf9`, `22d1e740`, `6bd576a8`, `96267233`, `db465582`) ─► [FIX-099](stories/FIX-099.md); `7c508ae6` sector keys ─► B-13;
   noise `7ad3b1a8` (the backup watch closed: copy off-site). B-413 new.

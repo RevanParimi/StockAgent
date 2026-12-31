@@ -8,11 +8,12 @@
     "report": "docs/audit/2026-09-10-repository-production-review.md",
     "production_modified": false
   },
-  "active_task": "FIX-098",
-  "next_task": "FIX-098",
-  "next_phase": "Fresh review of FIX-098 (Opus; story/FIX-098 e54ee87b, its suite passed 31 Dec 10:29; remove its waits_for_run first): step 2 of its resume file, then the merge. Then FIX-099's fresh review (inbox, read and judge only). paper/experiment/reviews.pause goes once main is pushed (void 15:55). CI-1 lands after FIX-098: merge main in, one suite. PAPER-3: step 3 of its resume file when reviews.done is there. EXAM-1 when its run ends. Then DATA-4. A P0 goes before all. FIX-104 (accepted; its chat merges it), FIX-097, SA-028 step 1 are not the autopilot's.",
+  "active_task": "FIX-099",
+  "next_task": "FIX-099",
+  "next_phase": "Fresh review of FIX-099 (Opus; origin/cloud/FIX-099 e4891703 against 04907ed5; the owner's inbox line: read and judge only, verdict to autopilot runs/cloud/FIX-099.review.md). Then CI-1: FIX-098 is on main, so step 1 of its resume file (merge main in, one suite). paper/experiment/reviews.pause goes once main is pushed (void 15:55). PAPER-3: step 3 of its resume file when reviews.done is there. EXAM-1 when its run ends. Then DATA-4. A P0 goes before all. FIX-104 (its chat merges it), FIX-097, SA-028 step 1 are not the autopilot's.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
+    {"id": "FIX-098-W1", "story": "FIX-098", "due_ist": "after the first Saturday discovery run on a deploy carrying FIX-098; first look Sun 3 Jan 2027, deadline Sun 17 Jan 2027", "status": "pending", "check": "Read-only (testing guide 02-Y). (1) today.text of every row since the deploy in data/logs/reported_financials.jsonl: a \"Same quarter a year earlier\" line, no \"nan\", and no \"EBITDA Margin\" beside a line that is EBIT. (2) Three companies of that Saturday against their own published quarter: Revenue YoY within 1 point or \"not available\", a margin called EBITDA within 3 points. (3) Every buyback note since the deploy (section_provenance in data_health.jsonl: company_news reason, second_search.buyback_check): the raw row in search_shadow.jsonl shows what went; none of it is the company's own fact, and no analysis that read \"[left out]\" counts it as a risk. No \"the news is read unchecked\" warning. No note at all by the deadline: close (3) on the tests. Fail: a FIX card, or B-416 promoted if its wording is seen.", "trigger": "The first continue from Sun 3 Jan 2027.", "record_in": "docs/planning/PI-2026-09/evidence/FIX-098-implementation.md (Production) and STATE/HANDOFF"},
     {"id": "FIX-101-W1", "story": "FIX-101", "due_ist": "after the deploy carrying FIX-101; first look Fri 8 Jan 2027, deadline Fri 15 Jan 2027", "status": "pending", "check": "Read-only, from Railway's request log, one call per deployment (times and status only): for 7 days, the first GET /portfolio of a book with holdings and the first GET /ui/bootstrap after each deploy both took under 500 ms. Also: the 19:00 job's record names held_closes, and its note on held stocks without a settled close is empty or explained. Fail: the card goes on, with the slowest part named. Pass: close B-285.", "trigger": "The first continue from Fri 8 Jan 2027.", "record_in": "docs/planning/PI-2026-09/evidence/FIX-101.md (Left for production) and STATE/HANDOFF"},
     {"id": "DATA-1-W1", "story": "DATA-1", "due_ist": "after the deploy carrying DATA-1; first look Fri 8 Jan 2027, deadline Sun 31 Jan 2027", "status": "pending", "check": "Read-only, names, sizes and counts only: (1) after a night whose off-site copy is confirmed, 3 archives under data/backups; (2) the bucket holds each of the last 7 nights and no more than 23 copies; (3) telemetry.db store_sizes has one row a store for each night; (4) after 7 nights the 06:30 volume_free_space result names a growth and a date. Fail: a FIX card. Record the growth on B-198.", "trigger": "The first continue from Fri 8 Jan 2027.", "record_in": "docs/planning/PI-2026-09/evidence/DATA-1.md (Left for production) and STATE/HANDOFF"},
     {"id": "FIX-089-W1", "story": "FIX-089", "due_ist": "after the deploy carrying 50a79a05; first look Sun 10 Jan 2027, deadline Sun 31 Jan 2027", "status": "pending", "check": "Read-only, after the deploy: the first Sunday scorecard row after a week with a Friday sale or valuation carries booked_late, and its \"You vs the Nifty\" week reads \"since\" the previous Thursday. No Friday sale or valuation in any week by the deadline: close on the tests. Fail: a FIX card.", "trigger": "The first continue after the scorecard of Sun 10 Jan 2027.", "record_in": "docs/planning/PI-2026-09/evidence/FIX-089.md (Production verification) and STATE/HANDOFF"},
@@ -7200,20 +7201,16 @@
       "points": 2,
       "priority": "P1",
       "scope": "planned",
-      "status": "review_required",
-      "waits_for_run": {
-        "done_file": "/home/coder/project/autopilot/runs/suite/e54ee87b1be12fb1abb1ee135c8a51bcaf473440.done",
-        "look_at": "2026-12-31 11:45"
-      },
+      "status": "done",
       "origin": "The owner's inbox, 28 Dec 2026 (autopilot 1228-1830-p1).",
       "depends_on": [],
       "review_lane": "decision path: a wrong figure may have moved a buy; fresh-session review",
       "implementation_receipt": "docs/planning/PI-2026-09/evidence/FIX-098-implementation.md",
       "review_receipt": "docs/planning/PI-2026-09/evidence/FIX-098-review.md",
-      "reviewed_revision": "7a80a019",
+      "reviewed_revision": "e54ee87b",
       "production_verification": {
-        "status": "not_started",
-        "evidence": null
+        "status": "pending_deployment",
+        "evidence": "FIX-098-W1: the first Saturday discovery run on a deploy that carries 2e865194"
       },
       "blocked_reason": null
     },
@@ -7948,6 +7945,7 @@
     }
   ],
   "history": [
+    {"date": "2026-12-31", "event": "FIX-098's second fresh review (autopilot 1231-1034-p8, Opus 5.6): ACCEPTED at e54ee87b and merged into main (2e865194). On production's 57 buyback rows the check now takes out nothing of a company's own; growth and margin agree with eleven hand-made and seven live statements; 27 of 27 planted faults caught; proven; suite 13,081 and 59. Three low findings: B-416. Not live until main is pushed; FIX-098-W1 opened."},
     {"date": "2026-12-31", "event": "FIX-104's fresh review (autopilot 1231-1002-p7, Opus 5.6): ACCEPTED at 49e3d6f0. All 19 dates equal NSE's circular, read at its source; only the 10 weekday holidays change (2020 to 2031); 35 story and 485 older tests pass, 29 of the 35 fail on the old code. Five low findings: B-415. Its chat merges it. FIX-098's suite passed on e54ee87b (13,081 and 59)."},
     {"date": "2026-12-31", "event": "FIX-098 session 6 (autopilot 1231-0953-p6, Opus 5.6): the rework finished on story/FIX-098 (e54ee87b): a product or a contract taken back (\"assured buyback\", \"a buy-back agreement\") is no share buyback, eight lines seen failing first; documents, main merged in, map, guards and proof done; 74 story tests and 1,727 neighbouring pass. Status review_required; the full suite runs in the clean copy. The paper's run is paused for it."},
     {"date": "2026-12-31", "event": "FIX-098 session 5 (autopilot 1231-0942-p5, Opus 5.6): the review's two findings fixed on story/FIX-098 (2b60f2d1): the buyback filter keeps the company's own headline and facts; 23 tests seen failing first, 66 and 575 neighbouring pass; on production's 57 rows every removal is right or harmless. Handed over at the context budget: documents, proof, the full suite and a fresh review are left."},

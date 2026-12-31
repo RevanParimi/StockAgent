@@ -76,6 +76,7 @@ function usePortfolioLive() {
   const [state, setState] = useStatePf({ status: 'loading', holdings: [], digest: null, perf: null, txns: [], cases: {} });
   const aliveRef = useRefPf(false);
   const wasLiveRef = useRefPf(false); // once true, a later reload failure must not downgrade live -> demo
+  const rereads = useRefPf(0);        // FIX-101: how often a refreshing answer was read again
 
   const load = async () => {
     if (window.saDemoMode && window.PORTFOLIO) {
@@ -102,6 +103,11 @@ function usePortfolioLive() {
       const cases = {};
       for (const c of ((caseBody && caseBody.cases) || [])) if (c && c.symbol) cases[String(c.symbol).toUpperCase()] = c;
       wasLiveRef.current = true;
+      // FIX-101: the server answered from stored prices and is fetching a newer one: read again.
+      if (p.refreshing && rereads.current < 3) {
+        rereads.current += 1;
+        setTimeout(() => { if (aliveRef.current) load(); }, 4000);
+      }
       if (aliveRef.current) setState({ status: 'live', holdings: (p.holdings || []).map(adaptHolding), digest, perf, txns, cases });
     } catch (e) {
       if (wasLiveRef.current) {

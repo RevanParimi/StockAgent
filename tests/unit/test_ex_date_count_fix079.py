@@ -28,6 +28,7 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 import services.api.routes.portfolio_api as papi
+from services.api import behind
 from backend.shared.schemas.portfolio import Holding, Portfolio, TransactionRecord
 from core.intelligence.rl import nse_calendar
 from core.intelligence.rl.workflows.daily_review import SessionClose
@@ -537,6 +538,7 @@ def test_a_slow_nse_does_not_hold_the_screen_and_its_answer_is_kept(world):
         return asked(*a, **k)
     world.mp.setattr(world.nse, "actions", slow)
     world.mp.setattr(papi, "_ACTIONS_WAIT_S", 0.2)
+    world.mp.setattr(behind, "INLINE", False)             # FIX-101: really behind the page
     with world.client:                     # one event loop for every request, as the app has
         try:
             started = time.monotonic()
@@ -548,7 +550,32 @@ def test_a_slow_nse_does_not_hold_the_screen_and_its_answer_is_kept(world):
         while world.shown()[0] != 200.0 and time.monotonic() < until:
             time.sleep(0.02)
         assert world.shown()[0] == 200.0
+        assert behind.wait_idle(10)
     assert len(world.nse.market_reads) == 1
+
+
+def test_a_new_close_waits_for_the_list_that_counts_its_shares(world):
+    """FIX-101: the screen does not wait for NSE. Friday's close is on disk, the list on
+    hand was read on Thursday: showing Rs 520 against 100 shares would read 48% down."""
+    world.book()
+    cal._cache_path().parent.mkdir(parents=True, exist_ok=True)
+    _stored([_row("Dividend - Rs 2", ex="01-Oct-2026", symbol="PAYTM")],
+            first="2025-11-01", to="2026-10-22", read="2026-10-22")    # one request's span
+    papi._settled_save(("EEE", THURSDAY), SessionClose(1040.0, THURSDAY, "nse"))
+    papi._settled_save(("EEE", FRIDAY), SessionClose(520.0, FRIDAY, "nse"))
+    answer, asked = threading.Event(), world.nse.actions
+
+    def slow(*a, **k):
+        answer.wait(20)
+        return asked(*a, **k)
+    world.mp.setattr(world.nse, "actions", slow)
+    world.mp.setattr(behind, "INLINE", False)
+    try:
+        assert world.shown() == (100.0, 1000.0, 1040.0, 4.0)
+    finally:
+        answer.set()
+        assert behind.wait_idle(20)
+    assert world.shown() == (200.0, 500.0, 520.0, 4.0)
 
 
 # -- How often NSE is asked ----------------------------------------------------------------

@@ -724,3 +724,12 @@ def mock_final_report() -> FinalReport:
         investment_thesis="Maruti remains dominant with solid near-term momentum.",
         report_date="2026-04-16",
     )
+
+
+@pytest.fixture(autouse=True)
+def _behind_a_page_runs_at_once(monkeypatch):
+    """FIX-101: what a screen starts behind itself runs at once, so a test reads what one
+    open brought in and nothing outlives its test. A test of the not-waiting turns it off
+    (test_open_from_stored_prices_fix101.py)."""
+    from services.api import behind
+    monkeypatch.setattr(behind, "INLINE", True)

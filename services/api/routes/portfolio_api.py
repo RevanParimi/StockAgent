@@ -33,6 +33,7 @@ import json
 import logging
 import threading
 import time
+from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timezone
 from pathlib import Path
 from typing import Callable
@@ -43,6 +44,7 @@ from pydantic import BaseModel, Field
 
 from core.ops.background_owner import manual_run
 from core.config import settings
+from services.api import behind
 from services.api.auth import get_current_user, require_owner
 from backend.sectors.registry import SectorRegistry
 from backend.shared.schemas.portfolio import Holding, TransactionRecord, WatchlistItem
@@ -383,6 +385,10 @@ async def _marked_holdings(p, session: date) -> list[dict]:
     and its P&L % on them; a holding with no price has None for all three."""
     quotes = await _marks([h.symbol for h in p.holdings], session)
     counted, _due = await _counted(p, quotes, session)
+    return _holding_rows(counted, quotes)
+
+
+def _holding_rows(counted, quotes: dict[str, SessionClose]) -> list[dict]:
     rows = []
     for h in counted.holdings:
         quote = quotes.get(h.symbol)
@@ -391,6 +397,124 @@ async def _marked_holdings(p, session: date) -> list[dict]:
             "last_close_date": quote.bar_date.isoformat() if quote and quote.bar_date else None,
             "pnl_pct": round(h.unrealised_pnl_pct(quote.close), 2) if quote else None})
     return rows
+
+
+# -- FIX-101: the Portfolio screen opens from stored prices and never waits ------------------
+_STORED_SESSIONS = 5             # how far back a stored close is looked for
+
+
+def _day_closes(symbols: list[str], session: date) -> dict[str, float]:
+    from services.data.fetchers.close_verifier import bhavcopy_session_closes
+    return bhavcopy_session_closes(symbols, session)
+
+
+def _sessions_back(session: date, count: int) -> list[date]:
+    """`session` and the sessions before it, newest first."""
+    from core.intelligence.rl.nse_calendar import trading_days_ago
+    return [session] + [trading_days_ago(session, n) for n in range(1, count)]
+
+
+def _on_hand(symbols: list[str], session: date) -> tuple[dict[str, SessionClose], list[str]]:
+    """({symbol: the close of `session` or a recent answer for it}, the symbols that
+    need a fetch). Reads memory, the settled file and the session's own day file;
+    asks nobody."""
+    quotes: dict[str, SessionClose] = {}
+    rest: list[str] = []
+    for symbol in symbols:
+        key = (symbol.upper(), session)
+        hit, quote = _mark_cached(key)
+        if not hit:
+            quote = _settled_load(key)
+            if quote is not None:
+                _store_mark(key, quote, True)
+                hit = True
+        if not hit:
+            rest.append(symbol)
+        elif quote is not None:
+            quotes[symbol] = quote
+    for symbol, close in _day_closes(rest, session).items():     # NSE's official close
+        quotes[symbol] = SessionClose(close, session, "nse")
+        _store_mark((symbol.upper(), session), quotes[symbol], True)
+    return quotes, [s for s in rest if s not in quotes]
+
+
+def _last_stored(symbols: list[str], upto: date) -> dict[str, SessionClose]:
+    """{symbol: its newest close kept on this machine, dated `upto` or before}: from
+    the settled file and the exchange's day files. Each carries its own date."""
+    best: dict[str, SessionClose] = {}
+    kept = _settled_read()
+    for symbol in symbols:
+        days = sorted((k.split("|", 1)[1] for k in kept if k.split("|", 1)[0] == symbol.upper()),
+                      reverse=True)
+        for day in days:
+            if day <= upto.isoformat():
+                quote = _settled_load((symbol.upper(), date.fromisoformat(day)))
+                if quote is not None:
+                    best[symbol] = quote
+                    break
+    for day in _sessions_back(upto, _STORED_SESSIONS):
+        older = [s for s in symbols if s not in best or best[s].bar_date < day]
+        for symbol, close in _day_closes(older, day).items():
+            best[symbol] = SessionClose(close, day, "nse")
+    return best
+
+
+def _fetch_behind(p, missing: list[str], session: date) -> None:
+    """What the open did not wait for: NSE's list of bonuses and splits, then each
+    missing close. The list goes first, so that a new close is not shown before the
+    shares it belongs to are known; a list slower than `_ACTIONS_WAIT_S` does not
+    hold the closes back."""
+    days = {h.symbol: session for h in p.holdings}
+    reader = threading.Thread(target=corp_actions.counted_at, args=(p, days),
+                              name="actions-behind", daemon=True)
+    reader.start()
+    reader.join(_ACTIONS_WAIT_S)
+
+    def mark(symbol: str) -> None:
+        try:
+            _marked_close(symbol, session)
+        except Exception as exc:
+            logger.warning("[portfolio_api] mark failed for %s: %s", symbol, exc)
+
+    if missing:
+        with ThreadPoolExecutor(max_workers=_MARK_MAX_PARALLEL) as pool:
+            list(pool.map(mark, missing))
+    reader.join()
+
+
+def _screen_holdings(p, session: date) -> tuple[list[dict], bool]:
+    """(the holdings at the newest close on hand, whether a fetch is still going).
+    Nothing here asks a provider: what is missing is fetched behind the page. A close
+    older than the session is served under its own date, never as the session's."""
+    from services.data.fetchers.corporate_action_list import read_short_of
+    symbols = [h.symbol for h in p.holdings]
+    if not symbols:
+        return [], False
+    _quotes, missing = _on_hand(symbols, session)
+    work = f"marks:{p.user_id}:{session}:{','.join(missing)}"
+    behind.run(work, lambda: _fetch_behind(p, missing, session))
+    quotes, missing = _on_hand(symbols, session)          # what already came in
+    stored = _last_stored([s for s in symbols
+                           if s not in quotes or quotes[s].bar_date != session], session)
+    for symbol in symbols:
+        entry = _mark_cache.get((symbol.upper(), session))
+        known = quotes.get(symbol) or (entry[1] if entry else None)
+        older = stored.get(symbol)
+        if older is not None and (known is None or known.bar_date is None
+                                  or older.bar_date > known.bar_date):
+            known = older
+        if known is not None:
+            quotes[symbol] = known
+    # FIX-079: shares and price belong together. A close newer than the list of actions on
+    # hand gives way, for this open, to a stored one the list answers for.
+    days = [q.bar_date for q in quotes.values() if q.bar_date]
+    short = read_short_of(max(days)) if days else None
+    if short is not None:
+        newer = [s for s, q in quotes.items() if q.bar_date and q.bar_date > short]
+        quotes.update(_last_stored(newer, short))
+    counted, _due = corp_actions.counted_at(
+        p, {s: q.bar_date or session for s, q in quotes.items()}, ask=False)
+    return _holding_rows(counted, quotes), bool(missing) and behind.busy(work)
 
 
 @router.get("", summary="Portfolio with mark-to-market P&L")
@@ -404,8 +528,10 @@ async def get_portfolio(
     # final and a fetch for it missed, slept and fetched again (the 30 s load). The
     # bar's date is still shown beside the price (SA-051).
     session = market_session()["last_close_day"]
-    holdings = await _marked_holdings(p, session)
+    # FIX-101: from stored prices; nothing here waits for a provider.
+    holdings, refreshing = await asyncio.to_thread(_screen_holdings, p, session)
     return {
+        "refreshing": refreshing,        # a newer price is being fetched: read again
         "user_id": p.user_id,
         "risk_profile": p.risk_profile,
         "holdings": holdings,
@@ -414,6 +540,56 @@ async def get_portfolio(
         "watchlist": [w.model_dump() for w in p.watchlist],
         "disclaimer": "Research/analysis output for the portfolio owner — not investment advice.",
     }
+
+
+def store_held_closes() -> dict:
+    """FIX-101: the evening job's step, after the day file and NSE's actions are in:
+    keep the settled close of every held stock, of every account, so that no screen
+    has to fetch it. A stock the day file holds costs no request.
+
+    Returns {"session", "held", "stored", "unread"}."""
+    from core.intelligence.rl.nse_calendar import market_session
+    from core.portfolio.store import list_user_ids
+    from services.data.fetchers.corporate_action_list import load_action_list, refresh_action_list
+
+    session = market_session()["last_close_day"]
+    held: dict[str, date | None] = {}          # symbol -> its first purchase in any account
+    for user_id in list_user_ids():
+        try:
+            positions = parking.positions(PortfolioStore(user_id=user_id).load())
+        except Exception as exc:
+            logger.warning("[portfolio_api] a book could not be read for the evening closes: %s",
+                           type(exc).__name__)
+            continue
+        for h in positions:
+            symbol, bought = h.symbol.upper(), corp_actions._bought_on(h)
+            first = held.get(symbol)
+            held[symbol] = min(first, bought) if first and bought else (first or bought)
+    day = _day_closes(list(held), session)
+    stored, unread = 0, []
+    for symbol in sorted(held):
+        key = (symbol, session)
+        try:
+            if symbol in day:
+                quote = SessionClose(day[symbol], session, "nse")
+                _store_mark(key, quote, True)
+                _settled_save(key, quote)
+            else:                               # not in the day file: asked as a screen asks
+                _marked_close(symbol, session)
+        except Exception as exc:
+            logger.warning("[portfolio_api] no settled close for %s: %s", symbol, exc)
+        if _settled_load(key) is not None:
+            stored += 1
+        else:
+            unread.append(symbol)
+    # The list the price view keeps begins at the price store's first day; a purchase
+    # older than that would have a screen ask NSE. A failed read leaves the list as it was.
+    oldest = min((d for d in held.values() if d), default=None)
+    listed = load_action_list()
+    if oldest and listed and listed.covers_from > oldest.isoformat():
+        refresh_action_list(first=oldest)
+    return {"session": session.isoformat(), "held": len(held), "stored": stored,
+            "unread": len(unread)}
 
 
 @router.post("/holdings", summary="Add a virtual holding (mock money, real prices)")

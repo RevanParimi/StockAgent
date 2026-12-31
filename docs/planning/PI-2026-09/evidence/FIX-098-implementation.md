@@ -41,6 +41,21 @@ Measured 31 Dec on Yahoo's statements of the 106 shelf and held stocks that have
 - `autopilot.sh proof main..story/FIX-098`: `proven  FIX-098: fails without the fix, passes with it`.
 - **Not run: the full suite, the guards on the branch, the fresh review.**
 
+## Step 2, built (`93d93281`, not merged; session 2: autopilot `1231-0550-p19`, Opus 5.6)
+
+- **Another company's buyback.** The NSE prefetch now says when this company last filed a buyback (`nse_data["buyback"]`), from every
+  row NSE sent, not the ten kept for the prompt. With none in 12 months, a news line that names a buyback carries a mark: "Do not
+  count it". Read live on 31 Dec: DALMIASUG none in 656 filings; VRLLOG, WELSPUNLIV and Dalmia Bharat (DALBHARAT) each have theirs.
+- **An impossible amount.** An amount said of the buyback itself is taken out when it is over half the book value and over a tenth of the
+  market value. VRLLOG: the limit is about ₹629 Cr, so ₹2,800 Cr goes and the true ₹280 Cr stays.
+- Both the company news and the second search's excerpts are checked; the search shadow keeps the raw rows. What was done stands
+  in the section's provenance.
+- **Still passes:** a misprint under the limit, any other wrong figure in the news, an undated old article.
+- Tests: `test_buyback_claims_fix098.py`, 33, on the dives' own lines; seen failing first. The 40 related test files: 1,759 passed (31 Dec, 06:27).
+- `autopilot.sh proof main..story/FIX-098`: `proven  FIX-098: fails without the fix, passes with it` (both steps under one id).
+- One small test run (33 tests, 2 s) overlapped the start of the DATA-1 chat's suite: it had started a minute before, unseen.
+- **Not known yet:** whether the analyst obeys the mark, and whether a buy would have been refused (the replay is written, not run).
+
 ## Left
 
 See [the resume file](FIX-098-resume.md).

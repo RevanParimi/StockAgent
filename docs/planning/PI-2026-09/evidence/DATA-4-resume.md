@@ -13,8 +13,9 @@ code has not moved since `8b0a1357`, merged in). Nothing uncommitted. Design and
 **Failing tests:** none known. 164 of 517 test files ran; the rest have not.
 
 **Next, in this order**
-1. `autopilot.sh suite start 68f11900` (it waits for main's push by itself), record `waits_for_run`, hand over. If main's code moved
-   first, merge main into the branch and use that commit. A test outside the 164 that compares two runs' files may fail as the three
+1. Main goes first. Its push under way (`autopilot.sh pushing`) or done: `autopilot.sh suite start 68f11900` (it waits for a push under
+   way), record `waits_for_run`, hand over. Main unpushed, no push running and the window open before 13:30: start no suite, end the
+   phase with the box free, so the runner pushes. If main's code moved first, merge main into the branch and use that commit. A test outside the 164 that compares two runs' files may fail as the three
    did: hold the id and time still there, never loosen the comparison.
 2. On a pass: status `review_required`. A fresh session reviews it. No Opus check is owed (Opus builds).
 3. At acceptance: the registry and STATE rows of `DATA-4-W1` (check `trade_leads_to_analysis`, 10 trading days).

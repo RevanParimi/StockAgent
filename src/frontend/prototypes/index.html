@@ -191,7 +191,7 @@
   /* Theme persistence + the single write path for `data-theme`.
      Lives here, before </head>, so a returning user's dark theme is on the
      documentElement before the first paint instead of flashing light while
-     Babel transpiles and React mounts.
+     the screens' code loads and React mounts.
 
      saSetTheme is the ONLY place that touches data-theme. Both controls (the
      header ThemeToggle and the Settings Appearance segment) route through it,
@@ -246,9 +246,9 @@
   /* PR-040: the operator screens' code is the owner's only. A member's
      browser never requests these files; an owner's requests them once
      /auth/me (or sign-in) says role "owner", and App() re-renders on
-     'sa-operator'. sw.js does not list them either. Babel's own loader runs
-     them in order; the last, inline script marks the set loaded (a file
-     that failed is skipped, and its screen then says it could not load). */
+     'sa-operator'. sw.js does not list them either. They run in order, and
+     then the set is marked loaded (a file that failed is skipped, and its
+     screen then says it could not load). */
   window.SA_OPERATOR_FILES = ['agents-page.jsx', 'analytics.jsx', 'logs.jsx',
                               'rl-data.jsx', 'rl-monitor.jsx'];
   window.saOperatorState = 'none';            // none | loading | ready | failed
@@ -258,14 +258,19 @@
   };
   window.saLoadOperator = function () {
     if (window.saOperatorState === 'loading' || window.saOperatorState === 'ready') return;
+    window.saOperatorState = 'loading';
+    window.saRunOperator(window.SA_OPERATOR_FILES);
+  };
+  /* build:operator-runner: here Babel compiles and runs them; the build puts
+     in a loader of the compiled files (scripts/frontend/build.mjs). */
+  window.saRunOperator = function (files) {
     if (!(window.Babel && window.Babel.transformScriptTags)) {
       window.saOperatorState = 'failed';
       try { window.dispatchEvent(new Event('sa-operator')); } catch (e) {}
       return;
     }
-    window.saOperatorState = 'loading';
     const box = document.createElement('div');          // never attached: nothing else runs these
-    window.SA_OPERATOR_FILES.forEach(function (f) {
+    files.forEach(function (f) {
       const el = document.createElement('script');
       el.type = 'text/babel';
       el.src = f;
@@ -277,6 +282,7 @@
     box.appendChild(done);
     window.Babel.transformScriptTags(box.getElementsByTagName('script'));
   };
+  /* /build:operator-runner */
 </script>
 <script>
   /* PR-001: sample data is explicit. Only ?demo=1 installs the invented values

@@ -26,6 +26,6 @@ tests
 docker-compose.yml
 
 # --- Dev-only tooling (never runs in the Python prod image) ---
+# package.json and package-lock.json are sent: the client's build stage installs from them (SA-028).
 scripts/ui_responsive_audit.mjs
-package.json
-package-lock.json
+src/frontend/dist

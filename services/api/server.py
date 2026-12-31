@@ -42,6 +42,7 @@ if str(_SRC) not in sys.path:
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
@@ -647,11 +648,26 @@ _DIST_CANDIDATES = [
 ]
 _FRONTEND_DIR = next((p for p in _DIST_CANDIDATES if (p / "index.html").exists()), None)
 
+
+class _HashedFiles(StaticFiles):
+    """SA-028: the client build's files, each named by a hash of its bytes."""
+
+    def file_response(self, *args, **kwargs):
+        response = super().file_response(*args, **kwargs)
+        response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
+        return response
+
+
+def hashed_assets(directory: Path):
+    """Serve /assets: kept for a year (a changed file has a new name), and compressed."""
+    return GZipMiddleware(_HashedFiles(directory=str(directory)), minimum_size=500)
+
+
 if _FRONTEND_DIR is not None:
     _FRONTEND_ROOT = _FRONTEND_DIR.resolve()
     _ASSETS_DIR = _FRONTEND_DIR / "assets"
     if _ASSETS_DIR.exists():
-        app.mount("/assets", StaticFiles(directory=str(_ASSETS_DIR)), name="assets")
+        app.mount("/assets", hashed_assets(_ASSETS_DIR), name="assets")
 
     # API namespaces: an unmatched path here is a broken contract, not a SPA
     # route (the prototype does no URL routing — src/frontend/UI_SPEC.md). Serving

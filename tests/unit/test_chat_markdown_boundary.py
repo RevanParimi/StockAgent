@@ -124,7 +124,7 @@ def test_browser_harness_libraries_match_the_production_pins():
     """package.json must pin the exact versions index.html loads, so the browser
     suite serves the same bytes; when node_modules exists, check the hashes too."""
     html = INDEX.read_text(encoding="utf-8")
-    dev = json.loads((REPO / "package.json").read_text(encoding="utf-8"))["devDependencies"]
+    dev = json.loads((REPO / "package.json").read_text(encoding="utf-8"))["dependencies"]
     files = {"react": "umd/react.development.js", "react-dom": "umd/react-dom.development.js",
              "@babel/standalone": "babel.min.js", "marked": "marked.min.js",
              "dompurify": "dist/purify.min.js"}

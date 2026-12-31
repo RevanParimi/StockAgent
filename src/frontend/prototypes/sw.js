@@ -2,6 +2,7 @@
  * Goals: make the app installable (PWA/TWA) and work offline as a shell,
  * WITHOUT ever serving stale live market data.
  *   - the app's own files    -> network-first, fall back to the newest copy had
+ *   - built files (/assets/) -> the kept copy: a file's name is its bytes
  *   - navigations            -> network-first, fall back to the newest page had
  *   - every other same-origin GET (API, account, streaming) -> not intercepted
  *   - cross-origin CDN libs  -> cache-first
@@ -44,9 +45,15 @@
 // the cached screen and stylesheet without it.
 // v25 (FIX-101): the screens open from stored prices, each with its date; drop the cached
 // screens that show none.
-const VERSION = 'v25';
+// v26 (SA-028): the client is compiled ahead. The build (scripts/frontend/build.mjs) names each
+// script by a hash of its bytes under /assets/, lists those names below and adds a hash of the
+// whole build to VERSION. A page and its files are then of one build: an /assets/ file never
+// changes, so it is answered from the cache, and the page kept for offline is the one installed
+// with its files.
+const VERSION = 'v26';
 const SHELL_CACHE = `sa-shell-${VERSION}`;
 const RUNTIME_CACHE = `sa-runtime-${VERSION}`;
+const ASSETS = '/assets/'; // the build's files, each named by its own bytes
 
 const SHELL = [
   '/', '/index.html', '/styles.css', '/manifest.json',
@@ -66,6 +73,9 @@ const API_PREFIXES = [
 ];
 
 // The app's own files, by name: everything else same-origin is data.
+// A built worker lists files under /assets/; the source one, the .jsx files.
+const BUILT = SHELL.some((u) => u.startsWith(ASSETS));
+
 const APP_FILE = /\.(?:jsx?|css|png|svg|ico|woff2?|webmanifest)$|^\/manifest\.json$/;
 const NETWORK_WAIT_MS = 4000; // a slow network: the cached copy after this long
 
@@ -84,8 +94,9 @@ function keep(key, res) {
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(SHELL_CACHE)
-      // 'reload': past the browser's own HTTP cache, which may hold the old files.
-      .then((cache) => cache.addAll(SHELL.map((u) => new Request(u, { cache: 'reload' }))))
+      // 'reload': past the browser's own HTTP cache, which may hold the old files. A file under
+      // /assets/ cannot be an old one under its name, so the copy the page just fetched will do.
+      .then((cache) => cache.addAll(SHELL.map((u) => new Request(u, u.startsWith(ASSETS) ? {} : { cache: 'reload' }))))
       .then(() => self.skipWaiting())
       .catch(() => self.skipWaiting()) // don't block install if an asset 404s
   );
@@ -93,7 +104,8 @@ self.addEventListener('install', (event) => {
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys()
+    wholeOrSource()
+      .then((whole) => (whole ? caches.keys() : []))
       .then((keys) => {
         const old = keys.filter((k) => k !== SHELL_CACHE && k !== RUNTIME_CACHE);
         return Promise.all(old.map((k) => caches.delete(k)))
@@ -103,6 +115,16 @@ self.addEventListener('activate', (event) => {
       .then((upgraded) => self.clients.claim().then(() => (upgraded ? reopen() : undefined)))
   );
 });
+
+// Whether the older caches may go. A built version whose files did not all arrive (a deploy
+// under way, the network lost) has no page of its own: the last whole one stays for offline.
+function wholeOrSource() {
+  if (!BUILT) return Promise.resolve(true);
+  return safeOpen(SHELL_CACHE)
+    .then((cache) => cache && cache.match('/index.html'))
+    .then((hit) => !!hit)
+    .catch(() => false);
+}
 
 // An open app that an older version started runs the old files: open it again, once, on
 // the new ones. The query makes it a real load (the same address with a #/inbox link would
@@ -146,6 +168,10 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(openPage(req, url.pathname));
     return;
   }
+  if (url.pathname.startsWith(ASSETS)) {
+    event.respondWith(keptFirst(req));
+    return;
+  }
   if (APP_FILE.test(url.pathname)) event.respondWith(networkFirst(req));
 });
 
@@ -166,6 +192,12 @@ function cacheFirst(req) {
   });
 }
 
+// A file named by its bytes: the kept copy is the file.
+function keptFirst(req) {
+  return caches.match(req, { ignoreVary: true }).catch(() => undefined)
+    .then((hit) => hit || fetch(req).then((res) => keep(req, res)));
+}
+
 // The app's page: from the network, else the newest one had. By address, not `req`: Chromium
 // answers a navigation's own request from its HTTP cache even with 'no-cache'. 'manual' hands
 // a redirect back to the browser, which a navigation needs.
@@ -173,7 +205,9 @@ function openPage(req, pathname) {
   return fetch(req.url, { cache: 'no-cache', redirect: 'manual' }).then(
     (res) => {
       if (res.status >= 500) return cachedCopy('/index.html').then((hit) => hit || res);
-      return pathname === '/' || pathname === '/index.html' ? keep('/index.html', res) : res;
+      // A built page is not kept here: the kept one is the one installed with all its files, and a
+      // newer page brings a newer worker, which installs the pair.
+      return !BUILT && (pathname === '/' || pathname === '/index.html') ? keep('/index.html', res) : res;
     },
     () => cachedCopy('/index.html').then((hit) => hit || Response.error())
   );

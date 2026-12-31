@@ -164,3 +164,14 @@ and ideas; the four member routes; the watch, a guest book included. Item 5: scr
 - **The prompt hash** is the same in two processes, for all five prompt sets.
 - Written with it: the design's section 10 and data tables, the autopilot guide, modules M1, M3, M5, M6, testing case 09-S, the map and the Atlas.
 - **Not run:** the other 353 test files, `proof`, the full suite, the fresh review.
+
+## 9. The proof, and a test for every part (31 Dec, p17)
+
+- **Proof** (`autopilot.sh proof main..story/DATA-4`): proven, on `a9e1658a` and again on `68f11900`. It says little by itself: without the change the test
+  file stops at an import, because `versions.py` is not there. So each part was checked alone.
+- **Each of the 67 parts (hunks) of the changed product files was put back alone** and the new test file run. 52 were noticed. Of the 15 others, four are two
+  comments and two schema lines the migration adds as well. The other eleven were **seven behaviours without a test**: the stock and the run on the model
+  calls of `bare_judge`, `challenge`, `cases` and `explain`; a watchlist idea's run; the stamp on a new forecast and on a re-forecast.
+- **Four tests now cover those seven** (`68f11900`, tests only; 43 in the file). Put back again, all eleven parts are noticed. No product line changed.
+- The whole diff and its tests were read again: no fault found.
+- **Not run:** the full suite on `68f11900`, the fresh review.

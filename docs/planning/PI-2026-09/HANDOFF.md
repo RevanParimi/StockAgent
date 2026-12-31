@@ -23,9 +23,9 @@
   [OPS-008](evidence/OPS-008.md) done 30 Dec.
 - **[FIX-098](evidence/FIX-098-review.md) done 31 Dec, live** (merged `2e865194`): growth is a year's growth, only EBITDA is called EBITDA, and
   a buyback in the news is checked against NSE's list and a size limit. `FIX-098-W1`, 3 Jan. B-416.
-- **Evening triage, 30 Dec** (7 causes, no P0, all marked): 5 are thesis reviews cut at 300 tokens, 4 of 23 calls
-  (`41afeaf9`, `22d1e740`, `6bd576a8`, `96267233`, `db465582`) ─► [FIX-099](stories/FIX-099.md); `7c508ae6` sector keys ─► B-13;
-  noise `7ad3b1a8` (the backup watch closed: copy off-site). B-413 new.
+- **Evening triage, 31 Dec** (6 causes, no P0, all marked): thesis reviews cut at 300 tokens, FIX-099 not being live
+  (`65f0ef44`, `67415124`, notice `a8913f1d`) ─► FIX-099; NSE 404 on result documents (`72dc623b`) ─► B-422; noise
+  `94c27760` (no NSE history row for KBUILD, the bhavcopy gave the close; can recur) and `3e81572b` (its notice).
 - **Your inbox, 28 Dec:** [FIX-097](stories/FIX-097.md) (the reasons users read), [FIX-098](stories/FIX-098.md) (three buy facts),
   [OPS-008](stories/OPS-008.md) (the eyes checks are Claude's), [PAPER-5](stories/PAPER-5.md) (the blind scorer).
 - **New tasks, 29 Dec** (yours; [research](evidence/DATA-RESEARCH-2026-12-29.md)): **DATA-4: [review](evidence/DATA-4-review.md) accepts it if its suite (never ran, B-419: start again) and two runs pass; `story/DATA-4`** ([resume](evidence/DATA-4-resume.md)), then [HARNESS-38](stories/HARNESS-38.md) (tested on a branch, merge left: [resume](evidence/HARNESS-38-resume.md)), [LEARN-1](evidence/LEARNING-2026-12-29.md),

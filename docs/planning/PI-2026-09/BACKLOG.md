@@ -916,6 +916,7 @@ its closing lines still say the search shadow's requests are in no run. Fix: lea
 `story-suite.sh` (agent-harness) waits for the push's suite, not for the box, and `harness-ui/run/box.sh` waiting behind the same push takes the box
 lock first; the guard then refuses the story suite (exit 6: 12:22 to 12:55, never ran). Fix: on exit 6 wait for the box lock and run the guard again.
 HARNESS-38 covers the waiting push only. **Trigger:** seen; it recurs whenever a browser check waits while a story suite waits for a push.
+**Seen again 31 Dec 18:31:** FIX-097's suite on `32cc088c` was refused the same way (a browser check had the box since 18:22): not a test failure.
 
 **B-421 · low · light · 31 Dec 2026 (SA-028's fresh review, R2 to R6; R1 was repaired in the merge): weak places of the compiled app.** (a) A
 service worker whose install was cut never tries again: the app works, but its page is not kept for offline until the next build (`sw.js`, install and
@@ -927,3 +928,9 @@ uncompressed. **Trigger:** a report of a blank or offline-dead app after a deplo
 **B-420 · low · light · 31 Dec 2026 (HARNESS-38's Opus check, by reading, not run): `autopilot.sh stop now` during a push also ends queued browser checks.**
 `push_holders` lists every process that has `flags/push.lock` open (except `flock`), and `harness-ui/run/box.sh` keeps it open for its whole life.
 **Trigger:** a `stop now` that ends a browser check, or a phase that touches `push_holders`.
+
+**B-422 · low · light · 31 Dec 2026 (evening triage, `72dc623b`): a results document NSE lists but does not have (404) is asked again at later analyses.**
+`services/data/financials/shadow.py::_read_document` takes every failed request as "ask again"; failed ones go last, three in a row end that run's
+reading. First day, read 31 Dec ~18:45: 41 rows, 1,091 documents asked, 5 failed (0.5%), all 404, bank filings. Nothing reads the block, so no buy or
+sell. It costs up to 3 requests and warnings an analysis of such a company, and counts toward `PR-021-W1`'s "under 5% failed". Fix: after 404s on two
+days, keep the document as missing. **Trigger:** `PR-021-W1`'s first look (17 Jan), or before any analysis reads the block.

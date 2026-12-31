@@ -453,7 +453,9 @@ def _files(store):
                 else [json.loads(text)] if path.suffix == ".json" else [text])
         for row in rows:
             if isinstance(row, dict):
-                for key in ("updated_at", "generated_at", "created_at", "ts", "computed_at", "archived_at"):
+                # DATA-4: made_at a clock reading; advice_id new for every row written.
+                for key in ("updated_at", "generated_at", "created_at", "ts", "computed_at",
+                            "archived_at", "made_at", "advice_id"):
                     row.pop(key, None)
         out[str(path.relative_to(store._dir))] = rows
     return out

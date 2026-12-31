@@ -952,6 +952,7 @@ screen and in the weekly scorecard.
 | `costs` | BUY and SELL: each charge, `total`, the `rates_as_of` it was charged with and `estimated` (false). Absent on a row written before costs were charged, and on a `DIV` or `DEPOSIT` |
 | `source` | `autopilot`, `seed` or `manual` |
 | `verdict`, `advice_ref`, `triggers`, `note`, `reason` | The advice behind an autopilot row; `advice_ref` joins the advice ledger, and `reason` is the narrative at execution |
+| `basis`, `advice_id`, `source_run_id` | What the trade rests on: `advice` (then `advice_id` is that one advice row's own id), `idea`, `parking` or `corporate_action`; and the analysis run of the idea a buy opened from. Empty on a hand trade, a seed, a deposit and a row from before DATA-4 |
 
 `value_history.jsonl`, one point per trading day. A point dated on or before
 the last one is skipped, so re-runs and stale replays add nothing. The

@@ -89,7 +89,7 @@ same volume counts 1,048,576 bytes a MB).
 
 | Table | One row | Rows on 1 Dec | Cap |
 |---|---|---|---|
-| `llm_calls` | one recorded model call (the analyst's whole retry loop is one row): caller, model, tokens, time, success, failure class and status. **No prompt or answer text** | 20,118 since 2 Jul (172 failed) | none |
+| `llm_calls` | one recorded model call (the analyst's whole retry loop is one row): caller, model, tokens, time, success, failure class and status, the run and the stock it was about (DATA-4; empty on older rows and on calls about no one stock). **No prompt or answer text** | 20,118 since 2 Jul (172 failed) | none |
 | `app_logs` | one WARNING or ERROR line, with run id and ticker if inside an analysis | 13,461 since 2 Jul | none |
 | `run_summaries` | one finished analysis | 2,152 | none |
 | `data_health` | what one analysis received | 2,173 | none |

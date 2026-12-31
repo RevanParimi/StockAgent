@@ -22,9 +22,11 @@ last 5 sessions are 16, 19, 21, 22 and 23 Oct.
 """
 from __future__ import annotations
 
+import itertools
 import json
 import random
 from datetime import date, timedelta
+from types import SimpleNamespace
 
 import pytest
 
@@ -407,6 +409,13 @@ def _pipeline_world(monkeypatch, tmp_path, mode):
     monkeypatch.setattr("core.delivery.channels.deliver", lambda *a, **k: {"delivered": False})
     monkeypatch.setattr(ap, "_today_ist", lambda: D)
     monkeypatch.setattr(ap, "_now_iso", lambda: "2026-10-23T11:00:00+00:00")
+    # DATA-4: an advice has an id and a time of its own and names the rule in
+    # force. Held still, so the runs below are compared byte for byte.
+    ids = itertools.count(1)
+    monkeypatch.setattr(pipeline, "uuid", SimpleNamespace(
+        uuid4=lambda: SimpleNamespace(hex=f"{next(ids):032x}")))
+    monkeypatch.setattr(pipeline, "versions", SimpleNamespace(
+        now_iso=lambda: "2026-10-23T11:00:00+00:00", current=lambda sector: {}))
     import backend.shared.config.settings.loader as loader
     real_cfg = loader.cfg
     monkeypatch.setattr(loader, "cfg", lambda path, *a, **k: (

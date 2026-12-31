@@ -1,12 +1,14 @@
 # StockAgent — Technical Design and Knowledge Transfer
 
-**Edition:** 2026-12-27 · **Audience:** engineers and teammates learning the product
+**Edition:** 2026-12-31 · **Audience:** engineers and teammates learning the product
 
-**Code inspected:** `bb6cb08462247b777c8bfe3399d0776672a294c6`
+**Code inspected:** `df6b4d16d344c3c92fbcbf7ff35b197039eb43bf`
 
-The revision moved on 15 Dec 2026 for FRESH-1: section 6's guest book, section
-9's row of its job and section 3's two data-table rows were checked against it.
-Before that it moved on 14 Dec 2026 for SA-041, at
+The revision moved on 31 Dec 2026 for DATA-4: section 10's walk back from a trade and
+section 3's two data-table rows were checked against it.
+Before that it moved on 15 Dec 2026 for FRESH-1, at
+`bb6cb08462247b777c8bfe3399d0776672a294c6`: section 6's guest book, section 9's row of its
+job and section 3's two data-table rows. Before that it moved on 14 Dec 2026 for SA-041, at
 `f3b5105e6f3a6890f56e471db014f941adbab636`: section 10's production status,
 its delivery contract (the witness messages the owner on Discord) and the
 operations lists that still called finished parts planned were checked against
@@ -385,11 +387,11 @@ evidence.
 | `data/logs/search_shadow.jsonl`; `data/logs/search_shadow_budget.json` | The search shadow (section 4): one row per analysis with Serper's company-search results beside each engine's, each result dated from its page; and this week's call count per engine, the deep dives' own (`exa:dive`) apart. Market facts and excerpts only: no key, no page text, no user. Nothing in the product reads the rows. |
 | `data/financials/<NSE CODE>.json`; `data/logs/reported_financials.jsonl` | Reported financials (section 4): one file a company, its figures by period, source and day of publication, with NSE's list of its filings and which were read; rows are only added. And one row per analysis: the block as known at that moment beside the fundamentals text it read. Market facts only, no user. Only the shadow reads the store, and nothing in the product reads the rows. |
 | `data/logs/console/`; `data/logs/llm_log/` | The console archive (section 10): every log line at INFO and above, one file per IST day, finished days gzipped; and one JSON line for each model call recorded through `record_llm_call` (the research run's ticker lookup, analyst and aggregator calls go to `agent_calls.jsonl` and `llm_calls` instead), written under `outputs/` until LOG-1, so each redeploy erased it. Nothing prunes either. The nightly backup keeps both, except the console file of the day being written. |
-| `scores.db`: `score_history` | One row per completed analysis, written at the orchestrator's exit after the decision gate; the newest 90 per stock, the older ones in `score_history_archive`, which nothing reads. Home's scores, the watchlist, Portfolio's verdict changes and the chat read it; lists name only shared stocks and the viewer's own (section 10). `scripts/backfill_score_history.py` can copy past runs from `telemetry.db`'s `run_summaries`, marked so they can be removed; it copies nothing from a minute before a stock's first live row on, because that run is already recorded. |
+| `scores.db`: `score_history` | One row per completed analysis, written at the orchestrator's exit after the decision gate; the newest 90 per stock, the older ones in `score_history_archive`, which only the walk back from a trade reads (DATA-4, section 10). Home's scores, the watchlist, Portfolio's verdict changes and the chat read it; lists name only shared stocks and the viewer's own (section 10). `scripts/backfill_score_history.py` can copy past runs from `telemetry.db`'s `run_summaries`, marked so they can be removed; it copies nothing from a minute before a stock's first live row on, because that run is already recorded. |
 | SQLite log, user and Atlas stores | Telemetry, sessions and relational indexes/outbox. Secondary tables may lag primary records. `chat_sessions.db`'s `chat_turns_archive` and `atlas.db`'s `outbox_archive` and `ticker_verdicts_archive` keep the rows retention removes (section 10). |
 | `telemetry.db`: `app_logs`; `error_issues`, `error_backlog_cursor`, `error_issues_archive` | Every WARNING+ log record, with its run id and ticker when logged inside an analysis run, kept with no cap; and the operations backlog built from it (section 10). The backlog keeps message templates, never raw text, and prunes itself, copying each pruned or re-triaged row into `error_issues_archive` first; it never changes `app_logs`. |
 | `telemetry.db`: `job_runs` | One row per scheduled job run, and per session a daily review run by hand reviewed (no `scheduled_for`, a `manual:` note), kept with no cap: when it was due, started and finished, its status, its expected and produced counts, its error class, and Railway's deploy id and commit (section 9). |
-| `telemetry.db`: `request_attempts` | One row per model, search or market-data request that left the process, retries included (SA-025, section 10), kept with no cap: the time, the kind, the host called, the model, the upstream or engine that served it, the run id, the retry number and why it was made again, the outcome, HTTP status, latency, whether streamed, and the tokens, cost and credits the provider reported (NULL when it did not say). No user id, header, prompt, search text or answer. |
+| `telemetry.db`: `request_attempts` | One row per model, search or market-data request that left the process, retries included (SA-025, section 10), kept with no cap: the time, the kind, the host called, the model, the upstream or engine that served it, the run id and the stock (DATA-4), the retry number and why it was made again, the outcome, HTTP status, latency, whether streamed, and the tokens, cost and credits the provider reported (NULL when it did not say). No user id, header, prompt, search text or answer. |
 | `telemetry.db`: `budget_readings` | One row per provider balance read (SA-035, section 10), kept with no cap: the provider (`openrouter`, `serper`), the time, `ok` or `dark`, what is left (USD for OpenRouter, credits for Serper) and, for OpenRouter, the limit, the UTC day's, week's, month's and all-time usage and the reset period; and a dark read's error class. A dark read, or an OpenRouter key with no limit, has no remaining (NULL), never 0. No key is stored. |
 | `data/ops/background_owner.json` | The background owner's record (section 3, Runtime): which worker runs the scheduled jobs, since when, its last sign of life, the jobs running now, the last 20 losses, each job's last start, until when the scheduler was seen running, and when it was asked to stop. Written by the owner alone; read by the next owner, the standby, `GET /ready` and `GET /ops/status`. |
 | `data/scheduler_job_outcomes.json`; `data/watchdog_state.json` | Each scheduled job's last run (the `job_runs` fields and the job's own detail, including the daily review's per-ticker outcomes; a failed run without its own detail keeps the earlier one, with `detail_from`), and milestone state. Not proof of financial performance. |
@@ -6253,6 +6255,40 @@ counted where it leaves:
   package's own pacing. Reading a search result's page,
   and requests that are neither model, search nor market data (email, witness,
   balance reads), are not counted.
+
+#### From a trade back to its analysis and its code (DATA-4)
+
+Each record names the one it rests on, by an id. Nothing here decides anything: the fields
+are set after the verdict, the size and the price are fixed.
+
+```
+trade (transactions.jsonl)      basis, advice_id, source_run_id
+└── advice (advice_ledger.jsonl)      advice_id, source_run_ids, versions, made_at
+    └── analysis (score_history)      its report's decision_gate.run_id, versions, made_at
+        ├── searches (request_attempts)     run_id, ticker
+        └── model calls (llm_calls)         run_id, ticker
+```
+
+- **What a trade rests on** (`basis`): `advice` (a sale, a top-up, both legs of a switch), `idea`
+  (idle cash into a shelf idea, no advice), `parking` or `corporate_action`. A buy that opened from an
+  idea also keeps the run of that idea's analysis (`source_run_id`). "" is a hand trade, a seed or a
+  deposit, which `source` and `side` already say, or a row from before.
+- **What an advice rests on** (`source_run_ids`): the forecast's runs, then those of the analyses its
+  other rules read: the holding's score, the top-up check and the exit rule's research verdict
+  ([provenance.py](../core/portfolio/provenance.py), `advice_runs`).
+- **What was running** (`versions`, on the analysis, the forecast, the advice and the dive): the git
+  commit, the reasoning model, a short hash of the sector's prompt text, and the switches that decide:
+  data gate mode, exit rule, hard binding and learning mode
+  ([versions.py](../src/backend/shared/pipeline/versions.py)). A part that cannot be read is "". No member
+  route sends it.
+- **A call outside a run** (a review's feedback, a narration, a case) names its stock and no run
+  (`log_store.calls_about`); a call about several stocks or none names neither. A shadow's calls keep
+  their run's id and are marked `measure:` in `retry_cause`, so a run's own cost leaves them out.
+- **Not known stays not known.** A row from before has none of these fields and is never filled in. Its
+  old reference (`advice_ref`: day, stock and reason) names the advice only when one row alone carries it.
+- `provenance.walk_back` answers the whole chain for one trade, read-only. The watch
+  `trade_leads_to_analysis` runs it over every autopilot trade made on an advice, judged by the trade's
+  verdict and not by `basis`, so a trade that lost its link counts as wrong.
 
 #### Search failures (SA-035 step C)
 

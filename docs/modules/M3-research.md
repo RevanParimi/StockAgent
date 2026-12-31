@@ -305,7 +305,7 @@ All paths are under `/app/data`, **on the volume**, unless said. Sizes **[M]** (
 | Store | One row is | Read by |
 |---|---|---|
 | `scores.db` `score_history` (18.1 MB) | one finished analysis, with the whole report as JSON; naive UTC time. 2,149 rows; 1,070 hold a full report (from 16 Oct), the rest are a backfill without one | Home, watchlist, chat, history and analytics routes; **watchlist buy candidates** (the newest analysis before a close, whoever asked for it, `candidates.py:197`); investment cases, plain explanations, the exit shadow, the identity check **[C]** |
-| `scores.db` `score_history_archive` | a row past a stock's newest 90 (1 row so far) | no product reader found |
+| `scores.db` `score_history_archive` | a row past a stock's newest 90 (1 row so far) | the watch that walks back from a trade (DATA-4); no other product reader found |
 | `telemetry.db` `run_summaries`, `llm_calls`, `data_health` (11.6 MB, with M1's tables) | a run, a model call (no prompt or answer text), what a run received | the status page, cost rollup, watches |
 | `logs/agent_calls.jsonl` (1.9 MB), `run_summaries.jsonl` (1.2 MB) | the same calls and runs, as files; the call line also has the run id | people |
 | `logs/data_health.jsonl` (2.8 MB), `decision_gate.jsonl` (138 KB) | a run's inputs; an action the gate stopped or would have | people |

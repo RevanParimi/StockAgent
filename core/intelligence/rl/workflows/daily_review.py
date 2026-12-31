@@ -1680,12 +1680,15 @@ def run_daily_review(
                 price_error_pct=price_error_pct,
                 base_dir=store_root,
             )
-            logger.info(
-                "[daily_review] Thesis review: intact=%s multiplier=%.2f invalidated=%s",
-                thesis_review.thesis_intact,
-                thesis_review.horizon_confidence_multiplier,
-                thesis_review.assumptions_invalidated,
-            )
+            if thesis_review is None:      # FIX-099: not read is no review, never "intact"
+                logger.info("[daily_review] Thesis review: not read, so none is recorded")
+            else:
+                logger.info(
+                    "[daily_review] Thesis review: intact=%s multiplier=%.2f invalidated=%s",
+                    thesis_review.thesis_intact,
+                    thesis_review.horizon_confidence_multiplier,
+                    thesis_review.assumptions_invalidated,
+                )
         except Exception as exc:
             logger.warning(
                 "[daily_review] %s: Thesis review failed (non-fatal): %s", ticker, exc,
@@ -1972,7 +1975,7 @@ def run_daily_review(
         "conviction_streak_days":   updated_streak.streak_days,
         "conviction_verdict":       updated_streak.current_verdict,
         "reversion_prior":          final_reversion_prior,
-        # Step 7: thesis review state (None when miss was not significant)
+        # Step 7: thesis review state (None when miss was not significant, or not read)
         "thesis_intact":            thesis_review.thesis_intact if thesis_review else None,
         "thesis_confidence_mult":   thesis_review.horizon_confidence_multiplier if thesis_review else None,
         "thesis_invalidated":       thesis_review.assumptions_invalidated if thesis_review else [],

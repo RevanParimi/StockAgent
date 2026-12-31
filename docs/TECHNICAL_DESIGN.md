@@ -1593,7 +1593,11 @@ decision's evidence (SA-013).
    mode weights change; in `observe` mode they are held. Lessons and other
    learning state are updated.
 7. Conditional thesis review, reforecasting, dossier curation and shared
-   knowledge updates can run under their feature gates. The feedback entry
+   knowledge updates can run under their feature gates. A thesis review
+   whose answer cannot be read (cut at its 1,500 tokens, empty, no verdict)
+   or whose call failed is stored as no review, never as "intact" (FIX-099):
+   it cuts no confidence and starts no re-forecast, and the advisor keeps
+   reading the latest review that was read. The feedback entry
    records when it was written, and each change to a forecast row's
    confidence its time and the value before it, so a decision booked at an
    earlier close reads them as they stood then (section 6).
@@ -6177,7 +6181,7 @@ nothing told the owner.
 - **The row.** `llm_calls` gains `error_class` and `status_code` (added to an
   existing database at boot; a row is still written when another worker held
   the lock). A failed call stores the class its caller names (the thesis
-  review's unreadable JSON is `invalid_output`, with its tokens), else the one
+  review's unreadable answer is `invalid_output`, with its tokens), else the one
   the observer saw for that call in the same thread or task within two
   minutes, else `other`; a success stores neither. The deep dive, the
   aggregator and the ticker resolution now record their failed calls too, in

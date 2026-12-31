@@ -342,7 +342,7 @@ class FeedbackEntry(BaseModel):
     miss_analysis: MissAnalysis | None = None
     timing: TimingAccuracy | None = None                              # pickup/fall timing
     revised_context: RevisedContext | None = None                     # structured forward outlook
-    thesis_review: ThesisReview | None = None                        # set only on significant misses
+    thesis_review: ThesisReview | None = None                        # set only on significant misses; None too when not read (FIX-099)
     # FIX-031: when the review wrote this entry (ISO, IST). The review of a
     # session runs after its close and reads news up to that run, so a decision
     # booked at a close reads only a thesis review written before it. "" =

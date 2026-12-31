@@ -12,8 +12,8 @@
   proposal and the monthly forecast scorecard are off (`rl.learning_diagnostics_enabled: false`); the 1st's mail is the money
   audit alone. Live. The story is blocked on PR-048. Watch `CLEAN-003-W1` (1 Jan).
 - **PAPER-3's main run is going** on account b since 31 Dec 09:28 (amendment 3 is filed; 316 reviews; ends 11 Jan): start no second one. Unpaused 14:38 ([resume](evidence/PAPER-3-resume.md)). FIX-097, SA-028 step 1: cloud sessions'.
-- **[FIX-104](evidence/FIX-104.md) done 31 Dec, not live** (NSE's 2027 holidays; `FIX-104-W1`, 4 Jan). Accepted, its chat merges it: [FIX-099](evidence/FIX-099-review.md)
-  (cut thesis reviews; B-417).
+- **[FIX-104](evidence/FIX-104.md) done 31 Dec, not live** (NSE's 2027 holidays; `FIX-104-W1`, 4 Jan), nor is
+  [FIX-099](evidence/FIX-099.md) (cut thesis reviews; `FIX-099-W1`, 8 Jan).
 - **[PR-021](evidence/PR-021-review.md) and [FIX-102](evidence/FIX-102.md) live since 31 Dec:** each company's reported results are
   kept with the date they became public, beside the analysis; no analysis reads them. `PR-021-W1` keeps its dates.
 - `pytest` here exits 1 with all passed: a local file ([076](evidence/FIX-076.md), "Session 6"). Money fixes 075 to 095 are live: entries in the archive.

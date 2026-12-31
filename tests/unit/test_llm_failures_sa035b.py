@@ -805,7 +805,7 @@ def test_a_truncated_json_answer_is_a_failed_call_of_class_invalid_output(db, mo
                                                                           tmp_path, caplog):
     review = _review(monkeypatch, '{"assumptions_invalidated": ["demand holds"], "revis',
                      finish="length")
-    assert (review.thesis_intact, review.horizon_confidence_multiplier) == (True, 1.0)
+    assert review is None                                  # FIX-099: no review, not "intact"
     rows = [(r["caller"], r["success"], r["error_class"], r["input_tokens"],
              r["output_tokens"]) for r in _calls(db)]
     assert rows == [("thesis_reviewer", 0, "invalid_output", 250, 300)]
@@ -835,6 +835,6 @@ def test_an_answer_with_no_choices_is_a_failed_call_not_a_success(db, dispatched
     review = tr.ThesisReviewer().review(
         "MARUTI", "automobile", ["x"],
         FeedbackAgentOutput.model_construct(lesson="", miss_type="direction_flip"), "c")
-    assert (review.thesis_intact, review.horizon_confidence_multiplier) == (True, 1.0)
+    assert review is None                                  # FIX-099: no review, not "intact"
     assert [(r["success"], r["error_class"], r["status_code"]) for r in _calls(db)] == \
         [(0, "credits", 402)]

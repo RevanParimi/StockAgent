@@ -275,7 +275,7 @@ asked:
     at: M4.2
     q: The thesis reviewer's answer is cut off. What does the review conclude?
     passages:
-      - {text: "That the thesis is intact, with no confidence cut. An answer that cannot be read counts the same as a good one saying all is well (backlog B-133).", source: "thesis_reviewer.py::ThesisReviewer._parse"}
+      - {text: "Nothing: it is recorded as no review, never as an intact thesis. It cuts no confidence and starts no re-forecast, and the call is counted as failed.", source: "thesis_reviewer.py::ThesisReviewer._parse"}
   - id: review-twice
     at: M4.2
     q: What if a session is reviewed twice?

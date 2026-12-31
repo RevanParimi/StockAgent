@@ -109,11 +109,11 @@ Nov, reviews logged raw NORMAL against sticky RISK_ON **[M]**.
   start on the next trading day (`generate_forecast.py::_trading_dates`) **[C]**. On Mon 30
   Nov the review of Fri 27 Nov graded **26 of 41**; the other 15 were `no_forecast_row`
   **[M]**. That their forecasts were made on or after 27 Nov was not read **[I]**.
-- **The thesis reviewer** (after a large or structural miss) caps its answer at 300 tokens
-  (`thesis_reviewer.py:258`). An answer it cannot read becomes **"thesis intact, multiplier
-  1.0"** (`:320`): no confidence cut, no thesis re-forecast, and a profit TRIM may wait for
-  long-term tax **[C]**. 30 days: **51 of 413 calls reached the cap**; 48 "JSON parse
-  error" warnings **[M]**. B-133.
+- **The thesis reviewer** (after a large or structural miss) has 1,500 tokens for its answer.
+  One it cannot read, and a call that failed, is **no review** (FIX-099): the entry holds
+  none, no confidence cut, no thesis re-forecast **[C]**. Before FIX-099 the cap was 300 and
+  such an answer read "thesis intact, multiplier 1.0"; in the 30 days read here **51 of 413
+  calls reached that cap**, with 48 "JSON parse error" warnings **[M]**.
 - **Since 1 Nov** **[M]**: 395 entries; miss types magnitude 267, direction flip 90, model
   bias 6, data gap 3, timing 2, none 27, **external shock 0**; 312 thesis reviews (in
   production their trigger still sits at its 1.5% floor: FIX-038 is not deployed); 33 re-forecasts,
@@ -297,7 +297,7 @@ print) **[C]**.
 | Level | Lines worth searching for |
 |---|---|
 | INFO | `[daily_review] === <T> \| sector=... learning_mode=`, `Complete — <T>`, `[RegimeDetector] <day> \| ... →`, `Sticky regime: raw=`, `[preopen_check] severity=`, `[startup] Backfill`, `reforecast cap reached`, `Dropping malformed miss factor` |
-| WARNING | `data gate — review skipped`, `[DossierCurator] non-fatal failure`, `[distill_dossier] LLM pass failed`, `[ThesisReviewer] JSON parse error`, `did not answer` |
+| WARNING | `data gate — review skipped`, `[DossierCurator] non-fatal failure`, `[distill_dossier] LLM pass failed`, `[ThesisReviewer] Answer not read` (a length, not the text), `did not answer` |
 | ERROR | `[FeedbackAgent] LLM call failed` or `Unparseable`, `exceeds the ... absurd`, `[PredictionStore] Write failed` or `Archive failed` |
 
 **Warnings in 30 days** (`app_logs`) **[M]**:
@@ -404,7 +404,7 @@ Production sets `RL_LEARNING_MODE=observe`, `DECISION_GATE_MODE=enforce` and
 | The miss analysis fails | grade kept, no lesson, miss type `data_gap`, no confidence change | an ERROR | |
 | The re-analysis scores nothing | the stock is skipped | the outcome record | |
 | The aggregator call raises | graded with the forecast's stored scores and verdict (B-130) | a WARNING | |
-| A thesis answer is cut | reads "intact" | a parse WARNING | nothing marks the entry (B-133) |
+| A thesis answer is cut | no review (FIX-099) | a WARNING, a failed `llm_calls` row | the entry looks like a day that needed no review; `thesis_calls.jsonl` has a line with nulls |
 | A curator or distill answer is cut | that day's, or week's, knowledge is lost | a WARNING | no count anywhere (B-134) |
 | Off-market fetch fails | an empty file | nothing | B-135 |
 | A regime input does not answer | the sticky label is kept; no ADD, no new position | a WARNING | |
@@ -426,7 +426,7 @@ railway ssh "cat /app/data/predictions/_regime_state.json"
 railway ssh "cd /app && python -B -c \"import json,collections,re; d=json.load(open('data/scheduler_job_outcomes.json'))['rl_daily_review']; x=d.get('detail') or d; b=x['by_ticker']; print(d['status'], collections.Counter((v['outcome'], (v.get('reason') or '').split(':')[0] if (v.get('reason') or '') in ('no_forecast_row','no_envelope','') else 'other') for v in b.values()))\""
 
 # 3. Learning calls that reached their answer cap, last 30 days: (calls, at the cap)
-railway ssh "cd /app && python -B -c \"import sqlite3; db=sqlite3.connect('file:data/telemetry.db?mode=ro', uri=True); print([(c, db.execute('select count(*), sum(output_tokens >= ?) from llm_calls where caller=? and ts >= date(\\\"now\\\", \\\"-30 day\\\")', (n, c)).fetchone()) for c, n in (('thesis_reviewer', 300), ('dossier_curator', 900))])\""
+railway ssh "cd /app && python -B -c \"import sqlite3; db=sqlite3.connect('file:data/telemetry.db?mode=ro', uri=True); print([(c, db.execute('select count(*), sum(output_tokens >= ?) from llm_calls where caller=? and ts >= date(\\\"now\\\", \\\"-30 day\\\")', (n, c)).fetchone()) for c, n in (('thesis_reviewer', 1500), ('dossier_curator', 900))])\""
 
 # 4. Off-market files, and how many hold anything (1,956 and 0 on 1 Dec)
 railway ssh "cd /app && python -B -c \"import json,pathlib; f=list(pathlib.Path('data/predictions').glob('*/*/*_offmarket.json')); print(len(f), sum(bool(json.load(open(p)).get('summary')) for p in f))\""
@@ -445,7 +445,6 @@ Each other question is a [BACKLOG](../planning/PI-2026-09/BACKLOG.md) entry:
 |---|---|
 | **B-131** | Should one calm regime label replace another? |
 | **B-132** | Should a paper review write nothing into the live tree? |
-| **B-133** | Should a cut thesis answer count as "no review" rather than "intact"? |
 | **B-134** | Should the distill see the observations, and the curator's answers fit? |
 | **B-135** | Should the off-market signals be fixed or removed? |
 | **B-136** | Should a seasonal pattern be judged on its whole window, and does the verdict act? |

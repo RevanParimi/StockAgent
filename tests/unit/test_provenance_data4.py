@@ -27,6 +27,7 @@ from backend.shared.schemas.pipeline import (
 from backend.shared.schemas.portfolio import (
     AdviceRecord, AppliedCorpAction, TransactionRecord)
 from core.config import settings
+from core.discovery import candidates
 from core.portfolio import autopilot as ap
 from core.portfolio import provenance
 from services.data.stores import log_store
@@ -95,7 +96,7 @@ def _analyse(monkeypatch, scores, run_at=RUN_AT):
 
     def the_one_call(query, run_id="", progress_callback=None):
         orch._last_gate_inputs = {}
-        log_store.log_request_attempt("search", "serper", outcome="ok")
+        log_store.log_request_attempt(kind="search", provider="serper", outcome="ok")
         log_store.log_llm_call("unified_analyst", "m", 10, 5, 1.0, True)
         return {"valuation": AgentOutput(agent="valuation", ticker="MARUTI", overall_score=0.5)}
     query = StockQuery(ticker="MARUTI", company_name="Maruti Suzuki India Ltd")
@@ -341,7 +342,7 @@ def test_a_named_run_whose_analysis_is_gone_is_not_reached(scores):
 
 def _one_of_each():
     log_store.log_llm_call("c", "m", 1, 1, 1.0, True)
-    log_store.log_request_attempt("search", "serper", outcome="ok")
+    log_store.log_request_attempt(kind="search", provider="serper", outcome="ok")
 
 
 def _stamps(db):
@@ -459,7 +460,7 @@ def test_the_shadows_page_threads_keep_its_stamps(db, monkeypatch, tmp_path):
              for i in range(5)]
 
     def page_date(url):
-        log_store.log_request_attempt("page", "example", outcome="ok")
+        log_store.log_request_attempt(kind="page", provider="example", outcome="ok")
         return {"date": None}
     with log_store.calls_about("COFORGE", "run-1"), log_store.because("measure:search_shadow"):
         ss.record_shadow(run_id="run-1", ticker="COFORGE", sector="it_sector",
@@ -560,7 +561,7 @@ def test_a_dive_keeps_its_analysiss_run_and_stamp(monkeypatch, tmp_path):
     monkeypatch.setattr(dd, "market_classification", lambda s: {"sector": "", "industry": ""})
     monkeypatch.setattr(dd, "instrument_kind", lambda s, listing: dd.COMPANY)
     report = _report("P1", "run-1", versions={"code": COMMIT})
-    monkeypatch.setattr(dd, "get_orchestrator", lambda sector: lambda: SimpleNamespace(
+    monkeypatch.setattr(dd, "get_orchestrator", lambda sector: SimpleNamespace(
         analyse=lambda *a, **k: report, _last_bundle=None))
     dive, = dd.run_deep_dives([DiscoveryCandidate(symbol="P1", close=100.0, composite=0.5)],
                               on=date(2026, 7, 4), max_n=1, listing={"P1": {}})
@@ -661,9 +662,12 @@ def test_the_watch_counts_advice_trades_that_lead_to_no_analysis(tmp_path, monke
     # A trade that lost its basis and its advice id is judged all the same.
     store.append_transaction(TransactionRecord(**_trade(txn_id="6", symbol="BBB")))
     assert tally() == (2, 1, ("BBB",))
-    # However many analyses followed, the trade's own is still found.
+    # However many analyses followed, the trade's own is still found: the store
+    # moves all but a stock's newest 90 to the archive table.
     for n in range(95):
         _scored(scores, f"later-{n}", f"2026-07-14T05:{n // 60:02d}:{n % 60:02d}", ticker="AAA")
+    assert "run-1" not in [candidates.source_run_id(r)
+                           for r in ScoreStore().get_records("AAA", limit=500)]
     assert tally() == (2, 1, ("BBB",))
 
 

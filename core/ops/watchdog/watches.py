@@ -409,16 +409,20 @@ _ON_AN_ADVICE = ("EXIT", "TRIM", "SWITCH", "ADD")
 
 
 def _score_rows(path: Path, symbol: str) -> list[dict]:
-    """All of a stock's score-history rows, read-only: with only the newest,
-    a trade of some weeks ago would seem to lead nowhere."""
+    """All of a stock's score-history rows, read-only, those moved to the
+    archive (all but its newest 90, `ScoreStore.prune_old_records`) included:
+    without them a trade of some weeks ago would seem to lead nowhere."""
     if not path.is_file():
         raise Unreadable("the score history database is missing")
     try:
         with closing(sqlite3.connect(f"file:{path.resolve().as_posix()}?mode=ro",
                                      uri=True)) as conn:
             conn.row_factory = sqlite3.Row
-            return [dict(r) for r in conn.execute(
-                "SELECT ticker, run_at, verdict, final_score, report_json FROM score_history "
+            tables = [name for name, in conn.execute(
+                "SELECT name FROM sqlite_master WHERE type = 'table' AND name IN "
+                "('score_history', 'score_history_archive') ORDER BY name")]
+            return [dict(r) for table in tables for r in conn.execute(
+                f"SELECT ticker, run_at, verdict, final_score, report_json FROM {table} "
                 "WHERE ticker = ? ORDER BY run_at DESC", (symbol,))]
     except sqlite3.Error as exc:
         raise Unreadable(f"the score history database cannot be read "

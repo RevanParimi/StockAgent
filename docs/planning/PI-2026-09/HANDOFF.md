@@ -21,7 +21,7 @@
 - **[EXAM-1](stories/EXAM-1.md) waits on its run** (73 of 143 at 08:30; it stands still while others test): two old tests depend on the
   day they run; exam code uncommitted, one Opus check owed ([resume](evidence/EXAM-1-resume.md)). Then [EXAM-2](stories/EXAM-2.md).
 - **[CI-1](stories/CI-1.md) waits on its suite** (`story/CI-1`, `210ed1b6`, started 11:03; GitHub green on it in 275 s;
-  [resume](evidence/CI-1-resume.md)), then merges. Next DATA-4. [OPS-008](evidence/OPS-008.md) done 30 Dec.
+  [resume](evidence/CI-1-resume.md)), then merges: first once it ends. [OPS-008](evidence/OPS-008.md) done 30 Dec.
 - **[FIX-098](evidence/FIX-098-review.md) done 31 Dec, not live** (merged `2e865194`): growth is a year's growth, only EBITDA is called EBITDA, and
   a buyback in the news is checked against NSE's list and a size limit. Live once main is pushed; `FIX-098-W1`, 3 Jan. B-416.
 - **Evening triage, 30 Dec** (7 causes, no P0, all marked): 5 are thesis reviews cut at 300 tokens, 4 of 23 calls
@@ -29,7 +29,7 @@
   noise `7ad3b1a8` (the backup watch closed: copy off-site). B-413 new.
 - **Your inbox, 28 Dec:** [FIX-097](stories/FIX-097.md) (the reasons users read), [FIX-098](stories/FIX-098.md) (three buy facts),
   [OPS-008](stories/OPS-008.md) (the eyes checks are Claude's), [PAPER-5](stories/PAPER-5.md) (the blind scorer).
-- **New tasks, 29 Dec** (yours; [research](evidence/DATA-RESEARCH-2026-12-29.md)): **DATA-4 first** (a lost link cannot be made later; [why](evidence/DATA-MODULES-2026-12-29.md)), then [LEARN-1](evidence/LEARNING-2026-12-29.md), SA-028 step 1
+- **New tasks, 29 Dec** (yours; [research](evidence/DATA-RESEARCH-2026-12-29.md)): **DATA-4 is designed, not built** ([resume](evidence/DATA-4-resume.md)), then [LEARN-1](evidence/LEARNING-2026-12-29.md), SA-028 step 1
   (phone 21 s to 1.1 s), CI-1, DATA-2, DATA-3, HARNESS-37, in STATE after FIX-099. **[DATA-1](evidence/DATA-1.md) done 31 Dec, not live:** the off-site copy restored, 7 of 7 databases readable; `DATA-1-W1`, 8 Jan.
 - **PR-025 step 1 is in** (light; `8ae47ad9`; [receipt](evidence/PR-025-implementation.md)): for 14 days discovery asks up to 20
   analyses twice and records both; nothing acts on it. Live. Watch `PR-025-W1` (3 Jan).

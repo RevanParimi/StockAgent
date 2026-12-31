@@ -98,6 +98,7 @@ submodules:
         > Step 6.5 conviction streak ─► "reversion prior" (the advisor's TRIM reads it)
         > ? Step 7a  big miss? ─► ThesisReviewer: which assumptions broke? confidence
         | multiplier
+          ?! answer cut, empty or without a verdict ─► no review (never "intact")
         > ? Re-forecast (live month only, not paper; the first match wins)
           external_shock + direction wrong
           thesis multiplier at or below the threshold (thesis_break)

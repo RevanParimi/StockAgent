@@ -968,9 +968,13 @@ One reasoning-tier call (temperature 0.1) returns the invalidated and intact
 assumptions, whether the thesis is intact, and a
 `horizon_confidence_multiplier` between 0.3 and 1.0. Below 1.0, the multiplier
 cuts every remaining row's confidence (step 7b); at or below 0.5 it also
-triggers a re-forecast (section 27.2). Any failure returns an intact thesis
-with multiplier 1.0. Each review is stored on the feedback entry and appended
-to the store's `thesis_calls.jsonl`.
+triggers a re-forecast (section 27.2). Each review is stored on the feedback
+entry and appended to the store's `thesis_calls.jsonl`.
+
+The answer has room for 1,500 tokens. One that cannot be read (cut there,
+empty, not JSON, or with no verdict) and a call that failed are **no review**
+(FIX-099): the entry holds none, nothing is cut or re-forecast because of it,
+and `thesis_calls.jsonl` gets a line with nulls. It is never "intact".
 
 **Example:** a remaining row at confidence 0.60, after a review that finds
 the low-input-cost assumption broken (multiplier 0.70), drops to 0.42.

@@ -1035,7 +1035,7 @@
     "services/clients/llm_failures.py",
     "services/data/stores/log_store.py"
    ],
-   "lines": 338,
+   "lines": 369,
    "owner": "M4.2",
    "path": "core/intelligence/rl/agents/thesis_reviewer.py"
   },
@@ -1334,7 +1334,7 @@
     "src/backend/shared/schemas/dossier.py",
     "src/backend/shared/schemas/feedback.py"
    ],
-   "lines": 2072,
+   "lines": 2075,
    "owner": "M4.2",
    "path": "core/intelligence/rl/workflows/daily_review.py"
   },
@@ -7899,7 +7899,14 @@
          "then": true
         },
         {
-         "children": [],
+         "children": [
+          {
+           "children": [],
+           "ends": true,
+           "kind": "decision",
+           "text": "answer cut, empty or without a verdict ─► no review (never \"intact\")"
+          }
+         ],
          "kind": "decision",
          "text": "Step 7a  big miss? ─► ThesisReviewer: which assumptions broke? confidence\nmultiplier",
          "then": true
@@ -12682,7 +12689,7 @@
   ]
  },
  "stamp": {
-  "commit": "46170b070e8ddb0fbc52e78c8caf16bb983ed3f7",
+  "commit": "193afdbd57ed42338518da104a472e6ffbb3caf2",
   "uncommitted_code": false
  },
  "stores": [

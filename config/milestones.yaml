@@ -764,6 +764,16 @@ watches:
     deadline: 2027-01-15
     action: "STATE pending_production_checks, row FIX-099-W1, has the check and the pass rule."
 
+  - id: HARNESS-38-W1
+    story: HARNESS-38
+    title: "Tested commits go out in the next window with nobody asked"
+    check: manual_confirmation
+    needs: read
+    since: 2027-01-01
+    due: 2027-01-11
+    deadline: 2027-01-31
+    action: "STATE pending_production_checks, row HARNESS-38-W1, has the check and the pass rule."
+
   - id: SA-028-W1
     story: SA-028
     title: "The compiled app opens fast and misses no file for a week"

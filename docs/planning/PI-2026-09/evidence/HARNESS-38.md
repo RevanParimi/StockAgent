@@ -47,4 +47,18 @@ B-419: a story suite that waits for the push's can lose the box to a waiting bro
 
 ## Merge and go-live
 
-Not done (the phase ran out of context budget). Steps: [HARNESS-38-resume.md](HARNESS-38-resume.md). Digests of `box.sh` above.
+Merged and live 1 Jan 2027, 02:28 IST (agent-harness `a20c6d8`; `box.sh` is `f79b0a8829e8`), accepted without a fresh-session review of its own.
+Its 11 tests pass in the live folder.
+
+**With it, the push runner** (owner, 1 Jan 2027: "you should not ask any users on these things"). Cause: only an autopilot runner pushed, and it
+ended after a held push (31 Dec 21:51), so nine tested commits waited for a person.
+
+| Task | What it does | Before | It helped if | After |
+|---|---|---|---|---|
+| Push runner (done) | tested commits go out in the next window by themselves | after a held push somebody had to start it again; 9 failed push tests, 26 Nov to 31 Dec | a held push goes out after its repair with nobody asked | live, being measured until 31 Jan |
+
+- `pusher.sh` (tmux `pusher`) looks every 5 minutes, opens no session, and uses the same gate. New code on a held main is tried at once, the same
+  code in the next window, then once a day. The second hold, or a wait of 36 hours, is one inbox line. `autopilot.sh push off|on` is the owner's switch.
+- The proof before a push holds the box, and a failed proof names its test.
+- Fresh review, three rounds: 6 findings, then 5, all repaired, then "fit to merge". 27 tests; 8 and 5 of them fail on the versions reviewed.
+- Whole harness suite, 1,894 tests: one stand-in repaired, nine failed only by the copy's place and pass in the live folder.

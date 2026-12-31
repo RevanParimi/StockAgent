@@ -5,7 +5,7 @@ Status lives in [STATE.json](../STATE.json). Origin: the owner's inbox, 31 Dec 2
 
 | Task | What it does | Before | It helped if | After |
 |---|---|---|---|---|
-| HARNESS-38 (planned) | gives a waiting push the box before any story suite or browser check | 31 Dec, 09:05 to 11:20: 10 looks, 0 pushes, 9 of them because the box was held | no open window of 45 minutes or more passes with commits waiting and a story suite or browser check started after the push first waited, 10 windows | not built yet |
+| HARNESS-38 (done) | gives a waiting push the box before any story suite or browser check | 31 Dec, 09:05 to 11:20: 10 looks, 0 pushes, 9 of them because the box was held | no open window of 45 minutes or more passes with commits waiting and a story suite or browser check started after the push first waited, 10 windows | live 1 Jan; read after 10 windows |
 
 **Cause** (as the inbox line gives it; read the code before building):
 

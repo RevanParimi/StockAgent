@@ -2,6 +2,7 @@
 
     python scripts/ci/check_github_ci.py                  # the commit at origin/main
     python scripts/ci/check_github_ci.py --sha 2b5cc4c
+    python scripts/ci/check_github_ci.py --sha 2b5cc4c --branch ci-trial/2b5cc4c00000
 
 Exit codes: 0 green; 1 red (each failed job, its failed steps and its annotations are
 printed); 2 no verdict yet (no run, still running, or cancelled by a newer push);
@@ -89,17 +90,22 @@ def failure_lines(slug: str, job: dict, fetch) -> list[str]:
     return lines
 
 
-def verdict(slug: str, sha: str, fetch) -> tuple[int, list[str]]:
-    """(exit code, what to print) for the newest CI run of the commit on main."""
-    # a pull request's run of the same commit must not stand in for the push to main
+def newest_run(slug: str, sha: str, fetch, branch: str = "main") -> dict | None:
+    """The newest CI run of the commit on `branch`, or None."""
+    # a pull request's run of the same commit must not stand in for the push to the branch
     runs = [run for run in fetch(f"{API}/{slug}/actions/runs?head_sha={sha}&per_page=50")
             ["workflow_runs"]
             if run.get("path") == WORKFLOW and run.get("head_sha") == sha
-            and run.get("event") in ON_MAIN and run.get("head_branch") == "main"]
+            and run.get("event") in ON_MAIN and run.get("head_branch") == branch]
+    return max(runs, key=lambda r: (r["created_at"], r["id"])) if runs else None
+
+
+def verdict(slug: str, sha: str, fetch, branch: str = "main") -> tuple[int, list[str]]:
+    """(exit code, what to print) for the newest CI run of the commit on main, or on `branch`."""
+    run = newest_run(slug, sha, fetch, branch)
     short = sha[:7]
-    if not runs:
+    if run is None:
         return NO_VERDICT, [f"CI for {short}: no run (not pushed, or not started yet)"]
-    run = max(runs, key=lambda r: (r["created_at"], r["id"]))
     name = f"CI for {short} (run {run['id']})"
     if run["status"] != "completed":
         return NO_VERDICT, [f"{name}: not finished ({run['status']})"]
@@ -122,11 +128,13 @@ def main(argv: list[str] | None = None, fetch=fetch_json, run_git=git) -> int:
     parser = argparse.ArgumentParser(description="What GitHub's CI says about a commit.")
     parser.add_argument("--sha", default="origin/main",
                         help="a commit this clone has; default: origin/main")
+    parser.add_argument("--branch", default="main",
+                        help="the branch the run was for; default: main")
     options = parser.parse_args(sys.argv[1:] if argv is None else argv)
     try:
         sha = run_git("rev-parse", "--verify", f"{options.sha}^{{commit}}")
         slug = slug_of(run_git("remote", "get-url", "origin"))
-        code, lines = verdict(slug, sha, fetch)
+        code, lines = verdict(slug, sha, fetch, options.branch)
     # Python's own exit code for a crash is 1, which here means RED: whatever goes wrong
     # is "could not be read"
     except Exception as exc:  # swallow-ok: printed, and the exit code says CI was not read

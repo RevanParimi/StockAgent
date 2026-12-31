@@ -10,7 +10,7 @@
   },
   "active_task": "DATA-4",
   "next_task": "DATA-4",
-  "next_phase": "CI-1 first once its suite's done file is there (its resume file). Else DATA-4 (decision path, Opus): code and tests written, none run, 31 files uncommitted on main; evidence/DATA-4-resume.md. While a suite runs: no test, proof or packet. Between 12:05 and 13:30 IST end a phase with the box free: main must go out (DATA-1 before the 23:30 backup). Then remove paper/experiment/reviews.pause (void 15:55). PAPER-3, EXAM-1: when their runs end. A P0 goes before all. FIX-099, FIX-104, FIX-097, SA-028 step 1 are not the autopilot's.",
+  "next_phase": "DATA-4 (decision path, Opus): code and tests on story/DATA-4 (120bb17c), none run; evidence/DATA-4-resume.md has the steps. While a suite or a push runs: no test, proof or packet. Between 12:05 and 13:30 IST end a phase with the box free: main must go out (DATA-1 before the 23:30 backup). Then remove paper/experiment/reviews.pause (void 15:55). PAPER-3, EXAM-1: when their runs end. A P0 goes before all. FIX-099, FIX-104, FIX-097, SA-028 step 1 are not the autopilot's.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {"id": "FIX-098-W1", "story": "FIX-098", "due_ist": "after the first Saturday discovery run on a deploy carrying FIX-098; first look Sun 3 Jan 2027, deadline Sun 17 Jan 2027", "status": "pending", "check": "Read-only (testing guide 02-Y). (1) today.text of every row since the deploy in data/logs/reported_financials.jsonl: a \"Same quarter a year earlier\" line, no \"nan\", and no \"EBITDA Margin\" beside a line that is EBIT. (2) Three companies of that Saturday against their own published quarter: Revenue YoY within 1 point or \"not available\", a margin called EBITDA within 3 points. (3) Every buyback note since the deploy (section_provenance in data_health.jsonl: company_news reason, second_search.buyback_check): the raw row in search_shadow.jsonl shows what went; none of it is the company's own fact, and no analysis that read \"[left out]\" counts it as a risk. No \"the news is read unchecked\" warning. No note at all by the deadline: close (3) on the tests. Fail: a FIX card, or B-416 promoted if its wording is seen.", "trigger": "The first continue from Sun 3 Jan 2027.", "record_in": "docs/planning/PI-2026-09/evidence/FIX-098-implementation.md (Production) and STATE/HANDOFF"},
@@ -139,7 +139,8 @@
       "check": "Read-only (evidence/FIX-052-review.md, 'Decision and follow-up'), the live tree data/predictions and the paper tree data/rl/paper/predictions: (a) every live <TICKER>_2027-01_prompt_enhancements.json has the same generated_at as the <TICKER>_2027-01 envelope in its folder, and none sits in a folder without one; (b) no live thesis_calls.jsonl row dated a Saturday on or after the deploy day, unless a live review ran that Saturday; (c) the paper tree holds 2027-01 hints files (none is not a fail). Pass: (a) and (b). Fail: a FIX card.",
       "trigger": "The first continue from that date (a read-only check: the owner's standing word of 28 Nov, CLAUDE.md section 9).",
       "record_in": "docs/planning/PI-2026-09/evidence/FIX-052-review.md (a 'Production' section) and STATE/HANDOFF"
-    }
+    },
+    {"id": "CI-1-W1", "story": "CI-1", "due_ist": "from Fri 8 Jan 2027, once 10 pushes are compared; deadline Thu 21 Jan 2027", "status": "pending", "check": "`.stockai/bin/python scripts/ci/ci_trial.py report` (reads GitHub without a token; records in analysis_data/ci-trial/). Pass rule, set before the trial (stories/CI-1.md): in 10 compared pushes GitHub found every fault the box suite found (no MISS, and each line 'GitHub did not name it' checked by hand) and its p90 is under 6 minutes. Also compare the 'CI counts' with the box's passed count. Pass: a card for changing the push gate, with the 10 results in it. One miss: the box suite stays the gate, the side-by-side jobs stay. Either way delete the ci-trial/* branches on GitHub.", "trigger": "The first continue from the due date with 10 compared pushes."}
   ],
   "status_definitions": {
     "todo": "Not started; ready when every dependency is done.",
@@ -7222,18 +7223,17 @@
       "points": 3,
       "priority": "P2",
       "scope": "planned",
-      "status": "in_progress",
+      "status": "done",
       "origin": "The owner, 29 Dec 2026, in a manual chat; evidence/DATA-RESEARCH-2026-12-29.md.",
       "depends_on": [],
       "review_lane": "light: CI and scripts; the push gate changes only after the trial",
-      "implementation_receipt": null,
+      "implementation_receipt": "docs/planning/PI-2026-09/evidence/CI-1-implementation.md",
       "review_receipt": null,
-      "reviewed_revision": null,
+      "reviewed_revision": "210ed1b6: full suite passed on it (13,096 and 59) and GitHub green; accepted without a fresh-session review (light)",
       "production_verification": {
-        "status": "not_started",
-        "evidence": null
+        "status": "pending",
+        "evidence": "CI-1-W1: ten compared pushes, from 8 Jan 2027."
       },
-      "waits_for_run": {"done_file": "/home/coder/project/autopilot/runs/suite/210ed1b6acbc2004bc4701cabf157bc7460b931d.done", "look_at": "2026-12-31 12:48"},
       "blocked_reason": null
     },
     {
@@ -7963,6 +7963,8 @@
     }
   ],
   "history": [
+    {"date": "2026-12-31", "event": "DATA-4 (autopilot 1231-1130-p15, Opus 5.6): handed over at the context budget, still in progress. Its whole diff and tests read once, no fault found; the offline replay of one real review day (29 Dec) through old and new code is written, not run. No test run yet."},
+    {"date": "2026-12-31", "event": "CI-1 done (autopilot 1231-1130-p15, Opus 5.6): its full suite passed on 210ed1b6 (13,096 and 59), the same 13,161 tests as GitHub ran in 275 s; merged into main, accepted without a fresh-session review (light). Watch CI-1-W1. DATA-4's 31 files moved from main to story/DATA-4 (120bb17c)."},
     {"date": "2026-12-31", "event": "DATA-4 (autopilot 1231-1123-p14, Opus 5.6): handed over at the context budget. The test file is written (tests/unit/test_provenance_data4.py), not run: CI-1's suite holds the box. Two faults found by reading and corrected: /history/{ticker}/latest showed members the new versions stamp; the watch read only a stock's 90 newest analyses. 31 files uncommitted on main."},
     {"date": "2026-12-31", "event": "HARNESS-38 filed from the owner's inbox (a push loses its window to a busy box): P1, light, todo, after DATA-4."},
     {"date": "2026-12-31", "event": "DATA-4 (autopilot 1231-1118-p13, Opus 5.6): handed over at the context budget. The product code of all sections is written (27 files changed, 2 new, uncommitted on main; compiled only). No test is written or run: CI-1's suite holds the box. Next: the tests, from evidence/DATA-4-resume.md."},

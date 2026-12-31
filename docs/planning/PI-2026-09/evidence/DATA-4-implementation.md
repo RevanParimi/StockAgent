@@ -2,7 +2,7 @@
 
 **The product code and the test file are written and compile; no test was run.** Autopilot 1231-1107-p11 wrote this design, 1231-1112-p12 read what
 section 6 had left open and wrote the call logs, 1231-1118-p13 wrote the rest, 1231-1123-p14 the tests (all Opus 5.6; section 7). Each reached
-its context budget. The 31 files are uncommitted on `main`; no branch exists. Lines are those of main at `bb5866d7`. Card: [DATA-4](../stories/DATA-4.md).
+its context budget. The 31 files are on `story/DATA-4`, `120bb17c` (1231-1130-p15). Lines are those of main at `bb5866d7`. Card: [DATA-4](../stories/DATA-4.md).
 
 | Task | What it does | Before | It helped if | After |
 |---|---|---|---|---|
@@ -74,7 +74,9 @@ its context budget. The 31 files are uncommitted on `main`; no branch exists. Li
 3. Old rows of every kind load, and their links read "not known".
 4. `llm_calls`: a database from before, one whose migration failed, a call inside a run and one outside.
 5. The same day's data through the old code (a git worktree) and the new: every verdict, size and price equal, byte for byte apart from
-   the new fields. Which copy of a day to use is not settled; look in `analysis_data/` first.
+   the new fields. The day is 29 Dec 2026 on OPS-008's copy of production (`analysis_data/ops008/app/data`, last review 28 Dec):
+   `analysis_data/data4/run.sh` runs both versions offline with the same supplied prices (flat, mixed, 18% down) and compares every file and
+   table, with an old-against-old control. Written 31 Dec, not run.
 
 The walk back is a small read-only module, used by test 1 and by the production watch `DATA-4-W1` (10 trading days).
 
@@ -135,4 +137,4 @@ run id and would otherwise count as the run's own cost in `scripts/ops/run_cost.
 
 **Tests written (p14), not run:** `tests/unit/test_provenance_data4.py` covers section 5, items 1 to 4: the walk back through the real
 `analyse`, pipeline, advisor and executor; every kind of trade; old rows; the call logs with an old and an unmigrated database; the stamp; dives
-and ideas; the four member routes; the watch, a guest book included. Item 5 is not started.
+and ideas; the four member routes; the watch, a guest book included. Item 5: scripts written (p15), not run.

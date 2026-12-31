@@ -64,42 +64,38 @@ def test_each_group_runs_one_file_at_a_time_and_names_its_failures():
                 "--test-reporter-destination=stdout ") in command, group
 
 
-def test_ci_runs_every_group_and_a_failure_hides_no_other_group():
+def _browser_job() -> dict:
     workflow = yaml.safe_load(
         (REPO / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8"))
-    steps = workflow["jobs"]["browser"]["steps"]
-    ran = [s["run"].removeprefix("npm run ") for s in steps
-           if s.get("run", "").startswith("npm run test:frontend")]
-    assert ran == _groups()
-    ids = {s["id"] for s in steps if "id" in s}
-    testing = [s for s in steps if s.get("run", "").startswith("npm run test:frontend")]
-    assert "if" not in testing[0]
-    for step in testing[1:]:
-        condition = step["if"]
-        assert "!cancelled()" in condition, step["name"]
-        # a condition on a step that does not exist is false: the group would be skipped
-        # and the job would still pass
-        for named in re.findall(r"steps\.([\w-]+)\.", condition):
-            assert named in ids, step["name"]
-        assert "continue-on-error" not in step
+    return workflow["jobs"]["browser"]
+
+
+def _group_minutes() -> dict[str, int]:
+    return {f"test:frontend:{entry['group']}": entry["minutes"]
+            for entry in _browser_job()["strategy"]["matrix"]["include"]}
+
+
+def test_ci_runs_every_group_and_a_failure_hides_no_other_group():
+    # CI-1: a job for each group; without fail-fast off, one red group would cancel the others
+    job = _browser_job()
+    assert list(_group_minutes()) == _groups()
+    assert job["strategy"]["fail-fast"] is False
+    testing = [s for s in job["steps"] if s.get("run", "").startswith("npm run test:frontend")]
+    assert [s["run"] for s in testing] == ["npm run test:frontend:${{ matrix.group }}"]
+    assert "if" not in testing[0] and "continue-on-error" not in testing[0]
 
 
 def test_a_hung_group_fails_its_step_before_the_job_is_cancelled():
     # a cancelled job gives no verdict; a step over its own limit is a failure
-    job = yaml.safe_load(
-        (REPO / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8"))["jobs"]["browser"]
-    limits = [s["timeout-minutes"] for s in job["steps"]
-              if s.get("run", "").startswith("npm run test:frontend")]
-    assert len(limits) == len(_groups())
-    assert job["timeout-minutes"] >= sum(limits) + 10     # and room to set up
+    job = _browser_job()
+    testing = [s for s in job["steps"] if s.get("run", "").startswith("npm run test:frontend")]
+    assert testing[0]["timeout-minutes"] == "${{ matrix.minutes }}"
+    assert job["timeout-minutes"] >= max(_group_minutes().values()) + 10     # and room to set up
 
 
 def test_no_step_ends_before_its_longest_test_could_fail_by_itself():
     # a step killed first writes no annotation: the run would name no test
-    job = yaml.safe_load(
-        (REPO / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8"))["jobs"]["browser"]
-    steps = {s["run"].removeprefix("npm run "): s["timeout-minutes"] for s in job["steps"]
-             if s.get("run", "").startswith("npm run test:frontend")}
+    minutes = _group_minutes()
     folder = REPO / "tests" / "frontend"
     for group in _groups():
         longest = 0
@@ -107,7 +103,7 @@ def test_no_step_ends_before_its_longest_test_could_fail_by_itself():
             text = (folder / name).read_text(encoding="utf-8")
             found = re.findall(r"\btimeout: ([\d_]+)", text)
             longest = max([longest, *(int(value) for value in found)])
-        assert steps[group] * 60_000 > longest, group
+        assert minutes[group] * 60_000 > longest, group
 
 
 # -- the annotation reporter, through node's own test runner -------------------------

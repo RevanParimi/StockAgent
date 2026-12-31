@@ -7,6 +7,11 @@ only when a card points here (AGENTS.md, "Continuing the active PI", step 1).
 **Newest first.** When a story is accepted, its dated entry moves from HANDOFF.md to the top of
 this file, directly below the line that ends this note.
 
+## Moved from "Now", 31 Dec 2026 (autopilot 1231-1130-p15, CI-1 accepted)
+
+- **[CI-1](stories/CI-1.md) waits on its suite** (`story/CI-1`, `210ed1b6`, started 11:03; GitHub green on it in 275 s;
+  resume (evidence/CI-1-resume.md, deleted)), then merges: first once it ends. [OPS-008](evidence/OPS-008.md) done 30 Dec.
+
 ## Moved from "Now", 31 Dec 2026 (autopilot 1231-1034-p8, FIX-098 accepted)
 
 - **FIX-098: review required** (`story/FIX-098`, `e54ee87b`, not merged; resume (evidence/FIX-098-resume.md, deleted)): its suite

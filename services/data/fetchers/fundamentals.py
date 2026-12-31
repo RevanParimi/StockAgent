@@ -78,6 +78,59 @@ def _is_bank_format(index: pd.Index) -> bool:
 # section's reason. Exact names only: "Cost Of Revenue" is never revenue.
 _REVENUE_ROWS = ("Total Revenue", "Revenue", "Operating Revenue")
 
+# FIX-098: the profit line goes by the name of the row it was read from, and
+# the first of these with a figure for the newest quarter is read. Until then
+# "Operating Income" was printed as "EBITDA": WELSPUNLIV read a 30.6% EBITDA
+# margin where the company reported 12.9%, and Yahoo's own EBITDA gives 13.0%.
+# "Operating Income" stands after "EBIT" because Yahoo leaves other expenses
+# out of it for some companies; EBIT ties to the pre-tax profit plus interest.
+_PROFIT_LINES = (("EBITDA", ("EBITDA", "Normalized EBITDA")), ("EBIT", ("EBIT",)),
+                 ("Operating income", ("Operating Income",)), ("Gross profit", ("Gross Profit",)))
+# Where Yahoo lists no depreciation, its "Normalized EBITDA" is its EBIT again
+# (VRLLOG: 16.8% shown, 23% reported), so EBITDA is read only beside this row.
+_DEPRECIATION_ROW = "Reconciled Depreciation"
+NII_LINE = "Net interest income"
+
+# FIX-098: growth is measured between quarters found by their dates, never by
+# their place in the list: Yahoo leaves quarters out (26 of 106 stocks had no
+# year-ago column on 31 Dec 2026), and the oldest of four quarters is only
+# three quarters back.
+_QUARTER_DAYS, _YEAR_DAYS, _DATE_SLACK_DAYS = 91, 365, 20
+
+
+def _quarter_before(columns, days: int):
+    """The quarter end `days` before the newest one, or None when not listed."""
+    newest = pd.Timestamp(columns[0])
+    return next((c for c in columns[1:]
+                 if abs((newest - pd.Timestamp(c)).days - days) <= _DATE_SLACK_DAYS), None)
+
+
+def _growth_pct(new: Any, base: Any) -> float | None:
+    """Growth in %, or None without two figures or from a base of zero or a loss."""
+    if not (_is_reported(new) and _is_reported(base)) or float(base) <= 0:
+        return None
+    return round((float(new) - float(base)) / float(base) * 100, 2)
+
+
+def _profit_row(df: pd.DataFrame) -> tuple[str, str, pd.Series] | None:
+    """(line, row name, figures) of the profit line this statement supports:
+    the first with a figure for the newest quarter, else the first listed after
+    EBITDA (its blank newest quarter is then named). None when none is listed."""
+    listed: list[tuple[str, str, pd.Series]] = []
+    for line, names in _PROFIT_LINES:
+        for name in names:
+            if name not in df.index:
+                continue
+            row = df.loc[name]
+            if line == "EBITDA":
+                if _DEPRECIATION_ROW not in df.index:
+                    continue
+                row = row.where(df.loc[_DEPRECIATION_ROW].map(_is_reported))
+            if _is_reported(row.iloc[0]):
+                return line, name, row
+            listed.append((line, name, row))
+    return next((x for x in listed if x[0] != "EBITDA"), listed[0] if listed else None)
+
 
 # ---------------------------------------------------------------------------
 # Revenue & EBITDA
@@ -91,10 +144,15 @@ def get_financials(ticker: str) -> dict:
     -------
     dict with:
       quarterly_revenue   : list of (quarter, revenue_cr)
-      quarterly_ebitda    : list of (quarter, ebitda_cr)  [approximated as operating income]
-      revenue_qoq_pct     : QoQ revenue growth %
-      revenue_yoy_pct     : YoY revenue growth %
-      ebitda_margin_pct   : latest EBITDA margin %
+      profit_line         : the profit line read: "EBITDA", or "EBIT", "Operating income"
+                            or "Gross profit" where Yahoo has no EBITDA (FIX-098)
+      quarterly_profit_cr : list of (quarter, that line in crores; None = no figure)
+      profit_margin_pct   : its newest margin %; profit_yoy_pct: its growth on a year before
+      quarterly_ebitda_cr, ebitda_margin_pct : the same, only when the line is EBITDA
+      revenue_qoq_pct     : revenue growth % on the quarter before
+      revenue_yoy_pct     : revenue growth % on the same quarter a year before
+      year_ago_quarter    : that quarter's end; year_ago_cr: its (revenue, profit line)
+                            None wherever the statement has no such figure, never 0.0
       peer_ebitda_margins : dict of peer → margin (requires separate calls)
 
     A bank-format statement (FIX-003) has `statement_format` "bank", its
@@ -130,12 +188,20 @@ def get_financials(ticker: str) -> dict:
         # FIX-003: a bank's earnings line is its net interest income. It has
         # no operating income, so none is substituted.
         bank = _is_bank_format(q_income.index)
-        core_label, core_keys = (("net_interest_income", ("Net Interest Income",)) if bank
-                                 else ("operating_income", _OPERATING_ROWS))
-        core_row = get_row(q_income, core_label, *core_keys)
+        if bank:
+            core_label, line = "net_interest_income", NII_LINE
+            core_row = get_row(q_income, core_label, "Net Interest Income")
+        else:
+            core_label, line = "operating_income", "EBITDA"
+            found = _profit_row(q_income)
+            if found:
+                line, rows_read[core_label], core_row = found
+            else:                            # named in missing_rows, zeros as before
+                core_row = get_row(q_income, core_label)
 
-        revenues = [_safe_float(revenue_row[q]) / 1e7 for q in quarters]   # to Crores
-        core = [_safe_float(core_row[q]) / 1e7 for q in quarters]
+        def cr(value: Any) -> float | None:  # to Crores; None = not reported
+            return round(float(value) / 1e7, 2) if _is_reported(value) else None
+
         quarter_labels = [str(q)[:10] for q in quarters]
 
         # SA-002 review M2: a present row can still lack a figure for a
@@ -151,28 +217,39 @@ def get_financials(ticker: str) -> dict:
         reported = [ql for ql in quarter_labels
                     if not any(ql in qs for qs in missing_values.values())]
 
-        # QoQ and YoY growth
-        rev_qoq = (
-            (revenues[0] - revenues[1]) / abs(revenues[1]) * 100
-            if len(revenues) >= 2 and revenues[1] != 0 else 0.0
-        )
-        rev_yoy = (
-            (revenues[0] - revenues[-1]) / abs(revenues[-1]) * 100
-            if len(revenues) >= 4 and revenues[-1] != 0 else 0.0
-        )
-        ebitda_margin = (
-            core[0] / revenues[0] * 100
-            if revenues[0] != 0 else 0.0
-        )
-        core_cr = list(zip(quarter_labels, [round(e, 2) for e in core]))
+        # FIX-098: against the quarter before and the same quarter last year,
+        # each found by its date among every column listed.
+        newest = q_income.columns[0]
+        before = _quarter_before(q_income.columns, _QUARTER_DAYS)
+        year_ago = _quarter_before(q_income.columns, _YEAR_DAYS)
+
+        def growth(row: pd.Series, base) -> float | None:
+            return None if base is None else _growth_pct(row[newest], row[base])
+
+        margin = (round(float(core_row[newest]) / float(revenue_row[newest]) * 100, 2)
+                  if _is_reported(core_row[newest]) and _is_reported(revenue_row[newest])
+                  and float(revenue_row[newest]) != 0 else None)
+        if core_label in missing_rows or "revenue" in missing_rows:
+            margin = margin or 0.0           # zeros are substituted and named (SA-002)
+        core_cr = [(ql, cr(core_row[q])) for q, ql in zip(quarters, quarter_labels)]
+        is_ebitda = line == "EBITDA"
 
         result = {
-            "quarterly_revenue_cr": list(zip(quarter_labels, [round(r, 2) for r in revenues])),
-            # FIX-003: a bank has no EBITDA line and no margin to show: None, not 0.0.
-            "quarterly_ebitda_cr":  None if bank else core_cr,
-            "revenue_qoq_pct":  round(rev_qoq, 2),
-            "revenue_yoy_pct":  round(rev_yoy, 2),
-            "ebitda_margin_pct": None if bank else round(ebitda_margin, 2),
+            "quarterly_revenue_cr": [(ql, cr(revenue_row[q]))
+                                     for q, ql in zip(quarters, quarter_labels)],
+            "profit_line": line,
+            "quarterly_profit_cr": core_cr,
+            # FIX-003: a bank has no margin to show: None, not 0.0.
+            "profit_margin_pct": None if bank else margin,
+            "profit_yoy_pct": growth(core_row, year_ago),
+            # FIX-098: only a line that is EBITDA goes by that name.
+            "quarterly_ebitda_cr": core_cr if is_ebitda else None,
+            "ebitda_margin_pct": margin if is_ebitda else None,
+            "revenue_qoq_pct": growth(revenue_row, before),
+            "revenue_yoy_pct": growth(revenue_row, year_ago),
+            "year_ago_quarter": str(year_ago)[:10] if year_ago is not None else None,
+            "year_ago_cr": ((cr(revenue_row[year_ago]), cr(core_row[year_ago]))
+                            if year_ago is not None else None),
             # SA-002 provenance, additive: the newest fully reported quarter
             # end, which statement rows were absent and replaced by zeros, and
             # which present rows had no figure (row -> quarter ends).
@@ -367,33 +444,42 @@ def get_fundamentals_result(ticker: str):
 
 
 def _format_fundamentals(ticker: str, fin: dict, sh: dict, info: dict) -> str:
-    """The prompt text, byte-identical to the pre-SA-002 context string for a
-    standard statement. A bank-format statement (FIX-003) shows its net
-    interest income and says operating margin is not reported, never 0.0."""
+    """The prompt text. The profit line goes by its row's own name, and growth
+    on a year before stands beside that quarter's figures or is "not available"
+    (FIX-098). A bank-format statement (FIX-003) shows its net interest income
+    and says operating margin is not reported, never 0.0."""
     if "error" in fin:
         fin_block = f"Financial data unavailable: {fin['error']}"
     else:
-        rev_table = " | ".join(
-            f"{q}: ₹{r}Cr" for q, r in fin.get("quarterly_revenue_cr", [])
-        )
-        if fin.get("statement_format") == "bank":
-            nii_table = " | ".join(
-                f"{q}: ₹{v}Cr" for q, v in fin.get("quarterly_net_interest_income_cr", [])
-            )
-            core_line = f"Net interest income (quarterly): {nii_table}"
-            margin = ("Operating margin: not reported "
-                      "(bank-format statement, no operating-income line)")
+        def money(value: float | None) -> str:
+            return "not reported" if value is None else f"₹{value}Cr"
+
+        def table(rows) -> str:
+            return " | ".join(f"{q}: {money(v)}" for q, v in rows or [])
+
+        def pct(value: float | None, sign: str = "+") -> str:
+            return "not available" if value is None else f"{value:{sign}.1f}%"
+
+        line = fin.get("profit_line") or "EBITDA"
+        name = {"EBITDA": "EBITDA ",
+                "EBIT": "EBIT (after depreciation; EBITDA not reported)"}.get(line, line)
+        margin = ("Operating margin: not reported (bank-format statement, no operating-income line)"
+                  if fin.get("statement_format") == "bank"
+                  else f"{line} Margin: {pct(fin.get('profit_margin_pct'), '')}")
+        year_ago = fin.get("year_ago_cr")
+        if year_ago:
+            earlier = (f"Same quarter a year earlier ({fin['year_ago_quarter']}): "
+                       f"Revenue {money(year_ago[0])} | {line} {money(year_ago[1])}")
         else:
-            ebitda_table = " | ".join(
-                f"{q}: ₹{e}Cr" for q, e in fin.get("quarterly_ebitda_cr", [])
-            )
-            core_line = f"EBITDA  (quarterly): {ebitda_table}"
-            margin = f"EBITDA Margin: {fin.get('ebitda_margin_pct', 0):.1f}%"
+            earlier = ("Same quarter a year earlier: not listed; no quarter above is a year "
+                       "before the newest")
         fin_block = (
-            f"Revenue (quarterly): {rev_table}\n"
-            f"{core_line}\n"
-            f"Revenue QoQ: {fin.get('revenue_qoq_pct', 0):+.1f}% | "
-            f"Revenue YoY: {fin.get('revenue_yoy_pct', 0):+.1f}% | "
+            f"Revenue (quarterly): {table(fin.get('quarterly_revenue_cr'))}\n"
+            f"{name} (quarterly): {table(fin.get('quarterly_profit_cr'))}\n"
+            f"{earlier}\n"
+            f"Revenue QoQ: {pct(fin.get('revenue_qoq_pct'))} | "
+            f"Revenue YoY: {pct(fin.get('revenue_yoy_pct'))} | "
+            f"{line} YoY: {pct(fin.get('profit_yoy_pct'))} | "
             f"{margin}"
         )
 

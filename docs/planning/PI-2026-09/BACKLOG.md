@@ -897,3 +897,11 @@ company's own figure and a peer's buyback goes whole. (d) The searches for a sto
 None was seen: 0 of production's 57 rows that name a buyback (20 Nov to 30 Dec), 0 of 56 dossiers (31 Dec). **Do:** take the wording from the rows
 that show it, not from guesses; for (d) run the same check in `question_researcher.py::_search_question`.
 **Trigger:** FIX-098-W1 or a later read shows one of them, or a dossier names a buyback its company never filed.
+
+**B-417 · low · decision path if promoted · 31 Dec 2026 (FIX-099's fresh review): the thesis reviewer never says "nothing changed".** December's 46
+live logs: all 329 answers that were read cut confidence (0.85: 122, 0.7: 111, 0.5: 96), 177 of them while saying the thesis is intact; the prompt's 1.00
+was never given. Each cut multiplies the remaining rows again, and the advisor reads their confidence (a TRIM needs a fall of 0.05). Whether these cuts
+made forecasts or sales better was not measured. **Do:** compare rows cut with rows not cut on what the price did, then decide on the prompt or the
+rule. Beside it, three nits in `thesis_reviewer.py`: a multiplier of 400 digits leaves no `llm_calls` row (`:159`); the string "false" reads as true
+(`:164`); the cost note's figures are old (`:33-35`).
+**Trigger:** LEARN-1's phase, or a phase that changes the reviewer or what a TRIM reads.

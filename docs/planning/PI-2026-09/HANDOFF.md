@@ -1,4 +1,4 @@
-# Current handoff - 2026-12-31 (04907ed live; FIX-098 accepted and merged, push pending; PAPER-3 paused for the push)
+# Current handoff - 2026-12-31 (04907ed live; FIX-098 merged, push pending; FIX-099 accepted; next CI-1)
 
 ## Now
 
@@ -13,8 +13,8 @@
   audit alone. Live. The story is blocked on PR-048. Watch `CLEAN-003-W1` (1 Jan).
 - **PAPER-3's main run is going** on account b since 31 Dec 09:28 (amendment 3 is filed; 316 reviews; ends 11 Jan): start no second one. **Paused by
   `paper/experiment/reviews.pause` since 09:55**: remove it once main is pushed (void from 15:55) ([resume](evidence/PAPER-3-resume.md)). FIX-097, SA-028 step 1: cloud sessions'.
-- **One review owed** (inbox, read and judge only): FIX-099 (`origin/cloud/FIX-099`), next.
-- **[FIX-104](evidence/FIX-104-review.md) accepted, not merged** (NSE's 2027 holidays): its chat merges; best live before 27 Jan.
+- **Accepted, not merged; their chat merges both:** [FIX-104](evidence/FIX-104-review.md) (NSE's 2027 holidays; best live before 27 Jan), [FIX-099](evidence/FIX-099-review.md)
+  (cut thesis reviews; B-417). No review is owed.
 - **[PR-021](evidence/PR-021-review.md) and [FIX-102](evidence/FIX-102.md) live since 31 Dec:** each company's reported results are
   kept with the date they became public, beside the analysis; no analysis reads them. `PR-021-W1` keeps its dates.
 - `pytest` here exits 1 with all passed: a local file ([076](evidence/FIX-076.md), "Session 6"). Money fixes 075 to 095 are live: entries in the archive.

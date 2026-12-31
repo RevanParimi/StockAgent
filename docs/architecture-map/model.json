@@ -3316,7 +3316,7 @@
     "services/data/fetchers/nse_market.py",
     "services/data/fetchers/second_search.py"
    ],
-   "lines": 762,
+   "lines": 763,
    "owner": "M2.2",
    "path": "services/data/context/bundle_builder.py"
   },
@@ -3324,7 +3324,7 @@
    "imports": [
     "services/data/fetchers/fundamentals.py"
    ],
-   "lines": 152,
+   "lines": 198,
    "owner": "M2.2",
    "path": "services/data/context/buyback_check.py"
   },
@@ -12753,8 +12753,8 @@
   ]
  },
  "stamp": {
-  "commit": "4d59ddbe4dbe508091049b7eed5f7614d8fc4b53",
-  "uncommitted_code": true
+  "commit": "3a60b7262f62c0036d046773ba2938663b714085",
+  "uncommitted_code": false
  },
  "stores": [
   {

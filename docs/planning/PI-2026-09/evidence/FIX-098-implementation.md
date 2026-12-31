@@ -118,3 +118,21 @@ See [the resume file](FIX-098-resume.md).
 - The fix is `4d59ddbe`; the head is the merge `7a80a019`. On its files: the four story test files with FIX-101's, the map tests, the seven
   guards of CI and `autopilot.sh proof main..story/FIX-098`: all pass. The full suite was started on it in the clean copy; its result is not known yet.
 - **Not done: the suite's result, the fresh review, the merge, production.**
+
+## Session 5, the review's changes (autopilot `1231-0942-p5`, Opus 5.6, 31 Dec; `2b60f2d1`, not merged)
+
+[The review](FIX-098-review.md) found four of the company's own facts taken out with others' buybacks (F1) and "Dec. 1" ending a sentence (F2).
+
+- **Headline, link and text are judged apart.** The check gets each result's headline from the search's own rows, as printed; a result whose
+  headline is not known is judged as one text, as before.
+- **What counts as a share buyback is narrower:** not a stake or a bond bought back, not the plural ("dividends or buybacks"), not "no plans for
+  buyback". The same rule now guards the amount limit. NSE's own list keeps the wide search: any mention counts as filed.
+- **The mark is "[left out]"**: it does not say whose the buyback is. The section's provenance still says "no NSE filing by this company".
+- "Dec. 1" and "approx. ₹700 crore" do not end a sentence; a bullet, a heading and a table row do. A line break inside a result hides nothing.
+- **Still passes, by choice:** the sentence after a removed one that goes on about the offer without the word (the review's lead; none in the rows).
+- **Tests:** `test_buyback_claims_fix098.py` 66 passed. With only the new argument added to the old code, 23 of them failed. Eight neighbouring
+  files (second search, lenses, bundle, request attempts, macro rate, data health, growth): 575 passed.
+- **Replay on production's rows** (`analysis_data/fix098-review/replay2.py`, excerpts whole): 49 lines, 7 changed. DALMIASUG's buyback, VRLLOG's
+  amount, SIS's sentence on EMCURE's and GULFOILLUB's pages, ALIVUS's line, a picture's caption (PARAS), a 2018 table row (KPRMILL).
+  EMCURE and GULFOILLUB keep headline and link; METROPOLIS and SHARDAMOTR are whole.
+- **Not done:** the documents that quote the old mark, `proof`, the guards, the map, the full suite, a model's reading of "[left out]", the review.

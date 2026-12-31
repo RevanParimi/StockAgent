@@ -10,7 +10,7 @@
   },
   "active_task": "FIX-098",
   "next_task": "FIX-098",
-  "next_phase": "FIX-098's rework first (changes requested; evidence/FIX-098-resume.md, Opus). Then two fresh reviews, one phase each, by the owner's inbox line: FIX-104, then FIX-099 (cloud branches; read and judge only). Accept CI-1 (story/CI-1 219646c4) when its suite can run; land it before FIX-098's last merge and suite. PAPER-3's main run is going: step 3 of its resume file goes first when reviews.done is there. EXAM-1 when its run ends. Then DATA-4. A P0 goes before all. FIX-097, SA-028 step 1 are cloud sessions'. 04907ed is live, CI green.",
+  "next_phase": "Finish FIX-098's rework first (evidence/FIX-098-resume.md, Opus: documents, proof, suite; then a fresh review). Then two fresh reviews, one phase each, by the owner's inbox line: FIX-104, then FIX-099 (cloud branches; read and judge only). Accept CI-1 (story/CI-1 219646c4) when its suite can run, before FIX-098's last merge. PAPER-3's main run is going: step 3 of its resume file goes first when reviews.done is there. EXAM-1 when its run ends. Then DATA-4. A P0 goes before all. FIX-097, SA-028 step 1 are cloud sessions'. 04907ed is live, CI green.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {"id": "FIX-101-W1", "story": "FIX-101", "due_ist": "after the deploy carrying FIX-101; first look Fri 8 Jan 2027, deadline Fri 15 Jan 2027", "status": "pending", "check": "Read-only, from Railway's request log, one call per deployment (times and status only): for 7 days, the first GET /portfolio of a book with holdings and the first GET /ui/bootstrap after each deploy both took under 500 ms. Also: the 19:00 job's record names held_closes, and its note on held stocks without a settled close is empty or explained. Fail: the card goes on, with the slowest part named. Pass: close B-285.", "trigger": "The first continue from Fri 8 Jan 2027.", "record_in": "docs/planning/PI-2026-09/evidence/FIX-101.md (Left for production) and STATE/HANDOFF"},
@@ -7200,7 +7200,7 @@
       "points": 2,
       "priority": "P1",
       "scope": "planned",
-      "status": "changes_requested",
+      "status": "in_progress",
       "origin": "The owner's inbox, 28 Dec 2026 (autopilot 1228-1830-p1).",
       "depends_on": [],
       "review_lane": "decision path: a wrong figure may have moved a buy; fresh-session review",
@@ -7944,6 +7944,7 @@
     }
   ],
   "history": [
+    {"date": "2026-12-31", "event": "FIX-098 session 5 (autopilot 1231-0942-p5, Opus 5.6): the review's two findings fixed on story/FIX-098 (2b60f2d1): the buyback filter keeps the company's own headline and facts; 23 tests seen failing first, 66 and 575 neighbouring pass; on production's 57 rows every removal is right or harmless. Handed over at the context budget: documents, proof, the full suite and a fresh review are left."},
     {"date": "2026-12-31", "event": "CI-1, first session (autopilot 1231-0850-p2, Sonnet 5.6): code written (parallel Python job, a job per browser group, the 10-push trial, weekly goals), not tested, not Opus-checked, not committed; handed over at the context budget, set aside in git stash."},
     {"date": "2026-12-31", "event": "FIX-098 session 4 (autopilot 1231-0830-p1, Opus 5.6): main merged in twice (DATA-1, FIX-101), the whole diff read; one gap found and fixed with a test (a buyback NSE lists on an unreadable day counted as none filed); guards and proof pass; the full suite runs on 7a80a019 in the clean copy. Not merged. At the owner's word CI-1 is the autopilot's again and FIX-104 a cloud session's."},
     {"date": "2026-12-31", "event": "FIX-101 done (light): built in a Claude Code cloud session on account a, checked and merged by a manual chat. Portfolio and Today open from stored prices and never wait for a provider. The Opus check found two small faults (a page did not always say that newer prices were coming); both fixed with a test before the merge. Full suite there: 12,967 and 59 passed; the same here through the guard (12,967 and 59, 0 failed). Watch FIX-101-W1."},

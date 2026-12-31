@@ -1,4 +1,4 @@
-# Current handoff - 2026-12-31 (04907ed live; FIX-098 back for a rework; PAPER-3's run going)
+# Current handoff - 2026-12-31 (04907ed live; FIX-098's rework half done; PAPER-3's run going)
 
 ## Now
 
@@ -22,8 +22,8 @@
   day they run; exam code uncommitted, one Opus check owed ([resume](evidence/EXAM-1-resume.md)). Then [EXAM-2](stories/EXAM-2.md).
 - **[CI-1](stories/CI-1.md) built, not accepted** (`story/CI-1`, `219646c4`; [resume](evidence/CI-1-resume.md)): its full suite waits
   for the box lock, held by the paper's main run since 31 Dec 09:31. Then DATA-4. [OPS-008](evidence/OPS-008.md) done 30 Dec.
-- **FIX-098: changes requested** (`story/FIX-098`, `7a80a019`, not merged; [review](evidence/FIX-098-review.md),
-  [resume](evidence/FIX-098-resume.md)): its buyback filter also deletes a company's own news. Live until it lands: a "YoY" of three
+- **FIX-098: the review's fix is built, not finished** (`story/FIX-098`, `2b60f2d1`, not merged;
+  [resume](evidence/FIX-098-resume.md)): documents, proof, suite, then a fresh review. Live until it lands: a "YoY" of three
   quarters, operating income called "EBITDA" (DALMIASUG "+52%"; it grew 7%), others' buybacks. No sign they made the buys.
 - **Evening triage, 30 Dec** (7 causes, no P0, all marked): 5 are thesis reviews cut at 300 tokens, 4 of 23 calls
   (`41afeaf9`, `22d1e740`, `6bd576a8`, `96267233`, `db465582`) ─► [FIX-099](stories/FIX-099.md); `7c508ae6` sector keys ─► B-13;

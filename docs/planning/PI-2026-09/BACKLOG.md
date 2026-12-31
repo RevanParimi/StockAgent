@@ -911,3 +911,12 @@ bare judge's, the challenge's and the two shadows' requests carry the dive's or 
 `run_report` (`scripts/ops/run_cost.py:80`) sums every row of the run id, so requests, cost and credits read higher than before for the same work, and
 its closing lines still say the search shadow's requests are in no run. Fix: leave `measure:` rows out of the totals and show them on a line of their own.
 **Trigger:** the first time a run's cost is read or compared after DATA-4 is live, or a phase that touches the script.
+
+**B-419 · low · light · 31 Dec 2026 (autopilot p20, seen once: DATA-4's suite): a browser check can take the box from a waiting story suite.**
+`story-suite.sh` (agent-harness) waits for the push's suite, not for the box, and `harness-ui/run/box.sh` waiting behind the same push takes the box
+lock first; the guard then refuses the story suite (exit 6: 12:22 to 12:55, never ran). Fix: on exit 6 wait for the box lock and run the guard again.
+HARNESS-38 covers the waiting push only. **Trigger:** seen; it recurs whenever a browser check waits while a story suite waits for a push.
+
+**B-420 · low · light · 31 Dec 2026 (HARNESS-38's Opus check, by reading, not run): `autopilot.sh stop now` during a push also ends queued browser checks.**
+`push_holders` lists every process that has `flags/push.lock` open (except `flock`), and `harness-ui/run/box.sh` keeps it open for its whole life.
+**Trigger:** a `stop now` that ends a browser check, or a phase that touches `push_holders`.

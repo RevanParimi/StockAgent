@@ -5028,7 +5028,7 @@ All times are **Asia/Kolkata (IST)** defaults.
 | `watch_report` | Sunday 20:00 | One owner-only report on every open production watch, also written to `data/ops/watch_report.json` (section 10); watchdog gate. |
 | `scorecard_monthly` | Calendar first 02:00 | The money-side audit of the record to date, mailed; with `rl.learning_diagnostics_enabled`, the scorecard and learning evidence too; scorecard gate. |
 | `rl_monthly_forecast` | Calendar first 09:00 | Forecast envelopes. |
-| `rl_calendar_update` | December 31 23:00 | Holiday calendar refresh. |
+| `rl_calendar_update` | December 31 23:00 | Next year's NSE holidays into `data/nse_holidays.json`. When NSE has no list yet, only the fixed national dates are added and the run is `partial`. The calendar merges the file with the built-in list (2025 to 2027), so the job cannot drop a built-in date; a year with fixed dates only logs a warning. |
 
 Startup self-heal, the post-review portfolio/digest hook and the outbox drainer
 are **not additional cron jobs**. An 08:50 brief is not guaranteed to wait for

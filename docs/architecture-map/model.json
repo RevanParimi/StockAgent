@@ -1106,7 +1106,7 @@
     "services/clients/request_attempts.py",
     "services/data/stores/source_health.py"
    ],
-   "lines": 271,
+   "lines": 288,
    "owner": "M1.2",
    "path": "core/intelligence/rl/calendar_updater.py"
   },
@@ -1220,7 +1220,7 @@
   },
   {
    "imports": [],
-   "lines": 343,
+   "lines": 398,
    "owner": "M1.2",
    "path": "core/intelligence/rl/nse_calendar.py"
   },
@@ -3924,7 +3924,7 @@
     "src/backend/shared/config/settings/loader.py",
     "src/backend/shared/pipeline/no_analysis.py"
    ],
-   "lines": 2257,
+   "lines": 2258,
    "owner": "M1.2",
    "path": "services/scheduler/python/scheduler.py"
   },
@@ -12682,7 +12682,7 @@
   ]
  },
  "stamp": {
-  "commit": "46170b070e8ddb0fbc52e78c8caf16bb983ed3f7",
+  "commit": "87da9b116dfd192fa86e04d89d722627191c8fd5",
   "uncommitted_code": false
  },
  "stores": [

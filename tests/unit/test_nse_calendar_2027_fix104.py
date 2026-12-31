@@ -137,7 +137,7 @@ def test_a_full_list_from_nse_is_ok_and_replaces_the_year(holiday_file, on_31_de
     assert not _warned(caplog)
 
 
-@pytest.mark.parametrize("entry", ["not-a-list", None, [5, "2028-02-01"]])
+@pytest.mark.parametrize("entry", ["not-a-list", None, 7, [5, "2028-02-01"]])
 def test_the_fallback_survives_a_malformed_entry(holiday_file, on_31_dec, nse_answers, monkeypatch,
                                                  entry):
     on_31_dec(2027)

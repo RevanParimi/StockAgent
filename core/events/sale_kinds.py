@@ -443,11 +443,12 @@ def same_event(a, b, outstanding: float | None = None) -> bool:
         return not (who[0] and who[1]) or bool(who[0] & who[1])
     if a.source == b.source == "nse_insider":
         return False
-    if a.source == b.source == "nse_sast" and any(
-            a.facts.get(k) != b.facts.get(k) for k in ("acquirer", "action", "shares")) or (
-            a.source == b.source == "nse_sast"
-            and (a.occurred_from, a.occurred_to) != (b.occurred_from, b.occurred_to)):
-        return False
+    if a.source == b.source == "nse_sast":
+        def deal(e):
+            return (*(e.facts.get(k) for k in ("acquirer", "action", "shares")),
+                    e.occurred_from, e.occurred_to)
+        if deal(a) != deal(b):
+            return False
     (counts, percent), (others, other) = _sale_size(a, outstanding), _sale_size(b, outstanding)
     if counts and others:
         return bool(counts & others)

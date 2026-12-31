@@ -432,7 +432,9 @@ def what_sells(negative: Iterable, outstanding: float | None = None,
     two. An event already `known` when the holding was bought
     (`known_when_bought`) is not new when it is filed again. Example: the
     auditor's resignation is filed on Friday, the stock is bought on Monday and
-    the same resignation is filed again on Wednesday: watched. `outstanding`: the company's share count, for the size of a share
+    the same resignation is filed again on Wednesday: watched.
+
+    `outstanding`: the company's share count, for the size of a share
     sale; None with why it is `unknown`. Example: 30 Nov 2026, a promoter's
     gift of 0.20% of the company, is watched."""
     selling, watched, gaps = [], [], []

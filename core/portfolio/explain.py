@@ -765,8 +765,10 @@ def _stop(dep: dict) -> tuple[str, str]:
                 # FIX-097: far over is not "reached", and the reader asks why nothing is sold.
                 lead = (f"{dep['invested_after_pct']:.1f}% of the money was in stocks, above our "
                         f"goal of {dep['target_pct']:.1f}% for the market's condition, so we opened "
-                        "no more positions; the goal only limits buying, and no stock is sold to "
-                        "get back to it.")
+                        "no more positions; the goal only limits opening new ones, and no stock "
+                        "is sold to get back to it.")
+                # A top-up is no new position: the goal does not hold it back (advisor.decide).
+                wrong = "We buy a new stock again once the share in stocks is below the goal."
             limit = re.search(r"the daily limit of (\d+)", first)
             return lead.format(n=limit.group(1) if limit else "a few"), wrong
     return "The buying stopped under our limits.", _IDEAS_WRONG

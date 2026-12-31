@@ -1854,8 +1854,13 @@ The pipeline loads active users' portfolios, obtains closes and signals,
 evaluates held positions, records advice and optionally executes it.
 The LLM narrates the rule-driven decision; triggers remain available when
 narration fails. The [narrator](../core/portfolio/narrator.py) is given the
-verdict, symbol, close, regime label and rule codes only, on the bulk tier,
-so its text can restate the rule but not the company's facts. That narrative
+symbol, close, verdict, market mood, reasons and remarks on the bulk tier, each
+in words, never as a code. When the case broke, the reason names which part
+did, from the same evidence the rule read: the filing and its date, the
+research verdict, or the price level. It is told to add no other cause. Given
+only `case_broken`, it once told a sale on a director's resignation as "a
+structural breakdown in its price action" (MOTILALOFS, 16 Dec 2026). Books share
+a day's text only when they were given the same reasons. That narrative
 is the audit text, kept in the ledger and the advice record. What a reader
 sees first are the plain words beside it ("Plain explanations", below), which
 read the investment case.
@@ -1907,12 +1912,12 @@ On a day the live inputs left it open (Cash deployment, below), the review's
 feedback entry says why its label was kept, and the advisor holds the ADD
 in either gate mode with the note `REGIME_UNAVAILABLE`. The record's
 `regime_unavailable` says "market regime unavailable for 2026-10-30: India
-VIX did not answer", and so does the fallback narrative; the LLM's audit line
-gets only the code, and the plain words name the day and the cause ("Plain
+VIX did not answer", and so does the fallback narrative; the LLM is told only
+that an input did not answer and that the mood is not known for the day, and the plain words name the day and the cause ("Plain
 explanations"). A holding whose own review wrote no entry
 for the day (an older one, or none at all) reads the market-wide record for
 that day, the label another ticker's review recorded: it replaces the older
-label for ADD, for the crisis exit and for the narrative. Example: the
+label for ADD and for the crisis exit. Example: the
 holding's last entry, Tuesday's, says MACRO_CRISIS; Wednesday's review of
 another stock recorded NORMAL, so the holding may add on Wednesday. The other
 way round, Tuesday's NORMAL never lets it add on a Wednesday recorded RISK_OFF.
@@ -2108,11 +2113,21 @@ included, is the same code under both
   the company's share count from Yahoo, asked only then; the year of a date or
   of a law is no number of shares. A size that cannot be known (no figure, no
   count, or a bonus or split from 30 days before the filing on, which may not be
-  in Yahoo's count) sells nothing, and the row's `gaps` say so. One thing filed
-  twice is one reason:
-  the later filing is a watch item. The words are NSE's (`text`); an event
+  in Yahoo's count) sells nothing, and the row's `gaps` say so. The words are NSE's (`text`); an event
   stored before the feed kept them has only the model's sentence, which is
   then read.
+
+  **One event told twice is one reason** (`sale_kinds.same_event`): the later
+  filing is a watch item. Two filings at most 14 days apart are one event when
+  they name the same thing to sell on and nothing tells them apart. Two people
+  who left are two events. So are two sizes of a share sale, or two sellers; one
+  sale filed as an insider trade, under Regulation 29 and as an announcement is
+  one, by its number of shares. An event filed before the close of the purchase
+  day never sells, since it was known, and neither does a second filing of it
+  afterwards. Example: an auditor's resignation filed on Friday, the stock bought
+  on Monday, the same resignation filed again on Wednesday: watched. When nothing
+  can show that two filings are one event (a pledge, two insider filings), both
+  count.
 
   **Example.** 30 Nov 2026, MOTILALOFS: the model read "collectively sold an
   aggregate of 12,29,600 Equity Shares of the Company", a gift to charity, as
@@ -2463,10 +2478,9 @@ earliest week the gate could pass at it (section 7, "What waiting cost" and
   leaves it unused (above). The entry rule still reads the shelf idea's
   unadjusted level, so a stock whose price a demerger lowered after its dive
   can be refused a buy it would have passed.
-- Under `evidence`, a sale's audit narrative names the three kinds of reason,
-  not the one that fired. Its plain words, which the alert and the screens
-  show, name the one that did, from the same evidence the rule read: the event
-  and its date, the research verdict and its IST day, or the close and the
+- Under `evidence`, a sale's audit narrative and its plain words, which the alert
+  and the screens show, name the reason that fired, from the same evidence the
+  rule read: the event and its date, the research verdict and its IST day, or the close and the
   level; `exit_shadow.jsonl` keeps it too.
 - The TRIM-to-HOLD tax softening still reads the thesis review under both
   rules.
@@ -2966,7 +2980,12 @@ grade reads the plain words.
 - **The review's card is code only.** Its lead is the rule that stopped the
   buying, then the count of ideas held back by each reason (with how far above
   the planned price), then what would change it for that rule. A goal is told
-  only on a day one is in force.
+  only on a day one is in force. A book more than one position above its goal is
+  told so, with why nothing is sold: the goal limits opening positions, and no
+  rule sells a stock to get back to it ("88.4% of the money was in stocks, above
+  our goal of 50.0% ..."). More holdings than aimed for reads "27 stocks, 2 more
+  than the 25 we aim for". The card also names a switch's buy and each top-up,
+  read from the day's trades, since the deployment record holds new positions only.
 - **Banned words** in this text: trigger, note, verdict and market-condition
   codes, "envelope", "ATR", "reversion prior", "conviction streak", "data gate",
   "rationale hash", "agent" and "market regime". A fact that carries one is
@@ -2995,6 +3014,15 @@ grade reads the plain words.
   text again) and `advisor.narrate_model`, the model `scripts/role_bench.py`
   chose ("" = the reasoning tier). The only calls are one per purchase. `scripts/explain_trades.py` drafts earlier trades:
   a dry run first, then `--apply`, at the owner's word in production.
+  `plain_reasons` does not govern the audit narrative (`advisor.narrate` does), so
+  switching it off shows more of that text, not less.
+- **Correcting older rows.** `scripts/reword_reasons.py --user U --before DAY`
+  counts stored cards and sales whose words were false before FIX-097 (the goal
+  "reached" when far over it, "27 of the 25", top-ups left out, one event told
+  twice, a cause a model guessed from `case_broken`). With `--apply` it appends a
+  corrected row for each to `explanations.jsonl`, and the trade history's
+  "details" then shows the re-worded reason and says it was re-worded. The ledger
+  is not changed, and a second run finds nothing.
 - **Not covered:** the sector's move since purchase (the product keeps no sector
   index series); news since the last review that did not break a case is not
   mentioned, so a sale never reads as caused by it; a sale made before this has

@@ -25,7 +25,7 @@ from core.portfolio.entry_basis import EntryBands
 from core.portfolio.identity_reconcile import holding_identity_issue, symbol_identity_issue
 from core.portfolio.narrator import narrate
 from core.portfolio import books, deployment, guest_reads, loss_limit, parking, sizing
-from core.portfolio.plain_words import case_broken_parts
+from core.portfolio.plain_words import broken_phrase, case_broken_parts
 from core.portfolio.pricing import PriceUnavailableError, session_close
 from core.portfolio.store import PortfolioStore, active_user_ids
 from services.data.fetchers.corporate_events import (
@@ -132,7 +132,10 @@ def what_broke(rec, evidence) -> list[dict]:
     if evidence is None or "case_broken" not in rec.triggers:
         return []
     try:
-        return case_broken_parts(evidence.model_dump(), rec.close)
+        broken = case_broken_parts(evidence.model_dump(), rec.close)
+        for part in broken:
+            broken_phrase(part)             # one that cannot be worded is found here
+        return broken
     except Exception as exc:
         logger.warning("[portfolio_pipeline] %s: what broke its case is not worded "
                        "(non-fatal): %s", rec.symbol, exc)

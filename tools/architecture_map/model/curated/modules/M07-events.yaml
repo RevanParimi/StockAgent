@@ -33,7 +33,7 @@ submodules:
         > the date is when NSE published it, never the trade day (when we could have known)
         > what may sell (sale_kinds, read by the exit rule): a high negative announcement only
         | when NSE's own words name the auditor or chief executive leaving, a rating cut, 2% of
-        | the company sold, a default or insolvency
+        | the company sold, a default or insolvency; one event filed twice is one
         > stored in data/events/<SYMBOL>.jsonl (no user data in it)
         > a new qualifying announcement of a managed stock ─► the dossier ingests it in
         | this run (M4.4), if switched on

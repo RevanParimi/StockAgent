@@ -127,6 +127,33 @@ def test_a_sale_on_a_resignation_tells_the_model_what_broke(prompts):
     assert "price at its invalidation level" not in prompt and "SELL research" not in prompt
 
 
+def test_the_pipeline_gives_the_model_the_filing_that_sold(prompts, monkeypatch, tmp_path):
+    """The real pipeline over a real event store: the ledger's sale carries what the model was told."""
+    import core.portfolio.pipeline as pipeline
+    from core.events.store import EventStore
+    from tests.unit.test_exit_evidence_pr009 import D, _pipeline_world
+    store = _pipeline_world(monkeypatch, tmp_path, "evidence")
+    monkeypatch.setattr(pipeline, "narrate", narrator.narrate)       # that world's stand-in goes
+    EventStore(tmp_path / "events").append_new("DDD", [
+        _filing(CHIEF, symbol="DDD", at="2026-10-21T14:10:00+05:30")])
+    assert pipeline.run_post_review_pipeline(D)["status"] == "completed"
+    [sale] = [t for t in store.load_transactions() if t.side == "SELL" and t.symbol == "DDD"]
+    assert sale.triggers == ["case_broken"] and sale.reason.startswith("Told.")
+    [prompt] = [p for p in prompts if "Stock: DDD" in p]
+    assert "broke: bad news came out on 21 Oct 2026: The managing director resigned (1)" in prompt
+    assert not any("The managing director" in p for p in prompts if p != prompt)
+
+
+def test_a_reason_that_cannot_be_worded_costs_only_its_words(monkeypatch):
+    import core.portfolio.pipeline as pipeline
+    evidence = _evidence(_filing(CHIEF))
+    rec = _rec(triggers=["case_broken"])
+    assert len(pipeline.what_broke(rec, evidence)) == 1
+    assert pipeline.what_broke(_rec(triggers=["stop_breach"]), evidence) == []
+    monkeypatch.setattr(pipeline, "broken_phrase", lambda part: 1 / 0)
+    assert pipeline.what_broke(rec, evidence) == []
+
+
 def test_a_broken_case_with_no_record_of_why_says_no_more_than_that(prompts):
     narrator.narrate(_rec(triggers=["case_broken"]), _signals())
     assert "Reasons: the reason to own the stock broke\n" in prompts[0]
@@ -189,8 +216,9 @@ def test_a_book_far_over_its_goal_says_so_and_why_nothing_is_sold():
     assert "We had reached" not in parts["why"]
     assert parts["why"] == (
         "88.4% of the money was in stocks, above our goal of 50.0% for the market's condition, so "
-        "we opened no more positions; the goal only limits buying, and no stock is sold to get "
-        "back to it.")
+        "we opened no more positions; the goal only limits opening new ones, and no stock is sold to "
+        "get back to it.")
+    assert parts["wrong_if"] == "We buy a new stock again once the share in stocks is below the goal."
     assert "27 of the 25" not in parts["next"]
     assert parts["next"].startswith(
         "Now we hold 27 stocks, 2 more than the 25 we aim for, and 88.4% of the money is in stocks "
@@ -320,6 +348,22 @@ def test_one_sale_told_by_three_filings_is_one_piece_of_bad_news():
 ])
 def test_two_sales_are_two_pieces_of_bad_news(events):
     assert len(_evidence(*events).negative_events) == 2
+
+
+def test_an_old_filing_told_twice_before_the_purchase_stays_in_the_record():
+    """Read on session 2, both filings are from before the buy: one counts, one is watched, as before."""
+    events = [_filing(CHIEF, 1, "2026-10-01T14:00:00+05:30"), _filing(CHIEF_AGAIN, 2, "2026-10-02T14:00:00+05:30")]
+    evidence = xs.exit_evidence(_holding(), date(2026, 10, 7), events=events)
+    assert _ids(evidence.negative_events) == ["nse:1"] and _ids(evidence.watch_events) == ["nse:2"]
+
+
+@pytest.mark.parametrize("second, reasons", [("3", 1), ("4.5", 2)])
+def test_a_size_said_only_as_a_share_of_the_company_is_compared_too(second, reasons):
+    """1,00,000 of 33,33,333 shares is 3.00%: "3% stake" is that sale, "4.5% stake" another."""
+    told = ("Updates", f"Promoters sold {second}% stake in the Company through a block deal.")
+    evidence = _evidence(_pit(1, 100_000), _filing(told, 2, "2026-10-15T17:00:00+05:30"),
+                         outstanding=3_333_333.0)
+    assert len(evidence.negative_events) == reasons
 
 
 @pytest.mark.parametrize("told, again", [(AUDITOR, AUDITOR), (CHIEF, CHIEF_AGAIN)])

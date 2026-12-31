@@ -31,7 +31,8 @@ submodules:
             | weights, bought on another company's analysis)
             > decide with the acting exit rule + the data gate (M5.2)
             > decide again with the other exit rule ─► exit_shadow row (never acted on)
-            > narrate (bulk model; template text on failure)
+            > narrate (bulk model, given the reasons in words, and which part of the case broke;
+            | template text on failure)
             > append the advice record to advice_ledger.jsonl
             > compare with the top 5 shelf ideas ─► switch evaluations (for grading)
           > 6  autopilot executes (M5.3); when a buy is possible, NSE's surveillance
@@ -74,7 +75,8 @@ submodules:
           | (unknown size counts as mid; a conservative profile tightens one step)
           case_broken (evidence rule, after 10 sessions) .. a material negative disclosure, or
           | such an NSE filing whose own words name a thing to sell on (sale_kinds, M7)
-          | (one filed during the wait is kept for it), a fresh actionable SELL
+          | (one filed during the wait is kept for it; one event filed twice counts once, and one
+          | known at the purchase never counts), a fresh actionable SELL
           | analysis, or the close at the invalidation price
           or thesis_break (legacy rule) .. the thesis reviewer says "not intact" and
           | the forecast path is falling
@@ -315,13 +317,14 @@ submodules:
       - core/portfolio/explain.py
       - core/portfolio/plain_words.py
       - scripts/explain_trades.py
+      - scripts/reword_reasons.py
     code: ["core/portfolio/explain.py::explain_run", "core/portfolio/plain_words.py::holding_parts",
            "core/portfolio/plain_words.py::check_company_sentence"]
     config: [advisor.plain_reasons, advisor.narrate_model]
     logic: |
       four parts: what we did, why, what would change our mind, what happens next
         for a holding row and the review's buying: code only (no model call), from the
-        | advice, the holding, the exit evidence and the deployment record
+        | advice, the holding, the exit evidence, the deployment record and the day's trades
         > for each autopilot trade: code writes what happened and names the rule that
         | fired, first
         > a SALE then quotes the case recorded when it was bought (no model call), so no
@@ -339,6 +342,7 @@ submodules:
       display only: no buy, sell, size or grade reads these words
       advisor.plain_reasons false ─► nothing drafted; screens show the audit text
       scripts/explain_trades.py drafts earlier trades (dry run, then --apply)
+      scripts/reword_reasons.py counts older false sentences and appends corrected rows (the same)
   - id: M5.7
     name: Results
     summary: is it making money?

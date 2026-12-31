@@ -137,8 +137,8 @@ def _user_suffix(rec: AdviceRecord) -> str:
 
 
 def narrate(rec: AdviceRecord, signals: AdvisorSignals) -> str:
-    """The advice's narrative; `signals.broken` says what broke the case. FIX-033: a sale of a holding bought on another
-    symbol's analysis is told in the fixed words ("EXIT — bought on
+    """The advice's narrative; `signals.broken` says what broke the case.
+    FIX-033: a sale of a holding bought on another symbol's analysis is told in the fixed words ("EXIT — bought on
     DEEPAKNTR's analysis, not DEEPA's"), never phrased by the model, so the
     ledger row and the screen name both symbols. FIX-075: a holding left alone
     is told in fixed words too, without its loss, which may be false."""

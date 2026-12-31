@@ -7902,8 +7902,6 @@
          "children": [
           {
            "children": [],
-           "ends": true,
-           "kind": "decision",
            "text": "answer not read ─► no review (never \"intact\")"
           }
          ],
@@ -12689,7 +12687,7 @@
   ]
  },
  "stamp": {
-  "commit": "95e9a83224f8e74a8336b537a0cf2fdcf33e8c69",
+  "commit": "a7338000b14f2b39946918049d37e7c517268220",
   "uncommitted_code": false
  },
  "stores": [

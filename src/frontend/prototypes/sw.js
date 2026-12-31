@@ -44,7 +44,9 @@
 // the cached screen and stylesheet without it.
 // v25 (FIX-101): the screens open from stored prices, each with its date; drop the cached
 // screens that show none.
-const VERSION = 'v25';
+// v26 (FIX-097): the last review's card names top-ups, and no rule code is shown; drop the
+// cached screens that said "Bought nothing".
+const VERSION = 'v26';
 const SHELL_CACHE = `sa-shell-${VERSION}`;
 const RUNTIME_CACHE = `sa-runtime-${VERSION}`;
 

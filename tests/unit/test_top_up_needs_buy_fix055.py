@@ -167,14 +167,14 @@ def test_the_narrating_model_is_told_in_words_not_by_the_code(monkeypatch):
     monkeypatch.setattr(narrative_cache, "get", lambda key: None)
     monkeypatch.setattr(narrative_cache, "put", lambda key, text: None)
     held = decide(_signals(top_up_wait=WAIT), _holding(), "balanced")
-    held.notes.append("POSITION_LARGE")          # other codes reach it unchanged
+    held.notes.append("POSITION_LARGE")          # worded too (FIX-097)
 
     narrator.narrate(held, _signals(top_up_wait=WAIT))
 
     [prompt] = asked
     assert "ADD_NEEDS_BUY" not in prompt
-    assert ("Annotations: an add was withheld because the latest analysis does not rate "
-            "the stock a buy, POSITION_LARGE") in prompt
+    assert ("Remarks: an add was withheld because the latest analysis does not rate "
+            "the stock a buy; this holding is above the position cap") in prompt
 
 
 def test_signals_nobody_read_an_analysis_for_top_nothing_up():

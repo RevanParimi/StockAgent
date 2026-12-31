@@ -4,6 +4,11 @@ Compass Phase A — BULK-tier narration of advisor verdicts (spec §5).
 The engine decides; the LLM only phrases. Output is labelled research/
 analysis, never "advice" (spec §2). Any failure falls back to deterministic
 text from the trigger codes — narration must never block the pipeline.
+
+FIX-097: the model is given words, never a code: each trigger, note, verdict
+and market mood, and for a broken case which of its reasons broke. Given only
+`case_broken`, it told a sale on a director's resignation as "a structural
+breakdown in its price action" (MOTILALOFS, 16 Dec 2026).
 """
 from __future__ import annotations
 
@@ -27,13 +32,14 @@ _TRIGGER_TEXT = {
     "bought_on_other_analysis": "it was bought on an analysis of another company, so no case for this stock was ever made",
     "stop_breach": "the position has breached its volatility-scaled stop",
     "thesis_break": "the original thesis is assessed as broken while the forecast points down",
-    "case_broken": "the reason to own the stock broke: a material negative company event, an actionable SELL research verdict, or the price at its invalidation level",
+    # Which reason broke is added from the evidence (`_reasons`); without it, no more is said.
+    "case_broken": "the reason to own the stock broke",
     "shock_reforecast": "a shock re-forecast moved against the position",
-    "crisis_regime_bearish": "the regime is MACRO_CRISIS with a bearish envelope",
+    "crisis_regime_bearish": "the whole market is in a severe downturn and the forecast for the stock points down",
     "trailing_stop_breach": "the position gave back its volatility budget from the peak, so profit is being booked",
     "trim_profit_confidence_decline": "profit is extended while the daily reviews have cut the forecast's confidence since it was issued",
     "trim_profit_reversion_elevated": "profit is extended while the reversion prior is elevated",
-    "add_bullish_healthy": "the envelope is bullish, the regime supportive and recent accuracy healthy",
+    "add_bullish_healthy": "the forecast points up, the market's condition allows buying and recent forecasts were mostly right",
     "switch_candidate_available": "a stronger discovery-shelf idea in an underweight sector is available as a replacement",
 }
 
@@ -52,29 +58,69 @@ _NOTE_TEXT = {
     "ACTIONS_UNREAD": "no rule was asked today: whether a bonus or a split went ex since the purchase could not be confirmed, so the price may be in other shares than the holding; the next review asks again",
 }
 
+# What each verdict says to do, for the model.
+_VERDICT_TEXT = {
+    "EXIT": "sell all of it", "TRIM": "sell part of it", "ADD": "buy more of it",
+    "HOLD": "keep it as it is", "SWITCH": "sell all of it and move the money into another stock",
+}
+# A code that has no words yet: said as unknown, never shown.
+_RULE_UNNAMED = "one of the tool's rules was met"
+_NOTE_UNNAMED = "a remark with no wording is kept with it"
+
 _PROMPT = """You are the narration layer of a personal stock-research tool.
 Write a 2-3 sentence research note (NOT financial advice — never use the word
 "advice") explaining this deterministic verdict on the stock.
 
-Verdict: {verdict} on {symbol} at close ₹{close}
-Regime: {regime}
-Rule triggers: {triggers}
-Annotations: {notes}
+Stock: {symbol}, at close ₹{close}
+Verdict: {verdict}
+Market: {market}
+Reasons: {reasons}
+Remarks: {notes}
 
+The reasons above are the only ones. Do not add, guess or suggest another cause,
+such as a price move or results, that they do not name.
 Do not mention any specific investor's position, P&L, or stop level.
 Respond with JSON: {{"narrative": "<2-3 sentences>"}}"""
 
 
-def fallback_narrative(rec: AdviceRecord) -> str:
-    if "ACTIONS_UNREAD" in rec.notes:
-        return f"{rec.verdict} — {_NOTE_TEXT['ACTIONS_UNREAD']}."
+def _reasons(rec: AdviceRecord, broken: list[dict] | None = None) -> list[str]:
+    """Each rule that fired, in words. `broken`: what broke the case, from the
+    day's evidence (`plain_words.case_broken_parts`)."""
+    from core.portfolio.plain_words import broken_phrase
     other = getattr(rec, "bought_on_other", "")
-    reasons = [other if t == "bought_on_other_analysis" and other
-               else _TRIGGER_TEXT.get(t, t) for t in rec.triggers]
+    out = []
+    for code in rec.triggers:
+        text = _TRIGGER_TEXT.get(code, _RULE_UNNAMED)
+        if code == "bought_on_other_analysis" and other:
+            text = other
+        elif code == "case_broken" and broken:
+            text += ": " + "; and ".join(broken_phrase(p) for p in broken)
+        out.append(text)
+    return out
+
+
+def _notes(rec: AdviceRecord) -> list[str]:
+    """Each note in words, with the day's own reason where the record keeps
+    one: for the fixed text. The model gets the note's own words (FIX-055)."""
     said = {"REGIME_UNAVAILABLE": rec.regime_unavailable,
             "ADD_NEEDS_BUY": getattr(rec, "top_up_wait", "")}
-    notes = [f"an add was withheld: {said[n]}" if said.get(n) else _NOTE_TEXT.get(n, n)
-             for n in rec.notes]
+    return [f"an add was withheld: {said[n]}" if said.get(n)
+            else _NOTE_TEXT.get(n, _NOTE_UNNAMED) for n in rec.notes]
+
+
+def _market(signals: AdvisorSignals) -> str:
+    """The market's mood in the brief's words. On a day it was not read, the
+    label is an earlier day's (FIX-024), so none is told."""
+    if getattr(signals, "regime_unavailable", ""):
+        return "not known for this day"
+    from core.delivery.brief import regime_word
+    return regime_word(signals.regime_label)
+
+
+def fallback_narrative(rec: AdviceRecord, broken: list[dict] | None = None) -> str:
+    if "ACTIONS_UNREAD" in rec.notes:
+        return f"{rec.verdict} — {_NOTE_TEXT['ACTIONS_UNREAD']}."
+    reasons, notes = _reasons(rec, broken), _notes(rec)
     parts = [f"{rec.verdict} — " + ("; ".join(reasons) if reasons else "no rule fired, thesis intact")]
     if notes:
         parts.append("Also: " + "; ".join(notes) + ".")
@@ -91,20 +137,22 @@ def _user_suffix(rec: AdviceRecord) -> str:
 
 
 def narrate(rec: AdviceRecord, signals: AdvisorSignals) -> str:
-    """The advice's narrative. FIX-033: a sale of a holding bought on another
+    """The advice's narrative; `signals.broken` says what broke the case. FIX-033: a sale of a holding bought on another
     symbol's analysis is told in the fixed words ("EXIT — bought on
     DEEPAKNTR's analysis, not DEEPA's"), never phrased by the model, so the
     ledger row and the screen name both symbols. FIX-075: a holding left alone
     is told in fixed words too, without its loss, which may be false."""
     if "ACTIONS_UNREAD" in rec.notes:
         return fallback_narrative(rec)
+    broken = getattr(signals, "broken", None)
     if not settings.ADVISOR_NARRATE or getattr(rec, "bought_on_other", ""):
-        return fallback_narrative(rec) + _user_suffix(rec)
+        return fallback_narrative(rec, broken) + _user_suffix(rec)
     from core.portfolio import narrative_cache
+    reasons = "; ".join(_reasons(rec, broken))
     try:
         key = narrative_cache.context_key(
             rec.symbol, rec.verdict, list(rec.triggers), list(rec.notes),
-            signals.regime_label, narrative_cache.ist_today())
+            _market(signals), narrative_cache.ist_today(), told=reasons)
         cached = narrative_cache.get(key)
     except Exception as exc:
         logger.warning("[narrator] cache read failed (non-fatal): %s", exc)
@@ -117,12 +165,10 @@ def narrate(rec: AdviceRecord, signals: AdvisorSignals) -> str:
         resp = client.chat.completions.create(
             model=settings.LLM_MODEL_BULK,
             messages=[{"role": "user", "content": _PROMPT.format(
-                verdict=rec.verdict, symbol=rec.symbol, close=rec.close,
-                regime=signals.regime_label,
-                triggers=", ".join(rec.triggers) or "none",
-                # FIX-055: this code alone reads like an order to buy.
-                notes=", ".join(_NOTE_TEXT[n] if n == "ADD_NEEDS_BUY" else n
-                                for n in rec.notes) or "none",
+                verdict=_VERDICT_TEXT.get(rec.verdict, "no action named"), symbol=rec.symbol,
+                close=rec.close, market=_market(signals),
+                reasons=reasons or "none: no selling or buying rule was met",
+                notes="; ".join(_NOTE_TEXT.get(n, _NOTE_UNNAMED) for n in rec.notes) or "none",
             )}],
             temperature=settings.LLM_TEMPERATURE,
             max_tokens=300,
@@ -148,7 +194,7 @@ def narrate(rec: AdviceRecord, signals: AdvisorSignals) -> str:
                 narrative_cache.put(key, narrative)
             except Exception as exc:
                 logger.warning("[narrator] cache write failed (non-fatal): %s", exc)
-        return (narrative or fallback_narrative(rec)) + _user_suffix(rec)
+        return (narrative or fallback_narrative(rec, broken)) + _user_suffix(rec)
     except Exception as exc:
         logger.warning("[narrator] narration failed for %s (non-fatal): %s", rec.symbol, exc)
         try:
@@ -159,4 +205,4 @@ def narrate(rec: AdviceRecord, signals: AdvisorSignals) -> str:
         except Exception as rec_exc:   # FIX-068: the story is the fallback either way
             logger.warning("[narrator] failed-call record not written for %s (non-fatal): %s",
                            rec.symbol, type(rec_exc).__name__)
-        return fallback_narrative(rec) + _user_suffix(rec)
+        return fallback_narrative(rec, broken) + _user_suffix(rec)

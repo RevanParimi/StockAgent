@@ -710,34 +710,87 @@ _STOPS = (
 )
 
 
+def over_goal(dep: dict) -> float:
+    """How many points of the book stand in stocks above the goal, beyond the
+    one position a buy may pass it by (deployment.py); 0.0 when it is not over."""
+    after, goal = dep.get("invested_after_pct"), dep.get("target_pct") or 0.0
+    if not isinstance(after, (int, float)) or goal <= 0:
+        return 0.0
+    equity = dep.get("equity") or 0.0
+    one = 100.0 * (dep.get("position_inr") or 0.0) / equity if equity > 0 else 0.0
+    over = round(after - goal, 1)
+    return over if over > round(one, 1) else 0.0
+
+
+def day_buys(trades) -> tuple[list[str], list[dict]]:
+    """(the stocks a SWITCH bought, the top-ups) among a digest's trades: the
+    buys that `deployment.bought`, the new positions from idle cash, leaves out."""
+    buys = [t for t in parking.stock_trades(trades or []) if t.get("side") == "BUY"]
+    return ([str(t.get("symbol")) for t in buys if t.get("verdict") == "SWITCH"],
+            [t for t in buys if t.get("verdict") == "ADD"])
+
+
+def top_up_words(top_ups: list[dict]) -> str:
+    """"NITINSPIN (29 shares) and COFORGE (9 shares)"."""
+    named = [f"{t.get('symbol')} ({words.shares(t.get('qty') or 0)})" for t in top_ups]
+    return " and ".join(filter(None, [", ".join(named[:-1]), *named[-1:]]))
+
+
+def _did(when: str, bought: list[str], trades, *, finished: bool) -> str:
+    """What the review bought: new stocks, a switch's buy and top-ups."""
+    switched, top_ups = day_buys(trades)
+    if not (bought or switched or top_ups):
+        return (f"At the review of {when} we bought nothing new." if finished
+                else f"At the review of {when} nothing new was bought.")
+    said = []
+    if bought:
+        said.append(f"bought {len(bought)} new stock{'s' if len(bought) != 1 else ''}: "
+                    f"{', '.join(bought)}")
+    elif not switched:
+        said.append("bought no new stock")
+    if switched:
+        said.append(f"moved the money from a sale into {', '.join(switched)}")
+    if top_ups:
+        said.append(f"bought more of {len(top_ups)} we already held: {top_up_words(top_ups)}")
+    text = said[0] if len(said) == 1 else f"{', '.join(said[:-1])}, and {said[-1]}"
+    return f"At the review of {when} we {text}."
+
+
 def _stop(dep: dict) -> tuple[str, str]:
     """(the lead, what would change it) from the record's first reason."""
     first = str((dep.get("reasons") or [""])[0])
     for mark, lead, wrong in _STOPS:
         if mark in first:
+            if mark == "target reached" and over_goal(dep):
+                # FIX-097: far over is not "reached", and the reader asks why nothing is sold.
+                lead = (f"{dep['invested_after_pct']:.1f}% of the money was in stocks, above our "
+                        f"goal of {dep['target_pct']:.1f}% for the market's condition, so we opened "
+                        "no more positions; the goal only limits buying, and no stock is sold to "
+                        "get back to it.")
             limit = re.search(r"the daily limit of (\d+)", first)
             return lead.format(n=limit.group(1) if limit else "a few"), wrong
     return "The buying stopped under our limits.", _IDEAS_WRONG
 
 
-def review_parts(dep: dict, day: str) -> dict:
-    """The four parts of one day's deployment record, code only."""
+def review_parts(dep: dict, day: str, trades=()) -> dict:
+    """The four parts of one day's deployment record, code only. `trades`: the
+    day's trades as the digest keeps them, so that a day whose only buys were
+    top-ups or a switch does not read as one that bought nothing (FIX-097)."""
     when = words.day(dep.get("date") or day)
     bought = list(dep.get("bought") or [])
     if dep.get("error"):
-        return words.parts(f"At the review of {when} nothing new was bought.",
+        return words.parts(_did(when, [], trades, finished=False),
                            "The buying step did not finish.",
                            "Buying resumes once the step runs to the end again.",
                            "The next review follows the next trading day's close.")
-    did = (f"At the review of {when} we bought {len(bought)} new "
-           f"stock{'s' if len(bought) != 1 else ''}: {', '.join(bought)}."
-           if bought else f"At the review of {when} we bought nothing new.")
+    did = _did(when, bought, trades, finished=True)
     lead, wrong = _stop(dep)
     held_back = held_back_clause(dep.get("ideas") or [])
     standing = []
     if isinstance(dep.get("holdings_after"), (int, float)) and dep.get("target_holdings"):
-        standing.append(f"we hold {dep['holdings_after']} of the {dep['target_holdings']} "
-                        "holdings we aim for")
+        held, aim = dep["holdings_after"], dep["target_holdings"]
+        standing.append(f"we hold {held} stocks, {held - aim} more than the {aim} we aim for"
+                        if held > aim else f"we hold {held} of the {aim} holdings we aim for")
     # No goal is in force on a day nothing may open (target_pct 0): none is told.
     if isinstance(dep.get("invested_after_pct"), (int, float)) and (dep.get("target_pct") or 0) > 0:
         standing.append(f"{dep['invested_after_pct']:.1f}% of the money is in stocks against "
@@ -749,10 +802,10 @@ def review_parts(dep: dict, day: str) -> dict:
     return words.parts(did, f"{lead} {held_back}".strip(), wrong, nxt)
 
 
-def explain_review(dep: dict, day: str) -> dict:
+def explain_review(dep: dict, day: str, trades=()) -> dict:
     return {
         "key": review_key(day), "kind": "review", "date": day,
-        "parts": review_parts(dep, day), "source": "template", "fallback_reason": "",
+        "parts": review_parts(dep, day, trades), "source": "template", "fallback_reason": "",
         "model": "", "created_at": datetime.now(IST).isoformat(),
     }
 
@@ -838,7 +891,7 @@ def explain_run(user_id: str, review_date: date, *, base_dir: str, txns: list,
             out[key] = have[key]
         else:
             try:
-                out[key] = store.put(explain_review(dep, day))
+                out[key] = store.put(explain_review(dep, day, digest.get("trades")))
             except Exception as exc:
                 logger.warning("[explain] review of %s not explained (non-fatal): %s", day, exc)
     return out
@@ -872,3 +925,7 @@ def attach_transactions(rows: list[dict], explanations: dict[str, dict]) -> None
         found = explanations.get(txn_key(str(row.get("txn_id") or "")))
         if found:
             row["plain"] = shown(found)
+            if found.get("recorded_as"):
+                # FIX-097: a sale's kept sentence that gave a cause nobody had
+                # recorded (scripts/reword_reasons.py). The ledger is not changed.
+                row["reason"] = found["recorded_as"]

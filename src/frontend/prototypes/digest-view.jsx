@@ -12,7 +12,7 @@ function DigestView({ data }) {
   const row = (h, i) => (
     <div key={i} style={{ padding: '9px 0', borderTop: '1px solid var(--border)' }}>
       <span style={{ fontWeight: 800, color: 'var(--ink-1)', fontSize: 13 }}>{h.symbol}</span>
-      {h.verdict ? <BVChip verdict={h.verdict} label={h.verdict}/> : null}
+      {h.verdict ? <BVChip verdict={h.verdict} label={h.verdict === 'NO_DATA' ? 'NOT REVIEWED' : h.verdict}/> : null}
       {typeof h.pnl_pct === 'number' ? (
         <span style={{ float: 'right', font: '700 12px "JetBrains Mono", monospace',
           color: h.pnl_pct >= 0 ? '#15803d' : '#b91c1c' }}>

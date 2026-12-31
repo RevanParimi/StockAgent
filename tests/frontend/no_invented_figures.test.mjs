@@ -1553,7 +1553,7 @@ test('tapping a stock in the trade history lists only its trades and what its sa
     // the full reason and the rule note open on "more"
     await page.locator('.sa-trade-history').getByRole('button', { name: 'more' }).first().click();
     assert.match(await page.locator('.sa-trade-history').innerText(),
-                 /Rule notes: deploy_idle_cash: discovery idea, confidence 0\.90/);
+                 /Rule notes: a new position from idle cash: discovery idea, confidence 0\.90/);
     assert.deepEqual(errors, []);
   } finally { await context.close(); }
 });
@@ -1615,6 +1615,35 @@ const PLAIN_REVIEW = {
   wrong_if: 'We buy more once an idea is priced within the range we planned to pay.',
   next: 'We wait rather than chase.', source: 'template' };
 const PLAIN_ROW = { ...PLAIN_SALE, why: 'The review supports buying more of it. No shares were bought, because the exchange\'s watch list did not clear it.' };
+
+test('a review whose only buys were top-ups names them, and no code reaches the page (FIX-097)', async () => {
+  const day = { date: DEPLOYMENT.date, side: 'BUY', source: 'autopilot', price: 100, value: 100 };
+  const codes = { ...DEPLOYMENT, ideas: [{ symbol: 'QOTHERCO', conviction: 0.9, source: 'discovery',
+    outcome: 'other_company', why: 'the analysis is of another company' }, { symbol: 'QNEW', conviction: 0.8,
+    source: 'discovery', outcome: 'an_outcome_with_no_words', why: '' }] };
+  const { context, page, errors } = await openTrades({
+    txns: [{ ...SOLD, note: 'exit_full' }, { ...BOUGHT, txn_id: 'b9', verdict: 'ADD', note: 'add_tranche', reason: 'More of it.' }],
+    digest: { ...DIGEST, deployment: codes, trades: [
+      { ...day, symbol: 'NITINSPIN', qty: 29, verdict: 'ADD' }, { ...day, symbol: 'COFORGE', qty: 9, verdict: 'ADD' },
+      { ...day, symbol: 'NIFTYBEES', qty: 40, verdict: 'PARK' }] } });
+  try {
+    const fold = await page.locator('.pf-fold', { has: page.locator('.sa-last-buys') }).innerText();
+    assert.match(fold, /0 bought, 2 topped up/);
+    const card = await page.locator('.sa-last-buys').innerText();
+    assert.ok(card.includes('No new stock. Bought more of NITINSPIN (29 shares), COFORGE (9 shares)'), card);
+    assert.ok(!/Bought nothing|NIFTYBEES/.test(card), card);
+    assert.match(card, /QOTHERCO\s*researched as another company/);
+    assert.match(card, /QNEW\s*not bought/);
+    const history = page.locator('.sa-trade-history');
+    for (let i = await history.getByRole('button', { name: 'more', exact: true }).count(); i > 0; i--)
+      await history.getByRole('button', { name: 'more', exact: true }).first().click();
+    const hist = await history.innerText();
+    assert.match(hist, /Rule notes: the whole holding was sold/);
+    assert.match(hist, /Rule notes: a top-up of a stock already held/);
+    assert.ok(!/[a-z]+_[a-z]+/.test(card + hist), card + hist);
+    assert.deepEqual(errors, []);
+  } finally { await context.close(); }
+});
 
 test('a trade and the last review show plain words, the recorded text only under details', async () => {
   const { context, page, errors } = await openTrades({

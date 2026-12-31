@@ -3167,11 +3167,12 @@ def _chat_tool_portfolio_brief(user_id: str | None) -> str:
                 f"EOD digest {digest['date']} — {what} ₹{digest.get('portfolio_value', 0):,.0f} "
                 f"({digest.get('total_pnl_pct', 0.0):+.1f}% {since})"
             ]
+            from core.delivery.brief import verdict_words
             for row in digest.get("holdings", [])[:10]:
                 pnl = row.get("pnl_pct")
                 pnl_s = f" ({pnl:+.1f}%)" if pnl is not None else ""
                 why = (row.get("plain") or {}).get("why") or row.get("reason", "")
-                lines.append(f"{row['symbol']}: {row['verdict']}{pnl_s} — {why}")
+                lines.append(f"{row['symbol']}: {verdict_words(row['verdict'])}{pnl_s} — {why}")
             return "\n".join(lines)[:1800]
         return _BRIEF_NOT_YET
     except Exception as exc:

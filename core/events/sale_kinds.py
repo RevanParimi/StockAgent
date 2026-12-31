@@ -40,11 +40,17 @@ patterns were written against NSE's whole list of 1 Aug to 25 Dec 2026, 76,706
 filings, and corrected twice: on the three months before it, 52,341 more, and
 on all of 2026 to 25 Dec, 181,786 (FIX-095). Pure: the caller reads the share
 count (`needs_share_count`).
+
+**One event told twice** (`same_event`, FIX-097) is one reason to sell. NSE lists
+a resignation under two subjects, and one share sale as an insider filing, a
+Regulation 29 filing and an announcement. Two filings are of one event only when
+nothing they say tells them apart; two people, two sizes or two sellers are two.
 """
 from __future__ import annotations
 
 import re
 from dataclasses import dataclass
+from datetime import date
 
 # The sources whose events a model types. The disclosures are typed by rule.
 MODEL_TYPED_SOURCES = ("nse_announcement", "nse_board_meeting")
@@ -364,3 +370,85 @@ def may_sell(event, outstanding: float | None = None, unknown: str = "") -> tupl
         return "", (f"announcement of {str(event.published_at or '')[:10]}: shares of the company "
                     f"were sold and the size is not known ({why}), so it does not sell")
     return (found.kind if percent >= SALE_MIN_PCT else ""), ""
+
+
+# -- One event told twice --------------------------------------------------------------------
+
+RETOLD_DAYS = 14                   # two filings further apart are two events
+_PERSON = re.compile(r"\b(?i:mr|ms|mrs|dr|shri|smt|m/s)\b\.?\s*((?:[A-Z][\w.'&-]*\s*(?:and\s+(?=[A-Z]))?){1,6})")
+_SOLD_COUNT = re.compile(r"\b(?:sold|disposed of) (\d[\d,]*) shares\b", _I)
+
+
+def _people(event) -> set[str]:
+    """The surnames and names a filing prints after "Mr." or "M/s.", in lower
+    case; initials and common words left out. Empty when it names nobody so."""
+    words = " ".join(_PERSON.findall(event.text or event.what))
+    return {w for w in re.findall(r"[a-z]{3,}", words.lower())
+            if w not in ("and", "company", "limited", "ltd", "llp", "associates", "chartered",
+                         "accountants", "resignation", "resigned", "director", "managing")}
+
+
+def _sale_size(event, outstanding: float | None) -> tuple[set[int], float | None]:
+    """({the counts of shares sold}, the percentage of the company) a filing gives."""
+    if event.source in MODEL_TYPED_SOURCES:
+        found = _kind_of(event)
+        counts, percent = ({int(found.shares)} if found.shares else set()), found.percent
+    elif event.facts.get("action") == "sale":                     # Regulation 29
+        shares = event.facts.get("shares")
+        counts, percent = ({int(shares)} if shares else set()), event.facts.get("change_pct")
+    else:                                                          # an insider filing's sentence
+        counts = {int(n.replace(",", "")) for n in _SOLD_COUNT.findall(event.what)}
+        percent = None
+    if percent is None and len(counts) == 1 and outstanding:
+        percent = 100.0 * next(iter(counts)) / outstanding
+    return counts, percent
+
+
+def _days_apart(a, b) -> int | None:
+    try:
+        first, last = (date.fromisoformat(str(e.published_at)[:10]) for e in (a, b))
+    except ValueError:
+        return None
+    return abs((last - first).days)
+
+
+def same_event(a, b, outstanding: float | None = None) -> bool:
+    """Whether the filings `a` and `b` tell one event of one company: published
+    at most RETOLD_DAYS apart, and
+
+    - two announcements that name one thing to sell on (`sale_kind`): the same
+      one, unless each names people and none of them is the same;
+    - share sales, from any two sources: the same number of shares, or the same
+      share of the company to a hundredth of a point. Two Regulation 29 filings
+      must also name one seller and the same days, and two insider filings are
+      never called one, since no name is kept.
+
+    Anything else, a pledge or a change of ownership among them, is never called
+    a second telling: a filing taken for one does not sell. `outstanding`: the
+    company's share count, when it is known."""
+    if a.symbol != b.symbol:
+        return False
+    if a.id == b.id:
+        return True
+    apart = _days_apart(a, b)
+    if apart is None or apart > RETOLD_DAYS:
+        return False
+    typed = [e.source in MODEL_TYPED_SOURCES for e in (a, b)]
+    kinds = [_kind_of(e).kind if t else "shares_sold" if e.source in ("nse_insider", "nse_sast")
+             else "" for e, t in zip((a, b), typed)]
+    if not kinds[0] or kinds[0] != kinds[1]:
+        return False
+    if kinds[0] != "shares_sold":
+        who = _people(a), _people(b)
+        return not (who[0] and who[1]) or bool(who[0] & who[1])
+    if a.source == b.source == "nse_insider":
+        return False
+    if a.source == b.source == "nse_sast" and any(
+            a.facts.get(k) != b.facts.get(k) for k in ("acquirer", "action", "shares")) or (
+            a.source == b.source == "nse_sast"
+            and (a.occurred_from, a.occurred_to) != (b.occurred_from, b.occurred_to)):
+        return False
+    (counts, percent), (others, other) = _sale_size(a, outstanding), _sale_size(b, outstanding)
+    if counts and others:
+        return bool(counts & others)
+    return percent is not None and other is not None and abs(percent - other) < 0.01

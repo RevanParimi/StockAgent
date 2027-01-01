@@ -1,17 +1,17 @@
 ﻿"""
 services/data/stores/analysis_logger.py
 ========================================
-Two human-oriented log outputs written after every completed analysis run.
+The full record of every completed analysis run: data/logs/analysis_rich.jsonl,
+one JSON line per run, all facts in one place. No screen reads it. Its closed
+months go to the bucket (services/data/stores/history.py).
 
-  data/logs/analysis_rich.jsonl   — one JSON line per run; all facts in one place.
-                                 Consumed by the UI and Python scripts.
-
-  data/logs/analysis_readable.log — plain-text block per run; open in any editor.
-                                 Designed for human review, not parsing.
+The plain-text form is made from it on request (DATA-3; until then it was also
+written, to analysis_readable.log): scripts/ops/readable_analysis.py.
 
 Public API
 ----------
 log_analysis(report, run_id, duration_seconds, model, agent_outputs)
+readable_block(record)
 """
 
 from __future__ import annotations
@@ -33,10 +33,9 @@ logger = logging.getLogger(__name__)
 # It read `settings.__dict__`, where LOGS_DIR is not a field, so the
 # override never applied and the logs always landed on ephemeral storage.
 LOGS_DIR = Path(os.getenv("LOGS_DIR", "data/logs"))
-RICH_LOG    = LOGS_DIR / "analysis_rich.jsonl"
-READABLE_LOG = LOGS_DIR / "analysis_readable.log"
+RICH_LOG = LOGS_DIR / "analysis_rich.jsonl"
 
-_WIDTH = 80   # terminal width for readable log
+_WIDTH = 80   # of the plain-text form
 
 
 # ---------------------------------------------------------------------------
@@ -155,10 +154,10 @@ def _build_rich_record(
 
 
 # ---------------------------------------------------------------------------
-# Human-readable log (plain text)
+# Plain text, on request
 # ---------------------------------------------------------------------------
 
-def _build_readable_block(record: dict) -> str:
+def readable_block(record: dict) -> str:
     sep  = "=" * _WIDTH + "\n"
     thin = "-" * _WIDTH + "\n"
     lines: list[str] = ["\n", sep]
@@ -275,7 +274,7 @@ def log_analysis(
     agent_outputs: dict[str, Any],
 ) -> None:
     """
-    Write one entry to analysis_rich.jsonl and analysis_readable.log.
+    Write one entry to analysis_rich.jsonl.
 
     Parameters
     ----------
@@ -292,13 +291,5 @@ def log_analysis(
         report, run_id, duration_seconds, model, agent_outputs, price, ts
     )
 
-    # 1. Structured JSONL
     _append(RICH_LOG, json.dumps(record, default=str) + "\n")
-
-    # 2. Human-readable plain text
-    _append(READABLE_LOG, _build_readable_block(record))
-
-    logger.info(
-        "[analysis_logger] Logged run %s → %s & %s",
-        run_id, RICH_LOG.name, READABLE_LOG.name,
-    )
+    logger.info("[analysis_logger] Logged run %s → %s", run_id, RICH_LOG.name)

@@ -255,6 +255,14 @@ metrics:
   db_path: "data/metrics.db"
   page_times_enabled: true       # ROLLBACK LINE: false. How long each page's data took is not kept.
 
+# DATA-3: each night, after the 23:30 backup, the closed months of the run logs
+# (services/data/stores/history.py, MOVED) are copied to the backup's bucket and
+# compared there; a month whose last row is older than `volume_days` then leaves
+# the volume. `history(store, from, to)` reads both places as one.
+history:
+  enabled: true                  # ROLLBACK LINE: false. Nothing more is copied or leaves; what left stays readable.
+  volume_days: 90                # under 30 is taken for 30
+
 # SA-042: the outside witness for missed jobs (core/ops/witness.py). Each job
 # named under `checks` pings Healthchecks.io (owner decision D1) at its start
 # and end; Healthchecks.io messages the owner on Telegram (D2) when a ping is

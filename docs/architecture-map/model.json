@@ -1650,7 +1650,7 @@
     "services/data/stores/metrics_cards.py",
     "services/data/stores/metrics_store.py"
    ],
-   "lines": 229,
+   "lines": 219,
    "owner": "M12.7",
    "path": "core/ops/metrics_bridge.py"
   },
@@ -1730,13 +1730,14 @@
     "services/data/stores/api_usage.py",
     "services/data/stores/atlas_store.py",
     "services/data/stores/console_archive.py",
+    "services/data/stores/history.py",
     "services/data/stores/log_store.py",
     "services/data/stores/metrics_cards.py",
     "services/data/stores/metrics_store.py",
     "services/data/stores/store_sizes.py",
     "services/data/stores/user_store.py"
    ],
-   "lines": 1303,
+   "lines": 1336,
    "owner": "M12.1",
    "path": "core/ops/watchdog/checks.py"
   },
@@ -2776,6 +2777,15 @@
   },
   {
    "imports": [
+    "services/data/stores/analysis_logger.py",
+    "services/data/stores/history.py"
+   ],
+   "lines": 52,
+   "owner": "M12.4",
+   "path": "scripts/ops/readable_analysis.py"
+  },
+  {
+   "imports": [
     "core/config/settings/__init__.py"
    ],
    "lines": 213,
@@ -3751,7 +3761,7 @@
     "core/config/settings/__init__.py",
     "core/schemas/pipeline.py"
    ],
-   "lines": 304,
+   "lines": 295,
    "owner": "M3.1",
    "path": "services/data/stores/analysis_logger.py"
   },
@@ -3822,6 +3832,20 @@
   },
   {
    "imports": [
+    "core/config/settings/__init__.py",
+    "core/utils/atomic_io.py",
+    "services/data/backup.py",
+    "services/data/offsite.py",
+    "services/data/stores/console_archive.py",
+    "services/data/stores/metrics_store.py",
+    "services/data/stores/store_classes.py"
+   ],
+   "lines": 519,
+   "owner": "M12.4",
+   "path": "services/data/stores/history.py"
+  },
+  {
+   "imports": [
     "core/utils/atomic_io.py",
     "services/data/stores/log_store.py"
    ],
@@ -3852,9 +3876,10 @@
    "imports": [
     "core/audit/store.py",
     "core/config/settings/__init__.py",
-    "services/data/stores/console_archive.py"
+    "services/data/stores/console_archive.py",
+    "services/data/stores/history.py"
    ],
-   "lines": 229,
+   "lines": 235,
    "owner": "M12.7",
    "path": "services/data/stores/metrics_cards.py"
   },
@@ -3863,7 +3888,7 @@
     "core/config/settings/__init__.py",
     "core/intelligence/rl/nse_calendar.py"
    ],
-   "lines": 219,
+   "lines": 230,
    "owner": "M12.7",
    "path": "services/data/stores/metrics_store.py"
   },
@@ -3902,6 +3927,12 @@
    "lines": 339,
    "owner": "M12.5",
    "path": "services/data/stores/source_health.py"
+  },
+  {
+   "imports": [],
+   "lines": 162,
+   "owner": "M12.4",
+   "path": "services/data/stores/store_classes.py"
   },
   {
    "imports": [
@@ -4052,6 +4083,7 @@
     "services/data/fetchers/ipo.py",
     "services/data/offsite.py",
     "services/data/stores/atlas_store.py",
+    "services/data/stores/history.py",
     "services/data/stores/log_store.py",
     "services/data/stores/score_store.py",
     "services/data/stores/store_sizes.py",
@@ -4063,7 +4095,7 @@
     "src/backend/shared/config/settings/loader.py",
     "src/backend/shared/pipeline/no_analysis.py"
    ],
-   "lines": 2284,
+   "lines": 2288,
    "owner": "M1.2",
    "path": "services/scheduler/python/scheduler.py"
   },
@@ -4410,7 +4442,7 @@
    "imports": [
     "src/backend/shared/config/settings/loader.py"
    ],
-   "lines": 1338,
+   "lines": 1341,
    "owner": "M1.3",
    "path": "src/backend/shared/config/settings/base.py"
   },
@@ -11778,14 +11810,23 @@
       "services/data/backup.py::run_backup_job",
       "services/data/backup.py::BACKUP_KEEP",
       "services/data/offsite.py::rota",
-      "services/data/stores/store_sizes.py::growth"
+      "services/data/stores/store_sizes.py::growth",
+      "services/data/stores/history.py::run",
+      "services/data/stores/history.py::history",
+      "services/data/stores/store_classes.py::class_of"
      ],
-     "config": [],
+     "config": [
+      "history.enabled",
+      "history.volume_days"
+     ],
      "files": [
       "services/data/backup.py",
       "services/data/offsite.py",
       "services/data/restore.py",
-      "services/data/stores/store_sizes.py"
+      "services/data/stores/store_sizes.py",
+      "services/data/stores/history.py",
+      "services/data/stores/store_classes.py",
+      "scripts/ops/readable_analysis.py"
      ],
      "id": "M12.4",
      "logic": [
@@ -11822,6 +11863,23 @@
         },
         {
          "children": [],
+         "text": "a run log's closed month ─► the bucket as Parquet, fetched back and compared",
+         "then": true
+        },
+        {
+         "children": [],
+         "ends": true,
+         "kind": "decision",
+         "text": "its last row over 90 days old, this backup off-site, its days counted, the bucket's\ncopy equal byte for byte ─► it leaves the volume; any doubt removes nothing",
+         "then": true
+        },
+        {
+         "children": [],
+         "text": "history(store, from, to) reads the volume and the bucket as one",
+         "then": true
+        },
+        {
+         "children": [],
          "text": "the size of every store ─► telemetry.db store_sizes; the 06:30 watchdog reads\nthe pace and the day the volume is full",
          "then": true
         },
@@ -11835,9 +11893,12 @@
      ],
      "name": "Backups",
      "python_files": [
+      "scripts/ops/readable_analysis.py",
       "services/data/backup.py",
       "services/data/offsite.py",
       "services/data/restore.py",
+      "services/data/stores/history.py",
+      "services/data/stores/store_classes.py",
       "services/data/stores/store_sizes.py"
      ],
      "summary": "a nightly archive that is proven restorable"
@@ -12960,7 +13021,7 @@
   ]
  },
  "stamp": {
-  "commit": "15c488c539d130abe5cd420976424322796fee7e",
+  "commit": "0930e316ea474b9331285c3a0f06315d73b2c28c",
   "uncommitted_code": true
  },
  "stores": [
@@ -13444,6 +13505,24 @@
    ],
    "writers": [
     "M12.7"
+   ]
+  },
+  {
+   "code": [
+    "services/data/stores/history.py::MOVED"
+   ],
+   "holds": "the run logs, 90 days close by; older months in the backup's bucket, and the index of them; never deleted; no user",
+   "id": "S.runlogs",
+   "name": "Run logs and their months",
+   "path": "data/logs/ (search_shadow.jsonl, analysis_rich.jsonl, agent_calls.jsonl) and data/archive/history/",
+   "readers": [
+    "M12.4",
+    "M12.7",
+    "ext.owner"
+   ],
+   "writers": [
+    "M3.1",
+    "M12.4"
    ]
   },
   {
@@ -14103,6 +14182,18 @@
    "default_source": "config.yaml",
    "env": null,
    "key": "events.news_queries_per_day"
+  },
+  {
+   "default": true,
+   "default_source": "config.yaml",
+   "env": "HISTORY_ENABLED",
+   "key": "history.enabled"
+  },
+  {
+   "default": 90,
+   "default_source": "config.yaml",
+   "env": "HISTORY_VOLUME_DAYS",
+   "key": "history.volume_days"
   },
   {
    "default": 1,

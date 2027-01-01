@@ -26,6 +26,7 @@ from pathlib import Path
 
 from core.config import settings
 from services.data.stores.console_archive import logs_dir
+from services.data.stores.history import files_of, has_left
 
 # The screen that waits on a route, for the pages a person opens.
 SCREENS = (("/ui/bootstrap", "Today"), ("/portfolio/record", "Record"), ("/portfolio", "Portfolio"),
@@ -111,11 +112,16 @@ def _lines(paths: list[Path]) -> Iterator:
 
 
 def _run_log(name: str) -> Callable:
+    """A run log's closed months on the volume, then the live file, read as the
+    one file they were (DATA-3). In a new month the live file is not there
+    until its next row; once every month has left the volume too, there is
+    nothing new to read, which is no fault."""
     def read(since: date | None) -> Iterator:
-        path = logs_dir() / name
-        if not path.exists():
+        paths = files_of(logs_dir() / name)
+        if not paths and not has_left(name):
             raise Missing(f"data/logs/{name} is not there")
-        yield from _lines([path])
+        yield from (row for row in _lines(paths) if row is not NEXT_FILE)
+        yield NEXT_FILE
     return read
 
 

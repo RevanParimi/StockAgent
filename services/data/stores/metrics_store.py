@@ -54,6 +54,17 @@ def db_path() -> Path:
     return Path(settings.METRICS_DB_PATH)
 
 
+def ist_day(value) -> str:
+    """The IST day of a field: a date as written, or a time (no zone = UTC)."""
+    text = str(value)
+    if len(text) == 10:
+        return date.fromisoformat(text).isoformat()
+    when = datetime.fromisoformat(text)
+    if when.tzinfo is None:
+        when = when.replace(tzinfo=timezone.utc)
+    return when.astimezone(IST).date().isoformat()
+
+
 def band(value: float) -> str:
     """The step a value is counted in: "0", or a sign and the band's number."""
     if not value:

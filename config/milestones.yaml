@@ -188,6 +188,18 @@ invariants:
       and fully understood; ledger and result files never.
     docs: docs/TECHNICAL_DESIGN.md
 
+  - id: history_archive_current
+    kind: invariant
+    title: "Last month's logs are in the bucket"
+    check: history_archive
+    action: >
+      The nightly archive of closed log months (after the 23:30 backup) had a
+      fault, or a month could not leave the volume. Nothing was removed, and it
+      tries again each night. "Not counted in metrics.db" means metrics_bridge_current
+      has a day open. "In no class": add the store's line to
+      services/data/stores/store_classes.py.
+    docs: docs/TECHNICAL_DESIGN.md
+
   - id: log_archive_within_size
     kind: invariant
     title: "The log archive is within its size"

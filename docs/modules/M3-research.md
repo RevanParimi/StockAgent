@@ -309,7 +309,7 @@ All paths are under `/app/data`, **on the volume**, unless said. Sizes **[M]** (
 | `telemetry.db` `run_summaries`, `llm_calls`, `data_health` (11.6 MB, with M1's tables) | a run, a model call (no prompt or answer text), what a run received | the status page, cost rollup, watches |
 | `logs/agent_calls.jsonl` (1.9 MB), `run_summaries.jsonl` (1.2 MB) | the same calls and runs, as files; the call line also has the run id | people |
 | `logs/data_health.jsonl` (2.8 MB), `decision_gate.jsonl` (138 KB) | a run's inputs; an action the gate stopped or would have | people |
-| `logs/analysis_rich.jsonl` (17.8 MB), `analysis_readable.log` (11.7 MB) | every analysis in full | **nothing in the code** (a search of `core/`, `services/`, `src/`, `scripts/`) **[C]** |
+| `logs/analysis_rich.jsonl` (17.8 MB) | every analysis in full; closed months are in the bucket after 90 days | the daily figures; `scripts/ops/readable_analysis.py`, as plain text on request **[C]** |
 | `rl/verdict_shadow.jsonl` (634 KB) | a run's composite, its band and the model's verdict | the shelf, for ideas from before PR-047; the monthly learning evidence (`learning_evidence.py:394`) |
 | `rl/analysis_failures.jsonl` | an analysis that scored nothing. **Absent [M]:** none recorded since it began (20 Nov) | the status page's `analyses_failed_today` |
 | `company_names.json` | a learned company name | the next run |

@@ -160,6 +160,9 @@ TELEMETRY_DB_PATH: str = cfg("logging.telemetry_db_path", env="TELEMETRY_DB_PATH
 METRICS_ENABLED: bool = bool(cfg("metrics.enabled", env="METRICS_ENABLED", fallback=True))
 METRICS_DB_PATH: str = cfg("metrics.db_path", env="METRICS_DB_PATH", fallback="data/metrics.db")
 PAGE_TIMES_ENABLED: bool = bool(cfg("metrics.page_times_enabled", env="PAGE_TIMES_ENABLED", fallback=True))
+# DATA-3: closed months of the run logs go to the backup's bucket (config.yaml `history`).
+HISTORY_ENABLED: bool = bool(cfg("history.enabled", env="HISTORY_ENABLED", fallback=True))
+HISTORY_VOLUME_DAYS: int = int(cfg("history.volume_days", env="HISTORY_VOLUME_DAYS", fallback=90))
 # LOG-1: the console archive on the volume (config.yaml `logging.console_archive`).
 CONSOLE_ARCHIVE_ENABLED: bool = cfg("logging.console_archive.enabled", env="CONSOLE_ARCHIVE_ENABLED", fallback=True)
 LOG_ARCHIVE_WARN_MB: int = cfg("logging.console_archive.warn_above_mb", env="LOG_ARCHIVE_WARN_MB", fallback=250)

@@ -1469,10 +1469,14 @@ class AutomobileScheduler:
         a bad database is left out and named; every other file is in)."""
         from services.data.backup import run_backup_job
         from services.data.offsite import config_from_settings
+        from services.data.stores import history
         from services.data.stores.store_sizes import record_store_sizes
+        summary: dict = {}
         try:
             summary = run_backup_job()
         finally:
+            # DATA-3: nothing leaves the volume unless this night's copy is confirmed off-site.
+            history.run(backup_confirmed=bool(summary.get("offsite_confirmed")))
             record_store_sizes()        # DATA-1: after the rotation, also when the backup failed
         logger.info("[Scheduler] nightly backup done: offsite=%s bytes=%d",
                     summary.get("offsite_confirmed"), summary.get("bytes", 0))

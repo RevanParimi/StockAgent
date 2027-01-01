@@ -189,6 +189,13 @@
   holds: one row a day per store, measure and labels, counted from the logs; never pruned; no user or stock
   writers: [M12.7]
   readers: [M12.3, M12.7]
+- id: S.runlogs
+  name: Run logs and their months
+  path: data/logs/ (search_shadow.jsonl, analysis_rich.jsonl, agent_calls.jsonl) and data/archive/history/
+  holds: "the run logs, 90 days close by; older months in the backup's bucket, and the index of them; never deleted; no user"
+  writers: [M3.1, M12.4]
+  readers: [M12.4, M12.7, ext.owner]
+  code: ["services/data/stores/history.py::MOVED"]
 - id: S.logarchive
   name: Log archive
   path: data/logs/ (console/, llm_log/)

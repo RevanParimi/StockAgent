@@ -46,17 +46,7 @@ IST = timezone(timedelta(hours=5, minutes=30))
 # the verdict.
 OPEN_DAYS = {"result": 450, "ledger": 7}
 LABEL_MAX = 60
-
-
-def _day(value) -> str:
-    """The IST day of a field: a date as written, or a time (no zone = UTC)."""
-    text = str(value)
-    if len(text) == 10:
-        return date.fromisoformat(text).isoformat()
-    when = datetime.fromisoformat(text)
-    if when.tzinfo is None:
-        when = when.replace(tzinfo=timezone.utc)
-    return when.astimezone(IST).date().isoformat()
+_day = metrics_store.ist_day
 
 
 def _field(row: dict, how):

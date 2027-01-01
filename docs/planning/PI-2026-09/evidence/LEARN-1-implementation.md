@@ -40,3 +40,39 @@ The cause of the third was read in `core/audit/store.py` and not run. Can it com
 
 `test_reasons_learn1.py`: 16 of 17 pass, 1 fails (above). With `test_job_runs_sa036.py`: 132 of 133. The broad-except guard passed.
 **Not run:** the full suite, `autopilot.sh proof`, the Opus check of Sonnet's code (owed).
+
+## Session 2, 1 to 2 Jan 2027 (autopilot `0101-2347-p3`, Sonnet 5.6): built out, checked, fixed; handed over
+
+Status: **in progress, not accepted.** Branch `story/LEARN-1` (local): `a0342fdc` (main merged in), `a69fc7c4`, `9fe9c41b`.
+Handed over at the context budget (TOKEN-2). Lane unchanged: light.
+
+**Built:** the parked test's set-up fixed (the size row needs its `lane`); `scripts/reasons_check.py` (the blind check's
+sheet and score); a subject that fails every night no longer takes a place; TECHNICAL_DESIGN, M11, human case 09-T, map and Atlas.
+
+**On `a69fc7c4`:** `proof main..HEAD`: "LEARN-1: fails without the change (1 error), passes with it (24 passed)". The full suite
+was started and stopped by me when the check came back (its "FAIL, exit 5" for `a69fc7c` is that stop, not a test).
+
+**Opus check** (`checker`, xhigh) of `a69fc7c4`: 9 must-fix, 8 should-fix, 2 weak tests. Fixed in `9fe9c41b`, each with a test
+seen failing first (32 failed, then passing):
+
+1. Stale map. 2. A Yahoo quarter, dated by when first read, counted as news after the buy. 3. A case written later was judged on
+the facts it was written from. 4. Price talk reached the judge, and real facts were dropped. 5. Judged before the last day's
+facts were in. 6. A failed index read saved a row with no split for good. 7. "[F1]" or "Held" became a permanent "cannot tell".
+8. A dead model could hold the audit job about 2 hours. 9. The blind gate passed opposite readings with the same verdict.
+Should-fix done: 10 (mail guard), 12 (NSE code for results), 13 (no other analysis stands in), 14 (promoter deals netted),
+15 in part (a holding removed without a sale), 16 (each holding once), 17 (`calls_about`). Filed: 11 ─► B-434, rest of 15 ─► B-435.
+
+**Decisions taken**
+
+- A case written after the buy: judged on later facts only, and left out of the report's counts and boxes (it is not why the
+  money went in).
+- A sale waits, with no end, while a close or the size lists cannot be read; a dive waits up to 30 days for its size grade.
+- A night: 10 minutes at most, 3 failed calls in a row end it, 60 seconds a call with no retry.
+- The gate is stricter than the card's words: a row agrees only when every reason's status matches (16 of 20 rows).
+- The price filter is a pattern: not every wording is caught.
+
+**Run on `9fe9c41b`'s content:** the two LEARN-1 test files, `test_job_runs_sa036.py` and `tests/unit/architecture_map`:
+375 passed, 1 failed (`test_atlas_browser_suite`: the page was built before the model was regenerated); rebuilt in that
+order, it passed. Map check, broad-except guard and KT docs check passed.
+
+**Owed:** `proof main..HEAD`, a new Opus check (the fixes are unchecked), the full suite, the watch `LEARN-1-W1`.

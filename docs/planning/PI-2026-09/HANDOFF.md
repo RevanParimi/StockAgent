@@ -23,15 +23,15 @@
 - **[DATA-2](evidence/DATA-2-review.md) live** (`DATA-2-W1`, 4 Jan); B-429, 430.
 - **[HARNESS-37](evidence/HARNESS-37.md) part 1 passed** (1 Jan): 31 of 31 cards exact; part 2 from 18 Jan.
 - **[LEARN-1](evidence/LEARN-1-implementation.md) done 2 Jan** (light): each sale's and BUY dive's reasons judged by the
-  23:45 audit job; its mail is off until `LEARN-1-W1` (from 3 Jan). DATA-3 step 2 is next. Filed 1 Jan: HARNESS-40, 41, 42,
+  23:45 audit job; its mail is off until `LEARN-1-W1` (from 3 Jan). Filed 1 Jan: HARNESS-40, 41, 42,
   PR-049 (Ateve), and a Haiku test in HARNESS-23.
 - **[FIX-098](evidence/FIX-098-review.md) done 31 Dec, live** (merged `2e865194`): growth is a year's growth, only EBITDA is called EBITDA, and
   a buyback in the news is checked against NSE's list and a size limit. `FIX-098-W1`, 3 Jan. B-416.
 - **[PAPER-5](stories/PAPER-5.md)** (the blind scorer) is still queued from 28 Dec.
 - **New tasks, 29 Dec** (yours; [research](evidence/DATA-RESEARCH-2026-12-29.md)): **[DATA-4](evidence/DATA-4-review.md) live** (a trade
   names its advice, its analysis and the code; `DATA-4-W1`, 4 to 22 Jan; B-418). Then [LEARN-1](evidence/LEARNING-2026-12-29.md).
-  **[DATA-3](evidence/DATA-3-review.md) step 1 accepted** (`DATA-3-W1`, 4 Jan; B-431, 432); [step 2](evidence/DATA-3-implementation.md)
-  is its own phase and starts with B-429.
+  **[DATA-3](evidence/DATA-3-review.md) step 1 accepted** (`DATA-3-W1`, 4 Jan; B-431, 432); **step 2 in progress** on `story/DATA-3-step2`
+  (`b2a73d6d`, B-429 a): [resume](evidence/DATA-3-resume.md).
   **[DATA-1](evidence/DATA-1.md) done 31 Dec:** the off-site copy restored, 7 of 7 databases readable; `DATA-1-W1`, 8 Jan.
 - **PR-025 step 1 is in** (light; `8ae47ad9`; [receipt](evidence/PR-025-implementation.md)): for 14 days discovery asks up to 20
   analyses twice and records both; nothing acts on it. Live. Watch `PR-025-W1` (3 Jan).
@@ -60,7 +60,7 @@
 
 - **Optional, silence keeps them:** five exam papers cannot reach 100 questions from the history (bug fixing 82,
   coding 61, diagnosis 78, finding gaps 84, test writing 55); they grow as stories are accepted.
-- **Now, when you like:** `! rm -r ~/work/data3` deletes DATA-3's copy of production data (the review is done; no session may).
+- **Not yet:** DATA-3's copy of production data (`~/work/data3`) is used again by step 2; after its review, `! rm -r ~/work/data3` (no session may).
 - **Two builders at once (HARNESS-36):** the plan is in `devops-product/docs/PARALLEL-STAGE1-OWNER.md`; nothing to
   say until the paper's main run is over.
 - **Optional, silence keeps today:** **"raise standing faults"** (B-194: a fault still happening is

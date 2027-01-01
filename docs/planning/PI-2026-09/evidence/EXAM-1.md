@@ -1,6 +1,6 @@
 # EXAM-1 receipt (light; private `/home/coder/project/exam`, its own git, never pushed)
 
-Accepted without a fresh-session review (light). **Not accepted yet:** the re-sit is running.
+Accepted without a fresh-session review (light). **Accepted 1 January** (last section).
 Nothing of it is app code; no buy, sell, size, grade, ledger or access change. No model sat the exam, nothing was paid.
 
 ## 1 January 2027 (autopilot 0101-0722-p2, Sonnet 5.6; checked by Opus 5.6, read only)
@@ -53,3 +53,10 @@ diagnosis, planning and finding gaps moves to EXAM-2, whose judges are the only 
 
 **Not done:** the exam's tests, including `tests/test_freeze.py`, have **not run**: two suites held the box. Until they
 pass, the code is uncommitted and the story is not accepted.
+
+## 1 January 2027, 23:50 (autopilot 0101-2344-p2, Sonnet 5.6): accepted
+
+No code changed since the Opus check. The exam's **114 tests pass** (the "Not done" above is closed). `selfcheck.py`: 3
+papers run, 2 by rule, 3 not checked, 0 failed; every question and the marking code as frozen. `freeze.py --check`: all as
+frozen. The one fix in the diff (`build.py`, the paper's pool) is proven: `test_freeze.PaperOverlap` fails on the bank as
+committed at `dfd7005` (scratch copy) and passes now. Committed in the exam: `262d310`. Nothing of StockAgent's code changed.

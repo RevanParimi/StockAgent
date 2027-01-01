@@ -1,5 +1,10 @@
 # HANDOFF archive - PI-2026-09
 
+## EXAM-1, moved from Now on acceptance, 1 Jan 2027
+
+- **EXAM-1** (evidence/EXAM-1-resume.md): re-sit clean; freeze built; run its tests, commit and close.
+  Then [EXAM-2](stories/EXAM-2.md).
+
 ## Finished entries, moved from Now to make room, 1 Jan 2027 (evening triage)
 
 - **[HARNESS-40](evidence/HARNESS-40.md) done 1 Jan:** a phase's end names its story and whether it is finished; from the runner's next start.
@@ -75,7 +80,7 @@ this file, directly below the line that ends this note.
 - **[OPS-008](stories/OPS-008.md): every eyes check run** ([receipt](evidence/OPS-008.md)). Passed: `FIX-032-W1`, `PR-010`, `020`,
   `027`, `028`, `040`, `044`, `SA-042`, `TOKEN-1`. Failed: `PR-001-E1` (B-411), `PR-007-E1` and `PR-045-E1` (FIX-097; the reasons
   setting stays on), `PR-046-E1` (B-407), `PR-032-W1` (B-406). `done` waits only for PR-021's suite, which holds
-  these records (resume: evidence/OPS-008-resume.md, deleted). [EXAM-1](stories/EXAM-1.md) all 143 keys written, unread; two faults in the bank ([resume](evidence/EXAM-1-resume.md)); then [EXAM-2](stories/EXAM-2.md), ahead of FIX-097.
+  these records (resume: evidence/OPS-008-resume.md, deleted). [EXAM-1](stories/EXAM-1.md) all 143 keys written, unread; two faults in the bank (resume: evidence/EXAM-1-resume.md, deleted); then [EXAM-2](stories/EXAM-2.md), ahead of FIX-097.
 
 - **[FIX-103](evidence/FIX-103.md) done** (30 Dec, tests only): the suite passes in a Claude Code cloud session (0 failed, 3 before).
 

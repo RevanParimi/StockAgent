@@ -8,9 +8,9 @@
     "report": "docs/audit/2026-09-10-repository-production-review.md",
     "production_modified": false
   },
-  "active_task": "EXAM-1",
-  "next_task": "EXAM-1",
-  "next_phase": "EXAM-1 first (5 minutes, EXAM-1-resume.md; not while a suite runs). Then LEARN-1 (the owner said yes on 1 Jan; LEARN-1-resume.md; merge main into its branch first). Then DATA-3 step 2 (decision path; B-429 a, b first), HARNESS-41, 42, PR-049, PR-026. B-433 in a push window. PAPER-3 when its run ends. HARNESS-37 part 2 from 18 Jan. A P0 goes before all.",
+  "active_task": "LEARN-1",
+  "next_task": "LEARN-1",
+  "next_phase": "LEARN-1 first (the owner said yes on 1 Jan; LEARN-1-resume.md; merge main into its branch first). Then DATA-3 step 2 (decision path; B-429 a, b first), HARNESS-41, 42, PR-049, PR-026. B-433 in a push window. PAPER-3 when its run ends. HARNESS-37 part 2 from 18 Jan. A P0 goes before all.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {"id": "DATA-3-W1", "story": "DATA-3", "due_ist": "after the second night on a deploy carrying 1c32daa7; first look Mon 4 Jan 2027, deadline Mon 11 Jan 2027", "status": "pending", "check": "Read only on production, no product import: data/archive/history/status.json and the index files beside it (stockagent-history-*.json), or the watchdog's history_archive. Pass, after the second night: ran_on is last night, state 'ran', faults and waiting empty, unclassed empty; every month file the first night renamed (<name>.<month>.jsonl) is listed in an index entry. Say what left the volume. Fail: a FIX card naming the fault; nothing is removed where in doubt.", "trigger": "The first continue from Mon 4 Jan 2027.", "record_in": "docs/planning/PI-2026-09/evidence/DATA-3-implementation.md (a 'Production' section) and STATE/HANDOFF"},
@@ -2431,26 +2431,17 @@
       "points": 5,
       "priority": "P2",
       "scope": "planned",
-      "status": "in_progress",
+      "status": "done",
       "origin": "The owner's inbox, 29 Dec 2026 (autopilot 1230-0054-p7).",
       "depends_on": [],
-      "comes_after": [
-        "PAPER-3"
-      ],
-      "waits_for_run": {
-        "done_file": "/home/coder/project/autopilot/runs/suite/9b3f371efa86c01aca2be5fc33dace8acd7d0a8e.done",
-        "look_at": "2027-01-01 15:00"
-      },
       "lane": "light",
       "review_lane": "light: a private folder and harness tooling (no app code, no buy, sell, size, grade, ledger or access change)",
       "implementation_receipt": "docs/planning/PI-2026-09/evidence/EXAM-1.md",
       "review_receipt": null,
       "reviewed_revision": null,
-      "production_verification": {
-        "status": "not_applicable",
-        "evidence": "Box tooling; nothing deploys."
-      },
-      "blocked_reason": null
+      "production_verification": {"status": "not_applicable", "evidence": "Box tooling; nothing deploys."},
+      "blocked_reason": null,
+      "archived_detail": "docs/planning/PI-2026-09/STATE-tasks-archive.json"
     },
     {
       "id": "EXAM-2",
@@ -8131,6 +8122,7 @@
     }
   ],
   "history": [
+    {"date": "2027-01-01", "event": "EXAM-1 done (autopilot 0101-2344-p2, Sonnet 5.6; light, accepted without a fresh-session review): the exam's 114 tests pass, selfcheck 0 failed, all as frozen; exam 262d310 (private). EXAM-2 is ready. Next LEARN-1."},
     {"date": "2027-01-01", "event": "DATA-3's fresh review finished (autopilot 0101-1445-p20, Opus 5.6): accepted at 74b0f9c2 if its full suite (started in the clean copy) passes. Own model of 1,515 nights and production's copy: no line lost, doubled or changed. Five low findings: two missing tests added, B-431, B-432. EXAM-1 is next."},
     {"date": "2027-01-01", "event": "DATA-3 review_required (autopilot 0101-1439-p19, Opus 5.6): the suite passed on 9b3f371e; main merged into the branch (819eceb9). The fresh review read the diff and the code around it, four low findings and one older one so far, and was cut at the context budget before any test; no verdict. Notes: evidence/DATA-3-review.md."},
     {"date": "2027-01-01", "event": "HARNESS-40 done (autopilot 0101-1323-p18, Sonnet 5.6, Opus check): the runner's end line and status name the phase's story and whether it is finished; agent-harness 32cd6fa; shows from the runner's next start."},

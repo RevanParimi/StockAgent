@@ -65,3 +65,7 @@ Read only, on or after Wed 30 Dec (four trading days on 1214 if it deploys on 24
 rows on mimo are its fallback: count them); at most 1 failed call in 20 for each; the brief uses the model's words on at least 3 of 4 days; no
 "LLM shock rating failed" line; no NSE filing read high and negative that is routine. `/tmp/model1` is gone with the old container.
 If the push is not live by 24 Dec 09:15 IST, set MODEL-1's date in `config/decision_changes.yaml` to the first day live.
+
+## Production read, 1 Jan 2027 (read 1 Jan 2027, 08:02 IST, autopilot `0101-0758-p3`; read-only, CLAUDE.md section 9)
+
+`MODEL-1-W1` **passed.** Since 24 Dec all four callers ran on `deepseek-v4.1-flash-1214` alone and none of their calls failed: filings 171, purchase sentences 15, briefs 10, pre-open check 6. Nobody used the chat, so its calls are not seen. Every brief of the five mornings (24 to 31 Dec), both books, used the model's words; none was rejected. No 'LLM shock rating failed' line; the pre-open check flagged nothing on any day. One NSE filing was read high and negative: VRLLOG's finance chief resigned (30 Dec), which is no routine filing. Seen beside it, from the news: two small tax demands (Uno Minda ₹1.36 crore, Navin Fluorine ₹5.96 crore) were read high and negative; since FIX-092 an order or a demand sells nothing by itself. `/tmp/model1` is gone.

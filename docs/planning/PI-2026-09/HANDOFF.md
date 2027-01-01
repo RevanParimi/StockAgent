@@ -3,10 +3,10 @@
 ## Now
 
 - **Live: `026df8c`** (pushed 31 Dec 12:55; deploy SUCCESS, `/health` 200 at 14:09, CI green): FIX-098, FIX-101, DATA-1, CI-1. PR-024
-  (shadow, watch `PR-024-W1`, 3 Jan) is live; FIX-083 to 096 are live since 28 Dec 14:18, none seen working yet.
+  (shadow, watch `PR-024-W1`, 3 Jan) is live; FIX-083 to 096 are live since 28 Dec 14:18; of them only 088 and 096 are seen working.
 - **Watches:** 32 passed 25 Dec. `FIX-014-W1`, `067-W1`, `070-W1`, `071-W1`, `SA-041-W1` passed 26 Dec. Sunday report of
-  27 Dec (recorded 28 Dec): `FIX-028-W1` passed, none failed; `FIX-019-W1` extended to 27 Feb 2027 (no occasion yet). CI
-  green.
+  27 Dec: `FIX-028-W1` passed, none failed; `FIX-019-W1` extended to 27 Feb 2027. **Passed 1 Jan:** `MODEL-1-W1`, `FIX-064-W1`,
+  `072-W1`, `088-W1`, `096-W1`. **Read today after 17:15:** `SA-029-W2` (its timer runs; STATE row) and `CLEAN-003-W1`.
 - **SA-041 is live:** `. ~/.ops_env; python scripts/ops/fetch_status.py` reads status.
 - **CLEAN-003 step B's light half done** (25 Dec 01:15; [receipt](evidence/CLEAN-003-B-implementation.md)): the daily weight
   proposal and the monthly forecast scorecard are off (`rl.learning_diagnostics_enabled: false`); the 1st's mail is the money

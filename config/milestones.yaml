@@ -518,16 +518,6 @@ watches:
     deadline: 2027-01-05
     action: "STATE pending_production_checks, row FIX-052-W1, has the command and the pass rule."
 
-  - id: FIX-064-W1
-    story: FIX-064
-    title: "The IPO cache's time moves only on a good read; a closed issue's brief shows its final book"
-    check: manual_confirmation
-    needs: read
-    since: 2026-12-11
-    due: 2026-12-31
-    deadline: 2027-01-08
-    action: "Extended 25 Dec 2026 to 2027-01-08 (B-307). STATE pending_production_checks, row FIX-064-W1, has the reason, the check and the pass rule."
-
   - id: PR-019-W1
     story: PR-019
     title: "The scorecard of the month's first Sunday carries what the refusals cost"
@@ -581,26 +571,6 @@ watches:
     action: "STATE pending_production_checks, row SA-029-W2, has the check and the pass rule."
 
 
-  - id: FIX-072-W1
-    story: FIX-072
-    title: "A new guest stock's first review writes no error line"
-    check: manual_confirmation
-    needs: read
-    since: 2026-12-25
-    due: 2026-12-28
-    deadline: 2027-01-08
-    action: "STATE pending_production_checks, row FIX-072-W1, has the check and the pass rule."
-
-
-  - id: MODEL-1-W1
-    story: MODEL-1
-    title: "Chat, pre-open check, brief, purchase sentence and filings on V4.1 Flash 1214: failures, and what the filings were read as"
-    check: manual_confirmation
-    needs: read
-    since: 2026-12-23
-    due: 2026-12-30
-    deadline: 2027-01-06
-    action: "STATE pending_production_checks, row MODEL-1-W1, has the check and the pass rule."
 
   - id: PR-028-R1
     story: PR-028
@@ -824,16 +794,6 @@ watches:
     deadline: 2027-01-31
     action: "STATE pending_production_checks, row FIX-089-W1, has the check and the pass rule."
 
-  - id: FIX-088-W1
-    story: FIX-088
-    title: "The morning brief of a cash-accounting book states its total and return as the Portfolio screen does"
-    check: manual_confirmation
-    needs: read
-    since: 2026-12-28
-    due: 2026-12-29
-    deadline: 2027-01-08
-    action: "STATE pending_production_checks, row FIX-088-W1, has the check and the pass rule."
-
   - id: FIX-095-W1
     story: FIX-095
     title: "A long NSE announcement is kept whole, and a region's, a subsidiary's or a longer-named company's news sells nothing"
@@ -881,16 +841,6 @@ watches:
     due: 2027-01-17
     deadline: 2027-02-14
     action: "STATE pending_production_checks, row PR-021-W1, has the check and the pass rule."
-
-  - id: FIX-096-W1
-    story: FIX-096
-    title: "The search counter's log lines show Tavily's limit as 500"
-    check: manual_confirmation
-    needs: read
-    since: 2026-12-28
-    due: 2026-12-30
-    deadline: 2027-01-15
-    action: "STATE pending_production_checks, row FIX-096-W1, has the check and the pass rule."
 
   - id: FIX-080-W1
     story: FIX-080

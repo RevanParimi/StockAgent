@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import json
 
+import pytest
+
 from scripts import reasons_check
 
 
@@ -95,3 +97,5 @@ def test_the_command_writes_the_sheet_and_scores_the_answers(tmp_path, capsys):
     assert json.loads(capsys.readouterr().out)["agreed"] == 20
     assert reasons_check.main(["score", str(answers), "--folder", str(tmp_path),
                                "--after", "2026-11-01"]) == 1
+    with pytest.raises(SystemExit):        # not a date: never a quiet, wrong cut
+        reasons_check.main(["sheet", "--folder", str(tmp_path), "--after", "2026-9-30"])

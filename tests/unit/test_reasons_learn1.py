@@ -635,6 +635,12 @@ def test_a_torn_row_file_never_costs_the_audit_mail(tmp_path, monkeypatch):
     "ABC closed at Rs 437.50, its lowest since March.",
     "ABC shares are up 5% since the order.",
     "Stake sale: ABC shares 5% lower.",
+    "GAIL and Petronet LNG share prices fell up to 7% intraday.",
+    "ABC hits all-time high on strong Q2 profit.",
+    "ABC hits all-time high after large order win.",
+    "ABC Asset Management Company fell 2.18% in Wednesday's session.",
+    "ABC: buy now at Rs 180, accumulate at Rs 170, stop-loss Rs 160.",
+    "Goldman Sachs, Citi and Kotak targets suggest up to 50% downside; Kotak target Rs 900.",
     "Shares of ABC hit an all-time high on record order book.",
     "Coforge touched Rs 2108.2, achieving the Rs 2100 bull-case target.",
 ])
@@ -652,6 +658,12 @@ def test_a_real_price_sentence_never_reaches_the_judge(text):
     "ABC's order book is at an all-time high.",
     "ABC posts record high quarterly revenue.",
     "SVF II sold 4.5 crore ABC shares on 24 August, reducing its stake from 9.86% to 7.27%.",
+    "ABC net profit rose 23% year on year, but fell 4% from the previous quarter.",
+    "ABC Q2 profit was Rs 45 crore, a rise of 23%.",
+    "Fire breaks out at ABC's Dahej plant, halting production.",
+    "ABC large deal wins hit a record high.",
+    "ABC set itself a target of Rs 5,000 crore for FY28.",
+    "ABC carried a record high number of passengers.",
 ])
 def test_a_real_business_sentence_is_kept_whole(text):
     [fact] = reasons.facts_between(
@@ -694,7 +706,7 @@ def test_many_events_never_push_out_the_results_or_the_weighty_ones():
     assert [f["date"] for f in facts] == sorted(f["date"] for f in facts)
 
 
-def test_subjects_that_always_raise_do_not_hold_back_the_rest_for_ever(tmp_path):
+def test_subjects_that_raise_are_tried_again_and_judged_once_the_model_answers(tmp_path):
     _three_sales(tmp_path)
     record = {"ticker": "ABC", "run_at": "2026-08-31T09:00:00",
               "conviction_drivers": json.dumps(["The order book will grow"]),
@@ -738,6 +750,7 @@ def test_an_unreadable_answer_is_labelled_as_such(tmp_path, monkeypatch):
     _setup(tmp_path)
     _run(tmp_path, Judge("sorry"))
     assert [a[0] for a in seen] == [reasons.CALLER]
+    assert reasons._tries(tmp_path / USER)[f"sale:SELL-{SALE_DAY}"] == 1
 
 
 def test_an_analysis_moved_to_the_archive_is_still_the_buys_reason(tmp_path, monkeypatch):

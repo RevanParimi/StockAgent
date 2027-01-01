@@ -30,6 +30,7 @@ sys.dont_write_bytecode = True     # no __pycache__ in /app either
 
 import argparse  # noqa: E402
 import json  # noqa: E402
+from datetime import date  # noqa: E402
 from pathlib import Path  # noqa: E402
 
 _REPO = Path(__file__).resolve().parents[1]
@@ -89,7 +90,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("what", choices=("sheet", "score"))
     parser.add_argument("answers", nargs="?", help="score: the reader's JSON file")
     parser.add_argument("--folder", help="the directory holding reason_judgements.jsonl")
-    parser.add_argument("--after", default="",
+    parser.add_argument("--after", type=date.fromisoformat,
                         help="only rows judged on or after YYYY-MM-DD: after a change to the judge")
     args = parser.parse_args(argv)
     folder = args.folder
@@ -97,12 +98,13 @@ def main(argv: list[str] | None = None) -> int:
         from core.audit.store import AuditOutcomeStore
         folder = AuditOutcomeStore().path.parent
     rows = reasons.load(folder)
+    after = args.after.isoformat() if args.after else ""
     if args.what == "sheet":
-        print(sheet(rows, args.after))
+        print(sheet(rows, after))
         return 0
     if not args.answers:
         parser.error("score needs the reader's JSON file")
-    result = score(rows, json.loads(Path(args.answers).read_text(encoding="utf-8")), args.after)
+    result = score(rows, json.loads(Path(args.answers).read_text(encoding="utf-8")), after)
     print(json.dumps(result))
     return 0 if result["passed"] else 1
 

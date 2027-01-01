@@ -76,9 +76,10 @@ CALL_TIMEOUT_S = 60
 _INSIDER = ("nse_insider", "nse_sast", "nse_pledge", "nse_shareholding")
 _WORTH = re.compile(r"\s*\bworth\s+₹\s?\d[\d,]*(\.\d+)?(\s*(crore|lakh))?", re.I)
 _PRICE_WORDS = re.compile(
-    r"\b((target|share|stock|listing) price|price target|m-?cap|market cap(itali[sz]ation)?"
+    r"\b((target|share|stock|listing) prices?|price target|m-?cap|market cap(itali[sz]ation)?"
     r"|apiece|upper circuit|lower circuit|52[- ]week|multi-?bagger|(bull|bear)[- ]case"
-    r"|break(s|ing)? (out|consolidation|resistance)|breakout)\b", re.I)
+    r"|break(s|ing)? (consolidation|resistance)|breakout|stop[- ]loss|upside|downside|buy now)\b",
+    re.I)
 _MOVE = (r"(rall(y|ies|ied)|surg(e|es|ed)|soar\w*|jump\w*|spurt\w*|gain\w*|climb\w*|rose|rises?"
          r"|fell|falls?|plung\w*|tank(s|ed)?|tumbl\w*|zoom\w*|slump\w*|crash\w*|drop\w*"
          r"|dip(s|ped)?|declin\w*|slid\w*|down|up(?!\s+to\b))")
@@ -104,30 +105,45 @@ _METRIC = re.compile(
     r"|output|demand|export|import|npa|gnpa|nnpa|nii\b|net interest|provision|slippage|deposit"
     r"|loan|advance|aum|premium|collection|disburs|stake|holding|pledge|penalt|booking|offtake"
     r"|dispatch|registration|wholesale|retail|capacity|expense|cost|turnover|pat\b|market[- ]share"
-    r"|gmv|arpu|subscriber|user|store|reali[sz]ation|yield|casa|exposure|asset|borrowing|eps\b"
+    r"|gmv|arpu|subscriber|user|store|reali[sz]ation|yield|casa|exposure|borrowing|eps\b"
+    r"|asset(?!s? (management|reconstruction))|deal wins?|tcv|passenger|cargo|generation|capex"
     r"|dividend|receivable|inventor|traffic|tonnage|occupancy|prices\b)", re.I)
 _AMOUNT = re.compile(_AMOUNT_RE, re.I)
+# A broker's "target Rs 900"; not "a target of Rs 5,000 crore".
+_TARGET = re.compile(r"\btargets?( of| at| to)? " + _AMOUNT_RE, re.I)
 _SENTENCE = re.compile(r"(?<!\bRs)\.\s|[;:]\s")
+_JOINING = re.compile(r"\s*(but|and|a|an|which|while|or)?\s*", re.I)
+_WHY = re.compile(r"\s(on|after|as|amid|following)\s", re.I)     # what a level is put down to
 
 
 def _move_of_the_price(text: str, start: int) -> bool:
     """No business figure is named beside the move that starts at `start`. Only
     the words since the last comma count ("After an order win, ABC rallied"),
-    unless the move follows the comma itself ("profit at Rs 45 crore, up")."""
+    unless they only join the move to what came before ("profit at Rs 45 crore,
+    up", "profit rose 23%, but fell")."""
     sentence = _SENTENCE.split(text[:start])[-1]
     beside = sentence.rsplit(", ", 1)[-1]
-    return not _METRIC.search(beside if beside.strip() else sentence)
+    return not _METRIC.search(sentence if _JOINING.fullmatch(beside) else beside)
+
+
+def _price_level(sentence: str) -> bool:
+    """A high or low with no business figure it belongs to: "record high sales"
+    is one, "all-time high on strong profit" is the price."""
+    level = _LEVEL_RE.search(sentence)
+    if not level:
+        return False
+    why = _WHY.search(sentence, level.end())
+    return not _METRIC.search(sentence[:why.start()] if why else sentence)
 
 
 def _price_talk(text: str) -> bool:
     # "sold ABC shares, cutting its stake from 9%": a holding's size, no price.
     holding = _HOLDING.sub("", text)
-    if _PRICE_WORDS.search(text) or _SHARES_MOVE.search(holding):
+    if _PRICE_WORDS.search(text) or _TARGET.search(text) or _SHARES_MOVE.search(holding):
         return True
     if any(_move_of_the_price(text, m.start()) for m in _MOVE_PCT.finditer(text)):
         return True
-    return any(not _METRIC.search(sentence) for sentence in _SENTENCE.split(text)
-               if _LEVEL_RE.search(sentence))
+    return any(_price_level(sentence) for sentence in _SENTENCE.split(text))
 
 
 def enabled() -> bool:

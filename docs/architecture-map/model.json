@@ -259,7 +259,7 @@
     "src/backend/shared/data/fetchers/symbol_resolver.py",
     "src/backend/shared/pipeline/versions.py"
    ],
-   "lines": 672,
+   "lines": 688,
    "owner": "M11.1",
    "path": "core/audit/reasons.py"
   },
@@ -2852,7 +2852,7 @@
     "core/audit/store.py",
     "core/config/prompts/shared/reason_judge.py"
    ],
-   "lines": 111,
+   "lines": 113,
    "owner": "M11.1",
    "path": "scripts/reasons_check.py"
   },
@@ -3960,7 +3960,7 @@
     "services/data/stores/guest_lane.py",
     "services/data/stores/record_archive.py"
    ],
-   "lines": 371,
+   "lines": 372,
    "owner": "M3.1",
    "path": "services/data/stores/score_store.py"
   },
@@ -13092,7 +13092,7 @@
   ]
  },
  "stamp": {
-  "commit": "c96fc979447a784a883bebb8dcdcb0f72c4e40e5",
+  "commit": "7a1b6c079ecf8e59ad53df7210d78a089fdc4480",
   "uncommitted_code": true
  },
  "stores": [

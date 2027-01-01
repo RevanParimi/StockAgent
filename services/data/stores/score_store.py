@@ -323,8 +323,9 @@ class ScoreStore:
     def prune_old_records(self, ticker: str) -> int:
         """Keep only the most recent SCORE_HISTORY_MAX_ROWS rows per ticker in
         score_history; the older ones move to score_history_archive (LOG-2
-        step B; they used to be deleted). Every reader reads score_history
-        only, so what it sees is unchanged. When the archive cannot be
+        step B; they used to be deleted). Readers read score_history only,
+        so what they see is unchanged; a record about an old trade reads both
+        (`get_all_records`). When the archive cannot be
         written, nothing moves and the analysis stays saved. Returns the rows
         moved."""
         max_rows = settings.SCORE_HISTORY_MAX_ROWS

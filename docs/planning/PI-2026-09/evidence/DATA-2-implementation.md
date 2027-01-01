@@ -1,0 +1,35 @@
+# DATA-2 implementation (in progress; light lane with a fresh review)
+
+**Commit:** `71aaa784` on `story/DATA-2`, base `3a65e2ab`. Built in phase 6 of `0101-0846-p6` and finished for review in
+phase 7 of `0101-0854-p7` (both Sonnet). Not merged, not pushed, not live.
+
+**Self-review before the Opus check, fixed with tests seen failing first:** a trade is dated by when it was recorded
+(a manual buy may carry an old `date`); an advice day stays open 7 days; the command refuses `days` under 1.
+
+**Checks on `71aaa784`:** proof `proven DATA-2: fails without the change, passes with it (24 passed)`; guards OK
+(three replaced derived rows listed in DELETIONS.md); Atlas logic 65/65. Full suite: **not run to its end**.
+**Production, read only (1 Jan 08:59, CLAUDE.md section 9):** each card over the real rows: 18 stores understood 100%
+(`page_times` is new), no label holds a stock name, about 4 s and 19 MB. Output: `analysis_data/data2/probe-1.txt`.
+Small tests and Atlas builds ran beside a PAPER-3 review before its pause rule was read; the pause was then used for
+under 3 minutes (09:15:57 to 09:18:38) to start the suite.
+
+## Opus check of `71aaa784` (1 Jan, reading only): changes needed. None fixed yet.
+
+1. **High.** `metrics_bridge.py` `OPEN_DAYS` result 140 is too short: ideas are graded to 180 sessions and IPOs to 252
+   from listing (about 370 days), so late grades are never counted. Make it about 450 days and test it exceeds every
+   `audit.*horizons_td`; correct the card's "140".
+2. **High.** Rows with no readable date are given to the previous row's day: after a log renames its date field, later
+   days close at zero. Charge trailing undated rows to every day after the last dated one, so those stay open. In
+   `_console`, yield `{"day": ...}` for an unmatched dated line.
+3. **High.** `page_timing.py`: the 60 s limit is looked at only when another request comes, so an idle worker's rows
+   arrive after their day closed. Flush on a timer (`loop.call_later`). Remove `MAX_HELD` (never reached).
+4. **Medium.** "Closed" reads as safe to remove. Say everywhere (store docstring, DELETIONS.md, check action, DATA-3's
+   card): only a day closed, known and fully understood; ledger and result files never. Show unread rows in the command.
+5. **Medium.** `note_run` is outside the `try`, and the check reads only the newest `ran_on`: a run that stops part way
+   reads "satisfied". Guard it per source; the check names every card whose `ran_on` is older or missing.
+6. **Low.** A NaN or Infinity value stops its source for good: treat it as not understood.
+7. **Low.** An undated first line is carried to the first open day; a failure in `record` would fail the request; an NSE
+   holiday reads "0 rows, usually N" and raises a notice (use `nse_calendar.is_trading_day` in `not_known`).
+
+**Tests it asks for:** a second night over a telemetry table with a 01:00 IST row, and one for the console; the write is
+off the request thread; `WRONG_GRADES` is filtered; the route template through an included router.

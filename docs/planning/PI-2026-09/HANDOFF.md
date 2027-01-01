@@ -1,4 +1,4 @@
-# Current handoff - 2027-01-01 (026df8c live; DATA-2 half built)
+# Current handoff - 2027-01-01 (026df8c live; DATA-2 to be fixed)
 
 ## Now
 
@@ -20,7 +20,7 @@
 - **[HARNESS-38](evidence/HARNESS-38.md) live 1 Jan, with a push runner:** waiting commits go out by themselves; ask nobody. `HARNESS-38-W1`, 31 Jan.
 - **[EXAM-1](stories/EXAM-1.md) waits on a re-sit** (1 Jan; all 143, tmux `-L exam`): read it then ([resume](evidence/EXAM-1-resume.md)).
   Then [EXAM-2](stories/EXAM-2.md). [OPS-009](evidence/OPS-009.md) done 1 Jan, not live (`OPS-009-W1`, 4 Jan).
-- **[DATA-2](evidence/DATA-2-resume.md) half built** (1 Jan): uncommitted in the tree; 21 new tests pass; not checked by Opus. Next.
+- **[DATA-2](evidence/DATA-2-resume.md) built, not accepted** (1 Jan): on `story/DATA-2`; Opus check: 7 faults to fix.
 - **[LEARN-1](evidence/LEARN-1-implementation.md) parked, waits for your word:** a new test failed three times (the test's own
   set-up); work on `story/LEARN-1`, not on main. Filed 1 Jan: HARNESS-40, 41, 42, PR-049 (Ateve), and a Haiku test in HARNESS-23.
 - **[CI-1](evidence/CI-1-implementation.md) done 31 Dec:** GitHub's tests in 275 s, trialled beside the box suite for ten pushes; `CI-1-W1`, 8 Jan.

@@ -24,3 +24,10 @@ one report shape, and its own tests. It runs when the owner asks, never on a sch
 ## The exam (added 30 Dec 2026)
 
 [EXAM-2](EXAM-2.md) builds the machine that holds a sitting of the StockAgent model exam; it becomes the core of this story.
+
+## One more comparison: Haiku 5.5 for searching the repository (added 1 Jan 2027)
+
+The owner's inbox, 1 Jan 2027 ("add haiku search test as well"; in the chat: "lets prove first and then adopt"). Facts and the
+pass rule: the section "HARNESS-23, one more comparison" of `devops-product/docs/HARNESS-IDEAS-2027-01-01.md`. **Pass rule, fixed then:** a read-only Haiku helper misses
+no place today's setup finds on the same real searches, and total tokens, the helper's included, fall by at least 10%. Before
+building: the runner accepts `agents.json` only when it holds `checker` alone.

@@ -7562,6 +7562,94 @@
       "blocked_reason": null
     },
     {
+      "id": "HARNESS-40",
+      "title": "The end of a phase says whether its story is finished, or only out of room",
+      "story": "docs/planning/PI-2026-09/stories/HARNESS-40.md",
+      "sprint": "routed",
+      "points": 2,
+      "priority": "P2",
+      "scope": "planned",
+      "status": "todo",
+      "origin": "The owner's inbox, 1 Jan 2027 08:15 (\"Ya go ahead on the queue and add haiku search test as well\"); filed by autopilot 0101-0837-p5.",
+      "depends_on": [],
+      "lane": "light",
+      "review_lane": "light: harness tooling (agent-harness), no app code",
+      "implementation_receipt": null,
+      "review_receipt": null,
+      "reviewed_revision": null,
+      "production_verification": {
+        "status": "not_applicable",
+        "evidence": "Box tooling and planning checks; nothing deploys."
+      },
+      "blocked_reason": null
+    },
+    {
+      "id": "HARNESS-41",
+      "title": "The resume file keeps what was ruled out, and after a review which parts to leave alone",
+      "story": "docs/planning/PI-2026-09/stories/HARNESS-41.md",
+      "sprint": "routed",
+      "points": 1,
+      "priority": "P2",
+      "scope": "planned",
+      "status": "todo",
+      "origin": "The owner's inbox, 1 Jan 2027 08:15 (\"Ya go ahead on the queue and add haiku search test as well\"); filed by autopilot 0101-0837-p5.",
+      "depends_on": [],
+      "lane": "light",
+      "review_lane": "light: a documents and check-wording change, no app code",
+      "implementation_receipt": null,
+      "review_receipt": null,
+      "reviewed_revision": null,
+      "production_verification": {
+        "status": "not_applicable",
+        "evidence": "Box tooling and planning checks; nothing deploys."
+      },
+      "blocked_reason": null
+    },
+    {
+      "id": "HARNESS-42",
+      "title": "An accepted review counts only for the code it read",
+      "story": "docs/planning/PI-2026-09/stories/HARNESS-42.md",
+      "sprint": "routed",
+      "points": 3,
+      "priority": "P2",
+      "scope": "planned",
+      "status": "todo",
+      "origin": "The owner's inbox, 1 Jan 2027 08:15 (\"Ya go ahead on the queue and add haiku search test as well\"); filed by autopilot 0101-0837-p5.",
+      "depends_on": [],
+      "lane": "light",
+      "review_lane": "light: harness tooling and planning checks, no app code; a blocking check changes how decision-path stories are accepted",
+      "implementation_receipt": null,
+      "review_receipt": null,
+      "reviewed_revision": null,
+      "production_verification": {
+        "status": "not_applicable",
+        "evidence": "Box tooling and planning checks; nothing deploys."
+      },
+      "blocked_reason": null
+    },
+    {
+      "id": "PR-049",
+      "title": "Ateve beside Exa in the search shadow, recorded and not read",
+      "story": "docs/planning/PI-2026-09/stories/PR-049.md",
+      "sprint": "routed",
+      "points": 3,
+      "priority": "P2",
+      "scope": "planned",
+      "status": "todo",
+      "origin": "The owner's inbox, 1 Jan 2027 08:15 (\"Ya go ahead on the queue and add haiku search test as well\"); filed by autopilot 0101-0837-p5.",
+      "depends_on": [],
+      "lane": "light",
+      "review_lane": "light: a shadow record; no analysis, buy or sell reads it",
+      "implementation_receipt": null,
+      "review_receipt": null,
+      "reviewed_revision": null,
+      "production_verification": {
+        "status": "not_started",
+        "evidence": null
+      },
+      "blocked_reason": null
+    },
+    {
       "id": "PR-025",
       "title": "Two runs must agree",
       "story": "docs/planning/PI-2026-09/stories/PR-025.md",

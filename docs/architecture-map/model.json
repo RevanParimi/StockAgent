@@ -3840,7 +3840,7 @@
     "services/data/stores/metrics_store.py",
     "services/data/stores/store_classes.py"
    ],
-   "lines": 519,
+   "lines": 522,
    "owner": "M12.4",
    "path": "services/data/stores/history.py"
   },
@@ -13021,7 +13021,7 @@
   ]
  },
  "stamp": {
-  "commit": "0930e316ea474b9331285c3a0f06315d73b2c28c",
+  "commit": "712b1edb82cdec42961d5f27fe7cd0b1d7c5f0c5",
   "uncommitted_code": true
  },
  "stores": [

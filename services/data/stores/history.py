@@ -474,8 +474,9 @@ def history(name: str, start: date, end: date, *, data_dir: Path = DATA_DIR) -> 
 
     Rows of a month on the volume are read there, others from the bucket; what
     must come from the bucket is fetched before the first row is given, and
-    raises when it cannot be. Lines that are no row, or have no day, are left
-    out and counted in the log."""
+    raises when it cannot be. It raises after the last row when the night closed
+    a month meanwhile, since that month's rows may be missing. Lines that are no
+    row, or have no day, are left out and counted in the log."""
     moved = store(name)
     if moved.when is None:
         raise HistoryError(f"{name} is text and has no rows")
@@ -509,6 +510,8 @@ def history(name: str, start: date, end: date, *, data_dir: Path = DATA_DIR) -> 
                     yield _MONTH.sub(Path(rel).suffix, rel), row
         if skipped:
             logger.warning("[history] %s: %d line(s) are no row with a day; left out", name, skipped)
+        if _month_files(moved, data_dir).keys() - here.keys():      # the live file was renamed on the way
+            raise HistoryError(f"{name}: a month was closed while it was read; read it again")
 
 
 def _read_lines(source: Path | dict, rel: str, fetched: dict[str, Path]) -> Iterator[bytes]:

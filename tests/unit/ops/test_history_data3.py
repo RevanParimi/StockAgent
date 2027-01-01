@@ -365,6 +365,25 @@ def test_a_silent_bucket_stops_the_reader_before_its_first_row(monkeypatch):
         next(iter(history.history("search_shadow", date(2026, 1, 1), date(2027, 12, 31))))
 
 
+def test_a_month_closed_while_it_is_read_is_never_left_out_unsaid(monkeypatch):
+    """The night renames the live file while the reader waits for the bucket."""
+    archived()
+    night(LATER)
+    searches(date(2027, 4, 21), 3)
+    whole = rows()
+    real = offsite.DirStore.get
+
+    def slow(self, name, dst):
+        real(self, name, dst)
+        history.roll(today=date(2027, 5, 1))
+
+    with monkeypatch.context() as meanwhile:
+        meanwhile.setattr(offsite.DirStore, "get", slow)
+        with pytest.raises(history.HistoryError, match="closed while it was read"):
+            rows()
+    assert rows() == whole
+
+
 @pytest.mark.parametrize("asked, held", [(0, 30), (45, 45)])
 def test_a_slip_in_the_setting_still_keeps_30_days(monkeypatch, asked, held):
     archived()

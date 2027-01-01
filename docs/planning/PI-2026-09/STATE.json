@@ -8,9 +8,9 @@
     "report": "docs/audit/2026-09-10-repository-production-review.md",
     "production_modified": false
   },
-  "active_task": "DATA-3",
-  "next_task": "DATA-3",
-  "next_phase": "Resume DATA-3 step 1 (evidence/DATA-3-resume.md; story/DATA-3 9b3f371e, self-reviewed, proven): start its suite in the clean copy, write waits_for_run, go on with the next story; then its fresh review. After 17:15 on 1 Jan first read SA-029-W2 and CLEAN-003-W1. LEARN-1 is parked for the owner. EXAM-1 once exam/mine/out/sit.jsonl.done is there. PAPER-3 when its run ends. HARNESS-37 part 2 from 18 Jan. A P0 goes before all.",
+  "active_task": "EXAM-1",
+  "next_task": "EXAM-1",
+  "next_phase": "Resume EXAM-1 (evidence/EXAM-1-resume.md): its re-sit ended 1 Jan 13:06. Its selfcheck runs tests, so it waits for the two suites (about 14:05 IST). Once DATA-3's suite has ended, DATA-3: evidence/DATA-3-resume.md, then its fresh review. After 17:15 on 1 Jan first read SA-029-W2 and CLEAN-003-W1. Then HARNESS-40. LEARN-1 is parked for the owner. PAPER-3 when its run ends. HARNESS-37 part 2 from 18 Jan. A P0 goes before all.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {"id": "DATA-2-W1", "story": "DATA-2", "due_ist": "after the deploy carrying 6b5ed3dd; first look Mon 4 Jan 2027, deadline Mon 18 Jan 2027", "status": "pending", "check": "Read only on production: `scripts/ops/metrics.py <source> 7` for each source against the same count of the raw rows per IST day (telemetry.db and the files); `metrics_bridge_current` in /ops/status or the watchdog state; `page_times` rows per day and metrics.db's size. Pass: 7 past days equal the raw counts for every source that has rows, every source's `ran_on` is today, no source is named."},
@@ -7510,6 +7510,10 @@
         "DATA-1",
         "DATA-2"
       ],
+      "waits_for_run": {
+        "done_file": "/home/coder/project/autopilot/runs/suite/9b3f371efa86c01aca2be5fc33dace8acd7d0a8e.done",
+        "look_at": "2027-01-01 16:26"
+      },
       "review_lane": "decision path: it moves records the learning reads; fresh-session review",
       "implementation_receipt": "docs/planning/PI-2026-09/evidence/DATA-3-implementation.md",
       "review_receipt": null,
@@ -8116,6 +8120,7 @@
     }
   ],
   "history": [
+    {"date": "2027-01-01", "event": "DATA-3 (autopilot 0101-1305-p16, Opus 5.6): the full suite of story/DATA-3 9b3f371e started in the clean copy at 13:06 IST, behind the push's own suite; nobody watches it. Still in progress: the suite's verdict, then the fresh review. Next EXAM-1, whose re-sit ended at 13:06."},
     {"date": "2027-01-01", "event": "DATA-3 (autopilot 0101-1255-p15, Opus 5.6): the whole diff of step 1 read once more; one gap fixed, test first (a month closed while it is read was left out without a word; 9b3f371e); proof proven, 111 tests. A third open watch, FIX-044-W1, reads a file step 1 renames. Still in progress: full suite (after the push of 38 commits), then the fresh review."},
     {"date": "2027-01-01", "event": "DATA-3 (autopilot 0101-1232-p14, Opus 5.6): step 1 replayed on production's backup of 31 Dec: no difference in any reader after one fix (a log whose months had all left was called missing); two old stores classed; documents and map done; committed on story/DATA-3 712b1edb. Still in progress: self-review, proof, full suite, then the fresh review."},
     {"date": "2027-01-01", "event": "DATA-3 (autopilot 0101-1219-p13, Opus 5.6): step 1 built and tested (39 new tests), handed over at the context budget, still in progress. Left: the replay on a copy of production's data, documents and map, proof, full suite, then the fresh review."},

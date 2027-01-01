@@ -643,6 +643,17 @@ def test_a_torn_row_file_never_costs_the_audit_mail(tmp_path, monkeypatch):
     "Goldman Sachs, Citi and Kotak targets suggest up to 50% downside; Kotak target Rs 900.",
     "Shares of ABC hit an all-time high on record order book.",
     "Coforge touched Rs 2108.2, achieving the Rs 2100 bull-case target.",
+    # The fourth check (2 Jan): names and wordings that had slipped through.
+    "Tata Motors Passenger Vehicles fell 2.18% in Wednesday's session.",
+    "Tata Motors Passenger Vehicles hits all-time low.",
+    "Central Depository Services fell 2.18% in Wednesday's session.",
+    "HAL breaks out of three-month consolidation range.",
+    "Coforge stock breaks out of a symmetrical triangle.",
+    "ABC posted Q2 profit of Rs 45 crore, but fell 5% on the BSE.",
+    "After a large order win, ABC hits all-time high.",
+    "ABC bags Rs 500 crore order, hits record high.",
+    "Motilal Oswal sets a target of Rs 900 citing a strong order book.",
+    "Kotak target Rs 900, sees revenue growth ahead.",
 ])
 def test_a_real_price_sentence_never_reaches_the_judge(text):
     assert reasons.facts_between(
@@ -664,6 +675,13 @@ def test_a_real_price_sentence_never_reaches_the_judge(text):
     "ABC large deal wins hit a record high.",
     "ABC set itself a target of Rs 5,000 crore for FY28.",
     "ABC carried a record high number of passengers.",
+    "Bharti Airtel moves closer to its ARPU target of Rs 300.",
+    "Ambuja Cements targets Rs 1,500 EBITDA per tonne by FY28.",
+    "ABC targets Rs 4,000-4,500 crore revenue in FY28.",
+    "Paytm's buy now, pay later loans rose 40% in Q2.",
+    "Net profit rose 23% year on year, but was down 4% from the previous quarter.",
+    "ABC Q2 profit at Rs 45 crore, a record high.",
+    "ABC hits record high revenue in Q2.",
 ])
 def test_a_real_business_sentence_is_kept_whole(text):
     [fact] = reasons.facts_between(

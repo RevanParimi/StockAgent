@@ -78,7 +78,8 @@ _WORTH = re.compile(r"\s*\bworth\s+₹\s?\d[\d,]*(\.\d+)?(\s*(crore|lakh))?", re
 _PRICE_WORDS = re.compile(
     r"\b((target|share|stock|listing) prices?|price target|m-?cap|market cap(itali[sz]ation)?"
     r"|apiece|upper circuit|lower circuit|52[- ]week|multi-?bagger|(bull|bear)[- ]case"
-    r"|break(s|ing)? (consolidation|resistance)|breakout|stop[- ]loss|upside|downside|buy now)\b",
+    r"|break(s|ing)? (out (of|above|past)|consolidation|resistance)|breakout|stop[- ]loss"
+    r"|upside|downside|buy now(?!,? pay))\b",
     re.I)
 _MOVE = (r"(rall(y|ies|ied)|surg(e|es|ed)|soar\w*|jump\w*|spurt\w*|gain\w*|climb\w*|rose|rises?"
          r"|fell|falls?|plung\w*|tank(s|ed)?|tumbl\w*|zoom\w*|slump\w*|crash\w*|drop\w*"
@@ -102,22 +103,27 @@ _HOLDING = re.compile(r"\b(stake|holding)s?( (from|to|of|at|by))? \d+(\.\d+)?\s?
                       r"( to \d+(\.\d+)?\s?(%|per ?cent))?", re.I)
 _METRIC = re.compile(
     r"\b(profit|revenue|sales|income|order|ebit|margin|loss|debt|volume|deliver|production"
-    r"|output|demand|export|import|npa|gnpa|nnpa|nii\b|net interest|provision|slippage|deposit"
+    r"|output|demand|export|import|npa|gnpa|nnpa|nii\b|net interest|provision|slippage|deposit(?!or(y|ies))"
     r"|loan|advance|aum|premium|collection|disburs|stake|holding|pledge|penalt|booking|offtake"
     r"|dispatch|registration|wholesale|retail|capacity|expense|cost|turnover|pat\b|market[- ]share"
     r"|gmv|arpu|subscriber|user|store|reali[sz]ation|yield|casa|exposure|borrowing|eps\b"
-    r"|asset(?!s? (management|reconstruction))|deal wins?|tcv|passenger|cargo|generation|capex"
+    r"|asset(?!s? (management|reconstruction))|deal wins?|tcv|passengers\b|cargo|generation|capex"
     r"|dividend|receivable|inventor|traffic|tonnage|occupancy|prices\b)", re.I)
 _AMOUNT = re.compile(_AMOUNT_RE, re.I)
 # A broker's "target Rs 900"; not "a target of Rs 5,000 crore".
 _TARGET = re.compile(r"\btargets?( of| at| to)? " + _AMOUNT_RE, re.I)
 _SENTENCE = re.compile(r"(?<!\bRs)\.\s|[;:]\s")
-_JOINING = re.compile(r"\s*(but|and|a|an|which|while|or)?\s*", re.I)
+_JOINING = re.compile(r"\s*(but|and|a|an|which|while|or)?(\s+(was|is|were|are|it))?\s*", re.I)
 _WHY = re.compile(r"\s(on|after|as|amid|following)\s", re.I)     # what a level is put down to
+# Where the words about a target's amount end: "Rs 900 citing a strong order book".
+_TARGET_END = re.compile(r",\s|\s(on|after|as|amid|following|citing|implying|for)\s", re.I)
+# "fell 5% on the BSE" is the price, whatever is named before it.
+_ON_MARKET = re.compile(r"[^.;,]{0,20}?\s(on (the )?(BSE|NSE)\b|in [^.;,]{0,20}?\bsession\b"
+                        r"|intra-?day\b)", re.I)
 
 
 def _move_of_the_price(text: str, start: int) -> bool:
-    """No business figure is named beside the move that starts at `start`. Only
+    """No business figure is named before the move or level at `start`. Only
     the words since the last comma count ("After an order win, ABC rallied"),
     unless they only join the move to what came before ("profit at Rs 45 crore,
     up", "profit rose 23%, but fell")."""
@@ -130,18 +136,30 @@ def _price_level(sentence: str) -> bool:
     """A high or low with no business figure it belongs to: "record high sales"
     is one, "all-time high on strong profit" is the price."""
     level = _LEVEL_RE.search(sentence)
-    if not level:
+    if not level or not _move_of_the_price(sentence, level.start()):
         return False
     why = _WHY.search(sentence, level.end())
-    return not _METRIC.search(sentence[:why.start()] if why else sentence)
+    return not _METRIC.search(sentence[level.end():why.start() if why else None])
+
+
+def _price_target(text: str) -> bool:
+    """A target's amount with no business figure it belongs to: not "ARPU target
+    of Rs 300", not "targets Rs 1,500 EBITDA per tonne"."""
+    return any(
+        _move_of_the_price(text, m.start())
+        # The amount's pattern takes a comma that follows it: give it back.
+        and not _METRIC.search(_TARGET_END.split(
+            _SENTENCE.split(text[m.start() + len(m[0].rstrip(",")):])[0], 1)[0])
+        for m in _TARGET.finditer(text))
 
 
 def _price_talk(text: str) -> bool:
     # "sold ABC shares, cutting its stake from 9%": a holding's size, no price.
     holding = _HOLDING.sub("", text)
-    if _PRICE_WORDS.search(text) or _TARGET.search(text) or _SHARES_MOVE.search(holding):
+    if _PRICE_WORDS.search(text) or _price_target(text) or _SHARES_MOVE.search(holding):
         return True
-    if any(_move_of_the_price(text, m.start()) for m in _MOVE_PCT.finditer(text)):
+    if any(_ON_MARKET.match(text, m.end()) or _move_of_the_price(text, m.start())
+           for m in _MOVE_PCT.finditer(text)):
         return True
     return any(_price_level(sentence) for sentence in _SENTENCE.split(text))
 

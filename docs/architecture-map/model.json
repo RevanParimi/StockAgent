@@ -259,7 +259,7 @@
     "src/backend/shared/data/fetchers/symbol_resolver.py",
     "src/backend/shared/pipeline/versions.py"
    ],
-   "lines": 688,
+   "lines": 706,
    "owner": "M11.1",
    "path": "core/audit/reasons.py"
   },
@@ -13092,7 +13092,7 @@
   ]
  },
  "stamp": {
-  "commit": "7a1b6c079ecf8e59ad53df7210d78a089fdc4480",
+  "commit": "41c9243a1e9ea18c49b17635f26101e7566a8730",
   "uncommitted_code": true
  },
  "stores": [

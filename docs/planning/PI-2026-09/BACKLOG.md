@@ -992,6 +992,14 @@ is judged "cannot tell" for good. **Do:** record on the row what was collected o
 demerger a sale finds no buy and no case (`applied_moves` has the link); after top-ups the return is on the average cost but
 the market and size legs run from the first buy. A record only. **Trigger:** such a sale in `reason_judgements.jsonl`.
 
+**B-436 · learning · 2 Jan 2027 (LEARN-1's Opus checks): small limits of the reason judge.** (a) A sale of a fund other
+than the parked one is split against a company size index. (b) A rupee amount written without crore or lakh (a tax demand, a
+dividend) is hidden from the judge with the prices. (c) A rumour of a price in words the pattern lacks still passes; the blind
+reading does not test for it. (d) After a failed gate and a change to the judge, the mail would still count the failed judge's
+rows. (e) "Buy on strong loan growth, target Rs 900": a broker's target after a comma, with a business figure before it, passes
+(its amount is still hidden). (f) "ABC hits record high, bags Rs 500 crore order": the level passes when the business news
+follows it. **Trigger:** such a row in `reason_judgements.jsonl`.
+
 **B-433 · ops · 1 Jan 2027 (`SA-029-W2` passed): Railway's health check is still off.** `/ready` answered 301 times out of 301 with 200 through the
 whole 16:30 review window, the slowest 0.50 s, so the M12 runbook's settings may be set (Healthcheck Path `/ready`, timeout 300 s, draining 30 s, replicas stay 1).
 **Do:** set them in Railway's service settings inside a push window, then see that the next deploy goes live and record it (rollback: empty the path).

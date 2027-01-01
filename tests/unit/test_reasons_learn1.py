@@ -233,9 +233,14 @@ def test_a_buy_dive_is_judged_at_30_sessions_and_only_then(tmp_path):
               "conviction_drivers": json.dumps(["The order book will grow"]),
               "report_json": json.dumps({"decision_gate": {"status": "actionable",
                                                            "run_id": "run-7"}})}
+    newer = {**record, "run_at": "2026-09-01T20:00:00",
+             "conviction_drivers": json.dumps(["Another analysis"]),
+             "report_json": json.dumps({"decision_gate": {"status": "actionable",
+                                                          "run_id": "run-8"}})}
     judge = Judge()
-    summary = _run(tmp_path, judge, read=lambda s: ([record], EVENTS, RESULTS))
+    summary = _run(tmp_path, judge, read=lambda s: ([newer, record], EVENTS, RESULTS))
     assert summary["judged"] == 1 and len(judge.prompts) == 1
+    assert "order book will grow" in judge.prompts[0] and "Another" not in judge.prompts[0]
     [row] = _rows(tmp_path)
     assert (row["key"], row["kind"], row["source_run_id"]) == (
         f"dive:dive:{BUY_DAY}|ABC", "dive", "run-7")
@@ -293,9 +298,10 @@ def test_a_night_with_the_model_down_stops_at_the_cap(tmp_path, monkeypatch):
 
 
 def _judged(kind, held, failed):
-    return {"kind": "sale", "box": "wrong_lost", "reasons":
-            [{"kind": kind, "status": "held"}] * held +
-            [{"kind": kind, "status": "failed"}] * failed}
+    return {"kind": "sale", "box": "wrong_lost", "symbol": kind, "start_on": BUY_DAY,
+            "written_in": "case", "reasons":
+            [{"kind": kind, "status": "held", "claim": f"h{i}"} for i in range(held)] +
+            [{"kind": kind, "status": "failed", "claim": f"f{i}"} for i in range(failed)]}
 
 
 def test_under_30_judged_is_too_few_and_proposes_nothing():
@@ -354,3 +360,262 @@ def test_the_monthly_audit_mail_carries_the_section(monkeypatch):
 def test_the_settings_ship_on_for_the_record_and_off_for_the_mail():
     from backend.shared.config.settings.loader import cfg
     assert cfg("audit.reasons_enabled") is True and cfg("audit.reasons_mail") is False
+
+
+# ---------------------------------------------------------------------------
+# The Opus check's findings (1-2 Jan 2027)
+# ---------------------------------------------------------------------------
+
+def _row_of(end, filed, source="nse", sales=100.0):
+    return {"basis": "consolidated", "kind": "quarter", "start": end[:5] + "01-01", "end": end,
+            "source": source, "format": "INDAS", "document": f"{source}-{end}",
+            "figures": {"sales": sales}, "missing": {}, "published_at": f"{filed}T18:00:00+05:30"}
+
+
+def test_a_filing_after_the_buy_is_a_fact_and_an_old_quarter_read_late_is_not():
+    rows = [_row_of("2025-06-30", "2025-08-01", sales=80.0),
+            _row_of("2026-06-30", "2026-09-10", sales=90.0),
+            _row_of("2026-03-31", "2026-09-10", source="yahoo", sales=70.0)]
+    [fact] = reasons.facts_between("ABC", BUY_DAY, SALE_DAY, events=[], rows=rows)
+    assert fact["date"] == "2026-09-10"
+    assert "quarter ended 2026-06-30" in fact["text"] and "sales 90" in fact["text"]
+    assert "a year earlier: sales 80" in fact["text"]
+
+
+def test_a_case_written_later_is_judged_only_on_facts_after_it_was_written(tmp_path):
+    _setup(tmp_path, pillars=())
+    case = InvestmentCase(
+        symbol="ABC", user_id=USER, opened_on=BUY_DAY, entry_price=500,
+        pillars=[Pillar(claim="Margins will hold")], written="after_purchase",
+        author="model", buy_path="backfill", created_at="2026-09-18T16:00:00+05:30",
+        as_of="2026-09-18T16:00:00+05:30")
+    assert CaseStore(USER, base_dir=str(tmp_path)).append(case)
+    events = EVENTS + [_event("new", "2026-09-25", "ABC opened the new plant.")]
+    judge = Judge({"reasons": [{"n": 1, "status": "held", "fact": "F1", "kind": "results"}]})
+    _run(tmp_path, judge, read=lambda s: ([], events, []))
+    [prompt] = judge.prompts
+    assert "new plant" in prompt and "cancelled" not in prompt
+    assert "Reasons written on 2026-09-18" in prompt
+
+
+def test_reasons_written_after_the_buy_are_kept_out_of_the_counts():
+    later = {**_judged("results", 0, 40), "written_in": "case_after_buy"}
+    out = reasons.report([later])
+    assert out["kinds"]["results"]["failed"] == 0 and out["proposals"] == []
+    assert out["after_buy"] == 1 and out["boxes"]["wrong_lost"] == 0
+    assert "1 more judged on reasons written after the buy" in reasons.section([later])
+
+
+def test_a_trim_and_the_exit_count_a_holding_once():
+    one = _judged("policy", 2, 1)
+    out = reasons.report([one, {**one}])
+    assert out["kinds"]["policy"] == {"held": 2, "failed": 1, "cannot_tell": 0}
+
+
+@pytest.mark.parametrize("text", [
+    "ABC rallied 12% after the order win.",
+    "ABC shares closed at Rs. 437.5, down 12%.",
+    "ABC shares tumbled on the news.",
+    "ABC fell as much as 6% intraday.",
+    "A brokerage cut its target price to Rs 400 from Rs 620.",
+    "A fund sold 12 lakh shares in a block deal at Rs 437 apiece.",
+    "ABC's market capitalisation crossed a new mark.",
+])
+def test_price_talk_never_reaches_the_judge(text):
+    assert reasons.facts_between(
+        "ABC", BUY_DAY, SALE_DAY, events=[_event("p", "2026-09-15", text)], rows=[]) == []
+
+
+@pytest.mark.parametrize("text", [
+    "ABC's market share rose to 23%.",
+    "ABC net profit rose 23% in the quarter.",
+    "ABC revenue fell 8% on weak demand.",
+    "ABC will issue shares to raise Rs 500 crore.",
+])
+def test_a_business_fact_with_a_figure_is_kept(text):
+    assert len(reasons.facts_between(
+        "ABC", BUY_DAY, SALE_DAY, events=[_event("b", "2026-09-15", text)], rows=[])) == 1
+
+
+def test_an_insiders_deal_is_a_fact_without_its_rupee_value():
+    insider = _event("i", "2026-09-15",
+                     "A director bought 5,00,000 shares worth \u20b921.9 crore in the market.")
+    pledge = _event("g", "2026-09-16", "ABC's encumbered shares are now 14.20%, up from 9%.")
+    insider = insider.model_copy(update={"source": "nse_insider"})
+    pledge = pledge.model_copy(update={"source": "nse_pledge"})
+    facts = reasons.facts_between("ABC", BUY_DAY, SALE_DAY, events=[insider, pledge], rows=[])
+    assert len(facts) == 2
+    assert "21.9" not in facts[0]["text"] and "5,00,000 shares" in facts[0]["text"]
+
+
+def test_a_transfer_inside_the_promoters_is_no_sale():
+    deals = []
+    for who, action in (("A", "sale"), ("B", "buy")):
+        deals.append(_event(who, "2026-09-15", f"Promoter {who} filed a deal.").model_copy(
+            update={"source": "nse_sast", "occurred_from": "2026-09-12",
+                    "occurred_to": "2026-09-12",
+                    "facts": {"promoter": True, "action": action, "shares": 1000,
+                              "acquirer": who, "mode": "off market"}}))
+    sale, buy = reasons.facts_between("ABC", BUY_DAY, SALE_DAY, events=deals, rows=[])
+    assert "not read as promoter selling" in sale["text"]
+    assert "not read as promoter buying" in buy["text"]
+
+
+def test_a_price_in_a_reason_is_hidden_from_the_judge():
+    text = reasons.prompt("ABC", BUY_DAY, [
+        "Cheap at \u20b9500 against an order book of Rs 4,000 crore"], [])
+    assert "500" not in text and "[a price]" in text and "Rs 4,000 crore" in text
+
+
+def test_a_sale_waits_for_the_facts_still_arriving(tmp_path):
+    _setup(tmp_path)
+    judge = Judge()
+    assert _run(tmp_path, judge, on=date(2026, 10, 8))["waiting"] == 1
+    assert judge.prompts == [] and _rows(tmp_path) == []
+    assert _run(tmp_path, judge, on=date(2026, 10, 12))["judged"] == 1
+
+
+class _NoBench:
+    def close_on(self, day):
+        raise RuntimeError("provider down")
+
+
+@pytest.mark.parametrize("broken", ["nifty", "lists", "index"])
+def test_a_close_that_cannot_be_read_makes_the_sale_wait(tmp_path, monkeypatch, broken):
+    _setup(tmp_path)
+    if broken == "lists":
+        monkeypatch.setattr(size_yard, "members", lambda on, **kw: None)
+    if broken == "index":
+        monkeypatch.setattr(size_yard, "closes",
+                            lambda needed, **kw: {name: {} for name in needed})
+    judge = Judge()
+    bench = _NoBench() if broken == "nifty" else Bench()
+    summary = reasons.judge_due(TONIGHT, USER, base_dir=str(tmp_path),
+                                discovery_dir=str(tmp_path / "discovery"), call=judge,
+                                read=_read, bench=bench)
+    assert (summary["waiting"], summary["judged"]) == (1, 0)
+    assert judge.prompts == [] and _rows(tmp_path) == []
+
+
+def _three_sales(tmp_path):
+    store = _setup(tmp_path)
+    for buy, sell in (("2026-09-07", "2026-10-07"), ("2026-09-08", "2026-10-08"),
+                      ("2026-09-09", "2026-10-09")):
+        store.append_transaction(_txn("BUY", buy, 10, 400, 10))
+        store.append_transaction(_txn("SELL", sell, 10, 420, 0, cost_basis=400.0, pnl_pct=5.0))
+
+
+def test_the_index_closes_of_the_night_are_read_once(tmp_path, monkeypatch):
+    _three_sales(tmp_path)
+    asked = []
+    stub = size_yard.closes
+    monkeypatch.setattr(size_yard, "closes",
+                        lambda needed, **kw: asked.append(needed) or stub(needed, **kw))
+    _run(tmp_path, Judge())
+    assert len(asked) == 1 and len(_rows(tmp_path)) == 4
+
+
+def test_three_calls_failing_in_a_row_end_the_night(tmp_path):
+    _three_sales(tmp_path)
+    record = {"ticker": "ABC", "run_at": "2026-08-31T09:00:00",
+              "conviction_drivers": json.dumps(["The order book will grow"]),
+              "report_json": json.dumps({"decision_gate": {"status": "actionable"}})}
+    events = [_event(f"e{d}", d, "ABC said the order was cancelled.")
+              for d in ("2026-09-15", "2026-09-16")]
+    asked = []
+
+    def down(system, user):
+        asked.append(user)
+        raise TimeoutError("no answer")
+
+    summary = _run(tmp_path, down, read=lambda s: ([record], events, []))
+    assert (len(asked), summary["failed"], summary["judged"], summary["left"]) == (3, 3, 0, 1)
+
+
+def test_the_night_has_a_time_limit(tmp_path, monkeypatch):
+    _setup(tmp_path)
+    monkeypatch.setattr(reasons, "NIGHT_BUDGET_S", 0)
+    summary = _run(tmp_path, Judge())
+    assert (summary["judged"], summary["left"]) == (0, 1)
+
+
+def test_one_call_is_not_retried_by_the_client(monkeypatch):
+    import services.clients.llm_client as llm
+    seen = {}
+
+    class Client:
+        def with_options(self, **kw):
+            seen.update(kw)
+            raise LookupError("stop here")
+
+    monkeypatch.setattr(llm, "get_llm_client", lambda: Client())
+    monkeypatch.setattr(llm, "record_llm_call", lambda *a, **kw: None)
+    with pytest.raises(LookupError):
+        reasons._call_model("system", "user")
+    assert seen == {"max_retries": 0, "timeout": 60}
+
+
+def test_a_call_is_recorded_as_about_its_stock(tmp_path):
+    from services.data.stores import log_store
+    _setup(tmp_path)
+    about = []
+
+    def judge(system, user):
+        about.append(log_store._about_ticker.get())
+        return Judge()(system, user)
+
+    _run(tmp_path, judge)
+    assert about == ["ABC"]
+
+
+def test_a_differently_written_answer_is_still_read():
+    facts = [{"id": "F1", "date": "2026-09-15", "text": "x"}]
+    raw = json.dumps({"reasons": [{"n": "1", "status": "Held", "fact": "[F1], F3",
+                                   "kind": "Results"}]})
+    [row] = reasons.check_answer(raw, ["claim"], facts)
+    assert (row["status"], row["fact"], row["kind"]) == ("held", "F1", "results")
+
+
+@pytest.mark.parametrize("answer", ['{"reasons": []}', '{"reasons": [{"n": 7, "status": "held"}]}'])
+def test_an_answer_about_none_of_the_reasons_is_a_failed_call(answer):
+    assert reasons.check_answer(answer, ["claim"], []) is None
+
+
+def test_results_are_read_under_the_nse_code(monkeypatch):
+    from backend.shared.data.fetchers import symbol_resolver
+    from core.events.store import EventStore
+    from services.data.financials.store import FinancialStore
+    from services.data.stores.score_store import ScoreStore
+    asked = []
+    monkeypatch.setattr(symbol_resolver, "nse_symbol", lambda s, on=None: "NSE" + s)
+    monkeypatch.setattr(ScoreStore, "get_records", lambda self, s, limit=90: [])
+    monkeypatch.setattr(EventStore, "load", lambda self, s: [])
+    monkeypatch.setattr(FinancialStore, "load",
+                        lambda self, s: asked.append(s) or {"rows": []})
+    reasons._read("ABC")
+    assert asked == ["NSEABC"]
+
+
+def test_another_analysis_never_stands_in_for_the_buys_own():
+    record = {"ticker": "ABC", "run_at": "2026-08-31T09:00:00",
+              "conviction_drivers": json.dumps(["Something else"]),
+              "report_json": json.dumps({"decision_gate": {"status": "actionable",
+                                                           "run_id": "run-1"}})}
+    subject = {"symbol": "ABC", "kind": "dive", "start_on": BUY_DAY, "source_run_id": "gone"}
+    assert reasons.reasons_of(subject, case_store=None, records=[record])[:2] == ([], "")
+
+
+def test_a_holding_removed_without_a_sale_does_not_lend_its_buy_day():
+    rows = [_txn("BUY", "2026-07-01", 10, 500, 10), _txn("BUY", BUY_DAY, 5, 400, 5),
+            _txn("SELL", SALE_DAY, 5, 450, 0, cost_basis=400.0, pnl_pct=12.5)]
+    assert reasons.sales(rows)[0]["start_on"] == BUY_DAY
+
+
+def test_a_torn_row_file_never_costs_the_audit_mail(tmp_path, monkeypatch):
+    monkeypatch.setattr(reasons, "mail_enabled", lambda: True)
+    folder = tmp_path / USER
+    folder.mkdir()
+    (folder / reasons.FILE).write_bytes(b'{"key": "a", "reasons": []}\n{"key": "\xe2\x82')
+    assert "1 judged" in reasons.mail_section(USER, base_dir=str(tmp_path))
+    monkeypatch.setattr(reasons, "section", lambda rows: 1 / 0)
+    assert reasons.mail_section(USER, base_dir=str(tmp_path)) == ""

@@ -62,13 +62,46 @@ MAX_FACTS = 12
 TEXT_CHARS = 400
 MIN_JUDGED = 30                  # under it a kind reads "too few to judge"
 MAX_PROPOSALS = 3
-SETTLE_DAYS = 5                  # a result this new waits for its index closes
+SETTLE_DAYS = 5                  # facts of the last day are still arriving
+SIZE_WAIT_DAYS = 30              # a dive waits this long for its size grade
+NIGHT_BUDGET_S = 600             # the audit job is not held longer than this
+DOWN_AFTER = 3                   # calls failing in a row: the model is down
+CALL_TIMEOUT_S = 60
 
-# An event that reports the share price would tell the judge the result.
-_PRICE_TALK = re.compile(
-    r"\b(shares?|stock|scrip)\b[^.]{0,60}\b(rall|surg|soar|jump|gain|climb|rose|rise|"
-    r"fell|fall|plung|tank|slump|crash|drop|declin|slid|\d+(\.\d+)?\s*(%|per ?cent))"
-    r"|\b(52[- ]week (high|low)|upper circuit|lower circuit|all[- ]time high)\b", re.I)
+# What would tell the judge the result. A filed deal or pledge (INSIDER) is
+# templated share counts: kept, without its rupee value. Anything else that
+# reports the share price is left out. A pattern, so not every wording.
+_INSIDER = ("nse_insider", "nse_sast", "nse_pledge", "nse_shareholding")
+_WORTH = re.compile(r"\s*\bworth\s+₹\s?\d[\d,]*(\.\d+)?(\s*(crore|lakh))?", re.I)
+_PRICE_WORDS = re.compile(
+    r"\b((target|share|stock) price|price target|m-?cap|market cap(itali[sz]ation)?|apiece"
+    r"|upper circuit|lower circuit|52[- ]week|all[- ]time high|multi-?bagger)\b", re.I)
+_MOVE = (r"(rall(y|ies|ied)|surg(e|es|ed)|soar\w*|jump\w*|gain\w*|climb\w*|rose|rises?"
+         r"|fell|falls?|plung\w*|tank(s|ed)?|tumbl\w*|zoom\w*|slump\w*|crash\w*|drop\w*"
+         r"|declin\w*|slid\w*|down|up)")
+# "shares ... tumbled", "shares ... Rs 437": not "shares to raise Rs 500 crore".
+_SHARES_MOVE = re.compile(
+    r"\b(shares|stock|scrip)\b[^.;]{0,60}?("
+    r"\b(?!up\b|down\b)" + _MOVE + r"\b"
+    r"|\d+(\.\d+)?\s?(%|per ?cent)"
+    r"|(\bRs\.?|\bINR|₹)\s?\d[\d,]*(?![\d,]|\.\d|\s?(crore|cr\b|lakh|million|billion)))", re.I)
+# "ABC rallied 12%" is the price; "net profit rose 23%" is the business.
+_MOVE_PCT = re.compile(r"\b" + _MOVE + r"\b[^.;%]{0,20}?\d+(\.\d+)?\s?(%|per ?cent)", re.I)
+_METRIC = re.compile(
+    r"\b(profit|revenue|sales|income|order|ebitda|margin|loss|debt|volume|deliver|production"
+    r"|output|demand|export|import|npa|deposit|loan|advance|aum|premium|collection|disburs"
+    r"|stake|holding|pledge|penalt|booking|offtake|dispatch|registration|wholesale|retail"
+    r"|capacity|expense|cost|turnover|pat\b|market[- ]share)", re.I)
+_AMOUNT = re.compile(
+    r"(₹|\bRs\.?|\bINR)\s?\d[\d,]*(\.\d+)?(?![\d,]|\.\d|\s?(crore|cr\b|lakh|million|billion|bn\b))",
+    re.I)
+
+
+def _price_talk(text: str) -> bool:
+    if _PRICE_WORDS.search(text) or _SHARES_MOVE.search(text):
+        return True
+    return any(not _METRIC.search(re.split(r"[.;:]\s", text[:m.start()])[-1])
+               for m in _MOVE_PCT.finditer(text))
 
 
 def enabled() -> bool:
@@ -89,7 +122,7 @@ def load(folder) -> list[dict]:
     if not path.exists():
         return []
     out: dict[str, dict] = {}
-    for line in path.read_text(encoding="utf-8").splitlines():
+    for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
         try:
             row = json.loads(line)
             out.setdefault(str(row["key"]), row)
@@ -120,6 +153,8 @@ def sales(transactions: list) -> list[dict]:
         if t.symbol == PARK_SYMBOL:
             continue
         if t.side == "BUY":
+            if t.holding_qty_after - t.qty <= 1e-9:      # a new holding
+                opened[t.symbol] = t
             opened.setdefault(t.symbol, t)
         elif t.side == "SELL":
             buy = opened.get(t.symbol)
@@ -155,34 +190,54 @@ def buy_dives(outcomes: list, dives: list[dict], floor: float) -> list[dict]:
     return sorted(out, key=lambda s: (s["end_on"], s["ref"]))
 
 
-def _sale_split(subject: dict, *, lists, fetch_closes, bench) -> dict:
-    """The market, size and stock parts of a sale's result, over the sessions
-    from the buy's close to the sale's close; None where a close is not had."""
-    from core.audit import size_yard
-    from core.audit.benchmark import BenchmarkSeries, _session_for
-    out = {"market_pct": None, "size_pct": None, "stock_pct": None}
+def _sessions_of(subject: dict) -> tuple[date, date] | None:
+    """The buy's and the sale's sessions; None when the split cannot be worked."""
+    from core.audit.benchmark import _session_for
     if not subject["start_on"] or subject["return_pct"] is None:
-        return out
+        return None
     first = _session_for(date.fromisoformat(subject["start_on"]))
     last = _session_for(date.fromisoformat(subject["end_on"]))
-    if first is None or last is None or not first < last:
+    return None if first is None or last is None or not first < last else (first, last)
+
+
+def _size_closes(due_sales: list[dict], lists: dict, fetch_closes) -> dict:
+    """The size-index closes of every sale of the night, read in one pass."""
+    from core.audit import size_yard
+    needed: dict[str, set] = {}
+    for subject in due_sales:
+        span = _sessions_of(subject)
+        if span:
+            index = size_yard.SIZE_INDEX[size_yard.bucket_of(subject["symbol"], lists["lists"])]
+            needed.setdefault(index, set()).update(span)
+    return size_yard.closes(needed, fetch=fetch_closes) if needed else {}
+
+
+def _sale_split(subject: dict, *, lists, closes, series) -> dict | None:
+    """The market, size and stock parts of a sale's result, over the sessions
+    from the buy's close to the sale's close. All None where they cannot be
+    worked; None when a close could not be read, and the sale waits."""
+    from core.audit import size_yard
+    out = {"market_pct": None, "size_pct": None, "stock_pct": None}
+    span = _sessions_of(subject)
+    if span is None:
         return out
+    first, last = span
     try:
-        series = bench or BenchmarkSeries()
         a, b = series.close_on(first), series.close_on(last)
-        out["market_pct"] = round((b / a - 1.0) * 100.0, 4)
     except Exception as exc:
         logger.warning("[reasons] %s: NIFTY closes not read: %s", subject["symbol"], exc)
-        return out
+        return None
     if lists is None:
-        return out
+        return None
+    market = (b / a - 1.0) * 100.0
     index = size_yard.SIZE_INDEX[size_yard.bucket_of(subject["symbol"], lists["lists"])]
-    got = size_yard.closes({index: {first, last}}, fetch=fetch_closes)[index]
+    got = closes.get(index) or {}
     a, b = got.get(first.isoformat()), got.get(last.isoformat())
-    if a and b:
-        index_pct = (b / a - 1.0) * 100.0
-        out["size_pct"] = round(index_pct - out["market_pct"], 4)
-        out["stock_pct"] = round(subject["return_pct"] - index_pct, 4)
+    if not a or not b:
+        return None
+    index_pct = (b / a - 1.0) * 100.0
+    out.update(market_pct=round(market, 4), size_pct=round(index_pct - market, 4),
+               stock_pct=round(subject["return_pct"] - index_pct, 4))
     return out
 
 
@@ -197,6 +252,8 @@ def _drivers(records: list[dict], subject: dict) -> list[str]:
     from core.portfolio import cases
     run_id = subject.get("source_run_id")
     record = next((r for r in records if run_id and source_run_id(r) == run_id), None)
+    if run_id and record is None:
+        return []          # the buy's own analysis is not held; no other stands in
     if record is None:
         day = date.fromisoformat(subject["start_on"])
         end_of_day = datetime(day.year, day.month, day.day, 23, 59, 59, tzinfo=IST)
@@ -206,45 +263,57 @@ def _drivers(records: list[dict], subject: dict) -> list[str]:
     return [str(d) for d in cases._jsonish(record.get("conviction_drivers")) if str(d).strip()]
 
 
-def reasons_of(subject: dict, *, case_store, records: list[dict]) -> tuple[list[str], str]:
+def reasons_of(subject: dict, *, case_store,
+               records: list[dict]) -> tuple[list[str], str, datetime | None]:
     """(the written reasons, where they were written: "case" | "case_after_buy"
     (a holding's case filled in later, not the reason it was bought) |
-    "analysis" | "")."""
+    "analysis" | "", and when a later case was written: only facts after that
+    can judge it)."""
     if not subject["start_on"]:
-        return [], ""
+        return [], "", None
     if subject["kind"] == "sale":
         case = case_store.latest(subject["symbol"], subject["start_on"])
         if case is not None and case.pillars:
-            written_in = "case" if case.written == "at_purchase" else "case_after_buy"
-            return [p.claim for p in case.pillars][:MAX_REASONS], written_in
+            claims = [p.claim for p in case.pillars][:MAX_REASONS]
+            if case.written == "at_purchase":
+                return claims, "case", None
+            return claims, "case_after_buy", datetime.fromisoformat(case.as_of)
     drivers = _drivers(records, subject)[:MAX_REASONS]
-    return drivers, "analysis" if drivers else ""
+    return drivers, "analysis" if drivers else "", None
 
 
 def facts_between(symbol: str, start_on: str, end_on: str, *, events: list,
-                  rows: list[dict]) -> list[dict]:
+                  rows: list[dict], since: datetime | None = None) -> list[dict]:
     """The company's material events and reported results published after the
-    buy day's close and by the end day's, oldest first, as {id, date, text}.
-    Nothing that reports the share price."""
+    buy day's close (and `since`, when later) and by the end day's, oldest
+    first, as {id, date, text}. Nothing that reports the share price."""
+    from core.events.disclosures import beside_other_promoters
     from core.portfolio.cases import CHALLENGING
     from core.portfolio.exit_shadow import published_time
-    from services.data.financials.store import as_known_on
+    from services.data.financials.store import YAHOO, as_known_on
     after = session_close_at(date.fromisoformat(start_on))
+    if since is not None and since > after:
+        after = since
     end = date.fromisoformat(end_on)
     upto = datetime(end.year, end.month, end.day, 23, 59, 59, tzinfo=IST)
     found: list[tuple[datetime, str]] = []
-    for e in events:
+    for e in beside_other_promoters(events, upto):
         at = published_time(e)
         if (str(getattr(e, "symbol", "")).upper() != symbol or at is None
-                or not after < at <= upto or e.materiality not in CHALLENGING
-                or _PRICE_TALK.search(e.what or "")):
+                or not after < at <= upto or e.materiality not in CHALLENGING):
             continue
-        found.append((at, f"{e.source} {e.category} event: {e.what}"[:TEXT_CHARS]))
+        what = e.what or ""
+        if e.source in _INSIDER:
+            what = _WORTH.sub("", what)
+        elif _price_talk(what):
+            continue
+        found.append((at, f"{e.source} {e.category} event: {what}"[:TEXT_CHARS]))
     known = as_known_on(rows, upto)
     quarters = known["quarters"]
     for q in quarters:
         at = datetime.fromisoformat(q["published_at"])
-        if not at > after:
+        # Yahoo dates a quarter by when we first read it, not when it came out.
+        if not at > after or (q["source"] == YAHOO and q["end"] <= after.date().isoformat()):
             continue
         year_ago = f"{int(q['end'][:4]) - 1}{q['end'][4:]}"
         before = next((p for p in quarters if p["end"][:7] == year_ago[:7]), None)
@@ -262,11 +331,12 @@ def facts_between(symbol: str, start_on: str, end_on: str, *, events: list,
 def _read(symbol: str) -> tuple[list[dict], list, list[dict]]:
     """The score history, the events and the reported results of `symbol`.
     Raises when one cannot be read: the subject waits for the next night."""
+    from backend.shared.data.fetchers.symbol_resolver import nse_symbol
     from core.events.store import EventStore
     from services.data.financials.store import FinancialStore
     from services.data.stores.score_store import ScoreStore
     return (ScoreStore().get_records(symbol), EventStore().load(symbol),
-            FinancialStore().load(symbol)["rows"])
+            FinancialStore().load(nse_symbol(symbol))["rows"])
 
 
 # ---------------------------------------------------------------------------
@@ -274,17 +344,18 @@ def _read(symbol: str) -> tuple[list[dict], list, list[dict]]:
 # ---------------------------------------------------------------------------
 
 def prompt(symbol: str, written_on: str, reasons: list[str], facts: list[dict]) -> str:
-    """What the judge reads. Never a price or a result."""
-    return "\n".join(
+    """What the judge reads. Never a price or a result: a rupee amount that
+    is not in crore or lakh is hidden."""
+    return _AMOUNT.sub("[a price]", "\n".join(
         [f"Company: {symbol}", f"Reasons written on {written_on}:"]
         + [f"{n}. {r[:TEXT_CHARS]}" for n, r in enumerate(reasons, start=1)]
         + ["", "Facts published since:"]
-        + [f"[{f['id']}] {f['date']}: {f['text']}" for f in facts])
+        + [f"[{f['id']}] {f['date']}: {f['text']}" for f in facts]))
 
 
 def check_answer(raw: str, reasons: list[str], facts: list[dict]) -> list[dict] | None:
-    """One row per reason from the model's answer; None when it cannot be read.
-    A reason the answer leaves out, or judges without a fact it was given, is
+    """One row per reason from the model's answer; None when it cannot be read
+    or speaks of none of the reasons. A reason the answer leaves out, or judges without a fact it was given, is
     "cannot tell"."""
     text = re.sub(r"<think>.*?</think>", "", raw or "", flags=re.DOTALL)
     try:
@@ -292,14 +363,18 @@ def check_answer(raw: str, reasons: list[str], facts: list[dict]) -> list[dict] 
         by_n = {int(a["n"]): a for a in answers}
     except (ValueError, KeyError, TypeError):
         return None
+    if not any(n in by_n for n in range(1, len(reasons) + 1)):
+        return None
     dates = {f["id"]: f["date"] for f in facts}
     out = []
     for n, claim in enumerate(reasons, start=1):
         a = by_n.get(n) or {}
-        status, fact = str(a.get("status") or ""), str(a.get("fact") or "")
-        if status not in (HELD, FAILED) or fact not in dates:
+        status = str(a.get("status") or "").strip().lower()
+        fact = next((f for f in re.findall(r"F\d+", str(a.get("fact") or "").upper())
+                     if f in dates), "")
+        if status not in (HELD, FAILED) or not fact:
             status, fact = CANNOT_TELL, ""
-        kind = str(a.get("kind") or "")
+        kind = str(a.get("kind") or "").strip().lower()
         out.append({"claim": claim, "kind": kind if kind in REASON_KINDS else "other",
                     "status": status, "fact": fact, "fact_date": dates.get(fact, ""),
                     "why": str(a.get("why") or "")[:TEXT_CHARS] if fact else ""})
@@ -330,9 +405,12 @@ def _call_model(system: str, user: str) -> str:
     """One reasoning-tier JSON call, recorded like every other."""
     from services.clients.llm_client import JSON_MODE_EXTRA_BODY, get_llm_client, record_llm_call
     model = settings.LLM_MODEL_REASONING
+    client = get_llm_client()
+    if hasattr(client, "with_options"):       # a slow provider costs one timeout
+        client = client.with_options(max_retries=0, timeout=CALL_TIMEOUT_S)
     t0 = time.time()
     try:
-        resp = get_llm_client().chat.completions.create(
+        resp = client.chat.completions.create(
             model=model, temperature=0.0, max_tokens=2000,
             response_format={"type": "json_object"}, extra_body=JSON_MODE_EXTRA_BODY,
             messages=[{"role": "system", "content": system}, {"role": "user", "content": user}])
@@ -358,25 +436,33 @@ def _case_opened(case_store, subject: dict) -> str:
 
 
 def _settling(subject: dict, on: date) -> bool:
-    return (subject.get("size_pct") is None
-            and date.fromisoformat(subject["end_on"]) > on - timedelta(days=SETTLE_DAYS))
+    """Too new: facts of its last days are still arriving, or (a dive) the
+    size grade is not in yet."""
+    end = date.fromisoformat(subject["end_on"])
+    if end > on - timedelta(days=SETTLE_DAYS):
+        return True
+    return (subject["kind"] == "dive" and subject.get("size_pct") is None
+            and end > on - timedelta(days=SIZE_WAIT_DAYS))
 
 
 def judge_due(on: date, user_id: str | None = None, *, base_dir: str | None = None,
               discovery_dir: str | None = None, call=None, read=None, bench=None,
               fetch_closes=None, fetch_members=None) -> dict:
     """Judge every sale and BUY dive not yet judged, sales first, until
-    `audit.reasons_max_per_night` are judged or as many have failed. Never
-    raises for one subject."""
+    `audit.reasons_max_per_night` are judged or as many have failed, three
+    calls in a row fail, or `NIGHT_BUDGET_S` is spent. Never raises for one
+    subject."""
     summary = {"judged": 0, "waiting": 0, "failed": 0, "left": 0}
     if not enabled():
         return {**summary, "enabled": False}
     from backend.shared.pipeline import versions
     from core.audit import size_yard
+    from core.audit.benchmark import BenchmarkSeries
     from core.audit.store import AuditOutcomeStore
     from core.discovery.dive_record import DiveRecord
     from core.portfolio.cases import CaseStore
     from core.portfolio.store import PortfolioStore
+    from services.data.stores.log_store import calls_about
 
     uid = user_id or settings.PORTFOLIO_DEFAULT_USER_ID
     store = AuditOutcomeStore(user_id=uid, base_dir=base_dir)
@@ -392,30 +478,51 @@ def judge_due(on: date, user_id: str | None = None, *, base_dir: str | None = No
         return summary
 
     case_store = CaseStore(uid, base_dir=base_dir)
-    lists = (size_yard.members(on, fetch=fetch_members)
-             if any(s["kind"] == "sale" for s in due) else None)
+    settled, lists, closes, series = [], None, {}, bench
     for subject in due:
+        if subject["kind"] == "sale":
+            subject["start_on"] = subject["start_on"] or _case_opened(case_store, subject)
+        if _settling(subject, on):
+            summary["waiting"] += 1
+        else:
+            settled.append(subject)
+    due_sales = [s for s in settled if s["kind"] == "sale"]
+    if due_sales:
+        lists = size_yard.members(on, fetch=fetch_members)
+        if lists is not None:
+            closes = _size_closes(due_sales, lists, fetch_closes)
+        series = series or BenchmarkSeries()
+    started, down = time.monotonic(), 0
+    for subject in settled:
         # Judged and failed are capped apart: a subject that fails every night
-        # takes no place from the rest, and a night with the model down stops.
-        if summary["judged"] >= limit or summary["failed"] >= limit:
+        # takes no place from the rest.
+        if (summary["judged"] >= limit or summary["failed"] >= limit or down >= DOWN_AFTER
+                or time.monotonic() - started >= NIGHT_BUDGET_S):
             break
         try:
             if subject["kind"] == "sale":
-                subject["start_on"] = subject["start_on"] or _case_opened(case_store, subject)
-                subject.update(_sale_split(subject, lists=lists, fetch_closes=fetch_closes,
-                                           bench=bench))
-            if _settling(subject, on):
-                summary["waiting"] += 1
-                continue
+                split = _sale_split(subject, lists=lists, closes=closes, series=series)
+                if split is None:
+                    summary["waiting"] += 1
+                    continue
+                subject.update(split)
             records, events, results = (read or _read)(subject["symbol"])
-            claims, written_in = reasons_of(subject, case_store=case_store, records=records)
+            claims, written_in, since = reasons_of(subject, case_store=case_store,
+                                                   records=records)
             facts = (facts_between(subject["symbol"], subject["start_on"], subject["end_on"],
-                                   events=events, rows=results) if claims else [])
+                                   events=events, rows=results, since=since) if claims else [])
             reasons = _unjudged(claims)
+            written_on = since.date().isoformat() if since else subject["start_on"]
             if claims and facts:
-                raw = (call or _call_model)(
-                    REASON_JUDGE_SYSTEM_PROMPT,
-                    prompt(subject["symbol"], subject["start_on"], claims, facts))
+                try:
+                    with calls_about(subject["symbol"], subject["source_run_id"]):
+                        raw = (call or _call_model)(
+                            REASON_JUDGE_SYSTEM_PROMPT,
+                            prompt(subject["symbol"], written_on, claims, facts))
+                except Exception:
+                    down += 1
+                    raise
+                down = 0
                 reasons = check_answer(raw, claims, facts)
                 if reasons is None:
                     logger.warning("[reasons] %s: the judge's answer was not the JSON asked for",
@@ -424,7 +531,8 @@ def judge_due(on: date, user_id: str | None = None, *, base_dir: str | None = No
                     continue
             verdict = verdict_of(reasons)
             gained = (None if subject["return_pct"] is None else subject["return_pct"] > 0)
-            _append(folder, {**subject, "written_in": written_in, "reasons": reasons,
+            _append(folder, {**subject, "written_in": written_in, "written_on": written_on,
+                             "reasons": reasons,
                              "facts": facts, "verdict": verdict, "gained": gained,
                              "box": box_of(verdict, subject["return_pct"]),
                              "versions": versions.current(),
@@ -443,11 +551,15 @@ def judge_due(on: date, user_id: str | None = None, *, base_dir: str | None = No
 # ---------------------------------------------------------------------------
 
 def report(rows: list[dict]) -> dict:
-    """Counts by kind of reason and by box, and the tests they propose."""
+    """Counts by kind of reason and by box, and the tests they propose. A
+    reason written after the buy is not why the money went in: left out. A
+    holding's reason counts once, however many sales it had (the last one)."""
+    at_buy = [row for row in rows if row.get("written_in") != "case_after_buy"]
+    once = {(row.get("symbol"), row.get("start_on"), r.get("claim")): r
+            for row in at_buy for r in row.get("reasons") or []}
     kinds = {k: {HELD: 0, FAILED: 0, CANNOT_TELL: 0} for k in REASON_KINDS}
-    for row in rows:
-        for r in row.get("reasons") or []:
-            kinds.get(r.get("kind"), kinds["other"])[r.get("status", CANNOT_TELL)] += 1
+    for r in once.values():
+        kinds.get(r.get("kind"), kinds["other"])[r.get("status", CANNOT_TELL)] += 1
     weak = []
     for kind, c in kinds.items():
         judged = c[HELD] + c[FAILED]
@@ -456,9 +568,10 @@ def report(rows: list[dict]) -> dict:
     proposals = [f"test (PR-026 or a shadow) whether dropping or demoting {kind} reasons would "
                  f"have helped: {failed} of {judged} judged failed"
                  for _, kind, failed, judged in sorted(weak, reverse=True)[:MAX_PROPOSALS]]
-    boxes = {b: sum(row.get("box") == b for row in rows) for b in BOXES}
+    boxes = {b: sum(row.get("box") == b for row in at_buy) for b in BOXES}
     return {"rows": len(rows), "sales": sum(row.get("kind") == "sale" for row in rows),
-            "kinds": kinds, "boxes": boxes, "proposals": proposals}
+            "after_buy": len(rows) - len(at_buy), "kinds": kinds, "boxes": boxes,
+            "proposals": proposals}
 
 
 def section(rows: list[dict]) -> str:
@@ -475,6 +588,9 @@ def section(rows: list[dict]) -> str:
     b = r["boxes"]
     lines += ["", f"Right and gained {b['right_gained']} · right and lost {b['right_lost']} · "
                   f"wrong and gained (luck) {b['wrong_gained']} · wrong and lost {b['wrong_lost']}"]
+    if r["after_buy"]:
+        lines.append(f"{r['after_buy']} more judged on reasons written after the buy, "
+                     "not counted above")
     if r["proposals"]:
         lines += ["", "Proposed tests (no rule changes by itself):"]
         lines += [f"  - {p}" for p in r["proposals"]]
@@ -482,8 +598,13 @@ def section(rows: list[dict]) -> str:
 
 
 def mail_section(user_id: str | None = None, *, base_dir: str | None = None) -> str:
-    """"" while the report is not trusted yet (`audit.reasons_mail` off)."""
+    """"" while the report is not trusted yet (`audit.reasons_mail` off), and
+    when it cannot be built: the audit mail goes without it."""
     if not mail_enabled():
         return ""
-    from core.audit.store import AuditOutcomeStore
-    return section(load(AuditOutcomeStore(user_id=user_id, base_dir=base_dir).path.parent))
+    try:
+        from core.audit.store import AuditOutcomeStore
+        return section(load(AuditOutcomeStore(user_id=user_id, base_dir=base_dir).path.parent))
+    except Exception as exc:
+        logger.warning("[reasons] mail section not built (non-fatal): %s", exc, exc_info=True)
+        return ""

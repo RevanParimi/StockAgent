@@ -1,8 +1,8 @@
 """LEARN-1: the second, blind reading of the judged reasons (the card's gate).
 
 The nightly judge (core/audit/reasons.py) is trusted only if a second reading
-of 20 of its rows, made without seeing its answers, gives the same right,
-wrong or mixed on 16 or more. Until then `audit.reasons_mail` stays off.
+of 20 of its rows, made without seeing its answers, gives every reason the
+same held, failed or cannot tell on 16 or more. Until then `audit.reasons_mail` stays off.
 
   sheet   the first 20 rows with a held or failed reason: the judge's own
           instructions, then each row's reasons and facts. No status, no
@@ -56,19 +56,27 @@ def sheet(rows: list[dict]) -> str:
              "an object of the shape above."]
     for row in sample(rows):
         parts += ["", f"=== Row key: {row['key']}",
-                  reasons.prompt(row["symbol"], row["start_on"], _claims(row), row["facts"])]
+                  reasons.prompt(row["symbol"], row.get("written_on") or row["start_on"],
+                                 _claims(row), row["facts"])]
     return "\n".join(parts) + "\n"
 
 
 def score(rows: list[dict], second: dict) -> dict:
-    picked, agreed = sample(rows), 0
+    """A row agrees when every one of its reasons gets the same status: the same
+    verdict from opposite readings is no agreement. The kind is counted beside."""
+    picked, agreed, total, same_kind = sample(rows), 0, 0, 0
     for row in picked:
         answer = second.get(row["key"])
         again = (reasons.check_answer(json.dumps(answer), _claims(row), row["facts"])
                  if answer else None)
-        agreed += again is not None and reasons.verdict_of(again) == row["verdict"]
+        total += len(row["reasons"])
+        if again is None:
+            continue
+        agreed += [r["status"] for r in again] == [r["status"] for r in row["reasons"]]
+        same_kind += sum(a["kind"] == b["kind"] for a, b in zip(again, row["reasons"]))
     return {"rows": len(picked), "agreed": agreed,
-            "passed": len(picked) == ROWS and agreed >= AGREE}
+            "passed": len(picked) == ROWS and agreed >= AGREE,
+            "reasons": total, "same_kind": same_kind}
 
 
 def main(argv: list[str] | None = None) -> int:

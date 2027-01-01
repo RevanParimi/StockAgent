@@ -71,7 +71,7 @@ submodules:
           | (persistence, always-up): the "baseline duel"; and the learning-evidence
           | report (did the learned weights beat the base weights?)
         > one email to the owner
-        ? audit.reasons_mail (off until a second reading of 20 rows agrees on 16)
+        ? audit.reasons_mail (off until a blind second reading agrees on 16 of 20 rows)
           on ─► the counts of reasons held and failed by kind, and at most 3 tests
           | to try, are in the same mail
       Three reports run by hand (read only): missed risers (hindsight), whether

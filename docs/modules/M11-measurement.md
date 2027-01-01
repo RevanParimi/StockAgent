@@ -307,7 +307,7 @@ names is set in production except `RL_LEARNING_MODE=observe` **[M]**.
 | `idea_max_symbol_reads` | 200 | NSE corporate-action reads a night |
 | `size_yard_enabled`, `size_yard_dir` | true | the size grade |
 | `reasons_enabled`, `reasons_max_per_night` | true, 20 | the judging of written reasons; one reasoning-tier call each |
-| `reasons_mail` | false | its counts in the monthly mail, once a blind reading agrees on 16 of 20 |
+| `reasons_mail` | false | its counts in the monthly mail, once a blind reading agrees on every reason of 16 of 20 rows |
 | `rl.scorecard_enabled` | true | the monthly job |
 | `rl.learning_diagnostics_enabled` | false | the scorecard, the learning evidence, observe-mode weight proposals |
 | `search_shadow.enabled`, `engines`, `weekly_budget` | true; exa (Parallel left on 23 Dec, after PR-043-W2); 200 | the search shadow |
@@ -324,7 +324,8 @@ names is set in production except `RL_LEARNING_MODE=observe` **[M]**.
 | An idea horizon has no basis (a demerger; NSE lists nothing or starts late and the stock's closes do not settle the stretch: a move over 21%, a session with no close, a late list of 20 rows; FIX-049) | `no_exit_price`, never written, counted again every night (B-30). 2 Dec, before FIX-049: dive 37, screen 318, against 124 and 1,442 graded **[M]** | only the audit report's coverage per idea lane (`report.py::_ideas`: `coverage` for dives, `lane_coverage` for screen and bare): the monthly email (not sent since 26 Nov, B-156) and `GET /audit/summary` (no screen reads it). The weekly line has none (`results.py:1117`) |
 | The Nifty has no close for a grade's day | the latest close of the 7 days before stands in, silently (`benchmark.py::_pick`; B-19) | no one |
 | The size list or an index close cannot be read | the size grade waits; Nifty grades unaffected | log |
-| A reason judgement fails (the model, a bad answer, an unread store) | nothing written; tried again every night; the night stops after as many failures as its cap | log only; the job stays `ok` |
+| A reason judgement fails (the model, a bad answer, an unread store) | nothing written; tried again every night; the night stops after as many failures as its cap, three failed calls in a row, or 10 minutes | log only; the job stays `ok` |
+| A sale's closes or NSE's size lists cannot be read | the sale waits, with no row | log only |
 | A breach stands | the same alert every night: the dedupe key holds the date (`AlertEvent.key`) | the owner, nightly |
 | Bench lag over 10 points, or more than 20% of reviews without news | **no alert**: the report never sets `portfolio_excess_pct` and the job passes no blind rate (`thresholds.py:47-69`, `scheduler.py:1596`) | no one |
 | A miss that was a shock, or a rule below chance | filed as `knowledge` or `technical`: `shocked_refs` and `below_chance_reasons` are never passed (`report.py:183`) | no one |

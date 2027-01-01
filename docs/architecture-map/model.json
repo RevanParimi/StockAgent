@@ -243,6 +243,7 @@
     "core/config/settings/__init__.py",
     "core/discovery/candidates.py",
     "core/discovery/dive_record.py",
+    "core/events/disclosures.py",
     "core/events/store.py",
     "core/intelligence/rl/nse_calendar.py",
     "core/portfolio/cases.py",
@@ -251,11 +252,13 @@
     "core/portfolio/store.py",
     "services/clients/llm_client.py",
     "services/data/financials/store.py",
+    "services/data/stores/log_store.py",
     "services/data/stores/score_store.py",
     "src/backend/shared/config/settings/loader.py",
+    "src/backend/shared/data/fetchers/symbol_resolver.py",
     "src/backend/shared/pipeline/versions.py"
    ],
-   "lines": 486,
+   "lines": 610,
    "owner": "M11.1",
    "path": "core/audit/reasons.py"
   },
@@ -2848,7 +2851,7 @@
     "core/audit/store.py",
     "core/config/prompts/shared/reason_judge.py"
    ],
-   "lines": 96,
+   "lines": 104,
    "owner": "M11.1",
    "path": "scripts/reasons_check.py"
   },
@@ -11410,7 +11413,7 @@
           }
          ],
          "kind": "decision",
-         "text": "audit.reasons_mail (off until a second reading of 20 rows agrees on 16)"
+         "text": "audit.reasons_mail (off until a blind second reading agrees on 16 of 20 rows)"
         }
        ],
        "text": "1st of the month 02:00 ─► the auditor's money section for the record to date"
@@ -13088,7 +13091,7 @@
   ]
  },
  "stamp": {
-  "commit": "a0342fdcfff688b9917945fbae2ffd96724ec0b4",
+  "commit": "a69fc7c411bfc31b9d20746a8b6174c0f77d2d5d",
   "uncommitted_code": true
  },
  "stores": [

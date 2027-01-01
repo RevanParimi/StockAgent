@@ -8,11 +8,12 @@
     "report": "docs/audit/2026-09-10-repository-production-review.md",
     "production_modified": false
   },
-  "active_task": "OPS-009",
-  "next_task": "OPS-009",
-  "next_phase": "OPS-009 (light): the two sign-in dates in config/expiries.yaml, a 2027-01-31 and b 2027-01-28, before today's 12:05 push so that one suite covers both. Then STATE's order: LEARN-1 next. A phase after 17:15 today first reads SA-029-W2 (its timer's file) and CLEAN-003-W1 (rows in pending_production_checks). EXAM-1 (light) once exam/mine/out/sit.jsonl.done is there: its resume file. PAPER-3 when its run ends. A P0 goes before all.",
+  "active_task": "LEARN-1",
+  "next_task": "LEARN-1",
+  "next_phase": "LEARN-1 (light, STATE's order; OPS-009 done 1 Jan). A phase after 17:15 today first reads SA-029-W2 (its timer's file) and CLEAN-003-W1 (rows in pending_production_checks). EXAM-1 (light) once exam/mine/out/sit.jsonl.done is there: its resume file. PAPER-3 when its run ends. A P0 goes before all.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
+    {"id": "OPS-009-W1", "story": "OPS-009", "due_ist": "after the deploy carrying OPS-009; first look Mon 4 Jan 2027, deadline Fri 8 Jan 2027", "status": "pending", "check": "Read-only, railway ssh from StockAgent. First: the live deploy contains the OPS-009 commit; if not, wait. Pass: (1) the container's config/expiries.yaml has main's dates for claude_signin_a and claude_signin_b (31 and 28 Jan 2027 unless renewed again); (2) after a 06:30 run on that deploy, data/watchdog_state.json entries.nothing_lapses_soon names neither sign-in: last_state satisfied, or pending or unknown for another item or OpenRouter's key only. Fail: a FIX card.", "trigger": "The first continue from Mon 4 Jan 2027.", "record_in": "docs/planning/PI-2026-09/evidence/OPS-009.md (Production) and STATE/HANDOFF"},
     {"id": "DATA-4-W1", "story": "DATA-4", "due_ist": "from the first 16:30 review of Mon 4 Jan 2027, over some 6 to 10 trading days; deadline Fri 22 Jan 2027", "status": "pending", "check": "Coded (core/ops/watchdog/watches.py, trade_leads_to_analysis); the Sunday report counts it. Occasion: an autopilot trade since 4 Jan 00:00 IST whose verdict is EXIT, TRIM, SWITCH or ADD. Pass: 8 or more, and every one leads to an analysis in the score history. A trade that leads to none fails: name its stock; a sale of a stock whose only analyses are from before 16 Oct 2026 is the one honest case. If the deploy carrying 21501f9f is not live by Mon 4 Jan 16:30, move `since` to the first review after it, in both places.", "trigger": "The Sunday report from 10 Jan 2027; the first continue after it records it.", "record_in": "docs/planning/PI-2026-09/evidence/DATA-4-review.md (Production) and STATE/HANDOFF"},
     {"id": "FIX-098-W1", "story": "FIX-098", "due_ist": "after the first Saturday discovery run on a deploy carrying FIX-098; first look Sun 3 Jan 2027, deadline Sun 17 Jan 2027", "status": "pending", "check": "Read-only (testing guide 02-Y). (1) today.text of every row since the deploy in data/logs/reported_financials.jsonl: a \"Same quarter a year earlier\" line, no \"nan\", and no \"EBITDA Margin\" beside a line that is EBIT. (2) Three companies of that Saturday against their own published quarter: Revenue YoY within 1 point or \"not available\", a margin called EBITDA within 3 points. (3) Every buyback note since the deploy (section_provenance in data_health.jsonl: company_news reason, second_search.buyback_check): the raw row in search_shadow.jsonl shows what went; none of it is the company's own fact, and no analysis that read \"[left out]\" counts it as a risk. No \"the news is read unchecked\" warning. No note at all by the deadline: close (3) on the tests. Fail: a FIX card, or B-416 promoted if its wording is seen.", "trigger": "The first continue from Sun 3 Jan 2027.", "record_in": "docs/planning/PI-2026-09/evidence/FIX-098-implementation.md (Production) and STATE/HANDOFF"},
     {
@@ -2416,17 +2417,17 @@
       "points": 1,
       "priority": "P3",
       "scope": "planned",
-      "status": "todo",
+      "status": "done",
       "origin": "The owner's inbox, 1 Jan 2027: both sign-ins were renewed that day; config/expiries.yaml still says 2027-01-04 (a) and 2027-01-07 (b). Apply only after DATA-4 is merged, so its suite run stays good.",
       "depends_on": [],
       "lane": "light",
       "review_lane": "light: two dates in a settings file the watchdog warns from",
-      "implementation_receipt": null,
+      "implementation_receipt": "docs/planning/PI-2026-09/evidence/OPS-009.md",
       "review_receipt": null,
       "reviewed_revision": null,
       "production_verification": {
-        "status": "not_started",
-        "evidence": "The deploy carries the new date."
+        "status": "pending_deployment",
+        "evidence": "OPS-009-W1, after the deploy that carries it."
       },
       "blocked_reason": null
     },
@@ -8025,6 +8026,7 @@
     }
   ],
   "history": [
+    {"date": "2027-01-01", "event": "OPS-009 done (autopilot 0101-0806-p4, Sonnet 5.6, light): config/expiries.yaml has sign-in a to 31 Jan 2027 and b to 28 Jan 2027; watch OPS-009-W1. Next LEARN-1."},
     {"date": "2026-12-31", "event": "DATA-4 (autopilot 1231-1153-p17, Opus 5.6): proven. Each of its 67 product parts put back alone: 52 noticed by a test, 4 are comments or doubled schema lines, 11 were seven behaviours without a test; four tests cover them (68f11900, tests only). Still in progress: full suite, then the fresh review."},
     {"date": "2026-12-31", "event": "DATA-4 (autopilot 1231-1130-p15, Opus 5.6): handed over at the context budget, still in progress. Its whole diff and tests read once, no fault found; the offline replay of one real review day (29 Dec) through old and new code is written, not run. No test run yet."},
     {"date": "2026-12-31", "event": "CI-1 done (autopilot 1231-1130-p15, Opus 5.6): its full suite passed on 210ed1b6 (13,096 and 59), the same 13,161 tests as GitHub ran in 275 s; merged into main, accepted without a fresh-session review (light). Watch CI-1-W1. DATA-4's 31 files moved from main to story/DATA-4 (120bb17c)."},

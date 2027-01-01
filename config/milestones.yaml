@@ -822,6 +822,16 @@ watches:
     needed: 8
     deadline: 2027-01-22
 
+  - id: OPS-009-W1
+    story: OPS-009
+    title: "Production's calendar holds the renewed sign-in dates"
+    check: manual_confirmation
+    needs: read
+    since: 2027-01-01
+    due: 2027-01-04
+    deadline: 2027-01-08
+    action: "STATE pending_production_checks, row OPS-009-W1, has the check and the pass rule."
+
   - id: FIX-098-W1
     story: FIX-098
     title: "Growth, the profit line and buybacks in the news, as the analyses read them"

@@ -1,4 +1,4 @@
-# Current handoff - 2027-01-01 (026df8c live; DATA-4 merged, OPS-009 next)
+# Current handoff - 2027-01-01 (026df8c live; OPS-009 done, LEARN-1 next)
 
 ## Now
 
@@ -20,7 +20,7 @@
 - `pytest` here exits 1 with all passed: a local file ([076](evidence/FIX-076.md), "Session 6"). Money fixes 075 to 095 are live: entries in the archive.
 - **[HARNESS-38](evidence/HARNESS-38.md) live 1 Jan, with a push runner:** waiting commits go out by themselves; ask nobody. `HARNESS-38-W1`, 31 Jan.
 - **[EXAM-1](stories/EXAM-1.md) waits on a re-sit** (1 Jan; all 143, tmux `-L exam`): read it then ([resume](evidence/EXAM-1-resume.md)).
-  Then [EXAM-2](stories/EXAM-2.md). **Next: OPS-009** (the two sign-in dates), before the 12:05 push.
+  Then [EXAM-2](stories/EXAM-2.md). [OPS-009](evidence/OPS-009.md) done 1 Jan, not live (`OPS-009-W1`, 4 Jan). **Next: LEARN-1.**
 - **[CI-1](evidence/CI-1-implementation.md) done 31 Dec:** GitHub's tests in 275 s, trialled beside the box suite for ten pushes; `CI-1-W1`, 8 Jan.
   [OPS-008](evidence/OPS-008.md) done 30 Dec.
 - **[FIX-098](evidence/FIX-098-review.md) done 31 Dec, live** (merged `2e865194`): growth is a year's growth, only EBITDA is called EBITDA, and
@@ -69,7 +69,7 @@
 - **PR-018, before its first look** (6 Dec at the earliest; none recorded yet): it counts dives, not stocks, and looks
   never stop. Keep it, count one dive per stock a look, or also cap the looks (B-54, B-55); silence
   keeps it.
-- Nothing on the Claude sign-ins: both renewed 1 Jan (a to 31 Jan, b to 28 Jan); `config/expiries.yaml` gets the dates with OPS-009.
+- Nothing on the Claude sign-ins: both renewed 1 Jan (a to 31 Jan, b to 28 Jan); `config/expiries.yaml` has the dates (OPS-009).
 - The phone checks that were listed here are Claude's now (OPS-008).
 - **Optional (FIX-052 step 4):** "restore the paper hint files" (7 restored, 6 removed in
   production); silence leaves them until January's forecast.

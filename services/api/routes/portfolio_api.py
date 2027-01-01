@@ -870,7 +870,8 @@ async def get_advice(
     limit: int = Query(default=50, ge=1, le=500),
 ) -> dict:
     records = _store(user["user_id"]).load_advice(limit=limit)
-    return {"records": [r.model_dump() for r in records]}
+    # DATA-4: what was running is the operator's, not a member's.
+    return {"records": [r.model_dump(exclude={"versions"}) for r in records]}
 
 
 @router.get("/digest/latest", summary="Latest EOD digest")

@@ -57,6 +57,7 @@ from services.data.financials.block import render
 from services.data.financials.filings import (
     BANK, GENERAL, LIFE, NBFC, QUARTER, UNKNOWN_FORMAT, YEAR, Listing, length, listings, parse_filing,
 )
+from services.data.stores.log_store import because, calls_about
 
 logger = logging.getLogger(__name__)
 
@@ -254,7 +255,10 @@ def record(*, run_id: str, ticker: str, sector: str, now: datetime, today: dict,
 
 def _job(kwargs: dict[str, Any]) -> None:
     try:
-        record(**kwargs)
+        # DATA-4: as in search_shadow._job.
+        with calls_about(kwargs.get("ticker"), kwargs.get("run_id")), because(
+                "measure:financials_shadow"):
+            record(**kwargs)
     except Exception as exc:
         logger.warning("[financials] %s: row not completed: %s", kwargs.get("ticker"), exc)
         try:

@@ -916,6 +916,9 @@ class BaseSectorOrchestrator(ABC):
         """
         from backend.shared.pipeline import decision_gate as dg
         from backend.shared.data.fetchers.symbol_resolver import resolve_identity
+        from backend.shared.pipeline import versions
+        # DATA-4: first, so an analysis the gate stops says it too.
+        versions.stamp(report, self.SECTOR_NAME)
         try:
             inputs = self._last_gate_inputs
             if inputs is None:

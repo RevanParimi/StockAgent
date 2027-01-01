@@ -125,6 +125,8 @@ def _dive_row(d, *, kind: str, screen_date: str, at: str) -> dict:
         "kind": kind, "screen_date": screen_date, "recorded": AT_DIVE, "source": "",
         "second_search": str(getattr(d, "second_search", "") or ""),   # PR-044
         "model": str(getattr(d, "model", "") or ""),
+        "source_run_id": str(getattr(d, "source_run_id", "") or ""),   # DATA-4
+        "versions": dict(getattr(d, "versions", None) or {}),
         "logged_at": at,
     }
 

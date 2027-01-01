@@ -33,6 +33,7 @@ import json
 import shutil
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -193,6 +194,10 @@ def days(tmp_path, monkeypatch, review, forecast):  # noqa: F811
         session.isoformat()))
     monkeypatch.setattr(deployment, "recorded_regime", lambda on: "NORMAL")
     monkeypatch.setattr(pipeline, "session_close", _quote)
+    # DATA-4: an advice's id is new for every row; one constant here, so that the
+    # files of two weeks can be compared byte for byte.
+    monkeypatch.setattr(pipeline, "uuid", SimpleNamespace(
+        uuid4=lambda: SimpleNamespace(hex="0" * 32)))
     monkeypatch.setattr(pipeline, "sync_corp_actions", lambda store, d: {})
     monkeypatch.setattr(pipeline, "refresh_events_calendar", lambda symbols: {"events": {}})
     monkeypatch.setattr(pipeline, "get_price_history", lambda sym, years=1: None)

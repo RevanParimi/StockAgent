@@ -61,6 +61,7 @@ Querying (examples)
 
 from __future__ import annotations
 
+import functools
 import logging
 import sqlite3
 import threading
@@ -98,6 +99,12 @@ current_ticker: ContextVar[str | None] = ContextVar("current_ticker", default=No
 # SA-025: why the requests made now are a repeat or a stand-in ("app_retry:…",
 # "model_fallback:…", "fallback:…"); None for a first request.
 request_cause: ContextVar[str | None] = ContextVar("request_cause", default=None)
+# DATA-4: the stock, and the analysis run, that calls made outside a run are
+# about (`calls_about`). They stamp the call logs only, never app_logs: the
+# error backlog takes a row's run id and ticker out of its message, so stamping
+# more warnings would regroup the errors it already knows.
+_about_run: ContextVar[str | None] = ContextVar("about_run", default=None)
+_about_ticker: ContextVar[str | None] = ContextVar("about_ticker", default=None)
 
 
 def retry_of(last_error: BaseException | None) -> str | None:
@@ -141,6 +148,38 @@ def set_run_ticker(ticker: str | None) -> None:
     current_ticker.set(ticker)
 
 
+@contextmanager
+def calls_about(ticker: str | None, run_id: str | None = None):
+    """DATA-4: stamp the model calls and outside requests made inside with the
+    stock they are about, and with the analysis `run_id` they follow, where no
+    run is open. Example: the daily review of MARUTI asks for its thesis check
+    here; the analysis it makes in between opens its own run, which wins."""
+    run_token = _about_run.set(run_id or None)
+    ticker_token = _about_ticker.set(ticker or None)
+    try:
+        yield
+    finally:
+        _about_ticker.reset(ticker_token)
+        _about_run.reset(run_token)
+
+
+def about_its_ticker(fn):
+    """`calls_about` for a whole function whose first argument is `ticker`."""
+    @functools.wraps(fn)
+    def run(ticker, *args, **kwargs):
+        with calls_about(ticker):
+            return fn(ticker, *args, **kwargs)
+    return run
+
+
+def _call_run() -> str | None:
+    return current_run_id.get() or _about_run.get()
+
+
+def _call_ticker() -> str | None:
+    return current_ticker.get() or _about_ticker.get()
+
+
 _SCHEMA = """
 CREATE TABLE IF NOT EXISTS llm_calls (
     id            INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -155,7 +194,12 @@ CREATE TABLE IF NOT EXISTS llm_calls (
     -- SA-035 step B, for a fresh database; an existing one gets them from
     -- _migrate. NULL on a success.
     error_class   TEXT,
-    status_code   INTEGER
+    status_code   INTEGER,
+    -- DATA-4: the analysis run and the stock the call was for; NULL = not
+    -- known, or a row from before. An existing database gets them, and the
+    -- index over run_id, from _migrate.
+    run_id        TEXT,
+    ticker        TEXT
 );
 CREATE INDEX IF NOT EXISTS idx_llm_calls_ts ON llm_calls (ts);
 CREATE INDEX IF NOT EXISTS idx_llm_calls_model ON llm_calls (model);
@@ -344,7 +388,8 @@ CREATE TABLE IF NOT EXISTS request_attempts (
     input_tokens  INTEGER,
     output_tokens INTEGER,
     cost_usd      REAL,
-    credits       REAL
+    credits       REAL,
+    ticker        TEXT          -- DATA-4: as in llm_calls
 );
 CREATE INDEX IF NOT EXISTS idx_request_attempts_ts ON request_attempts (ts);
 CREATE INDEX IF NOT EXISTS idx_request_attempts_run ON request_attempts (run_id);
@@ -399,6 +444,12 @@ def _migrate(conn: sqlite3.Connection) -> str | None:
         _add_column(conn, "app_logs", "ticker", "TEXT")     # E1
         for column, decl in _DATA_HEALTH_V2_COLUMNS:        # SA-002
             _add_column(conn, "data_health", column, decl)
+        _add_column(conn, "llm_calls", "run_id", "TEXT")            # DATA-4
+        _add_column(conn, "llm_calls", "ticker", "TEXT")            # DATA-4
+        _add_column(conn, "request_attempts", "ticker", "TEXT")     # DATA-4
+        conn.execute(
+            "CREATE INDEX IF NOT EXISTS idx_llm_calls_run_id ON llm_calls (run_id)"
+        )
         conn.execute(
             "CREATE INDEX IF NOT EXISTS idx_app_logs_run_id ON app_logs (run_id)"
         )
@@ -462,6 +513,23 @@ def _now() -> str:
     return datetime.now(timezone.utc).isoformat()
 
 
+def _insert(conn: sqlite3.Connection, table: str, values: dict, optional: tuple) -> None:
+    """INSERT `values`. A column named in `optional` that this database does
+    not have, because its migration met another worker's lock at boot, is left
+    out, so the row is still written. The caller holds `_lock`."""
+    while True:
+        try:
+            conn.execute(f"INSERT INTO {table} ({', '.join(values)}) "
+                         f"VALUES ({', '.join('?' * len(values))})", tuple(values.values()))
+            return
+        except sqlite3.OperationalError as exc:
+            missing = next((c for c in optional if c in values
+                            and str(exc).endswith(f"no column named {c}")), None)
+            if missing is None:
+                raise
+            values = {k: v for k, v in values.items() if k != missing}
+
+
 def log_llm_call(
     caller: str,
     model: str,
@@ -472,6 +540,8 @@ def log_llm_call(
     user_id: str | None = None,
     error_class: str | None = None,
     status_code: int | None = None,
+    run_id: str | None = None,
+    ticker: str | None = None,
 ) -> None:
     """Persist one LLM call. Never raises.
 
@@ -481,9 +551,14 @@ def log_llm_call(
     (no request context) — NULL = the shared brain.
 
     SA-035 step B: `error_class` and `status_code` are stored for a failed
-    call only; a success stores NULL whatever is passed. When the migration
-    could not add the two columns (another worker held the lock at boot), the
-    row is still written without them.
+    call only; a success stores NULL whatever is passed.
+
+    DATA-4: `run_id` and `ticker` name the analysis run and the stock the call
+    was for; when omitted, those of the run in flight, else of `calls_about`.
+    NULL = not known.
+
+    When the migration could not add a later column (another worker held the
+    lock at boot), the row is still written without it.
     """
     try:
         uid = user_id if user_id is not None else current_user_id.get()
@@ -492,26 +567,16 @@ def log_llm_call(
         conn = _get_conn()
         if conn is None:
             return
-        row = (_now(), caller, model, input_tokens, output_tokens,
-               latency_ms, 1 if success else 0, uid)
+        row = {
+            "ts": _now(), "caller": caller, "model": model, "input_tokens": input_tokens,
+            "output_tokens": output_tokens, "latency_ms": latency_ms,
+            "success": 1 if success else 0, "user_id": uid,
+            "error_class": error_class, "status_code": status_code,
+            "run_id": run_id or _call_run(), "ticker": ticker or _call_ticker(),
+        }
         with _lock:
-            try:
-                conn.execute(
-                    "INSERT INTO llm_calls "
-                    "(ts, caller, model, input_tokens, output_tokens, latency_ms, "
-                    "success, user_id, error_class, status_code) "
-                    "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-                    row + (error_class, status_code),
-                )
-            except sqlite3.OperationalError as exc:
-                if "error_class" not in str(exc) and "status_code" not in str(exc):
-                    raise
-                conn.execute(
-                    "INSERT INTO llm_calls "
-                    "(ts, caller, model, input_tokens, output_tokens, latency_ms, "
-                    "success, user_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-                    row,
-                )
+            _insert(conn, "llm_calls", row,
+                    optional=("error_class", "status_code", "run_id", "ticker"))
             conn.commit()
     except Exception as exc:
         logger.warning("[log_store] llm_call write failed (non-fatal): %s", exc)
@@ -536,22 +601,23 @@ def log_request_attempt(
 ) -> None:
     """SA-025: one request that left the process, stamped with the run in
     flight and, when `retry_cause` is not given, the cause in force
-    (`because`). Never raises."""
+    (`because`). DATA-4: and with its stock; outside a run, the run and the
+    stock are those of `calls_about`. Never raises."""
     try:
         conn = _get_conn()
         if conn is None:
             return
-        row = (_now(), kind, provider, model, served_by, current_run_id.get(), attempt,
-               retry_cause or request_cause.get(), outcome, status_code, latency_ms,
-               1 if streamed else 0, input_tokens, output_tokens, cost_usd, credits)
+        row = {
+            "ts": _now(), "kind": kind, "provider": provider, "model": model,
+            "served_by": served_by, "run_id": _call_run(), "attempt": attempt,
+            "retry_cause": retry_cause or request_cause.get(), "outcome": outcome,
+            "status_code": status_code, "latency_ms": latency_ms,
+            "streamed": 1 if streamed else 0, "input_tokens": input_tokens,
+            "output_tokens": output_tokens, "cost_usd": cost_usd, "credits": credits,
+            "ticker": _call_ticker(),
+        }
         with _lock:
-            conn.execute(
-                "INSERT INTO request_attempts (ts, kind, provider, model, served_by, "
-                "run_id, attempt, retry_cause, outcome, status_code, latency_ms, "
-                "streamed, input_tokens, output_tokens, cost_usd, credits) "
-                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-                row,
-            )
+            _insert(conn, "request_attempts", row, optional=("ticker",))
             conn.commit()
     except Exception as exc:
         logger.warning("[log_store] request_attempt write failed (non-fatal): %s", exc)

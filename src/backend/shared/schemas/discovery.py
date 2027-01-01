@@ -94,6 +94,10 @@ class DeepDiveResult(BaseModel):
     # PR-044: the analysis model, so grades are never compared across models
     # unseen. "" = not recorded.
     model: str = ""
+    # DATA-4: the run id of the analysis this result is of. "" = not recorded.
+    source_run_id: str = ""
+    # DATA-4: what was running when the dive was made (versions.py). {} = not recorded.
+    versions: dict = Field(default_factory=dict)
 
 
 class ShelfIdea(BaseModel):
@@ -148,6 +152,9 @@ class ShelfIdea(BaseModel):
     # idea whose analysis is of another symbol (`shelf.analysis_of_other`).
     # "" = shelved before FIX-033 and not yet verified (`verify_analyses`).
     analysed_symbol: str = ""
+    # DATA-4: the run id of the analysis the idea's verdict is from: its latest
+    # deep dive's, or a watchlist idea's own. "" = not known.
+    source_run_id: str = ""
 
 
 class Shelf(BaseModel):

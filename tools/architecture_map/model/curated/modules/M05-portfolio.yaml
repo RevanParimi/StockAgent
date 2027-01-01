@@ -7,6 +7,7 @@ summary: advisor rules ─► virtual trades ─► profit and loss
 files:
   - core/portfolio/__init__.py
   - core/portfolio/store.py
+  - core/portfolio/provenance.py
   - src/backend/shared/schemas/portfolio.py
   - src/backend/shared/schemas/cases.py
 submodules:

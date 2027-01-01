@@ -399,3 +399,73 @@ def index_notice_own_accounts(watch: Watch) -> Tally:
     # the words say "today" and a failure is read before it is believed.
     return Tally(len(notices), violations, "index-change notices",
                  "to an account with no stake in it today", tuple(wrong), tuple(unreadable))
+
+
+# ---------------------------------------------------------------------------
+# DATA-4 — a trade made on an advice leads to its analysis
+# ---------------------------------------------------------------------------
+
+_ON_AN_ADVICE = ("EXIT", "TRIM", "SWITCH", "ADD")
+
+
+def _score_rows(path: Path, symbol: str) -> list[dict]:
+    """All of a stock's score-history rows, read-only, those moved to the
+    archive (all but its newest 90, `ScoreStore.prune_old_records`) included:
+    without them a trade of some weeks ago would seem to lead nowhere."""
+    if not path.is_file():
+        raise Unreadable("the score history database is missing")
+    try:
+        with closing(sqlite3.connect(f"file:{path.resolve().as_posix()}?mode=ro",
+                                     uri=True)) as conn:
+            conn.row_factory = sqlite3.Row
+            tables = [name for name, in conn.execute(
+                "SELECT name FROM sqlite_master WHERE type = 'table' AND name IN "
+                "('score_history', 'score_history_archive') ORDER BY name")]
+            return [dict(r) for table in tables for r in conn.execute(
+                f"SELECT ticker, run_at, verdict, final_score, report_json FROM {table} "
+                "WHERE ticker = ? ORDER BY run_at DESC", (symbol,))]
+    except sqlite3.Error as exc:
+        raise Unreadable(f"the score history database cannot be read "
+                         f"({type(exc).__name__})") from None
+
+
+@watch_check("trade_leads_to_analysis")
+def trade_leads_to_analysis(watch: Watch) -> Tally:
+    """Occasion: an autopilot trade recorded since the watch began whose verdict
+    is an advice's (EXIT, TRIM, SWITCH or ADD), judged by the verdict and not by
+    `basis`, so a trade that lost its basis counts as wrong. Violation: walking
+    back from it (core/portfolio/provenance.py) finds no analysis of its advice
+    in the score history. A guest book's analyses are in either history."""
+    from core.config import settings
+    from core.portfolio import books, provenance
+    from services.data.stores import guest_lane
+    main = Path(settings.SCORE_DB_PATH)
+    with guest_lane.guest_lane():
+        own = Path(guest_lane.scores_path())
+    occasions, wrong, unreadable = 0, [], []
+    for folder in _account_dirs(_portfolio_root()):
+        paths = [main, own] if books.is_guest(folder.name) else [main]
+        try:
+            rows, bad = _ledger(folder)
+            trades = [r for r in rows
+                      if r.get("source") == "autopilot" and r.get("side") in ("BUY", "SELL")
+                      and r.get("verdict") in _ON_AN_ADVICE
+                      and (at := _instant(r.get("ts"))) is not None and at >= watch.since]
+            if bad:
+                unreadable.append(f"{bad} line(s) of an account's ledger")
+            if not trades:
+                continue
+            advice, bad = _read_jsonl(folder / "advice_ledger.jsonl",
+                                      "an account's advice_ledger.jsonl")
+            if bad:
+                unreadable.append(f"{bad} line(s) of an account's advice ledger")
+            for trade in trades:
+                walk = provenance.walk_back(
+                    trade, advice, lambda s: [r for p in paths for r in _score_rows(p, s)])
+                occasions += 1
+                if not walk["reaches_analysis"]:
+                    wrong.append(_symbol(trade.get("symbol")))
+        except Unreadable as exc:
+            unreadable.append(str(exc))
+    return Tally(occasions, len(wrong), "trades made on an advice",
+                 "that lead to no analysis", tuple(wrong), tuple(unreadable))

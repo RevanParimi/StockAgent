@@ -318,6 +318,8 @@ def run_deep_dives(
                 analysed_symbol=analysed,
                 second_search=_search_mark(arm, getattr(orchestrator, "_last_bundle", None)),
                 model=str(settings.LLM_MODEL_REASONING),
+                source_run_id=gate_run_id,
+                versions=dict(getattr(report, "versions", None) or {}),
             )
             results.append(result)
             if evidence is not None:

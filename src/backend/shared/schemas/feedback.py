@@ -136,6 +136,9 @@ class PredictionEnvelope(BaseModel):
     # SA-003: DecisionGate (as a dict) of the latest (re)generation's analysis.
     # Each row also carries its own issuing run's status in data_gate.
     decision_gate: dict | None = None
+    # DATA-4: that analysis's `versions` (code, model, prompt, switches). {} =
+    # (re)generated before DATA-4.
+    versions: dict = Field(default_factory=dict)
     # SA-008: the instrument base_close and the latest (re)generation priced.
     instrument: dict = Field(default_factory=dict)
     # Forecast profile from PriceInterpolator — stored for hindsight timing evaluation.

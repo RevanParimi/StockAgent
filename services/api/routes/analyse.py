@@ -75,4 +75,4 @@ async def analyse(req: AnalyseRequest,
             detail="Analysis pipeline failed. Please try again or contact support.",
         )
 
-    return report.model_dump()
+    return report.model_dump(exclude={"versions"})       # DATA-4: the operator's, not a member's

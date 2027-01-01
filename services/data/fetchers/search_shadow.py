@@ -67,6 +67,7 @@ import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
+from contextvars import copy_context
 from datetime import date, datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
 from pathlib import Path
@@ -77,6 +78,7 @@ import requests
 
 from backend.shared.config import settings
 from services.clients import request_attempts
+from services.data.stores.log_store import because, calls_about
 
 try:  # POSIX only; elsewhere the in-process lock is the only guard
     import fcntl
@@ -536,7 +538,10 @@ def record_shadow(*, run_id: str, ticker: str, sector: str, company_search: dict
                               if "fetch" not in item))
     reader = page_date or read_page_date
     with ThreadPoolExecutor(max_workers=PAGE_WORKERS, thread_name_prefix="search-shadow-page") as pool:
-        dated = dict(zip(urls, pool.map(reader, urls)))
+        # DATA-4: each page thread keeps the job's stamps; one context runs in
+        # one thread at a time, so each gets its own copy.
+        stamped = [copy_context() for _ in urls]
+        dated = dict(zip(urls, pool.map(lambda ctx, url: ctx.run(reader, url), stamped, urls)))
     for entry in row["engines"]:
         for item in entry.get("results") or []:
             item.update(dated.get(item["url"]) or {})
@@ -548,7 +553,11 @@ def record_shadow(*, run_id: str, ticker: str, sector: str, company_search: dict
 
 def _job(kwargs: dict[str, Any]) -> None:
     try:
-        record_shadow(**kwargs)
+        # DATA-4: this thread has no run open; its requests are the run's, and
+        # a measurement, not part of what the analysis read.
+        with calls_about(kwargs.get("ticker"), kwargs.get("run_id")), because(
+                "measure:search_shadow"):
+            record_shadow(**kwargs)
     except Exception as exc:
         logger.warning("[search_shadow] %s: row not completed: %s", kwargs.get("ticker"), exc)
         try:

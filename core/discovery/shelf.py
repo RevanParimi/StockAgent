@@ -705,6 +705,7 @@ class ShelfStore:
                 market_sector=dive.market_sector, industry=dive.industry,
                 sector_reading=dive.sector_reading,
                 analysed_symbol=plain_symbol(dive.analysed_symbol),
+                source_run_id=dive.source_run_id,
             ))
             added.append(dive.symbol)
             self._event("added", dive.symbol, f"conviction={dive.conviction:.2f}")
@@ -807,6 +808,9 @@ class ShelfStore:
             idea.entry_low, idea.entry_high = dive.entry_low, dive.entry_high
             idea.invalidation_level = dive.invalidation_level
             idea.data_gate, idea.dived = dive.data_gate, dive.dive_date
+            # DATA-4: also when the dive kept none: the run before it must not
+            # stand beside this dive's verdict.
+            idea.source_run_id = dive.source_run_id
             if dive.analysed_symbol:
                 idea.analysed_symbol = plain_symbol(dive.analysed_symbol)
             if dive.market_sector:

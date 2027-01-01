@@ -12,6 +12,7 @@ submodules:
       - src/backend/shared/pipeline/__init__.py
       - src/backend/shared/pipeline/base_orchestrator.py
       - src/backend/shared/pipeline/no_analysis.py
+      - src/backend/shared/pipeline/versions.py
       - src/backend/shared/schemas/pipeline.py
       - src/backend/shared/prompts/orchestrator.py
       - src/backend/sectors/*/pipeline/*.py

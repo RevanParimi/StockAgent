@@ -86,6 +86,7 @@ from backend.shared.schemas.cases import (
 from backend.shared.schemas.events import CATEGORIES
 from core.events.disclosures import beside_other_promoters
 from core.intelligence.rl.nse_calendar import IST, session_close_at
+from services.data.stores.log_store import calls_about
 
 logger = logging.getLogger(__name__)
 
@@ -873,8 +874,10 @@ def write_case(store: CaseStore, *, symbol: str, opened_on: date, entry_price: f
         from core.config.prompts.shared.investment_case import (
             INVESTMENT_CASE_SYSTEM_PROMPT, INVESTMENT_CASE_USER_TEMPLATE)
         try:
-            raw = model(INVESTMENT_CASE_SYSTEM_PROMPT, INVESTMENT_CASE_USER_TEMPLATE.format(
-                symbol=symbol, opened_on=opened_on.isoformat(), inputs=bundle.prompt_lines()))
+            with calls_about(symbol):          # DATA-4
+                raw = model(INVESTMENT_CASE_SYSTEM_PROMPT, INVESTMENT_CASE_USER_TEMPLATE.format(
+                    symbol=symbol, opened_on=opened_on.isoformat(),
+                    inputs=bundle.prompt_lines()))
             parts, fallback = check_model_case(raw, bundle, header)
         except Exception as exc:
             fallback = f"the model call failed: {type(exc).__name__}"

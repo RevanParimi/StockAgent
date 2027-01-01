@@ -135,7 +135,8 @@ async def _run_pipeline(run: _TickerRun) -> None:
         report = await orchestrator.analyse_async(
             run.ticker, progress_callback=progress_callback)
         _publish(run, json.dumps({"event": "complete",
-                                  "report": report.model_dump()}))
+                                  "report": report.model_dump(
+                                      exclude={"versions"})}))      # DATA-4
     except asyncio.CancelledError:
         raise
     except AnalysisUnavailable as failure:

@@ -82,7 +82,7 @@ from core.intelligence.rl.agents.thesis_reviewer import ThesisReviewer, THESIS_R
 from core.intelligence.rl.workflows.generate_forecast import regenerate_envelope
 from core.intelligence.rl.workflows.sector_router import get_sector_weights
 from services.data.stores import guest_lane
-from services.data.stores.log_store import configure_logging
+from services.data.stores.log_store import about_its_ticker, configure_logging
 from services.data.stores.source_health import observed_download
 
 # E1: one setup for every entry point. Idempotent, so importing this module
@@ -662,6 +662,7 @@ def _revise_remaining_forecasts(
 # ---------------------------------------------------------------------------
 
 @guest_lane.enters_lane
+@about_its_ticker          # DATA-4
 def run_daily_review(
     ticker: str,
     review_date: date,

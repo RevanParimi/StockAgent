@@ -535,9 +535,10 @@
     "core/config/settings/__init__.py",
     "services/clients/llm_client.py",
     "services/data/context/bundle_builder.py",
+    "services/data/stores/log_store.py",
     "src/backend/shared/config/settings/loader.py"
    ],
-   "lines": 230,
+   "lines": 234,
    "owner": "M11.4",
    "path": "core/discovery/bare_judge.py"
   },
@@ -559,7 +560,7 @@
     "src/backend/shared/pipeline/decision_gate.py",
     "src/backend/shared/schemas/discovery.py"
    ],
-   "lines": 465,
+   "lines": 473,
    "owner": "M6.4",
    "path": "core/discovery/candidates.py"
   },
@@ -573,7 +574,7 @@
     "src/backend/shared/config/settings/loader.py",
     "src/backend/shared/pipeline/decision_gate.py"
    ],
-   "lines": 441,
+   "lines": 443,
    "owner": "M11.4",
    "path": "core/discovery/challenge.py"
   },
@@ -597,7 +598,7 @@
     "src/backend/shared/pipeline/signal_aggregator.py",
     "src/backend/shared/schemas/discovery.py"
    ],
-   "lines": 357,
+   "lines": 359,
    "owner": "M6.3",
    "path": "core/discovery/deep_dive.py"
   },
@@ -606,7 +607,7 @@
     "core/config/settings/__init__.py",
     "core/intelligence/rl/nse_calendar.py"
    ],
-   "lines": 353,
+   "lines": 355,
    "owner": "M6.3",
    "path": "core/discovery/dive_record.py"
   },
@@ -750,7 +751,7 @@
     "src/backend/shared/schemas/discovery.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 1124,
+   "lines": 1128,
    "owner": "M6.3",
    "path": "core/discovery/shelf.py"
   },
@@ -1334,7 +1335,7 @@
     "src/backend/shared/schemas/dossier.py",
     "src/backend/shared/schemas/feedback.py"
    ],
-   "lines": 2075,
+   "lines": 2076,
    "owner": "M4.2",
    "path": "core/intelligence/rl/workflows/daily_review.py"
   },
@@ -1362,7 +1363,7 @@
     "src/backend/shared/pipeline/decision_gate.py",
     "src/backend/shared/pipeline/no_analysis.py"
    ],
-   "lines": 912,
+   "lines": 923,
    "owner": "M4.1",
    "path": "core/intelligence/rl/workflows/generate_forecast.py"
   },
@@ -1807,9 +1808,11 @@
     "core/ops/watchdog/registry.py",
     "core/portfolio/books.py",
     "core/portfolio/promotion.py",
-    "services/api/log_buffer.py"
+    "core/portfolio/provenance.py",
+    "services/api/log_buffer.py",
+    "services/data/stores/guest_lane.py"
    ],
-   "lines": 401,
+   "lines": 471,
    "owner": "M12.1",
    "path": "core/ops/watchdog/watches.py"
   },
@@ -1898,7 +1901,7 @@
     "src/backend/shared/pipeline/decision_gate.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 1053,
+   "lines": 1056,
    "owner": "M5.3",
    "path": "core/portfolio/autopilot.py"
   },
@@ -1939,13 +1942,14 @@
     "services/clients/llm_client.py",
     "services/data/fetchers/corporate_events.py",
     "services/data/fetchers/surveillance.py",
+    "services/data/stores/log_store.py",
     "services/data/stores/score_store.py",
     "src/backend/shared/data/fetchers/symbol_resolver.py",
     "src/backend/shared/pipeline/decision_gate.py",
     "src/backend/shared/schemas/cases.py",
     "src/backend/shared/schemas/events.py"
    ],
-   "lines": 1150,
+   "lines": 1153,
    "owner": "M5.5",
    "path": "core/portfolio/cases.py"
   },
@@ -1970,7 +1974,7 @@
     "src/backend/shared/data/fetchers/symbol_resolver.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 771,
+   "lines": 772,
    "owner": "M5.6",
    "path": "core/portfolio/corp_actions.py"
   },
@@ -2078,9 +2082,10 @@
     "core/portfolio/parking.py",
     "core/portfolio/plain_words.py",
     "services/clients/llm_client.py",
+    "services/data/stores/log_store.py",
     "services/data/stores/score_store.py"
    ],
-   "lines": 933,
+   "lines": 935,
    "owner": "M5.8",
    "path": "core/portfolio/explain.py"
   },
@@ -2195,19 +2200,22 @@
     "core/portfolio/parking.py",
     "core/portfolio/plain_words.py",
     "core/portfolio/pricing.py",
+    "core/portfolio/provenance.py",
     "core/portfolio/reconcile.py",
     "core/portfolio/sizing.py",
     "core/portfolio/store.py",
     "core/portfolio/together.py",
     "services/data/fetchers/corporate_events.py",
     "services/data/fetchers/surveillance.py",
+    "services/data/stores/log_store.py",
     "services/data/verdict_store.py",
     "src/backend/shared/config/settings/loader.py",
     "src/backend/shared/data/fetchers/symbol_resolver.py",
     "src/backend/shared/pipeline/decision_gate.py",
+    "src/backend/shared/pipeline/versions.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 819,
+   "lines": 841,
    "owner": "M5.1",
    "path": "core/portfolio/pipeline.py"
   },
@@ -2244,6 +2252,17 @@
    "lines": 322,
    "owner": "M5.6",
    "path": "core/portfolio/promotion.py"
+  },
+  {
+   "imports": [
+    "core/discovery/candidates.py",
+    "core/intelligence/rl/nse_calendar.py",
+    "core/portfolio/exit_shadow.py",
+    "services/data/stores/score_store.py"
+   ],
+   "lines": 138,
+   "owner": "M5",
+   "path": "core/portfolio/provenance.py"
   },
   {
    "imports": [
@@ -3021,7 +3040,7 @@
    "imports": [
     "services/data/stores/score_store.py"
    ],
-   "lines": 49,
+   "lines": 64,
    "owner": "M10.1",
    "path": "services/api/routes/history.py"
   },
@@ -3072,7 +3091,7 @@
     "src/backend/sectors/registry.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 1325,
+   "lines": 1326,
    "owner": "M10.1",
    "path": "services/api/routes/portfolio_api.py"
   },
@@ -3115,7 +3134,7 @@
     "src/backend/sectors/__init__.py",
     "src/backend/shared/pipeline/no_analysis.py"
    ],
-   "lines": 240,
+   "lines": 241,
    "owner": "M10.1",
    "path": "services/api/routes/stream.py"
   },
@@ -3566,9 +3585,10 @@
   {
    "imports": [
     "services/clients/request_attempts.py",
+    "services/data/stores/log_store.py",
     "src/backend/shared/config/settings/__init__.py"
    ],
-   "lines": 622,
+   "lines": 631,
    "owner": "M11.4",
    "path": "services/data/fetchers/search_shadow.py"
   },
@@ -3637,9 +3657,10 @@
     "services/data/financials/filings.py",
     "services/data/financials/store.py",
     "services/data/financials/yahoo.py",
+    "services/data/stores/log_store.py",
     "src/backend/shared/data/fetchers/symbol_resolver.py"
    ],
-   "lines": 294,
+   "lines": 298,
    "owner": "M2.4",
    "path": "services/data/financials/shadow.py"
   },
@@ -3783,7 +3804,7 @@
     "services/data/stores/console_archive.py",
     "services/data/stores/source_health.py"
    ],
-   "lines": 1058,
+   "lines": 1124,
    "owner": "M12.5",
    "path": "services/data/stores/log_store.py"
   },
@@ -3807,7 +3828,7 @@
     "services/clients/llm_failures.py",
     "services/data/stores/log_store.py"
    ],
-   "lines": 227,
+   "lines": 231,
    "owner": "M3.1",
    "path": "services/data/stores/run_logger.py"
   },
@@ -4442,10 +4463,11 @@
     "src/backend/shared/pipeline/no_analysis.py",
     "src/backend/shared/pipeline/signal_aggregator.py",
     "src/backend/shared/pipeline/unified_analyst.py",
+    "src/backend/shared/pipeline/versions.py",
     "src/backend/shared/prompts/orchestrator.py",
     "src/backend/shared/schemas/pipeline.py"
    ],
-   "lines": 958,
+   "lines": 961,
    "owner": "M3.1",
    "path": "src/backend/shared/pipeline/base_orchestrator.py"
   },
@@ -4508,6 +4530,18 @@
    "path": "src/backend/shared/pipeline/verdict_shadow.py"
   },
   {
+   "imports": [
+    "core/config/settings/__init__.py",
+    "services/data/stores/job_outcomes.py",
+    "src/backend/shared/config/settings/loader.py",
+    "src/backend/shared/pipeline/decision_gate.py",
+    "src/backend/shared/pipeline/unified_analyst.py"
+   ],
+   "lines": 106,
+   "owner": "M3.1",
+   "path": "src/backend/shared/pipeline/versions.py"
+  },
+  {
    "imports": [],
    "lines": 0,
    "owner": "M1.3",
@@ -4545,7 +4579,7 @@
   },
   {
    "imports": [],
-   "lines": 162,
+   "lines": 169,
    "owner": "M6",
    "path": "src/backend/shared/schemas/discovery.py"
   },
@@ -4565,19 +4599,19 @@
    "imports": [
     "core/config/settings/__init__.py"
    ],
-   "lines": 1137,
+   "lines": 1140,
    "owner": "M4",
    "path": "src/backend/shared/schemas/feedback.py"
   },
   {
    "imports": [],
-   "lines": 318,
+   "lines": 324,
    "owner": "M3.1",
    "path": "src/backend/shared/schemas/pipeline.py"
   },
   {
    "imports": [],
-   "lines": 413,
+   "lines": 430,
    "owner": "M5",
    "path": "src/backend/shared/schemas/portfolio.py"
   },
@@ -7160,6 +7194,7 @@
       "src/backend/shared/pipeline/__init__.py",
       "src/backend/shared/pipeline/base_orchestrator.py",
       "src/backend/shared/pipeline/no_analysis.py",
+      "src/backend/shared/pipeline/versions.py",
       "src/backend/shared/schemas/pipeline.py",
       "src/backend/shared/prompts/orchestrator.py",
       "src/backend/sectors/*/pipeline/*.py",
@@ -7301,6 +7336,7 @@
       "src/backend/shared/pipeline/__init__.py",
       "src/backend/shared/pipeline/base_orchestrator.py",
       "src/backend/shared/pipeline/no_analysis.py",
+      "src/backend/shared/pipeline/versions.py",
       "src/backend/shared/prompts/orchestrator.py",
       "src/backend/shared/schemas/pipeline.py"
      ],
@@ -8411,6 +8447,7 @@
    "files": [
     "core/portfolio/__init__.py",
     "core/portfolio/store.py",
+    "core/portfolio/provenance.py",
     "src/backend/shared/schemas/portfolio.py",
     "src/backend/shared/schemas/cases.py"
    ],
@@ -8419,6 +8456,7 @@
    "plane": "middle",
    "python_files": [
     "core/portfolio/__init__.py",
+    "core/portfolio/provenance.py",
     "core/portfolio/store.py",
     "src/backend/shared/schemas/cases.py",
     "src/backend/shared/schemas/portfolio.py"
@@ -12796,7 +12834,7 @@
   ]
  },
  "stamp": {
-  "commit": "8e77de4cc2dee60311708b810e9e64ba338e9b8b",
+  "commit": "68f11900faf6f6f859726db376e358a7d9369f83",
   "uncommitted_code": true
  },
  "stores": [
@@ -13244,7 +13282,8 @@
     "M6.3",
     "M6.4",
     "M10.1",
-    "M10.4"
+    "M10.4",
+    "M12.1"
    ],
    "writers": [
     "M3.1"

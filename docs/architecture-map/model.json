@@ -2558,7 +2558,7 @@
   },
   {
    "imports": [],
-   "lines": 171,
+   "lines": 205,
    "owner": "shared",
    "path": "scripts/ci/check_reviewed_code.py"
   },
@@ -2634,7 +2634,7 @@
    "imports": [
     "core/ops/watchdog/registry.py"
    ],
-   "lines": 435,
+   "lines": 438,
    "owner": "shared",
    "path": "scripts/docs/phase_brief.py"
   },
@@ -13099,8 +13099,8 @@
   ]
  },
  "stamp": {
-  "commit": "fa551bc2138c82efc63c814f9a231b3b84e1397d",
-  "uncommitted_code": true
+  "commit": "d2292602fd760d8f28ec950bfb3b0eadb16ddc50",
+  "uncommitted_code": false
  },
  "stores": [
   {

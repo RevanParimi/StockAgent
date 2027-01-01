@@ -113,7 +113,7 @@ _AMOUNT = re.compile(_AMOUNT_RE, re.I)
 # A broker's "target Rs 900"; not "a target of Rs 5,000 crore".
 _TARGET = re.compile(r"\btargets?( of| at| to)? " + _AMOUNT_RE, re.I)
 _SENTENCE = re.compile(r"(?<!\bRs)\.\s|[;:]\s")
-_JOINING = re.compile(r"\s*(but|and|a|an|which|while|or)?(\s+(was|is|were|are|it))?\s*", re.I)
+_JOINING = re.compile(r"\s*(but|and|a|an|the|its|their|which|while|or)?(\s+(was|is|were|are|it))?\s*", re.I)
 _WHY = re.compile(r"\s(on|after|as|amid|following)\s", re.I)     # what a level is put down to
 # Where the words about a target's amount end: "Rs 900 citing a strong order book".
 _TARGET_END = re.compile(r",\s|\s(on|after|as|amid|following|citing|implying|for)\s", re.I)

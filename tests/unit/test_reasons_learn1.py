@@ -682,6 +682,8 @@ def test_a_real_price_sentence_never_reaches_the_judge(text):
     "Net profit rose 23% year on year, but was down 4% from the previous quarter.",
     "ABC Q2 profit at Rs 45 crore, a record high.",
     "ABC hits record high revenue in Q2.",
+    "Federal Bank's gross NPA ratio was 1.8%, its lowest since FY12.",
+    "ABC reported an operating margin of 18%, the highest since FY19.",
 ])
 def test_a_real_business_sentence_is_kept_whole(text):
     [fact] = reasons.facts_between(

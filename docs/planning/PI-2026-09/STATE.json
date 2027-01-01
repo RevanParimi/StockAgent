@@ -8,9 +8,9 @@
     "report": "docs/audit/2026-09-10-repository-production-review.md",
     "production_modified": false
   },
-  "active_task": "HARNESS-40",
-  "next_task": "HARNESS-40",
-  "next_phase": "HARNESS-40. When DATA-3's suite has ended (about 14:35 IST on 1 Jan): DATA-3's fresh review first (evidence/DATA-3-resume.md), and EXAM-1 closes in 5 minutes (evidence/EXAM-1-resume.md: run the exam's tests, commit, accept). After 17:15 read SA-029-W2 and CLEAN-003-W1. LEARN-1 is parked for the owner. PAPER-3 when its run ends. HARNESS-37 part 2 from 18 Jan. A P0 goes before all.",
+  "active_task": "DATA-3",
+  "next_task": "DATA-3",
+  "next_phase": "DATA-3 first (Opus): its suite passed on 9b3f371e (1 Jan 13:59); remove waits_for_run and do its fresh review (evidence/DATA-3-resume.md). Then EXAM-1 closes in 5 minutes (evidence/EXAM-1-resume.md: run the exam's tests, commit, accept). After 17:15 read SA-029-W2 and CLEAN-003-W1. LEARN-1 is parked for the owner. PAPER-3 when its run ends. HARNESS-37 part 2 from 18 Jan. A P0 goes before all.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {"id": "DATA-2-W1", "story": "DATA-2", "due_ist": "after the deploy carrying 6b5ed3dd; first look Mon 4 Jan 2027, deadline Mon 18 Jan 2027", "status": "pending", "check": "Read only on production: `scripts/ops/metrics.py <source> 7` for each source against the same count of the raw rows per IST day (telemetry.db and the files); `metrics_bridge_current` in /ops/status or the watchdog state; `page_times` rows per day and metrics.db's size. Pass: 7 past days equal the raw counts for every source that has rows, every source's `ran_on` is today, no source is named."},
@@ -7574,12 +7574,12 @@
       "points": 2,
       "priority": "P2",
       "scope": "planned",
-      "status": "todo",
+      "status": "done",
       "origin": "The owner's inbox, 1 Jan 2027 08:15 (\"Ya go ahead on the queue and add haiku search test as well\"); filed by autopilot 0101-0837-p5.",
       "depends_on": [],
       "lane": "light",
       "review_lane": "light: harness tooling (agent-harness), no app code",
-      "implementation_receipt": null,
+      "implementation_receipt": "docs/planning/PI-2026-09/evidence/HARNESS-40.md",
       "review_receipt": null,
       "reviewed_revision": null,
       "production_verification": {
@@ -8119,6 +8119,7 @@
     }
   ],
   "history": [
+    {"date": "2027-01-01", "event": "HARNESS-40 done (autopilot 0101-1323-p18, Sonnet 5.6, Opus check): the runner's end line and status name the phase's story and whether it is finished; agent-harness 32cd6fa; shows from the runner's next start."},
     {"date": "2027-01-01", "event": "EXAM-1 (autopilot 0101-1310-p17, Sonnet 5.6, Opus check in three reads): the re-sit is clean (143: right 100, empty 0; exam dfd7005); fingerprints built and 100 questions of the paper's pool flagged that were not; uncommitted until the exam's tests run, after the two suites. Still in progress. Next HARNESS-40."},
     {"date": "2027-01-01", "event": "HARNESS-30-W1 passed (autopilot 0101-1305-p16, read-only on the box): waits for a suite or checker 0.11 h a phase over 132 phases since 27 Dec (0.21 h over the 55 that ran one), before 0.26; documents-only pushes 2 of 14, before 8 of 15."},
     {"date": "2027-01-01", "event": "DATA-3 (autopilot 0101-1305-p16, Opus 5.6): the full suite of story/DATA-3 9b3f371e started in the clean copy at 13:06 IST, behind the push's own suite; nobody watches it. Still in progress: the suite's verdict, then the fresh review. Next EXAM-1, whose re-sit ended at 13:06."},

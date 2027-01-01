@@ -4131,6 +4131,49 @@ at ₹110 at 30 sessions: +10%. From Friday's close the NIFTY 50 rose 5% and the
 SMALLCAP 250 (the stock is small) 12%: +5 points against the bar, −2 against
 its size. The idea beat the market only because small companies rose.
 
+### The reasons after the result
+
+A grade says whether a call gained, not whether it gained for the reason
+written at the buy. After the grading, the nightly job judges the written
+reasons (`core/audit/reasons.py`). It is a record and a report: no buy, sell,
+size or grade reads it. `audit.reasons_enabled` (on) stops it.
+
+- **What:** each stock sale of the ledger, by hand or by the autopilot (the
+  parked index fund left out), and each BUY dive at 30 sessions. A sale's
+  reasons are the pillars of the holding's investment case (a case filled in
+  after the buy is marked `case_after_buy` on the row) or, with no case,
+  the drivers of the analysis the buy rested on; a dive's are that analysis's
+  drivers. At most five.
+- **Code first:** the result is split into the NIFTY 50's move over the same
+  sessions, the company's size index less that, and the rest, the stock.
+- **The judge:** one reasoning-tier call with the reasons and the company's
+  facts published after the buy day's close, up to the sale or the 30th
+  session: material events (medium or high) and reported results. It is given
+  no price and no result, and events that report the share price are left
+  out. Each reason reads "held", "failed" or "cannot tell"; code turns "held"
+  or "failed" without a given, dated fact into "cannot tell". With no reason
+  or no fact, no model is asked.
+- **Four boxes:** reason right and gained; right and lost; wrong and gained
+  (luck); wrong and lost. A row with as many reasons held as failed, or none
+  judged, has no box.
+- **Once:** `reason_judgements.jsonl` beside `advice_outcomes.jsonl`, one row
+  per sale or dive, never rewritten, with the facts the judge read. A failed
+  call or an unread store writes nothing and is tried again. A night stops
+  after `audit.reasons_max_per_night` (20) are judged, or as many have failed;
+  sales first, oldest first.
+- **Trust before mail:** `audit.reasons_mail` is off until a second, blind
+  reading of 20 rows gives the same right, wrong or mixed on 16
+  (`scripts/reasons_check.py`). On, the monthly audit mail counts held and
+  failed by kind of reason (results, order book, valuation, policy, chart),
+  says "too few to judge" under 30, and proposes at most three tests, never a
+  changed rule.
+
+**Example:** a holding bought because "the order book will grow" is sold 12.5%
+down. The NIFTY 50 rose 5% over those sessions and the stock's size index 10%,
+so 22.5 points are the stock's own. A fact of 15 September says the large order
+was cancelled: the reason failed, and the sale goes in "wrong and lost". Had it
+been sold up, it would be "wrong and gained": luck.
+
 ### Weekly results scorecard
 
 [results.py](../core/portfolio/results.py) answers, once a week and in plain

@@ -255,7 +255,7 @@
     "src/backend/shared/config/settings/loader.py",
     "src/backend/shared/pipeline/versions.py"
    ],
-   "lines": 481,
+   "lines": 486,
    "owner": "M11.1",
    "path": "core/audit/reasons.py"
   },
@@ -2841,6 +2841,16 @@
    "lines": 253,
    "owner": "M1.5",
    "path": "scripts/reasoning_bench.py"
+  },
+  {
+   "imports": [
+    "core/audit/reasons.py",
+    "core/audit/store.py",
+    "core/config/prompts/shared/reason_judge.py"
+   ],
+   "lines": 96,
+   "owner": "M11.1",
+   "path": "scripts/reasons_check.py"
   },
   {
    "imports": [],
@@ -11242,7 +11252,8 @@
      "files": [
       "core/audit/*.py",
       "src/backend/shared/schemas/audit.py",
-      "core/config/prompts/shared/reason_judge.py"
+      "core/config/prompts/shared/reason_judge.py",
+      "scripts/reasons_check.py"
      ],
      "id": "M11.1",
      "logic": [
@@ -11348,6 +11359,7 @@
       "core/audit/store.py",
       "core/audit/thresholds.py",
       "core/config/prompts/shared/reason_judge.py",
+      "scripts/reasons_check.py",
       "src/backend/shared/schemas/audit.py"
      ],
      "summary": "core/audit/, 23:45"
@@ -13076,7 +13088,7 @@
   ]
  },
  "stamp": {
-  "commit": "32095397558ec09e979e9721ea6c6b6df1109c1e",
+  "commit": "a0342fdcfff688b9917945fbae2ffd96724ec0b4",
   "uncommitted_code": true
  },
  "stores": [

@@ -26,7 +26,7 @@ row with as many reasons held as failed, or none judged, has no box.
 **Rows** (`reason_judgements.jsonl` beside the user's `advice_outcomes.jsonl`)
 are appended once per sale or dive and never rewritten; they hold the facts
 the judge read, so a second reader can check them
-(scripts/audit/reasons_check.py). A failed call or an unread store writes
+(scripts/reasons_check.py). A failed call or an unread store writes
 nothing, and the next night tries again.
 
 **The report** (`mail_section`) counts each kind of reason, says "too few to
@@ -207,13 +207,16 @@ def _drivers(records: list[dict], subject: dict) -> list[str]:
 
 
 def reasons_of(subject: dict, *, case_store, records: list[dict]) -> tuple[list[str], str]:
-    """(the written reasons, where they were written: "case" | "analysis" | "")."""
+    """(the written reasons, where they were written: "case" | "case_after_buy"
+    (a holding's case filled in later, not the reason it was bought) |
+    "analysis" | "")."""
     if not subject["start_on"]:
         return [], ""
     if subject["kind"] == "sale":
         case = case_store.latest(subject["symbol"], subject["start_on"])
         if case is not None and case.pillars:
-            return [p.claim for p in case.pillars][:MAX_REASONS], "case"
+            written_in = "case" if case.written == "at_purchase" else "case_after_buy"
+            return [p.claim for p in case.pillars][:MAX_REASONS], written_in
     drivers = _drivers(records, subject)[:MAX_REASONS]
     return drivers, "analysis" if drivers else ""
 
@@ -362,8 +365,9 @@ def _settling(subject: dict, on: date) -> bool:
 def judge_due(on: date, user_id: str | None = None, *, base_dir: str | None = None,
               discovery_dir: str | None = None, call=None, read=None, bench=None,
               fetch_closes=None, fetch_members=None) -> dict:
-    """Judge every sale and BUY dive not yet judged, sales first, at most
-    `audit.reasons_max_per_night`. Never raises for one subject."""
+    """Judge every sale and BUY dive not yet judged, sales first, until
+    `audit.reasons_max_per_night` are judged or as many have failed. Never
+    raises for one subject."""
     summary = {"judged": 0, "waiting": 0, "failed": 0, "left": 0}
     if not enabled():
         return {**summary, "enabled": False}
@@ -384,14 +388,17 @@ def judge_due(on: date, user_id: str | None = None, *, base_dir: str | None = No
     due = [s for s in sales(ledger) + dives
            if s["key"] not in done and s["end_on"] <= on.isoformat()]
     limit = int(cfg("audit.reasons_max_per_night", fallback=20))
-    summary["left"] = max(0, len(due) - limit)
     if not due:
         return summary
 
     case_store = CaseStore(uid, base_dir=base_dir)
     lists = (size_yard.members(on, fetch=fetch_members)
-             if any(s["kind"] == "sale" for s in due[:limit]) else None)
-    for subject in due[:limit]:
+             if any(s["kind"] == "sale" for s in due) else None)
+    for subject in due:
+        # Judged and failed are capped apart: a subject that fails every night
+        # takes no place from the rest, and a night with the model down stops.
+        if summary["judged"] >= limit or summary["failed"] >= limit:
+            break
         try:
             if subject["kind"] == "sale":
                 subject["start_on"] = subject["start_on"] or _case_opened(case_store, subject)
@@ -427,6 +434,7 @@ def judge_due(on: date, user_id: str | None = None, *, base_dir: str | None = No
             logger.warning("[reasons] %s not judged (non-fatal): %s", subject["key"], exc,
                            exc_info=True)
             summary["failed"] += 1
+    summary["left"] = len(due) - summary["judged"] - summary["waiting"] - summary["failed"]
     return summary
 
 

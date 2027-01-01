@@ -12,6 +12,7 @@ submodules:
       - core/audit/*.py
       - src/backend/shared/schemas/audit.py
       - core/config/prompts/shared/reason_judge.py
+      - scripts/reasons_check.py
     code: ["core/audit/outcomes.py::grade_due", "core/audit/price_basis.py::exit_in_basis",
            "core/audit/idea_lanes.py::grade_idea_lanes",
            "core/audit/size_yard.py::grade_size",

@@ -1,0 +1,58 @@
+"""LEARN-1: the second, blind reading of judged reasons (scripts/reasons_check.py).
+The card's gate: 20 rows read again without the first reading, 16 agreeing."""
+from __future__ import annotations
+
+from scripts import reasons_check
+
+
+def _row(n, status="failed", return_pct=-12.34):
+    fact = {"id": "F1", "date": "2026-09-15", "text": f"order {n} was cancelled"}
+    judged = status != "cannot_tell"
+    return {"key": f"sale:t{n}", "symbol": f"CO{n}", "start_on": "2026-09-01",
+            "return_pct": return_pct, "gained": False, "box": "wrong_lost",
+            "verdict": {"held": "right", "failed": "wrong"}.get(status, status),
+            "facts": [fact],
+            "reasons": [{"claim": "The order book will grow", "kind": "order_book",
+                         "status": status, "fact": "F1" if judged else "",
+                         "why": "FIRST READING" if judged else ""}]}
+
+
+def _answer(status, fact="F1"):
+    return {"reasons": [{"n": 1, "status": status, "fact": fact}]}
+
+
+def test_the_sheet_shows_the_reasons_and_facts_and_not_the_first_reading():
+    text = reasons_check.sheet([_row(1)])
+    assert "sale:t1" in text and "The order book will grow" in text
+    assert "order 1 was cancelled" in text
+    for hidden in ("FIRST READING", "wrong_lost", "-12.34", "12.34"):
+        assert hidden not in text
+
+
+def test_the_sheet_takes_the_first_20_rows_with_a_judged_reason():
+    rows = [_row(0, "cannot_tell")] + [_row(n) for n in range(1, 26)]
+    keys = [r["key"] for r in reasons_check.sample(rows)]
+    assert keys == [f"sale:t{n}" for n in range(1, 21)]
+    assert "sale:t21" not in reasons_check.sheet(rows)
+
+
+def test_16_of_20_agreeing_passes_and_15_does_not():
+    rows = [_row(n) for n in range(1, 21)]
+    second = {r["key"]: _answer("failed") for r in rows}
+    for n in range(1, 5):
+        second[f"sale:t{n}"] = _answer("held")
+    assert reasons_check.score(rows, second) == {"rows": 20, "agreed": 16, "passed": True}
+    second["sale:t5"] = _answer("held")
+    assert reasons_check.score(rows, second) == {"rows": 20, "agreed": 15, "passed": False}
+
+
+def test_a_row_the_second_reading_leaves_out_or_cannot_cite_does_not_agree():
+    rows = [_row(n) for n in range(1, 4)]
+    second = {"sale:t1": _answer("failed"), "sale:t2": _answer("failed", fact="F9")}
+    assert reasons_check.score(rows, second)["agreed"] == 1
+
+
+def test_fewer_than_20_rows_never_pass():
+    rows = [_row(n) for n in range(1, 20)]
+    second = {r["key"]: _answer("failed") for r in rows}
+    assert reasons_check.score(rows, second) == {"rows": 19, "agreed": 19, "passed": False}

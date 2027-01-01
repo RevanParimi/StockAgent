@@ -226,6 +226,7 @@ All of these are under `data/` on the volume and survive a redeploy. The nightly
 |---|---|---|---|---|
 | `data/portfolio/<user>/advice_outcomes.jsonl` | one grade of one call at one horizon | A: 4,558 rows, 2.5 MB; B: none | auditor / report, weekly scorecard, active share, watchdog | yes |
 | `.../size_grades.jsonl` | the same grade against companies its size | 2,689 | auditor / joined onto the row (`store.py:57`) | yes |
+| `.../reason_judgements.jsonl` | one sale's or BUY dive's written reasons judged: held, failed or cannot tell, with the facts read | not deployed yet | auditor (`reasons.py`) / monthly mail, `scripts/reasons_check.py` | yes |
 | `data/audit_last_run.json` | last night's run: date, graded, present, skipped, `pending_rows` | 101, 4,537, 0, **4,558** | auditor / watchdog `audit_graded_when_due` | yes |
 | `data/market_cache/size_yard/members.json`, `closes.json` | NSE's size lists; index closes | 100/150/251 names; about 99 sessions from 10 Jul | auditor / auditor | no (fetched again) |
 | `data/eval/scorecards/<month>_scorecard.json` | one month | 6, Jun to Nov | job / next month's deltas, watchdog | **no** |
@@ -279,12 +280,12 @@ what the trims drop is archived.
 
 | What | When (IST) | Switch |
 |---|---|---|
-| `audit_nightly`: grade, size, report, breaches | daily 23:45 (`scheduler.py:544`, `:1547`) | `audit.enabled` |
+| `audit_nightly`: grade, size, report, breaches, then the reasons of sales and BUY dives | daily 23:45 (`scheduler.py:544`, `:1547`) | `audit.enabled`; `audit.reasons_enabled` |
 | `scorecard_monthly`: the audit email; scorecard and evidence only with `rl.learning_diagnostics_enabled` | the 1st, 02:00 | `rl.scorecard_enabled` |
 | Weekly results; conviction check, shadow shelves and what the refusals cost on the first Sunday | Sunday 18:00 (M9) | the weekly review's |
 | Shadows | with each analysis, review and Saturday discovery run | section 6 |
 | `POST /audit/backfill` (owner, one at a time); `python -m core.audit.cli` | by hand | none |
-| `scripts/missed_risers.py`, `screen_cut.py`, `attribution.py` | by hand, read only | none |
+| `scripts/missed_risers.py`, `screen_cut.py`, `attribution.py`, `reasons_check.py` | by hand, read only | none |
 
 Late grades are made whenever the auditor next runs: 1,270 rows were written more than 7 days after
 their horizon (up to 122 days). The largest night was 23 Nov, 1,219 rows, the idea lanes' first
@@ -305,6 +306,8 @@ names is set in production except `RL_LEARNING_MODE=observe` **[M]**.
 | `max_bench_lag_pct`, `max_news_blind_rate`, `shock_atr_mult` | 10, 0.20, 3.0 | **nothing** (B-192) |
 | `idea_max_symbol_reads` | 200 | NSE corporate-action reads a night |
 | `size_yard_enabled`, `size_yard_dir` | true | the size grade |
+| `reasons_enabled`, `reasons_max_per_night` | true, 20 | the judging of written reasons; one reasoning-tier call each |
+| `reasons_mail` | false | its counts in the monthly mail, once a blind reading agrees on 16 of 20 |
 | `rl.scorecard_enabled` | true | the monthly job |
 | `rl.learning_diagnostics_enabled` | false | the scorecard, the learning evidence, observe-mode weight proposals |
 | `search_shadow.enabled`, `engines`, `weekly_budget` | true; exa (Parallel left on 23 Dec, after PR-043-W2); 200 | the search shadow |
@@ -321,6 +324,7 @@ names is set in production except `RL_LEARNING_MODE=observe` **[M]**.
 | An idea horizon has no basis (a demerger; NSE lists nothing or starts late and the stock's closes do not settle the stretch: a move over 21%, a session with no close, a late list of 20 rows; FIX-049) | `no_exit_price`, never written, counted again every night (B-30). 2 Dec, before FIX-049: dive 37, screen 318, against 124 and 1,442 graded **[M]** | only the audit report's coverage per idea lane (`report.py::_ideas`: `coverage` for dives, `lane_coverage` for screen and bare): the monthly email (not sent since 26 Nov, B-156) and `GET /audit/summary` (no screen reads it). The weekly line has none (`results.py:1117`) |
 | The Nifty has no close for a grade's day | the latest close of the 7 days before stands in, silently (`benchmark.py::_pick`; B-19) | no one |
 | The size list or an index close cannot be read | the size grade waits; Nifty grades unaffected | log |
+| A reason judgement fails (the model, a bad answer, an unread store) | nothing written; tried again every night; the night stops after as many failures as its cap | log only; the job stays `ok` |
 | A breach stands | the same alert every night: the dedupe key holds the date (`AlertEvent.key`) | the owner, nightly |
 | Bench lag over 10 points, or more than 20% of reviews without news | **no alert**: the report never sets `portfolio_excess_pct` and the job passes no blind rate (`thresholds.py:47-69`, `scheduler.py:1596`) | no one |
 | A miss that was a shock, or a rule below chance | filed as `knowledge` or `technical`: `shocked_refs` and `below_chance_reasons` are never passed (`report.py:183`) | no one |

@@ -186,6 +186,8 @@ def test_a_hand_added_holding_uses_its_case_day(tmp_path):
         {"n": 1, "status": "held", "fact": "F1", "kind": "results", "why": "x"}]}))
     row = _rows(tmp_path)[0]
     assert (row["start_on"], row["box"]) == (BUY_DAY, "right_gained")
+    # written after the buy: not the reason the money went in for, and says so
+    assert row["written_in"] == "case_after_buy"
 
 
 def test_without_a_case_the_reasons_are_the_drivers_of_the_analysis(tmp_path):
@@ -222,7 +224,7 @@ def test_a_buy_dive_is_judged_at_30_sessions_and_only_then(tmp_path):
         store.append(row)
     SizeGradeStore(store.path.parent).append(
         {"ref": f"dive:{BUY_DAY}|ABC", "horizon_td": 30, "index": "NIFTY SMALLCAP 250",
-         "index_pct": 7.0, "size_excess_pct": 1.0})
+         "lane": "dive", "index_pct": 7.0, "size_excess_pct": 1.0})
     dive = DiveRecord(str(tmp_path / "discovery"))
     dive.path.parent.mkdir(parents=True)
     dive.path.write_text(json.dumps({"row": "dive", "ref": f"dive:{BUY_DAY}|ABC",
@@ -251,6 +253,43 @@ def test_the_night_takes_at_most_the_cap(tmp_path, monkeypatch):
     summary = _run(tmp_path, Judge())
     assert (summary["judged"], summary["left"]) == (1, 1)
     assert _rows(tmp_path)[0]["end_on"] == SALE_DAY          # the oldest first
+
+
+def test_a_subject_that_fails_takes_none_of_the_nights_places(tmp_path, monkeypatch):
+    """The oldest sale's answer is unreadable every night: with two places, the
+    two newer sales are both judged."""
+    store = _setup(tmp_path)
+    for buy, sell in (("2026-10-07", "2026-10-08"), ("2026-10-12", "2026-10-13")):
+        store.append_transaction(_txn("BUY", buy, 10, 400, 10))
+        store.append_transaction(_txn("SELL", sell, 10, 420, 0, cost_basis=400.0, pnl_pct=5.0))
+    monkeypatch.setattr(reasons, "cfg", lambda key, fallback=None:
+                        2 if key == "audit.reasons_max_per_night" else fallback)
+    events = [_event("after", "2026-09-15", "ABC said the large order was cancelled.")]
+    summary = _run(tmp_path, Judge("sorry"), read=lambda s: ([], events, []))
+    assert (summary["failed"], summary["judged"], summary["left"]) == (1, 2, 0)
+    assert [r["end_on"] for r in _rows(tmp_path)] == ["2026-10-08", "2026-10-13"]
+
+
+def test_a_night_with_the_model_down_stops_at_the_cap(tmp_path, monkeypatch):
+    store = _setup(tmp_path, pillars=())
+    for buy, sell in (("2026-10-07", "2026-10-08"), ("2026-10-12", "2026-10-13")):
+        store.append_transaction(_txn("BUY", buy, 10, 400, 10))
+        store.append_transaction(_txn("SELL", sell, 10, 420, 0, cost_basis=400.0, pnl_pct=5.0))
+    monkeypatch.setattr(reasons, "cfg", lambda key, fallback=None:
+                        2 if key == "audit.reasons_max_per_night" else fallback)
+    record = {"ticker": "ABC", "run_at": "2026-08-31T09:00:00",
+              "conviction_drivers": json.dumps(["The order book will grow"]),
+              "report_json": json.dumps({"decision_gate": {"status": "actionable"}})}
+    events = [_event(f"e{d}", d, "ABC said the order was cancelled.")
+              for d in ("2026-09-15", "2026-10-08", "2026-10-13")]
+    asked = []
+
+    def down(system, user):
+        asked.append(user)
+        raise RuntimeError("model down")
+
+    summary = _run(tmp_path, down, read=lambda s: ([record], events, []))
+    assert (summary["failed"], summary["judged"], summary["left"], len(asked)) == (2, 0, 1, 2)
 
 
 def _judged(kind, held, failed):

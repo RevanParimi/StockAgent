@@ -1,4 +1,4 @@
-# Current handoff - 2027-01-01 (026df8c live; DATA-2 to be reviewed)
+# Current handoff - 2027-01-01 (026df8c live; DATA-2 accepted)
 
 ## Now
 
@@ -20,7 +20,7 @@
 - **[HARNESS-38](evidence/HARNESS-38.md) live 1 Jan, with a push runner:** waiting commits go out by themselves; ask nobody. `HARNESS-38-W1`, 31 Jan.
 - **[EXAM-1](stories/EXAM-1.md) waits on a re-sit** (1 Jan; all 143, tmux `-L exam`): read it then ([resume](evidence/EXAM-1-resume.md)).
   Then [EXAM-2](stories/EXAM-2.md). [OPS-009](evidence/OPS-009.md) done 1 Jan, not live (`OPS-009-W1`, 4 Jan).
-- **[DATA-2](evidence/DATA-2-resume.md) awaits a fresh review** (1 Jan): `story/DATA-2`, suite passed; B-429, 430.
+- **[DATA-2](evidence/DATA-2-review.md) done 1 Jan, not live** (`DATA-2-W1`, 4 Jan); B-429, 430.
 - **[HARNESS-37](evidence/HARNESS-37.md) part 1 passed** (1 Jan): 31 of 31 cards exact; part 2 from 18 Jan.
 - **[LEARN-1](evidence/LEARN-1-implementation.md) parked, waits for your word:** a new test failed three times (the test's own
   set-up); work on `story/LEARN-1`, not on main. Filed 1 Jan: HARNESS-40, 41, 42, PR-049 (Ateve), and a Haiku test in HARNESS-23.
@@ -33,7 +33,7 @@
 - **[PAPER-5](stories/PAPER-5.md)** (the blind scorer) is still queued from 28 Dec.
 - **New tasks, 29 Dec** (yours; [research](evidence/DATA-RESEARCH-2026-12-29.md)): **[DATA-4](evidence/DATA-4-review.md) done 1 Jan, not live** (a trade
   names its advice, its analysis and the code; `DATA-4-W1`, 4 to 22 Jan; B-418). Then [LEARN-1](evidence/LEARNING-2026-12-29.md),
-  DATA-2, DATA-3. **[DATA-1](evidence/DATA-1.md) done 31 Dec:** the off-site copy restored, 7 of 7 databases readable; `DATA-1-W1`, 8 Jan.
+  DATA-3. **[DATA-1](evidence/DATA-1.md) done 31 Dec:** the off-site copy restored, 7 of 7 databases readable; `DATA-1-W1`, 8 Jan.
 - **PR-025 step 1 is in** (light; `8ae47ad9`; [receipt](evidence/PR-025-implementation.md)): for 14 days discovery asks up to 20
   analyses twice and records both; nothing acts on it. Live. Watch `PR-025-W1` (3 Jan).
 - **Promoted 25 Dec** (yours): PR-025, 024, 021, 026, 023, 022, SA-028, after the money fixes; each only records or

@@ -1,5 +1,9 @@
 # HANDOFF archive - PI-2026-09
 
+## DATA-2, moved from Now on acceptance, 1 Jan 2027
+
+- **DATA-2 awaits a fresh review** (1 Jan): `story/DATA-2`, suite passed; B-429, 430.
+
 ## Watch notes moved from Now, 1 Jan 2027
 
 - **Watches:** 32 passed 25 Dec. `FIX-014-W1`, `067-W1`, `070-W1`, `071-W1`, `SA-041-W1` passed 26 Dec. Sunday report of

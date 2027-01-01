@@ -788,6 +788,16 @@ watches:
     deadline: 2027-01-15
     action: "STATE pending_production_checks, row FIX-101-W1, has the check and the pass rule."
 
+  - id: DATA-2-W1
+    story: DATA-2
+    title: "The daily figures equal the raw logs and every source is counted"
+    check: manual_confirmation
+    needs: read
+    since: 2027-01-01
+    due: 2027-01-04
+    deadline: 2027-01-18
+    action: "STATE pending_production_checks, row DATA-2-W1, has the check and the pass rule."
+
   - id: DATA-1-W1
     story: DATA-1
     title: "Three local copies, the bucket's rota, nightly sizes and a date for the full disk"

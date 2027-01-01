@@ -961,7 +961,10 @@ missing.** (a) Tables: after a day with no rows, rows whose time is not an ISO d
 (`services/data/stores/metrics_cards.py` `_table`). Start the query from the last readable row before the window; the
 checker wrote no test into the repository, so write the three (held day, part of a day, false alarm) first. (b) Console: a
 format that changes during a day is taken for traceback text (`_console`). Latent: production rows understood 100% on
-1 Jan. **Trigger:** before DATA-3 removes any table or console rows.
+1 Jan. The fresh review adds: (c) the gzip sweep's unfinished `.log.gz.part` is read as text, one unreadable row;
+(d) a line logged late for a gzipped day waits in a plain file that is skipped, and the day still closes as complete;
+(e) `job_runs` is written when a job ends, so one still running at 06:30 is missing from its day.
+**Trigger:** before DATA-3 removes any table or console rows.
 
 **B-430 · data · 1 Jan 2027 (DATA-2's Opus check, D2 and F3): three limits of the daily figures.** An unreadable advice
 result is charged to a day by grading order, not its own (result files are never removed). A new low day of a source

@@ -1,4 +1,4 @@
-# DATA-2 implementation (in progress; light lane with a fresh review)
+# DATA-2 implementation (light lane with a fresh review; [accepted 1 Jan](DATA-2-review.md))
 
 **Commit:** `71aaa784` on `story/DATA-2`, base `3a65e2ab`. Built in phase 6 of `0101-0846-p6` and finished for review in
 phase 7 of `0101-0854-p7` (both Sonnet). Not merged, not pushed, not live.
@@ -46,5 +46,5 @@ off the request thread; `WRONG_GRADES` is filtered; the route template through a
   (empty sources named). Five tests seen failing first, 48 passed. Proof `proven DATA-2`; guards OK; Atlas logic 65/65.
 - **Third pass (the same checker, the delta only): no changes needed**, assuming the suite passes. Left: D1, D2, F3, F4
   (BACKLOG B-429, B-430).
-- **Full suite:** started 10:07 on `1ac0513a` in the clean copy; **no result yet**.
+- **Full suite:** passed on `1ac0513a` in the clean copy, 10:07-10:34 (13,354 passed, browser 59).
 - **Box:** the paper's run was paused for tests about 09:25-09:56 and 10:05-10:07.

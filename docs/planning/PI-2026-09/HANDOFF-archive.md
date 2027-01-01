@@ -1,5 +1,11 @@
 # HANDOFF archive - PI-2026-09
 
+## The evening triage of 31 Dec, moved from Now, 1 Jan 2027 (every cause has its task)
+
+- **Evening triage, 31 Dec** (6 causes, no P0, all marked): thesis reviews cut at 300 tokens, FIX-099 not being live
+  (`65f0ef44`, `67415124`, notice `a8913f1d`) ─► FIX-099; NSE 404 on result documents (`72dc623b`) ─► B-422; noise
+  `94c27760` (no NSE history row for KBUILD, the bhavcopy gave the close; can recur) and `3e81572b` (its notice).
+
 ## DATA-2, moved from Now on acceptance, 1 Jan 2027
 
 - **DATA-2 awaits a fresh review** (1 Jan): `story/DATA-2`, suite passed; B-429, 430.

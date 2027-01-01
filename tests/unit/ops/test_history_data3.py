@@ -15,6 +15,8 @@ import yaml
 from core.config import settings
 from core.ops import metrics_bridge
 from core.ops.watchdog import checks
+from core.portfolio import provenance
+from scripts.ops import run_cost
 from services.data import offsite
 from services.data.stores import history, log_store, metrics_cards, metrics_store
 from services.data.stores.store_classes import CLASSES, STORES, TABLES, class_of, unclassed
@@ -454,6 +456,216 @@ def test_a_log_whose_months_have_all_left_is_quiet_not_missing():
     assert "search_shadow" in morning(LATER + timedelta(days=2))["failed"]      # not known is not quiet
 
 
+# -- step 2: a table of telemetry.db -----------------------------------------------------------------------------
+
+TELEMETRY = Path("data/telemetry.db")
+NOV, DEC, DEC2, DEC3 = (f"stockagent-history-request_attempts-2026-{part}.parquet"
+                        for part in ("11", "12", "12-2", "12-3"))
+RUNS = ("run-11-25", "run-12-31", "midnight", "no-summary", "run-01-03")
+APRIL = date(2027, 4, 1)            # the first night all of December is older than 90 days
+
+
+@pytest.fixture()
+def table(monkeypatch):
+    """telemetry.db as the product makes it."""
+    monkeypatch.setattr(settings, "TELEMETRY_DB_PATH", str(TELEMETRY), raising=False)
+    TELEMETRY.parent.mkdir(parents=True, exist_ok=True)
+    conn = sqlite3.connect(TELEMETRY, isolation_level=None)
+    conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA journal_mode=WAL")
+    conn.executescript(log_store._SCHEMA)
+    yield conn
+    conn.close()
+
+
+def insert(conn, name: str, **row) -> None:
+    conn.execute(f"INSERT INTO {name} ({', '.join(row)}) VALUES ({', '.join('?' * len(row))})", tuple(row.values()))
+
+
+def send(conn, when: str, run_id: str | None = None, **more) -> None:
+    insert(conn, "request_attempts", **{"ts": when, "kind": "search", "provider": "serper", "outcome": "ok",
+                                        "run_id": run_id, "cost_usd": 0.1 + 0.2, **more})
+
+
+def season(conn) -> list:
+    """20 Nov to 5 Jan, two requests a day, every day counted: 11 days of November, all of December."""
+    for n in range(47):
+        day = START + timedelta(days=n)
+        run = f"run-{day:%m-%d}"
+        send(conn, at(day), run)
+        send(conn, at(day, 13), run, kind="model", provider="openrouter", model="vendor/m", input_tokens=n)
+        insert(conn, "run_summaries", ts=at(day, 13), run_id=run, ticker="MARUTI", total_cost_usd=0.01)
+        if run == "run-12-10":
+            send(conn, at(day, 14), "no-summary")
+        if run == "run-12-31":
+            send(conn, "2026-12-31T18:29:59+00:00", "midnight")         # 23:59:59 IST
+            send(conn, "2026-12-31T18:30:00+00:00", "midnight")         # 00:00 IST, January
+            insert(conn, "run_summaries", ts="2026-12-31T18:31:00+00:00", run_id="midnight", ticker="TCS",
+                   total_cost_usd=0.02)
+    morning(date(2027, 1, 6))
+    return rows("request_attempts")
+
+
+def walk(run_id: str) -> dict:
+    """From an idea's buy to its analysis and its searches. One run's analysis is not in the history."""
+    def analyses(symbol: str) -> list[dict]:
+        known = {"run-11-25": "2026-11-25T06:30:00", "run-12-31": "2026-12-31T06:30:00",
+                 "midnight": "2026-12-31T18:31:00", "run-01-03": "2027-01-03T06:30:00"}
+        return [{"ticker": symbol, "run_at": when, "report_json": json.dumps({"decision_gate": {"run_id": run}})}
+                for run, when in known.items()]
+    return provenance.walk_back({"symbol": "MARUTI", "source_run_id": run_id}, [], analyses, TELEMETRY)
+
+
+def answers() -> dict:
+    return {"rows": rows("request_attempts"),
+            "days": metrics_store.days_of("request_attempts"),
+            "figures": metrics_store.query("request_attempts.cost_usd", 47, today=date(2027, 1, 6)),
+            "costs": {run: run_cost.run_report(TELEMETRY, run) for run in RUNS},
+            "walks": {run: walk(run) for run in RUNS}}
+
+
+def held(conn, month: str = "") -> int:
+    return conn.execute("SELECT COUNT(*) FROM request_attempts WHERE ts LIKE ?", (f"{month}%",)).fetchone()[0]
+
+
+def test_a_tables_months_leave_and_every_reader_answers_as_before(table, bucket):
+    season(table)
+    before = answers()
+    stored = [{k: row[k] for k in row.keys() if row[k] is not None}
+              for row in table.execute("SELECT * FROM request_attempts ORDER BY id")]
+    assert before["rows"] == [("request_attempts", row) for row in stored] and len(stored) == 97
+    assert [before["costs"][run]["kinds"]["search"]["requests"] for run in RUNS] == [1, 1, 2, 1, 1]
+    assert [len(before["walks"][run]["runs"][0]["searches"]) for run in RUNS] == [1, 1, 2, 1, 1]
+
+    assert night(date(2027, 2, 28))["archived"] == [] and held(table) == 97     # 90 days stay close by
+    assert night(date(2027, 3, 1))["left"] == [NOV] and held(table, "2026-11") == 0
+    assert night(APRIL - timedelta(days=1))["archived"] == []
+    done = night(APRIL)
+    assert done["archived"] == done["left"] == [DEC] and not done["faults"] and not done["waiting"]
+    assert [row["run_id"] for row in table.execute("SELECT run_id FROM request_attempts ORDER BY id LIMIT 2")] == [
+        "midnight", "run-01-01"]
+    assert held(table) == 11
+    assert answers() == before
+    assert files(bucket).keys() == {f"{name}{end}" for name in (NOV, DEC) for end in (".enc", ".json.enc")}
+    again = night(APRIL + timedelta(days=1))
+    assert not again["archived"] and not again["left"] and not again["faults"]
+
+
+def test_a_late_row_of_an_archived_month_goes_into_an_object_of_its_own(table):
+    season(table)
+    assert night(APRIL, confirmed=False)["archived"] == [NOV, DEC]
+    send(table, at(date(2026, 12, 30)), "late")                 # archived already, not yet removed
+    before = rows("request_attempts")
+    done = night(APRIL + timedelta(days=1))
+    assert done["archived"] == [DEC2] and sorted(done["left"]) == sorted([NOV, DEC, DEC2]) and not done["faults"]
+    assert rows("request_attempts") == before
+    send(table, at(date(2026, 12, 30)), "later")                # the month has left
+    before = rows("request_attempts")
+    done = night(APRIL + timedelta(days=2))
+    assert done["archived"] == done["left"] == [DEC3] and held(table) == 11
+    assert rows("request_attempts") == before
+    assert [row["run_id"] for _, row in before][-2:] == ["late", "later"]
+
+
+def test_a_column_added_after_the_archive_changes_nothing(table):
+    before = season(table)
+    night(APRIL, confirmed=False)
+    table.execute("ALTER TABLE request_attempts ADD COLUMN region TEXT")
+    send(table, at(APRIL), "new", region="in")
+    assert night(APRIL + timedelta(days=1))["left"] == [NOV, DEC]
+    after = rows("request_attempts")
+    assert after[:-1] == before and after[-1][1]["region"] == "in"
+
+
+def test_a_removal_that_stops_halfway_removes_nothing_and_is_done_the_next_night(table):
+    before = season(table)
+    table.execute("CREATE TRIGGER stop BEFORE DELETE ON request_attempts WHEN old.id = 50 "
+                  "BEGIN SELECT RAISE(ABORT, 'killed'); END")
+    done = night(APRIL)
+    assert done["left"] == [NOV] and "killed" in done["faults"][DEC]
+    assert held(table) == 97 - 22 and rows("request_attempts") == before
+    table.execute("DROP TRIGGER stop")
+    done = night(APRIL + timedelta(days=1))
+    assert done["archived"] == [] and done["left"] == [DEC] and held(table) == 11
+    assert rows("request_attempts") == before
+
+
+@pytest.mark.parametrize("doubt, said", [
+    (lambda conn, kept: metrics_store.db_path().unlink(), ("waiting", "is not counted")),
+    (lambda conn, kept: _cut(kept / f"{DEC}.enc"), ("faults", "cut short")),
+    (lambda conn, kept: (kept / f"{DEC}.enc").unlink(), ("faults", "")),
+    (lambda conn, kept: conn.execute("UPDATE request_attempts SET cost_usd = 9 WHERE id = 50"), ("faults", "changed")),
+    (lambda conn, kept: conn.execute("DELETE FROM request_attempts WHERE id = 50"), ("faults", "changed")),
+], ids=["a day not counted", "a copy cut short", "a copy gone", "a row changed", "a row gone"])
+def test_in_doubt_no_row_leaves_the_table(table, bucket, doubt, said):
+    season(table)
+    done = night(APRIL, confirmed=False)
+    assert done["left"] == [] and "backup" in done["waiting"][DEC] and held(table) == 97
+    doubt(table, bucket)
+    there = held(table, "2026-12")
+    done = night(APRIL + timedelta(days=1))
+    assert DEC not in done["left"] and said[1] in done[said[0]][DEC]
+    assert held(table, "2026-12") == there > 60
+
+
+def test_a_row_with_no_readable_time_stays_in_the_table(table):
+    before = season(table)
+    for when in ("soon", "2026-12-05 later", ""):
+        send(table, when, "undated")
+    assert night(APRIL)["left"] == [NOV, DEC]
+    assert held(table) == 11 + 3 and rows("request_attempts") == before
+
+
+def test_a_silent_bucket_is_never_told_as_no_requests(table, monkeypatch, capsys):
+    season(table)
+    night(APRIL)
+    monkeypatch.setattr(offsite.DirStore, "get",
+                        lambda *a: (_ for _ in ()).throw(offsite.OffsiteError("no answer")))
+    for run in ("run-11-25", "midnight", "no-summary"):         # half of `midnight` is still in the table
+        assert run_cost.main([run]) == run_cost.UNREADABLE
+        said = capsys.readouterr()
+        assert said.out == "" and "bucket" in said.err
+        assert walk(run)["runs"][0]["searches"] is None
+    assert walk("run-11-25")["runs"][0]["model_calls"] == []    # that table was read
+    assert run_cost.main(["run-01-03"]) == run_cost.OK          # its days need no bucket
+    assert len(walk("run-01-03")["runs"][0]["searches"]) == 1
+
+
+def test_a_reader_that_began_before_the_removal_sees_every_row_once(table):
+    before = season(table)
+    reading = history.history("request_attempts", date(2026, 1, 1), date(2027, 12, 31))
+    first = next(reading)
+    assert night(APRIL)["left"] == [NOV, DEC]
+    assert [first, *reading] == before == rows("request_attempts")
+
+
+def test_a_month_that_leaves_while_the_index_is_read_is_not_lost(table, monkeypatch):
+    before = season(table)
+    real = history._index
+
+    def slow(data_dir):
+        monkeypatch.setattr(history, "_index", real)
+        assert night(APRIL)["left"] == [NOV, DEC]
+        return real(data_dir)
+
+    monkeypatch.setattr(history, "_index", slow)
+    assert rows("request_attempts") == before
+    assert held(table) == 11
+
+
+def test_a_new_table_whose_ids_start_again_hides_no_month_of_the_bucket(table):
+    season(table)
+    old = rows("request_attempts", end=date(2026, 12, 31))
+    cost = run_cost.run_report(TELEMETRY, "run-11-25")
+    night(APRIL)
+    table.execute("DELETE FROM request_attempts")
+    table.execute("DELETE FROM sqlite_sequence")
+    for n in range(40):
+        send(table, at(APRIL), f"new-{n}")
+    assert rows("request_attempts", end=date(2026, 12, 31)) == old and len(old) == 86
+    assert run_cost.run_report(TELEMETRY, "run-11-25") == cost
+
+
 # -- what the owner is told -------------------------------------------------------------------------------
 
 @pytest.fixture()
@@ -578,6 +790,9 @@ def test_a_store_in_no_class_is_named():
 
 def test_every_store_that_moves_is_classed_as_a_run_log_or_an_older_version():
     for moved in history.MOVED:
+        if moved.is_table:
+            assert class_of(moved.folder) is not None and moved.live in TABLES
+            continue
         folder = "logs" if moved.folder == "logs" else moved.folder
         live = moved.live.replace("**/*", "x/A/A_dossier")
         month = history.month_file(Path(live), "2026-12").as_posix()

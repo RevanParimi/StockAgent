@@ -1,8 +1,9 @@
 """
 services/data/stores/history.py
 ===============================
-DATA-3: a run log's closed months live in the bucket, 90 days stay close by,
-and one reader sees both as one unbroken history.
+DATA-3: the closed months of a run log, or of a table of telemetry.db, live in
+the bucket, 90 days stay close by, and one reader sees both as one unbroken
+history.
 
 Every night, after the backup (`run`, called by the 23:30 job):
 
@@ -26,6 +27,14 @@ The object keeps each line as it was written, not its fields, so what comes
 back is the same bytes whatever shape the rows had. Nothing here deletes from
 the bucket.
 
+**A table** (step 2) has no file to rename. Once every day of a month is older
+than `history.volume_days`, its rows are written out as such a file, one line a
+row, and archived the same way; they then leave the table under the same three
+conditions, all in one transaction that first makes the lines again and
+compares them. A row that comes later for that month gets an object of its own.
+A row whose time cannot be read stays in the table. SQLite uses the freed pages
+again, so the database stops growing and does not shrink.
+
 `history(name, start, end)` reads a store over any days, from the volume and
 the bucket. When the bucket is needed and does not answer it raises: a shorter
 history is never passed off as the whole.
@@ -37,11 +46,14 @@ from __future__ import annotations
 
 import glob
 import hashlib
+import heapq
 import json
 import logging
 import re
+import sqlite3
 import tempfile
 from collections.abc import Iterator
+from contextlib import closing
 from dataclasses import dataclass, replace
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
@@ -69,10 +81,14 @@ class HistoryError(RuntimeError):
 @dataclass(frozen=True)
 class Moved:
     name: str
-    folder: str                 # "logs", or a folder under data/
-    live: str                   # the live file, or a pattern for several
+    folder: str                 # "logs", a folder under data/, or "telemetry.db"
+    live: str                   # the live file, a pattern for several, or the table
     when: str | None            # the field that dates a row; None: text, dated by its file's last write
     counted_by: str | None = None      # its card in metrics_cards.py
+
+    @property
+    def is_table(self) -> bool:
+        return self.folder == "telemetry.db"
 
 
 MOVED: tuple[Moved, ...] = (
@@ -85,6 +101,7 @@ MOVED: tuple[Moved, ...] = (
     Moved("decision_gate", "logs", "decision_gate.jsonl", "ts"),
     Moved("analysis_readable", "logs", "analysis_readable.log", None),
     Moved("prediction_versions", "archive/predictions", "**/*.dropped.jsonl", "archived_at"),
+    Moved("request_attempts", "telemetry.db", "request_attempts", "ts", "request_attempts"),
 )
 
 
@@ -117,6 +134,8 @@ _MONTH = re.compile(r"\.(\d{4}-\d{2})\.[a-z]+$")
 
 def _month_files(moved: Moved, data_dir: Path) -> dict[str, Path]:
     """{path in the store's folder: file} of the store's closed months."""
+    if moved.is_table:
+        return {}
     folder = _folder(moved, data_dir)
     pattern = Path(moved.live)
     found = folder.glob(f"{pattern.parent.as_posix()}/{pattern.stem}.[0-9][0-9][0-9][0-9]-[0-9][0-9]{pattern.suffix}")
@@ -124,6 +143,8 @@ def _month_files(moved: Moved, data_dir: Path) -> dict[str, Path]:
 
 
 def _live_files(moved: Moved, data_dir: Path) -> dict[str, Path]:
+    if moved.is_table:
+        return {}
     folder = _folder(moved, data_dir)
     return {p.relative_to(folder).as_posix(): p for p in sorted(folder.glob(moved.live)) if p.is_file()}
 
@@ -174,6 +195,65 @@ def roll(data_dir: Path = DATA_DIR, *, today: date) -> list[str]:
                 live.rename(target)
                 rolled.append(rel)
     return rolled
+
+
+# -- a table's rows ---------------------------------------------------------------------------
+
+def _telemetry() -> Path:
+    from core.config import settings
+    return Path(settings.TELEMETRY_DB_PATH)
+
+
+def _open_db(mode: str = "ro") -> sqlite3.Connection:
+    """telemetry.db, never created here; a transaction starts only when asked."""
+    return sqlite3.connect(f"{_telemetry().absolute().as_uri()}?mode={mode}", uri=True, timeout=10.0,
+                           isolation_level=None)
+
+
+def _table_rows(conn: sqlite3.Connection, moved: Moved, where: str, args: tuple) -> Iterator[tuple[str | None, dict]]:
+    """(IST day, row) by id, the order written. A row comes without its NULLs, so
+    a column added later changes no row from before it."""
+    found = conn.execute(f"SELECT * FROM {moved.live} WHERE {where} ORDER BY id", args)
+    names = [column[0] for column in found.description]
+    for values in found:
+        row = {name: value for name, value in zip(names, values) if value is not None}
+        yield _day(moved, row), row
+
+
+def _month_lines(conn: sqlite3.Connection, moved: Moved, month: str, ids: list[int]) -> Iterator[tuple[int, bytes]]:
+    """(id, line) of the month's rows from the first to the last of `ids`."""
+    for day, row in _table_rows(conn, moved, "id BETWEEN ? AND ?", tuple(ids)):
+        if day is not None and day[:7] == month:
+            yield row["id"], json.dumps(row, sort_keys=True).encode() + b"\n"
+
+
+def _closed_months(conn: sqlite3.Connection, moved: Moved, before: date, entries: list[dict]) -> dict[str, list[int]]:
+    """{month: [first id, last id]} of the rows of the days before `before` that
+    are in no object yet."""
+    known = [(e["month"], *e["ids"]) for e in entries if e["store"] == moved.name]
+    found: dict[str, list[int]] = {}
+    # Read a day further than asked: the day is the IST one, whatever zone a time was written in.
+    for row_id, when in conn.execute(f"SELECT id, {moved.when} FROM {moved.live} WHERE {moved.when} < ? ORDER BY id",
+                                     ((before + timedelta(days=1)).isoformat(),)):
+        day = _day(moved, {moved.when: when})
+        if day is None or day >= before.isoformat():
+            continue
+        if not any(month == day[:7] and first <= row_id <= last for month, first, last in known):
+            found.setdefault(day[:7], [row_id, row_id])[1] = row_id
+    return found
+
+
+def _in_table(conn: sqlite3.Connection, moved: Moved, entry: dict) -> bool:
+    """Whether an object's rows are still in the table: they leave all at once,
+    so its first one tells. A table made anew gives the same ids to other rows,
+    so that row's month counts too."""
+    return any(day is not None and day[:7] == entry["month"]
+               for day, _ in _table_rows(conn, moved, "id = ?", (entry["ids"][0],)))
+
+
+def _still_in_table(moved: Moved, entry: dict) -> bool:
+    with closing(_open_db()) as conn:
+        return _in_table(conn, moved, entry)
 
 
 # -- the index: which month is in which object -----------------------------------------------
@@ -327,7 +407,7 @@ def _put(bucket, path: Path, name: str, key: bytes) -> dict:
 
 
 def _archive_month(moved: Moved, month: str, files: dict[str, Path], bucket, key: bytes,
-                   data_dir: Path, now: datetime) -> str:
+                   data_dir: Path, now: datetime, ids: list[int] | None = None) -> str:
     from services.data.offsite import ENC_SUFFIX
     taken = {e["object"] for e in _index(data_dir)}
     base = f"stockagent-history-{moved.name}-{month}"
@@ -346,6 +426,8 @@ def _archive_month(moved: Moved, month: str, files: dict[str, Path], bucket, key
                  "last_day": max(f["last_day"] for f in facts),
                  "rows": sum(f["rows"] for f in facts), "files": facts,
                  "encrypted": _put(bucket, parquet, name, key)}
+        if ids is not None:
+            entry["ids"] = ids
         parquet.unlink()
         _check_copy(bucket, key, entry, Path(td))
         manifest = Path(td) / (name + ".json")
@@ -353,6 +435,17 @@ def _archive_month(moved: Moved, month: str, files: dict[str, Path], bucket, key
         _put(bucket, manifest, manifest.name, key)      # so the bucket alone can rebuild the index
     atomic_write_json(_index_dir(data_dir) / f"{name}.json", entry)
     return name
+
+
+def _archive_table(moved: Moved, before: date, bucket, key: bytes, data_dir: Path, now: datetime) -> Iterator[str]:
+    """Archive each month of a table that was over before `before`. Gives each
+    object's name once it is in the index."""
+    with closing(_open_db()) as conn, tempfile.TemporaryDirectory(prefix="stockagent-history-") as td:
+        for month, ids in sorted(_closed_months(conn, moved, before, _index(data_dir)).items()):
+            path = Path(td) / f"{moved.live}.{month}.jsonl"
+            with open(path, "wb") as out:
+                out.writelines(line for _, line in _month_lines(conn, moved, month, ids))
+            yield _archive_month(moved, month, {path.name: path}, bucket, key, data_dir, now, ids)
 
 
 # -- leaving the volume ------------------------------------------------------------------------
@@ -387,6 +480,26 @@ def _leave(moved: Moved, entry: dict, files: dict[str, Path], bucket, key: bytes
             files[fact["file"]].unlink()
             freed += fact["bytes"]
     return freed
+
+
+def _leave_table(moved: Moved, entry: dict, bucket, key: bytes) -> int:
+    """Remove an object's rows from the table, after the bucket's copy has been
+    fetched and compared: all of them or, when one differs by now, none.
+    Returns 0: the file does not shrink."""
+    with tempfile.TemporaryDirectory(prefix="stockagent-history-") as td:
+        _check_copy(bucket, key, entry, Path(td))
+    (fact,) = entry["files"]
+    with closing(_open_db("rw")) as conn:               # closed without a COMMIT, nothing has changed
+        conn.execute("BEGIN IMMEDIATE")
+        ids, digest = [], hashlib.sha256()
+        for row_id, line in _month_lines(conn, moved, entry["month"], entry["ids"]):
+            ids.append((row_id,))
+            digest.update(line)
+        if (len(ids), digest.hexdigest()) != (fact["rows"], fact["sha256"]):
+            raise HistoryError(f"{fact['file']} changed after it was archived: its rows stay in the table")
+        conn.executemany(f"DELETE FROM {moved.live} WHERE id = ?", ids)
+        conn.execute("COMMIT")
+    return 0
 
 
 # -- the night's run ----------------------------------------------------------------------------
@@ -429,9 +542,15 @@ def run(now: datetime | None = None, *, backup_confirmed: bool, data_dir: Path =
 
 def _night(done: dict, guarded, bucket, key: bytes, *, today: date, now: datetime,
            backup_confirmed: bool, data_dir: Path, volume_days: int) -> None:
-    oldest = (today - timedelta(days=volume_days)).isoformat()
+    kept_from = today - timedelta(days=volume_days)
+    oldest = kept_from.isoformat()
     for moved in MOVED:
         def one_store(moved: Moved = moved) -> None:
+            if moved.is_table:
+                if _telemetry().is_file():
+                    for name in _archive_table(moved, kept_from.replace(day=1), bucket, key, data_dir, now):
+                        done["archived"].append(name)
+                return
             months: dict[str, dict[str, Path]] = {}
             known = _archived_files(moved, data_dir)
             for rel, path in _month_files(moved, data_dir).items():
@@ -447,6 +566,8 @@ def _night(done: dict, guarded, bucket, key: bytes, *, today: date, now: datetim
             continue
         here = {rel: path for rel, path in _month_files(moved, data_dir).items()
                 if rel in {f["file"] for f in entry["files"]}}
+        if moved.is_table:
+            here = guarded(entry["object"], lambda: _still_in_table(moved, entry))
         if not here:
             continue
         if not backup_confirmed:
@@ -454,7 +575,8 @@ def _night(done: dict, guarded, bucket, key: bytes, *, today: date, now: datetim
         elif day := _not_counted(moved, entry):
             done["waiting"][entry["object"]] = f"{day} is not counted in metrics.db"
         else:
-            freed = guarded(entry["object"], lambda: _leave(moved, entry, here, bucket, key))
+            freed = guarded(entry["object"], lambda: _leave_table(moved, entry, bucket, key) if moved.is_table
+                            else _leave(moved, entry, here, bucket, key))
             if freed is not None:
                 done["left"].append(entry["object"])
                 done["freed_bytes"] += freed
@@ -467,6 +589,57 @@ def last_run(data_dir: Path = DATA_DIR) -> dict | None:
 
 # -- reading --------------------------------------------------------------------------------------
 
+def _fetch_all(name: str, entries: list[dict], data_dir: Path, folder: Path) -> dict[str, Path]:
+    """{object: its Parquet file, in `folder`}."""
+    if not entries:
+        return {}
+    bucket, key = _bucket(data_dir)
+    if bucket is None:
+        raise HistoryError(f"{name}: {len(entries)} month(s) are in the bucket and no bucket is set")
+    return {entry["object"]: _fetch(bucket, key, entry, folder) for entry in entries}
+
+
+def _left(conn: sqlite3.Connection, moved: Moved, first: str, last: str, data_dir: Path) -> list[dict]:
+    """The objects with rows of these days whose rows are not in the table now."""
+    return [entry for entry in _index(data_dir)
+            if entry["store"] == moved.name and entry["first_day"] <= last and entry["last_day"] >= first
+            and not _in_table(conn, moved, entry)]
+
+
+def _table_history(moved: Moved, start: date, end: date, data_dir: Path) -> Iterator[tuple[str, dict]]:
+    first, last = start.isoformat(), end.isoformat()
+    with closing(_open_db()) as conn, tempfile.TemporaryDirectory(prefix="stockagent-history-") as td:
+        # One view of the table from here on, and the index only after it: a month
+        # that leaves meanwhile is still in this view.
+        conn.execute("BEGIN")
+        conn.execute(f"SELECT 1 FROM {moved.live} LIMIT 1").fetchone()
+        fetched = _fetch_all(moved.name, _left(conn, moved, first, last, data_dir), data_dir, Path(td))
+        parts = [((_day(moved, row), row) for _, line in _lines_in(path) for row in [_row(line)])
+                 for path in fetched.values()]
+        parts.append(_table_rows(conn, moved, f"{moved.when} >= ? AND {moved.when} < ?",
+                                 ((start - timedelta(days=1)).isoformat(), (end + timedelta(days=2)).isoformat())))
+        for day, row in heapq.merge(*parts, key=lambda part: part[1]["id"]):
+            if day is not None and first <= day <= last:
+                yield moved.live, row
+
+
+def rows_that_left(name: str, run_id: str, when: str | None, *, data_dir: Path = DATA_DIR) -> list[dict]:
+    """The rows of one run that are in the bucket and not in the table any more,
+    by id. `when` is a time of the run as a row keeps it: that day and the days
+    on either side are searched, and with none every month. Raises when the
+    bucket is needed and does not answer: no row is never said for not known."""
+    moved = store(name)
+    day = _day(moved, {moved.when: when})
+    days = ("", "~") if day is None else tuple(
+        (date.fromisoformat(day) + timedelta(days=n)).isoformat() for n in (-1, 1))
+    with closing(_open_db()) as conn:
+        left = _left(conn, moved, *days, data_dir)
+    with tempfile.TemporaryDirectory(prefix="stockagent-history-") as td:
+        rows = [_row(line) for path in _fetch_all(name, left, data_dir, Path(td)).values()
+                for _, line in _lines_in(path)]
+    return sorted((row for row in rows if row.get("run_id") == run_id), key=lambda row: row["id"])
+
+
 def history(name: str, start: date, end: date, *, data_dir: Path = DATA_DIR) -> Iterator[tuple[str, dict]]:
     """(file, row) of every row of a store whose IST day is from `start` to
     `end`, oldest month first and in the order written. `file` is the live
@@ -476,10 +649,16 @@ def history(name: str, start: date, end: date, *, data_dir: Path = DATA_DIR) -> 
     must come from the bucket is fetched before the first row is given, and
     raises when it cannot be. It raises after the last row when the night closed
     a month meanwhile, since that month's rows may be missing. Lines that are no
-    row, or have no day, are left out and counted in the log."""
+    row, or have no day, are left out and counted in the log.
+
+    Of a table, `file` is the table's name, a row comes without its NULLs, and
+    the order is by id. One view of the table is read, so nothing is missing."""
     moved = store(name)
     if moved.when is None:
         raise HistoryError(f"{name} is text and has no rows")
+    if moved.is_table:
+        yield from _table_history(moved, start, end, data_dir)
+        return
     first, last = start.isoformat(), end.isoformat()
     here = _month_files(moved, data_dir)
     sources: dict[tuple[str, str], Path | dict] = {(_month_of(rel), rel): path for rel, path in here.items()}
@@ -490,14 +669,8 @@ def history(name: str, start: date, end: date, *, data_dir: Path = DATA_DIR) -> 
             if fact["file"] not in here and fact["first_day"] <= last and fact["last_day"] >= first:
                 sources[(entry["month"], fact["file"])] = entry
     with tempfile.TemporaryDirectory(prefix="stockagent-history-") as td:
-        fetched: dict[str, Path] = {}
         needed = {e["object"]: e for e in sources.values() if isinstance(e, dict)}
-        if needed:
-            bucket, key = _bucket(data_dir)
-            if bucket is None:
-                raise HistoryError(f"{name}: {len(needed)} month(s) are in the bucket and no bucket is set")
-            for object_name, entry in needed.items():
-                fetched[object_name] = _fetch(bucket, key, entry, Path(td))
+        fetched = _fetch_all(name, list(needed.values()), data_dir, Path(td))
         skipped = 0
         live = [("live", rel, path) for rel, path in _live_files(moved, data_dir).items()]
         for _, rel, source in [(m, r, s) for (m, r), s in sorted(sources.items(), key=lambda i: i[0])] + live:

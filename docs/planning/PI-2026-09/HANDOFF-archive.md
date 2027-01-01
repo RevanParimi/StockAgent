@@ -7,6 +7,10 @@ only when a card points here (AGENTS.md, "Continuing the active PI", step 1).
 **Newest first.** When a story is accepted, its dated entry moves from HANDOFF.md to the top of
 this file, directly below the line that ends this note.
 
+## Moved from "Now", 1 Jan 2027 (autopilot 0101-0758-p3, DATA-4 accepted)
+
+- **DATA-4: [accepted](evidence/DATA-4-review.md), both owed runs and the suite on `0a9dd0a5` passed: merge next** (resume (evidence/DATA-4-resume.md, deleted)).
+
 ## Moved from "Now", 31 Dec 2026 (evening triage of 31 Dec)
 
 - **Evening triage, 30 Dec** (7 causes, no P0, all marked): 5 are thesis reviews cut at 300 tokens, 4 of 23 calls

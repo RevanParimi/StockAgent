@@ -1,12 +1,12 @@
 # DATA-4 implementation: build sheet (31 Dec 2026)
 
-**Built, tested near the change and replayed (section 8); the full suite, the proof and the review are still to come.** Autopilot 1231-1107-p11 wrote this design, 1231-1112-p12 read what
+**Accepted and merged 1 Jan 2027** ([review](DATA-4-review.md)). Autopilot 1231-1107-p11 wrote this design, 1231-1112-p12 read what
 section 6 had left open and wrote the call logs, 1231-1118-p13 wrote the rest, 1231-1123-p14 the tests (all Opus 5.6; section 7). Each reached
 its context budget. 1231-1130-p15 read it all; 1231-1138-p16 ran it. On `story/DATA-4`, `a9e1658a`. Lines are those of main at `bb5866d7`. Card: [DATA-4](../stories/DATA-4.md).
 
 | Task | What it does | Before | It helped if | After |
 |---|---|---|---|---|
-| DATA-4 (in progress) | links each trade to its advice, its analysis and the code that made it | 14 of 72 trades made on an advice can be followed back | every trade made on an advice leads to its analysis, 10 trading days | built, not live. On a replayed day: 72 of 72 trades lead to their analysis |
+| DATA-4 (done) | links each trade to its advice, its analysis and the code that made it | 14 of 72 trades made on an advice can be followed back | every trade made on an advice leads to its analysis, 10 trading days | merged, not live; measured until 22 Jan. On a replayed day: 72 of 72 trades lead to their analysis |
 
 ## 1. Advice
 

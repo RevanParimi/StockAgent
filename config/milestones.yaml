@@ -854,6 +854,14 @@ watches:
     deadline: 2027-01-31
     action: "STATE pending_production_checks, row PR-024-W1, has the check and the pass rule."
 
+  - id: DATA-4-W1
+    story: DATA-4
+    title: "Every trade made on an advice leads to its analysis"
+    check: trade_leads_to_analysis
+    since: 2027-01-04T00:00:00+05:30
+    needed: 8
+    deadline: 2027-01-22
+
   - id: FIX-098-W1
     story: FIX-098
     title: "Growth, the profit line and buybacks in the news, as the analyses read them"

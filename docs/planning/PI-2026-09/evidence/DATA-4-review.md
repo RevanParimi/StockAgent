@@ -60,7 +60,8 @@ Main's other changes were read for what the review had checked: no new route ret
 `compare.py` counted one difference in the mixed prices: an old console log zipped by the run. Its text is the same in all seven runs; the zip's header
 keeps the second it was made. Scripts: `analysis_data/data4/run.sh 17180d90 0a9dd0a5`, `twice.py` (this box only).
 
-**Left:** the full suite on `0a9dd0a5`, started 07:20 IST in the clean copy.
+**The full suite passed on `0a9dd0a5`** (1 Jan, 07:20 to 07:45 IST, in the clean copy): 13,306 and 59 passed, 0 failed. Main's code had not moved since, so
+autopilot `0101-0758-p3` merged it as `21501f9f`: outside `docs/planning` the merge is `0a9dd0a5`, byte for byte. **Accepted; both conditions are met.**
 
 ## Production
 

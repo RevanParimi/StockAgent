@@ -6610,21 +6610,31 @@ card names a user or a stock.
   the raw rows still reach.
 - A day closes once it is counted, and a closed day is never counted again, so
   a run twice changes nothing. An advice result may arrive months after its
-  question, so a result day stays open 140 days; a ledger day stays open 7, for
-  a review run again for a past day. A trade is dated by when it was recorded.
+  question, so a result day stays open 450 days, longer than any grading
+  horizon; a ledger day stays open 7, for a review run again for a past day. A
+  trade is dated by when it was recorded.
+- A row with no readable date counts against every day it may belong to: the
+  latest dated day before it in its file, each day up to the next dated row
+  and, with none, each day since. So a log that renames its date field holds
+  its later days open, and never closes them at zero.
 - A day with under 95% of its rows understood stays open. It, and a day with
-  under half the rows that weekday usually has, reads "not known", never zero.
+  under half the rows that weekday usually has (an NSE holiday excepted),
+  reads "not known", never zero. A value that is not a number (NaN, infinity)
+  makes its row not understood.
 - A source that cannot be read is counted the next morning; the others go on.
-  The `metrics_bridge_current` invariant names it, a night that did not run and
-  a day read too little.
+  The `metrics_bridge_current` invariant names it, a night that did not run, a
+  source a night never reached and a day read too little.
 - Each figure is a count, a sum and counts in bands 10% wide, so the median and
   the 95th percentile of any number of days can be worked out. A stored 95th
   percentile could not be added up.
 - `page_times` is the app's own record of each request for a page's data
-  (`services/api/page_timing.py`), grouped by screen.
+  (`services/api/page_timing.py`), grouped by screen. A worker holds its rows
+  until 25 wait or a minute has passed.
 
 Ask it with `python scripts/ops/metrics.py llm_calls.latency_ms 30 --by caller`.
-Nothing is deleted: removing raw rows is later work, and only for closed days.
+Nothing is deleted. Removing raw rows is later work, and only for a day that
+is closed, known and fully understood; ledger and result files are records and
+are never removed on the strength of these figures.
 Rollback: `metrics.enabled: false`, or `metrics.page_times_enabled: false` for
 the request times alone.
 

@@ -13,6 +13,7 @@ in memory and written to telemetry.db a batch at a time, off the request.
 from __future__ import annotations
 
 import asyncio
+import logging
 import threading
 import time
 from datetime import datetime, timezone
@@ -21,13 +22,13 @@ from core.config import settings
 from services.data.stores import log_store
 
 BATCH = 25                  # write once this many rows wait
-MAX_WAIT_S = 60.0           # or once the oldest has waited this long
-MAX_HELD = 2000             # rows held while a write is slow; more are dropped
+MAX_WAIT_S = 60.0           # or this long after the first of them, on a timer
 SKIPPED = ("/health", "/ready")
+
+logger = logging.getLogger(__name__)
 
 _lock = threading.Lock()
 _rows: list[dict] = []
-_since = 0.0
 
 
 def _route_of(scope: dict) -> str | None:
@@ -37,31 +38,41 @@ def _route_of(scope: dict) -> str | None:
     return path
 
 
-def _keep(scope: dict, status: int, started: float) -> list[dict]:
-    """Keep one request's row; returns the batch to write now, if one is due."""
-    global _rows, _since
-    route = _route_of(scope)
-    if route is None or not settings.PAGE_TIMES_ENABLED:
-        return []
-    now = time.monotonic()
+def _take() -> list[dict]:
+    global _rows
     with _lock:
-        if not _rows:
-            _since = now
-        if len(_rows) < MAX_HELD:
-            _rows.append({"ts": datetime.now(timezone.utc).isoformat(), "route": route,
-                          "method": scope.get("method", ""), "status": status,
-                          "ms": round((now - started) * 1000, 1)})
-        if len(_rows) < BATCH and now - _since < MAX_WAIT_S:
-            return []
         due, _rows = _rows, []
     return due
 
 
+def _keep(scope: dict, status: int, started: float) -> tuple[list[dict], bool]:
+    """Keep one request's row. Returns the batch to write now, if one is due,
+    and whether this row is the first that waits."""
+    global _rows
+    route = _route_of(scope)
+    if route is None or not settings.PAGE_TIMES_ENABLED:
+        return [], False
+    row = {"ts": datetime.now(timezone.utc).isoformat(), "route": route,
+           "method": scope.get("method", ""), "status": status,
+           "ms": round((time.monotonic() - started) * 1000, 1)}
+    with _lock:
+        _rows.append(row)
+        if len(_rows) < BATCH:
+            return [], len(_rows) == 1
+        due, _rows = _rows, []
+    return due, False
+
+
+def _write_waiting(loop) -> None:
+    """The timer: an idle worker's rows must arrive before their day is counted."""
+    due = _take()
+    if due:
+        loop.run_in_executor(None, log_store.log_page_times, due)
+
+
 def flush() -> int:
     """Write what waits (at shutdown, and in tests). Returns how many rows."""
-    global _rows
-    with _lock:
-        due, _rows = _rows, []
+    due = _take()
     if due:
         log_store.log_page_times(due)
     return len(due)
@@ -69,9 +80,7 @@ def flush() -> int:
 
 def reset() -> None:
     """Drop what waits (tests)."""
-    global _rows
-    with _lock:
-        _rows = []
+    _take()
 
 
 class PageTiming:
@@ -86,9 +95,15 @@ class PageTiming:
         answered = False
 
         def record(status: int) -> None:
-            due = _keep(scope, status, started)
-            if due:
-                asyncio.get_running_loop().run_in_executor(None, log_store.log_page_times, due)
+            try:
+                due, first = _keep(scope, status, started)
+                loop = asyncio.get_running_loop()
+                if first:
+                    loop.call_later(MAX_WAIT_S, _write_waiting, loop)
+                if due:
+                    loop.run_in_executor(None, log_store.log_page_times, due)
+            except Exception as exc:      # the record is never worth the request
+                logger.warning("[page_timing] request not recorded: %s", type(exc).__name__)
 
         async def timed(message) -> None:
             nonlocal answered

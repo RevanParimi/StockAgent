@@ -499,6 +499,7 @@ def metrics_current() -> CheckResult:
     little to be believed."""
     from core.config import settings
     from services.data.stores import metrics_store
+    from services.data.stores.metrics_cards import CARDS
 
     if not settings.METRICS_ENABLED:
         return CheckResult("satisfied", "The metrics bridge is switched off.", quiet=True)
@@ -506,13 +507,18 @@ def metrics_current() -> CheckResult:
     runs = metrics_store.runs()
     if not runs:
         return CheckResult("unknown", "The metrics bridge has not run yet.")
-    today, yesterday = now.date().isoformat(), (now.date() - timedelta(days=1)).isoformat()
+    yesterday = (now.date() - timedelta(days=1)).isoformat()
+    due = now.date().isoformat() if (now.hour, now.minute) >= (6, 30) else yesterday
     last = max(r["ran_on"] for r in runs.values())
-    if last < yesterday or (last < today and (now.hour, now.minute) >= (6, 30)):
+    if last < due:
         return CheckResult("pending", f"The metrics bridge has not run since {last}.",
                            {"last_run": last}, subjects=("bridge",))
     faults: dict[str, str] = {}
-    for source, run in sorted(runs.items()):
+    for source in sorted(card.source for card in CARDS):
+        run = runs.get(source)
+        if run is None or run["ran_on"] < due:      # a night that stopped part way
+            faults[source] = "never counted" if run is None else f"not counted since {run['ran_on']}"
+            continue
         days = metrics_store.days_of(source)
         low = sorted(d for d, v in days.items()
                      if v["read"] and v["understood"] < metrics_store.UNDERSTOOD_MIN * v["read"])
@@ -528,7 +534,7 @@ def metrics_current() -> CheckResult:
         said = "; ".join(f"{s}: {why}" for s, why in faults.items())
         return CheckResult("pending", f"Last night's figures are not complete. {said}.", evidence,
                            repeat_days=7, speak_when_new=True, subjects=tuple(faults))
-    return CheckResult("satisfied", f"{len(runs)} sources counted up to {yesterday}.", evidence,
+    return CheckResult("satisfied", f"{len(CARDS)} sources counted up to {yesterday}.", evidence,
                        quiet=True)
 
 

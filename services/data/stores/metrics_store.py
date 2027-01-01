@@ -8,7 +8,10 @@ decision does.
 
 metrics : day, source, name, labels (JSON), count, sum, steps
 days    : source, day, read, understood, closed. A closed day is never
-          counted again, and its raw rows may go only once it is closed.
+          counted again. Closed alone does not make raw rows safe to remove:
+          only a day that is closed, known (`not_known` gives nothing) and
+          fully understood (`understood` = `read`), and never a ledger or
+          result file, which is a record.
 runs    : source, ran_on, error: how the last night went.
 
 `steps` counts the values in bands 10% wide, of either sign, so a p95 over any
@@ -145,6 +148,10 @@ def not_known(days: dict[str, dict], day: str) -> str | None:
         return f"{understood} of {read} rows understood"
     if held["kind"] == "result":        # its rows keep arriving: there is no usual
         return None if read else "no results yet"
+    from core.intelligence.rl.nse_calendar import is_trading_day
+    when = date.fromisoformat(day)
+    if when.weekday() < 5 and not is_trading_day(when):
+        return None                     # an NSE holiday: few rows, or none, are its usual
     before = [(date.fromisoformat(day) - timedelta(weeks=w)).isoformat() for w in USUAL_WEEKS]
     seen = [days[d]["read"] for d in before if d in days]
     usual = statistics.median(seen) if len(seen) >= USUAL_MIN_WEEKS else None
@@ -195,16 +202,17 @@ def query(name: str, days: int, *, today: date | None = None, by: str | None = N
     out = []
     for day in wanted:
         is_open = day in held and not held[day]["closed"]
+        unread = held[day]["read"] - held[day]["understood"] if day in held else 0
         if flags[day]:
             out.append({"day": day, "count": None, "sum": None, "p50": None, "p95": None,
-                        "open": is_open, "not_known": flags[day]})
+                        "open": is_open, "unread": unread, "not_known": flags[day]})
             continue
         mine = per_day[day]
         total["count"] += mine["count"]
         total["sum"] += mine["sum"]
         for key, n in mine["steps"].items():
             total["steps"][key] = total["steps"].get(key, 0) + n
-        out.append({"day": day, **_figures(mine), "open": is_open, "not_known": None})
+        out.append({"day": day, **_figures(mine), "open": is_open, "unread": unread, "not_known": None})
     return {"source": source, "name": measure or "rows", "days": out,
             "known_days": sum(1 for d in out if not d["not_known"]),
             "total": _figures(total),

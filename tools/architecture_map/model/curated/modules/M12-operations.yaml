@@ -202,6 +202,6 @@ submodules:
         > ?! a day already closed ─► not counted again
         > ?! under 95% of a day's rows understood, or under half the usual ─► "not known"
         > ?! a source cannot be read ─► the others go on; counted the next morning
-        > an advice result's day stays open 140 days, a ledger's 7
+        > an advice result's day stays open 450 days, a ledger's 7
       every request for a page's data ─► telemetry.db page_times: route as written, status, ms
       scripts/ops/metrics.py <name> <days> reads it; no live decision does

@@ -171,14 +171,24 @@ def test_a_result_is_counted_on_the_day_of_the_question_and_that_day_stays_open(
     assert (later["count"], later["sum"], later["open"]) == (2, 3.0, True)
 
 
-def test_a_result_day_closes_after_140_days():
-    old = TODAY - timedelta(days=141)
+def test_a_result_day_closes_once_no_grade_can_still_arrive():
+    old = TODAY - timedelta(days=metrics_bridge.OPEN_DAYS["result"] + 1)
+    back = (TODAY - old).days
     jsonl(outcomes(), outcome_line(old, 10, 1.0))
     run()
     jsonl(outcomes(), outcome_line(old, 90, 9.0, ref="late"))
     run()
-    closed = day_of(asked("advice_results", 141), old)
+    closed = day_of(asked("advice_results", back), old)
     assert (closed["count"], closed["open"]) == (1, False)
+
+
+def test_a_result_day_stays_open_past_the_longest_grading_horizon():
+    """A year holds about 245 NSE sessions; an IPO verdict is also dated before the listing."""
+    from core.audit.idea_lanes import idea_horizons
+    from core.audit.outcomes import _horizons, _ipo_horizons
+
+    sessions = max(*_horizons(), *idea_horizons(), *_ipo_horizons())
+    assert metrics_bridge.OPEN_DAYS["result"] >= sessions * 365 / 245 + 60
 
 
 def test_a_card_that_reads_little_says_so_and_its_day_stays_open():
@@ -360,3 +370,168 @@ def test_the_command_lists_splits_filters_and_refuses_an_unknown_name(capsys):
     assert metrics.main(["llm_calls.nonsense", "1"]) == 2
     assert metrics.main(["nonsense"]) == 2
     assert metrics.main(["llm_calls", "0"]) == 2
+
+
+def run_log(name: str = "agent_calls.jsonl") -> Path:
+    return metrics_bridge.logs_dir() / name
+
+
+def agent_row(day: date, **more) -> dict:
+    return {"ts": utc(day), "phase": "agent", "agent": "news", "model": "m", "cost_usd": 0.1,
+            "duration_ms": 5, "prompt_tokens": 1, "completion_tokens": 2, "serper_queries": 0, **more}
+
+
+def renamed_row(day: date) -> dict:
+    row = agent_row(day)
+    row["time"] = row.pop("ts")
+    return row
+
+
+def closed(source: str, day: date) -> bool:
+    return metrics_store.days_of(source)[day.isoformat()]["closed"]
+
+
+def test_rows_whose_date_field_was_renamed_hold_every_later_day_open():
+    jsonl(run_log(), agent_row(DAYS[1]), renamed_row(DAYS[4]))
+    run()
+    assert [closed("agent_calls", d) for d in DAYS[1:]] == [False] * 6
+    assert day_of(asked("agent_calls"), DAYS[-1])["count"] is None
+
+
+def test_days_between_the_unreadable_rows_and_the_next_readable_one_stay_open():
+    jsonl(run_log(), agent_row(DAYS[1]), renamed_row(DAYS[3]), agent_row(DAYS[5]))
+    run()
+    assert [closed("agent_calls", d) for d in DAYS[1:6]] == [False] * 5
+    assert closed("agent_calls", DAYS[6]) is True
+
+
+def test_one_accounts_unreadable_last_row_holds_its_later_days_open():
+    """The next account's file starts at an older day; it must not end the run of doubt."""
+    last, between, older = TODAY - timedelta(days=30), TODAY - timedelta(days=20), TODAY - timedelta(days=40)
+    account = Path(settings.PORTFOLIO_DATA_DIR)
+    jsonl(account / "u1" / "advice_ledger.jsonl", {"date": last.isoformat(), "verdict": "HOLD"}, "{ not json")
+    jsonl(account / "u2" / "advice_ledger.jsonl", {"date": older.isoformat(), "verdict": "HOLD"})
+    run()
+    assert closed("advice", between) is False
+    assert closed("advice", older) is True
+
+
+def test_an_unreadable_first_line_belongs_to_the_first_dated_day_only():
+    jsonl(run_log(), "{ not json", *[agent_row(DAYS[-1])] * 30)
+    run()
+    assert closed("agent_calls", DAYS[-1]) is True
+    jsonl(run_log(), agent_row(TODAY))
+    run(NOW + timedelta(days=1))
+    assert metrics_store.days_of("agent_calls")[TODAY.isoformat()] == {
+        "read": 1, "understood": 1, "closed": True, "kind": "event"}
+
+
+def console_day(day: date, *lines: str) -> None:
+    folder = metrics_bridge.logs_dir() / "console"
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / f"{day}.log").write_text("".join(f"{line}\n" for line in lines), encoding="utf-8")
+
+
+def good_line(day: date) -> str:
+    return f"{day} 10:00:00.000 IST INFO     [pid 7] [core.a] started"
+
+
+def test_a_console_line_the_card_cannot_read_is_charged_to_its_own_day():
+    console_day(DAYS[2], good_line(DAYS[2]))
+    console_day(DAYS[4], f"{DAYS[4]} 10:00:00.000 IST INFO [core.a] a new format")
+    run()
+    assert closed("console", DAYS[2]) is True
+    assert metrics_store.days_of("console")[DAYS[4].isoformat()] == {
+        "read": 1, "understood": 0, "closed": False, "kind": "text"}
+
+
+def test_a_console_file_with_no_record_line_at_all_holds_its_day_open():
+    console_day(DAYS[2], good_line(DAYS[2]))
+    console_day(DAYS[4], "18/01/2027 10:00:00 INFO a new date format")
+    run()
+    assert closed("console", DAYS[4]) is False
+
+
+def test_the_next_night_counts_the_ist_day_from_the_evening_before_in_utc():
+    call(DAYS[-2])
+    run(NOW - timedelta(days=1))
+    call(DAYS[-1], hour=1)               # 19:30 UTC of the day before
+    run()
+    assert day_of(asked("llm_calls"), DAYS[-1])["count"] == 1
+
+
+def test_the_next_night_reads_the_console_day_that_closed():
+    console_day(DAYS[-2], good_line(DAYS[-2]))
+    run(NOW - timedelta(days=1))
+    console_day(DAYS[-1], good_line(DAYS[-1]))
+    run()
+    assert day_of(asked("console"), DAYS[-1])["count"] == 1
+    assert day_of(asked("console"), DAYS[-2])["count"] == 1
+
+
+def test_a_grade_known_to_be_wrong_is_not_counted():
+    day = DAYS[0]
+    wrong = {**outcome_line(day, 10, -70.0), "ref": "shelf:2026-10-24|KMEW"}
+    jsonl(outcomes(), wrong, outcome_line(day, 10, 1.0))
+    run()
+    assert day_of(asked("advice_results.excess_pct"), day)["sum"] == 1.0
+
+
+def test_a_figure_that_is_not_a_number_is_not_understood_and_stops_nothing():
+    jsonl(run_log(), agent_row(DAYS[-1]), agent_row(DAYS[-1], cost_usd=float("nan")),
+          agent_row(DAYS[-1], duration_ms=float("inf")))
+    result = run()
+    assert "agent_calls" not in result["failed"]
+    held = metrics_store.days_of("agent_calls")[DAYS[-1].isoformat()]
+    assert (held["read"], held["understood"]) == (3, 1)
+
+
+def test_an_nse_holiday_is_not_called_too_quiet(monkeypatch):
+    from core.intelligence.rl import nse_calendar
+
+    monkeypatch.setattr(nse_calendar, "_NSE_HOLIDAYS", frozenset({DAYS[-1]}))
+    for back in (29, 22, 15, 8):
+        for _ in range(40):
+            call(DAYS[-1] - timedelta(days=back - 1))
+    run()
+    assert day_of(asked("llm_calls"), DAYS[-1])["not_known"] is None
+    assert day_of(asked("llm_calls"), DAYS[-1])["count"] == 0
+
+
+def test_a_run_that_stops_part_way_is_named(monkeypatch):
+    call(DAYS[-1])
+    run(NOW - timedelta(days=1))
+    real = metrics_store.note_run
+
+    def flaky(source, ran_on, error):
+        if source == "app_logs":
+            raise sqlite3.OperationalError("database is locked")
+        real(source, ran_on, error)
+
+    monkeypatch.setattr(metrics_store, "note_run", flaky)
+    result = run()
+    assert result["failed"] == ["app_logs"]
+    assert metrics_store.runs()["trades"]["ran_on"] == TODAY.isoformat()    # the others went on
+    check = checks.run_check("metrics_current")
+    assert check.state == "pending" and tuple(check.subjects) == ("app_logs",)
+
+
+def test_a_store_that_was_never_counted_is_named():
+    call(DAYS[-1])
+    run()
+    conn = sqlite3.connect(settings.METRICS_DB_PATH)
+    with conn:
+        conn.execute("DELETE FROM runs WHERE source = 'llm_calls'")
+    conn.close()
+    check = checks.run_check("metrics_current")
+    assert check.state == "pending" and tuple(check.subjects) == ("llm_calls",)
+
+
+def test_the_command_shows_rows_it_could_not_read(capsys):
+    from scripts.ops import metrics
+
+    yesterday = datetime.now(IST).date() - timedelta(days=1)
+    jsonl(run_log(), *[agent_row(yesterday)] * 30, "{ not json")
+    metrics_bridge.run_bridge()
+    assert metrics.main(["agent_calls", "1"]) == 0
+    assert "(1 unread)" in capsys.readouterr().out

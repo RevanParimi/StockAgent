@@ -7,7 +7,7 @@ become labels and which become figures. One engine reads them all
 (core/ops/metrics_bridge.py).
 
 Kinds: an `event` is counted the next night and closed. A `result` is counted
-on the day of its question, which stays open 140 days. A `ledger` is counted,
+on the day of its question, which stays open 450 days. A `ledger` is counted,
 never summed, and its day stays open 7. `text` is counted by pattern, the words stay. A `copy` or a
 `state` store has no card of its own: its size each night is in `store_sizes`.
 
@@ -50,6 +50,11 @@ def _job_seconds(row: dict) -> float | None:
         return None
     took = datetime.fromisoformat(row["finished_at"]) - datetime.fromisoformat(row["started_at"])
     return took.total_seconds()
+
+
+# Yielded after each file's rows: what is undated at a file's end is not ended
+# by the next file's first row.
+NEXT_FILE = object()
 
 
 class Missing(Exception):
@@ -99,6 +104,7 @@ def _lines(paths: list[Path]) -> Iterator:
                 except ValueError:
                     row = None
                 yield row if isinstance(row, dict) else None
+        yield NEXT_FILE
 
 
 def _run_log(name: str) -> Callable:
@@ -123,7 +129,7 @@ def _accounts(name: str) -> Callable:
 def _graded(since: date | None) -> Iterator:
     from core.audit.store import WRONG_GRADES
     for row in _accounts("advice_outcomes.jsonl")(since):
-        if row is not None and not row.get("basis") \
+        if isinstance(row, dict) and not row.get("basis") \
                 and (row.get("ref"), row.get("horizon_td")) in WRONG_GRADES:
             continue                      # FIX-076: a grade known to be wrong is not a result
         yield row
@@ -144,13 +150,18 @@ def _console(since: date | None) -> Iterator:
         if path.name.endswith(".log") and path.with_name(path.name + ".gz").exists():
             continue                      # the day is being gzipped: read one of the two
         opener = gzip.open if path.suffix == ".gz" else open
+        records, other = 0, 0
         with opener(path, "rt", encoding="utf-8", errors="replace") as stream:
             for line in stream:
                 record = _RECORD.match(line)
                 if record is None:
+                    other += bool(line.strip())
                     continue
-                found = _CONSOLE.match(line)
-                yield None if found is None else {"day": record.group(1), **found.groupdict()}
+                records += 1
+                found = _CONSOLE.match(line)       # a row of its day alone is not understood
+                yield {"day": record.group(1), **(found.groupdict() if found else {})}
+        if other and not records:       # no line starts as a record does: the file's own day
+            yield {"day": path.name[:10]}
 
 
 def _same(*names: str) -> dict:

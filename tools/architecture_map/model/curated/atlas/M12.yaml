@@ -482,7 +482,7 @@ asked:
     at: M12.7
     q: What about a result that arrives months after its question?
     passages:
-      - {text: "An advice result is counted on the day of its question, and that day stays open 140 days. A ledger day stays open 7.", source: "core/ops/metrics_bridge.py::run_bridge"}
+      - {text: "An advice result is counted on the day of its question, and that day stays open 450 days. A ledger day stays open 7.", source: "core/ops/metrics_bridge.py::run_bridge"}
   - id: m127-pages
     at: M12.7
     q: Where does a page's load time come from?

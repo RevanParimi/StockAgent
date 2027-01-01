@@ -7,27 +7,31 @@ rows. The 06:30 watchdog job runs it before its checks.
 
 - A day is an IST day. Today is never counted.
 - A closed day is never counted again, so a run twice changes nothing.
-- A `result` day stays open 140 days after its question and is counted again
-  each night; a `ledger` day stays open 7, for a review run again for a past
-  day.
+- A `result` day stays open 450 days after its question, longer than any
+  grading horizon, and is counted again each night; a `ledger` day stays open
+  7, for a review run again for a past day.
+- A row with no readable date counts, as not understood, against every day it
+  may belong to: with no readable row after it in its file, every later day.
 - A day with under 95% of its rows understood stays open and is said.
 - A source that fails is named by the check and counted the next night; the
   others go on.
 - The first run counts every day the raw rows still reach.
 
 Nothing here deletes or changes a raw row, and no reader of a live decision
-reads what it writes.
+reads what it writes. Closed is not yet safe to remove: see metrics_store.
 """
 from __future__ import annotations
 
 import json
 import logging
+import math
 from datetime import date, datetime, timedelta, timezone
+from itertools import chain
 
 from core.config import settings
 from services.data.stores import metrics_store
 from services.data.stores.console_archive import logs_dir
-from services.data.stores.metrics_cards import CARDS, Card, Missing
+from services.data.stores.metrics_cards import CARDS, NEXT_FILE, Card, Missing
 
 __all__ = ["run_bridge", "logs_dir"]
 
@@ -36,7 +40,9 @@ logger = logging.getLogger(__name__)
 IST = timezone(timedelta(hours=5, minutes=30))
 # A day of these kinds is counted again each night until it is this old: a result
 # may arrive that long after its question, an advice review may be run again.
-OPEN_DAYS = {"result": 140, "ledger": 7}
+# An IPO is graded up to 252 sessions after its listing, about 380 days after
+# the verdict.
+OPEN_DAYS = {"result": 450, "ledger": 7}
 LABEL_MAX = 60
 
 
@@ -82,8 +88,11 @@ def _understand(card: Card, row: dict):
         for name, how in card.values.items():
             value = _field(row, how)
             if value is not None:
-                values[name] = float(value)
-    except (KeyError, TypeError, ValueError, AttributeError, IndexError):
+                number = float(value)
+                if not math.isfinite(number):   # NaN has no band, and no sum with it is one
+                    return None
+                values[name] = number
+    except (KeyError, TypeError, ValueError, OverflowError, AttributeError, IndexError):
         return None
     return json.dumps(labels, sort_keys=True), values
 
@@ -101,33 +110,45 @@ def _add(groups: dict, name: str, labels: str, value: float | None) -> None:
         held[2][step] = held[2].get(step, 0) + 1
 
 
-def _count(card: Card, since: date | None, wanted) -> tuple[dict, int]:
-    """{day: its counts} of the days `wanted`, and how many rows had no day.
-    A row with no day of its own belongs with the row before it."""
+def _count(card: Card, since: date | None, today: date, wanted) -> tuple[dict, list, bool]:
+    """The rows of the days `wanted` as {day: its counts}; the runs of rows that
+    have no day as (how many, first day, last day) they may belong to; and
+    whether any row had a day.
+
+    A run with no day may belong to the latest day read before it in its file,
+    to each day up to the next row that has one and, with no such row, to each
+    day up to yesterday. Rows before a file's first dated row go with that row.
+    A first day of None is a file with no dated row: every day."""
     days: dict[str, dict] = {}
-    last, before_any = None, 0
-    for row in card.rows(since):
+    doubts: list[tuple[int, str | None, str]] = []
+    yesterday = (today - timedelta(days=1)).isoformat()
+    latest, undated, dated = None, 0, False
+    for row in chain(card.rows(since), (NEXT_FILE,)):
+        if row is NEXT_FILE:
+            if undated:
+                doubts.append((undated, latest and min(latest, yesterday), yesterday))
+            latest, undated = None, 0
+            continue
         day = None
         if row is not None:
             try:
                 day = _day(row[card.when])
-            except (KeyError, TypeError, ValueError):
-                row = None
+            except (KeyError, TypeError, ValueError, OverflowError):
+                pass
         if day is None:
-            day = last
-            if day is None:
-                before_any += 1
-                continue
-        else:
-            last = day
+            undated += 1
+            continue
+        dated = True
+        if undated:
+            first = day if latest is None else min(latest, yesterday)
+            doubts.append((undated, first, max(first, day)))
+            undated = 0
+        latest = day if latest is None else max(latest, day)
         if not wanted(day):
             continue
         held = days.setdefault(day, _new_day())
-        if before_any:
-            held["read"] += before_any
-            before_any = 0
         held["read"] += 1
-        fits = None if row is None else _understand(card, row)
+        fits = _understand(card, row)
         if fits is None:
             continue
         held["understood"] += 1
@@ -135,7 +156,7 @@ def _count(card: Card, since: date | None, wanted) -> tuple[dict, int]:
         _add(held["groups"], "rows", labels, None)
         for name, value in values.items():
             _add(held["groups"], name, labels, value)
-    return days, before_any
+    return days, doubts, dated
 
 
 def _bridge_one(card: Card, today: date) -> int:
@@ -151,13 +172,13 @@ def _bridge_one(card: Card, today: date) -> int:
         return day < today.isoformat() and not held.get(day, {}).get("closed")
 
     try:
-        counted, undated = _count(card, since, wanted)
+        counted, doubts, dated = _count(card, since, today, wanted)
     except Missing:
         if held:
             raise
         return 0                    # never written yet: nothing to count
-    if undated and not counted and not held:
-        raise ValueError(f"no row of {undated} has a day the card can read")
+    if doubts and not dated and not held:
+        raise ValueError(f"no row of {sum(n for n, _, _ in doubts)} has a day the card can read")
     first = min([*held, *counted], default=None)
     if first is None:
         return 0
@@ -169,10 +190,12 @@ def _bridge_one(card: Card, today: date) -> int:
         if not wanted(key):
             continue
         mine = counted.get(key) or _new_day()
-        understood_well = mine["understood"] >= metrics_store.UNDERSTOOD_MIN * mine["read"]
+        read = mine["read"] + sum(n for n, start, end in doubts
+                                  if (start is None or start <= key) and key <= end)
+        understood_well = mine["understood"] >= metrics_store.UNDERSTOOD_MIN * read
         still_arriving = (today - date.fromisoformat(key)).days < open_days
         metrics_store.write_day(card.source, key, kind=card.kind, groups=mine["groups"],
-                                read=mine["read"], understood=mine["understood"],
+                                read=read, understood=mine["understood"],
                                 closed=understood_well and not still_arriving)
         written += 1
     return written
@@ -193,6 +216,12 @@ def run_bridge(now: datetime | None = None) -> dict:
             error = f"{type(exc).__name__}: {exc}"[:200]
             failed.append(card.source)
             logger.warning("[metrics] %s not counted, tried again tomorrow: %s", card.source, error)
-        metrics_store.note_run(card.source, today.isoformat(), error)
+        try:
+            metrics_store.note_run(card.source, today.isoformat(), error)
+        except Exception as exc:      # the check names the source: its run stays old
+            if card.source not in failed:
+                failed.append(card.source)
+            logger.warning("[metrics] %s: how its count went was not recorded: %s: %s",
+                           card.source, type(exc).__name__, exc)
     logger.info("[metrics] counted %d source-days; failed: %s", written, ", ".join(failed) or "none")
     return {"days": written, "failed": failed}

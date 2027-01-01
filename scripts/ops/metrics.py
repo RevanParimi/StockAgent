@@ -12,7 +12,8 @@ any day the nightly bridge has counted. Read-only.
 
 A name is a source (its rows) or source.measure. A day that says "not known"
 was not read well enough and is left out of the total; it is never zero. A day
-marked * is still open: results are still arriving.
+marked * is still open: results are still arriving. "(3 unread)" is rows of the
+day that no figure holds.
 """
 from __future__ import annotations
 
@@ -70,7 +71,8 @@ def main(argv: list[str] | None = None) -> int:
         if day["not_known"]:
             print(f"{mark:<28}not known: {day['not_known']}")
         else:
-            print(_line(mark, day, measured))
+            unread = f"  ({day['unread']} unread)" if day["unread"] else ""
+            print(_line(mark, day, measured) + unread)
     print(_line(f"total of {answer['known_days']} known days", answer["total"], measured))
     for label, figures in answer["by"].items():
         print(_line(f"  {args.by}={label}", figures, measured))

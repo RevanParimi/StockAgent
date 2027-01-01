@@ -1650,7 +1650,7 @@
     "services/data/stores/metrics_cards.py",
     "services/data/stores/metrics_store.py"
    ],
-   "lines": 198,
+   "lines": 227,
    "owner": "M12.7",
    "path": "core/ops/metrics_bridge.py"
   },
@@ -1731,11 +1731,12 @@
     "services/data/stores/atlas_store.py",
     "services/data/stores/console_archive.py",
     "services/data/stores/log_store.py",
+    "services/data/stores/metrics_cards.py",
     "services/data/stores/metrics_store.py",
     "services/data/stores/store_sizes.py",
     "services/data/stores/user_store.py"
    ],
-   "lines": 1282,
+   "lines": 1288,
    "owner": "M12.1",
    "path": "core/ops/watchdog/checks.py"
   },
@@ -2742,7 +2743,7 @@
    "imports": [
     "services/data/stores/metrics_store.py"
    ],
-   "lines": 81,
+   "lines": 83,
    "owner": "M12.7",
    "path": "scripts/ops/metrics.py"
   },
@@ -2972,7 +2973,7 @@
     "core/config/settings/__init__.py",
     "services/data/stores/log_store.py"
    ],
-   "lines": 105,
+   "lines": 120,
    "owner": "M12.7",
    "path": "services/api/page_timing.py"
   },
@@ -3853,15 +3854,16 @@
     "core/config/settings/__init__.py",
     "services/data/stores/console_archive.py"
    ],
-   "lines": 212,
+   "lines": 223,
    "owner": "M12.7",
    "path": "services/data/stores/metrics_cards.py"
   },
   {
    "imports": [
-    "core/config/settings/__init__.py"
+    "core/config/settings/__init__.py",
+    "core/intelligence/rl/nse_calendar.py"
    ],
-   "lines": 211,
+   "lines": 219,
    "owner": "M12.7",
    "path": "services/data/stores/metrics_store.py"
   },
@@ -12076,7 +12078,7 @@
         },
         {
          "children": [],
-         "text": "an advice result's day stays open 140 days, a ledger's 7",
+         "text": "an advice result's day stays open 450 days, a ledger's 7",
          "then": true
         }
        ],
@@ -12958,7 +12960,7 @@
   ]
  },
  "stamp": {
-  "commit": "3a65e2ab0545793b921fc8cef7b186fa3cdd3a90",
+  "commit": "71aaa784b83751626db99c3a56978a00ff6759d3",
   "uncommitted_code": true
  },
  "stores": [

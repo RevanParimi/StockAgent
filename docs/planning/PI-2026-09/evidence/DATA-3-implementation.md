@@ -114,3 +114,61 @@ A row that names an account needs the random number per account (card, "Personal
 1. `DATA-3-W1` (from 4 Jan): if due, read it first; a fault in step 1 goes before step 2.
 2. B-429 (a) tables and (b) console: write the checker's three tests first. Both before any table or console row is removed.
 3. Design step 2 into the build sheet, then build on `story/DATA-3-step2`. Take B-431 (the backup's documents) with it.
+
+## Step 2, phase 1: what was measured, the decisions, the build sheet (2 Jan 2027)
+
+Autopilot `0102-0227-p8`, Opus 5.6. Branch **`story/DATA-3-step2`** (base `73beb1c9`), one commit, **`b2a73d6d`**: B-429 (a). Handed over at the
+context budget. Not begun: the table's archive below. No suite, no self-review of the whole diff yet.
+
+| Task | What it does | Before | It helped if | After |
+|---|---|---|---|---|
+| DATA-3, step 2 (in progress) | whole months of `request_attempts` older than 90 days go to the bucket | about 20 MB a month, kept with no cap | the table stops growing after its 4th month; every reader answers the same on the copy | B-429 (a) fixed on the branch; the archive not built yet |
+
+**Done: B-429 (a).** A table's count starts at the last readable row before its window (`metrics_cards.py` `_table`). Three tests, each with a time
+that sorts before and after every date: 5 of the 6 failed before, all pass now; this file and `test_history_data3.py` 91 passed. `proof`: proven.
+On the copy of 31 Dec, six tables over three windows: the same rows as a plain date window, plus at most the one row before it; 1 to 710 ms.
+
+**Measured on the copy of 31 Dec** (growth in December):
+
+| Store | Size | A month | Who reads old rows | Decision |
+|---|---|---|---|---|
+| `telemetry.db` `request_attempts` | 5.4 MB, 35,055 rows in 8 days | about 20 MB, at that pace (the card said 12) | `scripts/ops/run_cost.py` and `provenance.walk_back`'s searches, by run id; the nightly count reads new days only | **moves** |
+| `scores.db` `score_history`, full reports | 43.7 MB | about 23 | candidates, cases, screens: each stock's newest 90 | stays |
+| `score_history_archive` | **0.13 MB**, 292 rows, none a full report | near 0 | reason audit, `DATA-4-W1` | stays: the card took it for large |
+| `predictions/`, `rl/` month files | 82 MB | about 25 | the forecast (6 cycles back), analytics and the evaluation (every cycle) | stays |
+| `archived_envelopes/` | 37 MB | about 11 | the advisor, for a review after a late re-forecast | stays |
+| other tables of `telemetry.db` | up to 6 MB each | under 2.5 each | status, errors, costs | stays |
+
+**Decisions**
+1. Only `request_attempts` moves: the fastest growing table, and no buy or sell reads it. The learning's files are read by live forecasts, and a
+   bucket on that path is a risk the room does not ask for. File them as one BACKLOG entry (this table's figures; trigger: the 06:30 forecast
+   names a full volume within 12 months).
+2. B-429 (b), the console, stays in BACKLOG: step 2 removes no console row. Its trigger becomes "before any console row is removed".
+3. `llm_calls` stays (1.5 MB a month), so no random number per account is needed.
+
+**To build in `services/data/stores/history.py`**
+- `Moved` gets a table kind: `Moved("request_attempts", "telemetry.db", "request_attempts", "ts", "request_attempts")`. `_live_files`,
+  `_month_files` and `roll` skip it. No user id is in the table; `_PERSONAL` still refuses one.
+- **A line is a row as JSON in column order, NULLs left out**, so a column added later (as `ticker` was) changes no old line.
+- **A month** is the IST month of `ts` (`metrics_store.ist_day`), found by a wider SQL window and decided in Python. A row with no readable
+  time stays in the table. **Due** when its last calendar day is older than `volume_days`: rows stay 90 days, readers of recent runs see no change.
+- **Archive:** write the month's lines to a temporary `request_attempts.<month>.jsonl`, then the existing `_archive_month`; the manifest also
+  keeps `ids: [first, last]`.
+- **Leave** (same night allowed; same conditions: backup confirmed, each day closed in `metrics.db`): `_check_copy` first, then one
+  `BEGIN IMMEDIATE`: make the lines again for that month within `ids`, compare the digest with the manifest, delete by id, check the count, commit.
+  One transaction, so a month is wholly there or gone. Time it on 130,000 rows: writers wait at most 5 s (`busy_timeout`).
+- **Is a month still in the table?** When the id `ids[0]` is (AUTOINCREMENT: an id never comes back). A late row of a month that has left
+  becomes a new object, `-2`.
+- **`history("request_attempts", ...)`:** open a read snapshot of the table first, then the index; months whose first id is not in the snapshot come
+  from the bucket, then the table's rows by id. No race with the night.
+- **Readers:** `run_cost.py`: with no row in the table, find the run's day in `run_summaries` and read `history` one day either side.
+  `walk_back`: searches are None (not known), never [], for a run older than the table's first row.
+- SQLite reuses the freed pages, so the file stops growing and does not shrink: no VACUUM, `freed_bytes` 0.
+
+**Tests to write first:** the same answer before and after (history, run cost, daily figures); a row 23:30 UTC on a month's last day; a row written
+between archive and removal; a late row after the month has left; a column added in between; a crash between index and removal; no backup, an uncounted
+day, a harmed copy: nothing removed; an unreadable time stays. Then the replay on `~/work/data3/copy/restored`, nights to 6 Apr 2027.
+
+**With it:** `store_classes.py` `TABLES`, `deletions_allowlist.txt`, `DELETIONS.md`, `TECHNICAL_DESIGN.md` (the table's row "kept with no cap"; "Run logs by
+month"), `config.yaml`'s comment, the curated map and the Atlas. B-431: "Owner configuration" and "Limits" (30 copies, no bucket, "the only copies"),
+`M12-operations.md:427`. **First removal in production: the night of 1 Apr 2027** (December's rows end on 31 Dec): the merge needs a watch `DATA-3-W2`.

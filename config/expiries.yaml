@@ -31,13 +31,13 @@ items:
     expires: 2027-01-31
     signin: a
     action: >
-      On the code-server run: claude auth login. The autopilot on account a
-      stops when it ends.
+      On the code-server run: /home/coder/project/autopilot/autopilot.sh login a.
+      The autopilot on account a stops when it ends.
 
   - id: claude_signin_b
     title: Claude sign-in b (the autopilot)
     expires: 2027-01-28
     signin: b
     action: >
-      On the code-server run: claude-b auth login. The autopilot on account b
-      stops when it ends.
+      On the code-server run: /home/coder/project/autopilot/autopilot.sh login b.
+      The autopilot on account b stops when it ends.

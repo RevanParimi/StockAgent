@@ -1,38 +1,38 @@
-# Current handoff - 2027-01-01 (026df8c live; OPS-009 done, LEARN-1 next)
+# Current handoff - 2027-01-01 (b9ac9f0 live; DATA-3 step 1 merged, its push waits)
 
 ## Now
 
-- **Live: `026df8c`** (pushed 31 Dec 12:55; deploy SUCCESS, `/health` 200 at 14:09, CI green): FIX-098, FIX-101, DATA-1, CI-1. PR-024
-  (shadow, watch `PR-024-W1`, 3 Jan) is live; FIX-083 to 096 are live since 28 Dec 14:18; of them only 088 and 096 are seen working.
-- **Watches:** 32 passed 25 Dec. `FIX-014-W1`, `067-W1`, `070-W1`, `071-W1`, `SA-041-W1` passed 26 Dec. Sunday report of
-  27 Dec: `FIX-028-W1` passed, none failed; `FIX-019-W1` extended to 27 Feb 2027. **Passed 1 Jan:** `MODEL-1-W1`, `FIX-064-W1`,
-  `072-W1`, `088-W1`, `096-W1`. **Read today after 17:15:** `SA-029-W2` (its timer runs; STATE row) and `CLEAN-003-W1`.
+- **Live: `b9ac9f0`** (pushed 1 Jan 20:52; deploy SUCCESS, CI green): the code of the 13:34 push (FIX-097, 099, 104,
+  SA-028 step 1, DATA-2, DATA-4, OPS-009) and records. FIX-083 to 096: of them only 088 and 096 are seen working.
+- **Push pending (window from 00:10, 2 Jan):** DATA-3 step 1, merged `1c32daa7`; the runner pushes it.
+- **Watches:** `CLEAN-003-W1` and `SA-029-W2` **passed** (1 Jan). Railway's health check may now be set (B-433, in a push window).
+- **Evening triage, 1 Jan** (12 causes, no P0, all marked). 39/40: a holding bought 31 Dec, no forecast row before
+  4 Jan (`e3d9ebe1ab`, `fef17efa`, `09505e44`, `2fe503bc`) ─► [FIX-105](stories/FIX-105.md); again on 4 Jan. The 31 Dec
+  holiday fallback (`135497ee`, `8f0c47af`, new-kinds `16d3e4e4`, `572efbc8`) ─► FIX-104, its 2027 list is live.
+  Left-out dimensions, all `no_data` (`dbde51d3` ─► B-298). Noise: search budget fine (`b2bf27fa`), no options for
+  stocks off NSE's F&O list (`5a57c432`), one NSE timeout with a fallback (`1d5d10ec`).
 - **SA-041 is live:** `. ~/.ops_env; python scripts/ops/fetch_status.py` reads status.
-- **CLEAN-003 step B's light half done** (25 Dec 01:15; [receipt](evidence/CLEAN-003-B-implementation.md)): the daily weight
-  proposal and the monthly forecast scorecard are off (`rl.learning_diagnostics_enabled: false`); the 1st's mail is the money
-  audit alone. Live. The story is blocked on PR-048. Watch `CLEAN-003-W1` (1 Jan).
-- **PAPER-3's main run is going** on account b since 31 Dec 09:28 (amendment 3 is filed; 316 reviews; ends 11 Jan): start no second one. Unpaused 14:38 ([resume](evidence/PAPER-3-resume.md)).
-- **[FIX-104](evidence/FIX-104.md) done 31 Dec, not live** (NSE's 2027 holidays; `FIX-104-W1`, 4 Jan), nor is
-  [FIX-099](evidence/FIX-099.md) (cut thesis reviews; `FIX-099-W1`, 8 Jan), nor [SA-028](evidence/SA-028.md) step 1 (the app compiled ahead; `SA-028-W1`, 8 Jan; B-421),
-  nor [FIX-097](evidence/FIX-097.md) (true reasons; `FIX-097-W1`, 8 Jan; B-425 to 427).
+- **CLEAN-003 step B's light half** is live ([receipt](evidence/CLEAN-003-B-implementation.md)); the story is blocked on PR-048.
+- **PAPER-3's main run is going** on account b since 31 Dec 09:28 (amendment 3 is filed; 316 reviews; ends 11 Jan): start no second one ([resume](evidence/PAPER-3-resume.md)). Paused to 14:50 on 1 Jan for the push.
+- **Live since 1 Jan, not yet seen working:** [FIX-104](evidence/FIX-104.md) (`FIX-104-W1`, 4 Jan), [FIX-099](evidence/FIX-099.md)
+  (`-W1`, 8 Jan), [SA-028](evidence/SA-028.md) step 1 (`-W1`, 8 Jan; B-421), [FIX-097](evidence/FIX-097.md) (`-W1`, 8 Jan; B-425 to 427).
 - **[PR-021](evidence/PR-021-review.md) and [FIX-102](evidence/FIX-102.md) live since 31 Dec:** each company's reported results are
   kept with the date they became public, beside the analysis; no analysis reads them. `PR-021-W1` keeps its dates.
-- `pytest` here exits 1 with all passed: a local file ([076](evidence/FIX-076.md), "Session 6"). Money fixes 075 to 095 are live: entries in the archive.
+- `pytest` here exits 1 with all passed: a local file ([076](evidence/FIX-076.md), "Session 6").
 - **[HARNESS-38](evidence/HARNESS-38.md) live 1 Jan, with a push runner:** waiting commits go out by themselves; ask nobody. `HARNESS-38-W1`, 31 Jan.
-- **[EXAM-1](stories/EXAM-1.md) waits on a re-sit** (1 Jan; all 143, tmux `-L exam`): read it then ([resume](evidence/EXAM-1-resume.md)).
-  Then [EXAM-2](stories/EXAM-2.md). [OPS-009](evidence/OPS-009.md) done 1 Jan, not live (`OPS-009-W1`, 4 Jan). **Next: LEARN-1.**
-- **[CI-1](evidence/CI-1-implementation.md) done 31 Dec:** GitHub's tests in 275 s, trialled beside the box suite for ten pushes; `CI-1-W1`, 8 Jan.
-  [OPS-008](evidence/OPS-008.md) done 30 Dec.
+- **[EXAM-1](evidence/EXAM-1.md) done 1 Jan**; [EXAM-2](stories/EXAM-2.md) is ready. [OPS-009](evidence/OPS-009.md) done and live (`OPS-009-W1`, 4 Jan).
+- **[DATA-2](evidence/DATA-2-review.md) live** (`DATA-2-W1`, 4 Jan); B-429, 430.
+- **[HARNESS-37](evidence/HARNESS-37.md) part 1 passed** (1 Jan): 31 of 31 cards exact; part 2 from 18 Jan.
+- **[LEARN-1](evidence/LEARN-1-resume.md): you said yes** (1 Jan) to one more try; next, on `story/LEARN-1`.
+  Filed 1 Jan: HARNESS-40, 41, 42, PR-049 (Ateve), and a Haiku test in HARNESS-23.
 - **[FIX-098](evidence/FIX-098-review.md) done 31 Dec, live** (merged `2e865194`): growth is a year's growth, only EBITDA is called EBITDA, and
   a buyback in the news is checked against NSE's list and a size limit. `FIX-098-W1`, 3 Jan. B-416.
-- **Evening triage, 31 Dec** (6 causes, no P0, all marked): thesis reviews cut at 300 tokens, FIX-099 not being live
-  (`65f0ef44`, `67415124`, notice `a8913f1d`) ─► FIX-099; NSE 404 on result documents (`72dc623b`) ─► B-422; noise
-  `94c27760` (no NSE history row for KBUILD, the bhavcopy gave the close; can recur) and `3e81572b` (its notice).
-- **Your inbox, 28 Dec:** [FIX-098](stories/FIX-098.md) (three buy facts),
-  [OPS-008](stories/OPS-008.md) (the eyes checks are Claude's), [PAPER-5](stories/PAPER-5.md) (the blind scorer).
-- **New tasks, 29 Dec** (yours; [research](evidence/DATA-RESEARCH-2026-12-29.md)): **[DATA-4](evidence/DATA-4-review.md) done 1 Jan, not live** (a trade
-  names its advice, its analysis and the code; `DATA-4-W1`, 4 to 22 Jan; B-418). Then [LEARN-1](evidence/LEARNING-2026-12-29.md),
-  DATA-2, DATA-3, HARNESS-37, in STATE after FIX-099. **[DATA-1](evidence/DATA-1.md) done 31 Dec:** the off-site copy restored, 7 of 7 databases readable; `DATA-1-W1`, 8 Jan.
+- **[PAPER-5](stories/PAPER-5.md)** (the blind scorer) is still queued from 28 Dec.
+- **New tasks, 29 Dec** (yours; [research](evidence/DATA-RESEARCH-2026-12-29.md)): **[DATA-4](evidence/DATA-4-review.md) live** (a trade
+  names its advice, its analysis and the code; `DATA-4-W1`, 4 to 22 Jan; B-418). Then [LEARN-1](evidence/LEARNING-2026-12-29.md).
+  **[DATA-3](evidence/DATA-3-review.md) step 1 accepted** (`DATA-3-W1`, 4 Jan; B-431, 432); [step 2](evidence/DATA-3-implementation.md)
+  is its own phase and starts with B-429.
+  **[DATA-1](evidence/DATA-1.md) done 31 Dec:** the off-site copy restored, 7 of 7 databases readable; `DATA-1-W1`, 8 Jan.
 - **PR-025 step 1 is in** (light; `8ae47ad9`; [receipt](evidence/PR-025-implementation.md)): for 14 days discovery asks up to 20
   analyses twice and records both; nothing acts on it. Live. Watch `PR-025-W1` (3 Jan).
 - **Promoted 25 Dec** (yours): PR-025, 024, 021, 026, 023, 022, SA-028, after the money fixes; each only records or
@@ -47,7 +47,6 @@
 - **Box events:** 26 Dec 06:11 `TASK_KILL` at 717 tasks: the harness UI track's touch test left its pages open (587 browser tasks
   ended); that track repaired it, and it was marked as seen at 12:34. 24 Dec 04:01 `TASK_LIMIT` at 704: HARNESS-35 part A.
 - **Your review ideas** (buys and sells, 22 Dec) are BACKLOG B-318 to B-325: no story until you pick one (after the paper).
-- **[FIX-101](evidence/FIX-101.md) done 31 Dec, live:** Portfolio and Today open from stored prices (first open was 11.3 s, B-285); `FIX-101-W1`, 8 Jan.
 - **EFF-50 planned again (part 10;** [resume](evidence/EFF-50-resume.md)**):** 39 runs left, about $343 (estimate), stop $1,029. The driver
   stopped at account a's limit (18 Dec 20:17 IST); tmux `bench-starter` (`-L replay`) starts it again after 23:10 and tonight's
   push (or once the runner is gone), `next --max 6`. No suite, no push beside it; the next phase reads `bench-runs/results.jsonl`.
@@ -61,6 +60,7 @@
 
 - **Optional, silence keeps them:** five exam papers cannot reach 100 questions from the history (bug fixing 82,
   coding 61, diagnosis 78, finding gaps 84, test writing 55); they grow as stories are accepted.
+- **Now, when you like:** `! rm -r ~/work/data3` deletes DATA-3's copy of production data (the review is done; no session may).
 - **Two builders at once (HARNESS-36):** the plan is in `devops-product/docs/PARALLEL-STAGE1-OWNER.md`; nothing to
   say until the paper's main run is over.
 - **Optional, silence keeps today:** **"raise standing faults"** (B-194: a fault still happening is

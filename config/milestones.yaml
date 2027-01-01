@@ -174,6 +174,32 @@ invariants:
       notices reach the owner only.
     docs: docs/TECHNICAL_DESIGN.md
 
+  - id: metrics_bridge_current
+    kind: invariant
+    title: "Last night's logs became figures"
+    check: metrics_current
+    action: >
+      The nightly bridge (data/metrics.db) did not finish. A source that failed
+      is counted again the next morning by itself. "Read too little" means the
+      store's rows no longer match its card
+      (services/data/stores/metrics_cards.py): fix the card; the day stays open
+      and is counted again. One torn line cannot be mended: its days stay not
+      known, and are named for 30 days. Raw rows may go only for a day that is closed, known
+      and fully understood; ledger and result files never.
+    docs: docs/TECHNICAL_DESIGN.md
+
+  - id: history_archive_current
+    kind: invariant
+    title: "Last month's logs are in the bucket"
+    check: history_archive
+    action: >
+      The nightly archive of closed log months (after the 23:30 backup) had a
+      fault, or a month could not leave the volume. Nothing was removed, and it
+      tries again each night. "Not counted in metrics.db" means metrics_bridge_current
+      has a day open. "In no class": add the store's line to
+      services/data/stores/store_classes.py.
+    docs: docs/TECHNICAL_DESIGN.md
+
   - id: log_archive_within_size
     kind: invariant
     title: "The log archive is within its size"
@@ -560,18 +586,6 @@ watches:
     action: "STATE pending_production_checks, row PR-044-R1, has the check and the pass rule."
 
 
-  - id: SA-029-W2
-    story: SA-029
-    title: "/ready answers 200 and fast through a whole 16:30 review, before Railway's health check may be switched on"
-    check: manual_confirmation
-    needs: read
-    since: 2026-12-23
-    due: 2026-12-28
-    deadline: 2027-01-08
-    action: "STATE pending_production_checks, row SA-029-W2, has the check and the pass rule."
-
-
-
   - id: PR-028-R1
     story: PR-028
     title: "8 weeks of the loss limit's record, then the owner decides whether to switch it on"
@@ -593,26 +607,6 @@ watches:
     action: "STATE pending_production_checks, row PR-027-R1, has the check and the pass rule."
 
 
-
-  - id: HARNESS-30-W1
-    story: HARNESS-30
-    title: "Phases wait less: the check runs beside the suite, documents go out with code, nobody watches a run"
-    check: manual_confirmation
-    needs: read
-    since: 2026-12-23
-    due: 2026-12-30
-    deadline: 2027-01-13
-    action: "STATE pending_production_checks, row HARNESS-30-W1, has the check and the pass rule."
-
-  - id: CLEAN-003-W1
-    story: CLEAN-003
-    title: "The learner's switched-off parts in production: no new weight proposal, and the 1 January job mails the audit alone"
-    check: manual_confirmation
-    needs: read
-    since: 2026-12-25
-    due: 2027-01-01
-    deadline: 2027-01-08
-    action: "STATE pending_production_checks, row CLEAN-003-W1, has the check and the pass rule."
 
   - id: FIX-073-W1
     story: FIX-073
@@ -773,6 +767,26 @@ watches:
     due: 2027-01-08
     deadline: 2027-01-15
     action: "STATE pending_production_checks, row FIX-101-W1, has the check and the pass rule."
+
+  - id: DATA-3-W1
+    story: DATA-3
+    title: "Closed months reach the bucket every night, with no fault and no store in no class"
+    check: manual_confirmation
+    needs: read
+    since: 2027-01-01
+    due: 2027-01-04
+    deadline: 2027-01-11
+    action: "STATE pending_production_checks, row DATA-3-W1, has the check and the pass rule."
+
+  - id: DATA-2-W1
+    story: DATA-2
+    title: "The daily figures equal the raw logs and every source is counted"
+    check: manual_confirmation
+    needs: read
+    since: 2027-01-01
+    due: 2027-01-04
+    deadline: 2027-01-18
+    action: "STATE pending_production_checks, row DATA-2-W1, has the check and the pass rule."
 
   - id: DATA-1-W1
     story: DATA-1

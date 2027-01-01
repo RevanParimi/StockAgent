@@ -15,6 +15,13 @@ tooling and the private `exam` folder; no app code, no buy, sell, size, grade, l
 - The solver's copy holds none of a question's hidden test files. In 22 changes the starting commit already has an earlier version of them (the story
   wrote its tests first, or in steps): the copy deletes those files. EXAM-1's second reading judges each key as if they were not there (30 Dec).
 
+- From EXAM-1 (1 Jan): the right answer scores 100 and an empty one 0 on diagnosis, planning and finding gaps. Only the judges
+  built here can show it.
+- Every mark records the question's fingerprint and the marker's (`exam/items/frozen.json`); marks of different fingerprints are
+  never compared. `exam/mine/freeze.py --check` passes before a sitting.
+  The code this story adds that decides a mark or lays a question out (judges' prompts included) joins that marker.
+- A sitting before PAPER-3's runs end leaves out the questions marked `paper_overlap` (179 of 715 on 1 Jan).
+
 ## From the owner's inbox, 30 Dec 2026
 
 **The first sitting** ("We can start with sonnet and opus 5.6 for starters but yeah, exam 1,2 is good to begin ... why not run in

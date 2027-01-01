@@ -157,7 +157,7 @@ Each other folder or file is under 3 MB.
 | `data/logs/llm_log/<day>.jsonl` | **only part of those:** the calls recorded through `record_llm_call`. The research run's ticker lookup, analyst and aggregator calls go through `run_logger.log_llm_call`, which writes `agent_calls.jsonl` and `llm_calls`, not this file | yes | file |
 | `telemetry.db.job_runs` | one row per job run: due, started, ended, status, counts, deploy, commit | yes | SQL (`/scheduler/status` shows the last-run view, not this history) |
 | `data/logs/run_summaries.jsonl`, `agent_calls.jsonl` (`run_logger.py`) | per analysis and per agent call | yes | file |
-| `data/logs/analysis_rich.jsonl` (19 MB), `analysis_readable.log` (12 MB) **[M]** | the full record of each analysis (`analysis_logger.py`) | yes | file |
+| `data/logs/analysis_rich.jsonl` (19 MB **[M]**) | the full record of each analysis (`analysis_logger.py`); closed months move to the bucket after 90 days (M12, 1.5) | yes | file; `scripts/ops/readable_analysis.py` prints it as plain text |
 | `data/logs/data_health.jsonl`, `decision_gate.jsonl`, `search_shadow.jsonl` (14 MB **[M]**), `api_usage*.json*` | M2 and M3 records | yes | file |
 | `GET /ui/logs` | newest 1,000 lines of one worker | **no** | the app (owner) |
 | Railway's own log | the whole console, `print()` and uvicorn's supervisor lines | about 30 days | `railway logs` |

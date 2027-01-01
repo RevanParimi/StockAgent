@@ -1,5 +1,39 @@
 # HANDOFF archive - PI-2026-09
 
+## EXAM-1, moved from Now on acceptance, 1 Jan 2027
+
+- **EXAM-1** (evidence/EXAM-1-resume.md): re-sit clean; freeze built; run its tests, commit and close.
+  Then [EXAM-2](stories/EXAM-2.md).
+
+## Finished entries, moved from Now to make room, 1 Jan 2027 (evening triage)
+
+- **[HARNESS-40](evidence/HARNESS-40.md) done 1 Jan:** a phase's end names its story and whether it is finished; from the runner's next start.
+- **[HARNESS-39](evidence/HARNESS-39.md) done 1 Jan:** renew a Claude sign-in only with `autopilot.sh login a|b` (the wrong account is
+  not put in place). First real use: b, by 28 Jan.
+- **[CI-1](evidence/CI-1-implementation.md) done 31 Dec:** GitHub's tests in 275 s, trialled beside the box suite for ten pushes; `CI-1-W1`, 8 Jan.
+- **[FIX-101](evidence/FIX-101.md) done 31 Dec, live:** Portfolio and Today open from stored prices (first open was 11.3 s, B-285); `FIX-101-W1`, 8 Jan.
+
+## The evening triage of 31 Dec, moved from Now, 1 Jan 2027 (every cause has its task)
+
+- **Evening triage, 31 Dec** (6 causes, no P0, all marked): thesis reviews cut at 300 tokens, FIX-099 not being live
+  (`65f0ef44`, `67415124`, notice `a8913f1d`) ─► FIX-099; NSE 404 on result documents (`72dc623b`) ─► B-422; noise
+  `94c27760` (no NSE history row for KBUILD, the bhavcopy gave the close; can recur) and `3e81572b` (its notice).
+
+## DATA-2, moved from Now on acceptance, 1 Jan 2027
+
+- **DATA-2 awaits a fresh review** (1 Jan): `story/DATA-2`, suite passed; B-429, 430.
+
+## Watch notes moved from Now, 1 Jan 2027
+
+- **Watches:** 32 passed 25 Dec. `FIX-014-W1`, `067-W1`, `070-W1`, `071-W1`, `SA-041-W1` passed 26 Dec. Sunday report of
+  27 Dec: `FIX-028-W1` passed, none failed; `FIX-019-W1` extended to 27 Feb 2027.
+
+Moved out of HANDOFF's "Now" on 1 Jan 2027 (size limit):
+
+- **Your inbox, 28 Dec:** [FIX-098](stories/FIX-098.md) (three buy facts),
+  [OPS-008](stories/OPS-008.md) (the eyes checks are Claude's), [PAPER-5](stories/PAPER-5.md) (the blind scorer).
+- [OPS-008](evidence/OPS-008.md) done 30 Dec. Money fixes 075 to 095 are live: entries in the archive.
+
 Older handoff entries, moved word for word from [HANDOFF.md](HANDOFF.md): nothing in them was
 rewritten or dropped, so what they say was true on their date and may not be now. Read this file
 only when a card points here (AGENTS.md, "Continuing the active PI", step 1).
@@ -46,7 +80,7 @@ this file, directly below the line that ends this note.
 - **[OPS-008](stories/OPS-008.md): every eyes check run** ([receipt](evidence/OPS-008.md)). Passed: `FIX-032-W1`, `PR-010`, `020`,
   `027`, `028`, `040`, `044`, `SA-042`, `TOKEN-1`. Failed: `PR-001-E1` (B-411), `PR-007-E1` and `PR-045-E1` (FIX-097; the reasons
   setting stays on), `PR-046-E1` (B-407), `PR-032-W1` (B-406). `done` waits only for PR-021's suite, which holds
-  these records (resume: evidence/OPS-008-resume.md, deleted). [EXAM-1](stories/EXAM-1.md) all 143 keys written, unread; two faults in the bank ([resume](evidence/EXAM-1-resume.md)); then [EXAM-2](stories/EXAM-2.md), ahead of FIX-097.
+  these records (resume: evidence/OPS-008-resume.md, deleted). [EXAM-1](stories/EXAM-1.md) all 143 keys written, unread; two faults in the bank (resume: evidence/EXAM-1-resume.md, deleted); then [EXAM-2](stories/EXAM-2.md), ahead of FIX-097.
 
 - **[FIX-103](evidence/FIX-103.md) done** (30 Dec, tests only): the suite passes in a Claude Code cloud session (0 failed, 3 before).
 

@@ -231,6 +231,8 @@ review's partial-output alert reports too.
 - Largest inside it, packed: predictions 6.1 MB, the search shadow's log 5.2, `analysis_rich.jsonl`
   5.1, `scores.db` 4.7, `analysis_readable.log` 3.4, `telemetry.db` 2.5.
 - The console file of a day goes in the **next** night's archive, after it is gzipped.
+- After the backup, the run logs' closed months go to the same bucket and leave the volume at 90 days,
+  each compared there first (`history.py`; TECHNICAL_DESIGN, "Run logs by month") **[C]**.
 - Off-site: no target, no key; nothing has ever left the volume. Nothing is emailed (CLEAN-007).
 - Restore is by hand: `python -m services.data.restore fetch --dest <empty folder>` or
   `drill <archive>`; neither writes into `data/` (KT section 10, "Backups and recovery").
@@ -324,8 +326,8 @@ This section is the product's logging map (12.5). Each module's file says what i
 | `budget_readings` | one balance read | 4, 1 Dec |
 | `error_issues` and its two helpers | section 2 | |
 
-**Files in `data/logs/`** (appended to and never rotated, except the two counter files, which are
-rewritten; `api_usage.json` restarts each month, the old month kept in
+**Files in `data/logs/`** (appended to; in a new month the run logs that no product code reads back are
+renamed to `<log>.<month>.jsonl` and go to the bucket; the two counter files are rewritten; `api_usage.json` restarts each month, the old month kept in
 `data/archive/logs/api_usage_months.jsonl`, `api_usage.py:83-97`):
 
 | File | One line | Size, lines, since **[M]** | Who reads it |
@@ -334,7 +336,7 @@ rewritten; `api_usage.json` restarts each month, the old month kept in
 | `llm_log/<date>.jsonl` | one model call (`llm_client.py:155-210`) | 3 files, 0.2 MB, 30 Nov | local tools only |
 | `agent_calls.jsonl` | one model call of an analysis (`run_logger.py:52`) | 2.2 MB, 5,833, 26 Aug | people |
 | `run_summaries.jsonl` | the copy of `run_summaries` | 1.4 MB, 2,383, 26 Aug | people |
-| `analysis_rich.jsonl`, `analysis_readable.log` | one analysis, in data and in prose | 20.6 MB and 13.6 MB, 26 Aug | people |
+| `analysis_rich.jsonl` | one analysis, in full | 20.6 MB, 26 Aug | people; as plain text with `scripts/ops/readable_analysis.py` |
 | `data_health.jsonl` | the copy of `data_health` | 3.4 MB, 2,404, 26 Aug | people; the app reads the table |
 | `api_usage.json`, `api_usage_events.jsonl` | the month's search counters; one run's calls | events: 1.4 MB, 2,778, 31 Jul | counters: the event feed and a watchdog check; events: people |
 | `decision_gate.jsonl` | one skipped or flagged decision | 0.2 MB, 356, 28 Sep | people (M3) |
@@ -372,6 +374,7 @@ the 4,000-character cut, and the backup status written over.
 | Local backups beyond the newest 7 and the protected ones | `backup.py:358-380` | copies of live data |
 | Off-site copies beyond 30; half-made `.part` files | `offsite.py` | copies; no target today |
 | A day's plain console file | `console_archive.py:212-240` | after its gzipped copy reads back the same |
+| A run log's closed month older than 90 days | `history.py::_leave` | after the bucket's copy, fetched again, equals it byte for byte |
 | A backlog issue unseen for 90 days (never an active one) | `error_backlog.py:822` | copied to `error_issues_archive` |
 | A re-triaged issue's old row | `error_backlog.py::_save` | copied first |
 | One day's `cost_by_user_day` rows | `log_store.py:605` | rebuilt in the same call |
@@ -422,6 +425,7 @@ seconds and you are told ([M1](M1-platform.md), section 7).
 | `logging.console_archive.enabled` (`CONSOLE_ARCHIVE_ENABLED`), `warn_above_mb`, `stop_below_free_mb` | true, 250, 300 | the archive; its size warning; it stops writing under this free space (DATA-1) |
 | `LOG_LEVEL` | INFO; unset | section 1.6 |
 | `BACKUP_OFFSITE_TARGET`, `BACKUP_ENCRYPTION_KEY`, `BACKUP_S3_BUCKET`, `BACKUP_OFFSITE_DIR` | unset **[M]** (the other `BACKUP_S3_*` were not read) | off-site copies |
+| `history.enabled` (`HISTORY_ENABLED`), `.volume_days` (`HISTORY_VOLUME_DAYS`) | true, 90 | closed months of the run logs go to the backup's bucket; how long they stay on the volume too (under 30 is taken for 30) |
 | `BACKUP_OFFSITE_KEEP` | 7 | the newest nights kept off-site; one a week for 4 weeks and one a month for 12 stay as well (DATA-1) |
 | `HC_PING_KEY` | unset (environment only, a secret) | the outside witness: unset, off ([runbook](M12-witness-runbook.md)) |
 | `ops.witness.ping_url`, `.timeout_seconds`, `.checks` | `https://hc-ping.com`, 3, ten jobs | where it pings, how long one try waits, which jobs ping which check |

@@ -386,6 +386,7 @@ evidence.
 | `data/logs/data_health.jsonl`; `data/logs/decision_gate.jsonl` | One data-health row per analysis run, also written to `telemetry.db`; one gate row per consumer decision. The gate log never holds a user id. |
 | `data/logs/search_shadow.jsonl`; `data/logs/search_shadow_budget.json` | The search shadow (section 4): one row per analysis with Serper's company-search results beside each engine's, each result dated from its page; and this week's call count per engine, the deep dives' own (`exa:dive`) apart. Market facts and excerpts only: no key, no page text, no user. Nothing in the product reads the rows. |
 | `data/financials/<NSE CODE>.json`; `data/logs/reported_financials.jsonl` | Reported financials (section 4): one file a company, its figures by period, source and day of publication, with NSE's list of its filings and which were read; rows are only added. And one row per analysis: the block as known at that moment beside the fundamentals text it read. Market facts only, no user. Only the shadow reads the store, and nothing in the product reads the rows. |
+| `data/logs/<log>.<YYYY-MM>.jsonl`; `data/archive/history/` | A run log's closed month, waiting to leave the volume, and the index of which month is in which object in the backup's bucket, with `status.json`, how the last night went (DATA-3, section 10). `history(store, from, to)` reads both places as one. The logs: `search_shadow`, `analysis_rich` (the full record of an analysis), `reported_financials`, `agent_calls`, `api_usage_events`, `data_health`, `decision_gate`; and the `predictions/` part of `data/archive/`. |
 | `data/logs/console/`; `data/logs/llm_log/` | The console archive (section 10): every log line at INFO and above, one file per IST day, finished days gzipped; and one JSON line for each model call recorded through `record_llm_call` (the research run's ticker lookup, analyst and aggregator calls go to `agent_calls.jsonl` and `llm_calls` instead), written under `outputs/` until LOG-1, so each redeploy erased it. Nothing prunes either. The nightly backup keeps both, except the console file of the day being written. |
 | `scores.db`: `score_history` | One row per completed analysis, written at the orchestrator's exit after the decision gate; the newest 90 per stock, the older ones in `score_history_archive`, which only the walk back from a trade reads (DATA-4, section 10). Home's scores, the watchlist, Portfolio's verdict changes and the chat read it; lists name only shared stocks and the viewer's own (section 10). `scripts/backfill_score_history.py` can copy past runs from `telemetry.db`'s `run_summaries`, marked so they can be removed; it copies nothing from a minute before a stock's first live row on, because that run is already recorded. |
 | SQLite log, user and Atlas stores | Telemetry, sessions and relational indexes/outbox. Secondary tables may lag primary records. `chat_sessions.db`'s `chat_turns_archive` and `atlas.db`'s `outbox_archive` and `ticker_verdicts_archive` keep the rows retention removes (section 10). |
@@ -393,9 +394,11 @@ evidence.
 | `telemetry.db`: `job_runs` | One row per scheduled job run, and per session a daily review run by hand reviewed (no `scheduled_for`, a `manual:` note), kept with no cap: when it was due, started and finished, its status, its expected and produced counts, its error class, and Railway's deploy id and commit (section 9). |
 | `telemetry.db`: `request_attempts` | One row per model, search or market-data request that left the process, retries included (SA-025, section 10), kept with no cap: the time, the kind, the host called, the model, the upstream or engine that served it, the run id and the stock (DATA-4), the retry number and why it was made again, the outcome, HTTP status, latency, whether streamed, and the tokens, cost and credits the provider reported (NULL when it did not say). No user id, header, prompt, search text or answer. |
 | `telemetry.db`: `budget_readings` | One row per provider balance read (SA-035, section 10), kept with no cap: the provider (`openrouter`, `serper`), the time, `ok` or `dark`, what is left (USD for OpenRouter, credits for Serper) and, for OpenRouter, the limit, the UTC day's, week's, month's and all-time usage and the reset period; and a dark read's error class. A dark read, or an OpenRouter key with no limit, has no remaining (NULL), never 0. No key is stored. |
+| `telemetry.db`: `page_times` | One row per request for a page's data (DATA-2), kept with no cap: the time, the route as written in the code (never the path), the method, the status and how long the answer took to start. No account or stock. |
+| `data/metrics.db`: `metrics`, `days`, `runs` | The daily figures the morning bridge counts from the logs (DATA-2, section 10): one row a day per store, measure and set of labels, kept with no cap. `scripts/ops/metrics.py` and the 06:30 check read it; no reader of a live decision does. |
 | `data/ops/background_owner.json` | The background owner's record (section 3, Runtime): which worker runs the scheduled jobs, since when, its last sign of life, the jobs running now, the last 20 losses, each job's last start, until when the scheduler was seen running, and when it was asked to stop. Written by the owner alone; read by the next owner, the standby, `GET /ready` and `GET /ops/status`. |
 | `data/scheduler_job_outcomes.json`; `data/watchdog_state.json` | Each scheduled job's last run (the `job_runs` fields and the job's own detail, including the daily review's per-ticker outcomes; a failed run without its own detail keeps the earlier one, with `detail_from`), and milestone state. Not proof of financial performance. |
-| `data/archive/` | What a retention rule moves out of a folder the product reads (section 10): `macro_news/` (each day's news feed past 90 days) and `removed_tickers/<sector>/<TICKER>-<UTC time>/` (a removed ticker's prediction folder). What a trim drops when it rewrites a record (section 10): `predictions/` (each dossier's, ledger's and weight-observation file's `<name>.dropped.jsonl`, at the same path as the file), `ipo/` (pruned demand snapshots and verdicts), `delivery/alerts_sent.jsonl`, `events/ownership/<SYMBOL>.dropped.jsonl`, `logs/api_usage_months.jsonl`, and any of those files found unreadable (`<name>.unreadable-<UTC time>`). What a save writing over a record replaces (section 10), at the record's own path with `.dropped.jsonl`: `predictions/` (envelopes, feedback and control logs, weight memory, off-market signals, the cold store, prompt enhancements, `_regime_state`, `<sector>/_seasonal_validation`), `eval/` (scorecards, learning evidence), `discovery/` (`shelf`, `screens/`), `ops/watch_report`, `ipo/ipo_history.dropped.jsonl`, and the owner's settings files at its top. An account's value-history points past the cap, and what a save replaces in its `portfolio.json`, digests, briefs and weekly reviews, are in its own `portfolio/<user>/archive/`. Nothing reads it or prunes it; the nightly backup keeps it; it is outside every folder the evaluators walk. |
+| `data/archive/` | What a retention rule moves out of a folder the product reads (section 10): `macro_news/` (each day's news feed past 90 days) and `removed_tickers/<sector>/<TICKER>-<UTC time>/` (a removed ticker's prediction folder). What a trim drops when it rewrites a record (section 10): `predictions/` (each dossier's, ledger's and weight-observation file's `<name>.dropped.jsonl`, at the same path as the file), `ipo/` (pruned demand snapshots and verdicts), `delivery/alerts_sent.jsonl`, `events/ownership/<SYMBOL>.dropped.jsonl`, `logs/api_usage_months.jsonl`, and any of those files found unreadable (`<name>.unreadable-<UTC time>`). What a save writing over a record replaces (section 10), at the record's own path with `.dropped.jsonl`: `predictions/` (envelopes, feedback and control logs, weight memory, off-market signals, the cold store, prompt enhancements, `_regime_state`, `<sector>/_seasonal_validation`), `eval/` (scorecards, learning evidence), `discovery/` (`shelf`, `screens/`), `ops/watch_report`, `ipo/ipo_history.dropped.jsonl`, and the owner's settings files at its top. An account's value-history points past the cap, and what a save replaces in its `portfolio.json`, digests, briefs and weekly reviews, are in its own `portfolio/<user>/archive/`. Nothing reads it or prunes it, except that the closed months of `predictions/` go to the bucket (`history/`, above); the nightly backup keeps it; it is outside every folder the evaluators walk. |
 | `data/backups/` | Local rotation of the last 7 archives (and if older, the newest whose drill passed and the newest that passed with every file), each with its manifest, and `backup_status.json` (the last restore drill, any file not archived, and the off-site result). An encrypted copy goes outside the volume once a target is configured (section 10). A local archive is not off-site recovery. |
 
 PortfolioStore's JSONL ledger is the authoritative advice source. The
@@ -5147,7 +5150,7 @@ All times are **Asia/Kolkata (IST)** defaults.
 | `atlas_universe_recompute` | Daily 23:00 | Demand/cadence; no-op if Atlas disabled. |
 | `atlas_cost_rollup` | Daily 23:15 | Cost aggregation; Atlas gate in handler. |
 | `atlas_retention` | Daily 23:20 | Retention; Atlas gate in handler. |
-| `data_backup_nightly` | Daily 23:30 | Archive with manifest, restore drill, local rotation, encrypted off-site copy when configured; nothing is emailed; the status feeds the watchdog (section 10). |
+| `data_backup_nightly` | Daily 23:30 | Archive with manifest, restore drill, local rotation, encrypted off-site copy when configured, then the run logs' closed months to the bucket (DATA-3); nothing is emailed; the status feeds the watchdog (section 10). |
 | `audit_nightly` | Daily 23:45 | Matured outcome grading/breach reports; audit gate. A breach is told when it starts, when it changes (its severity, or its figure moved a step: hit rate 5 points, lag 5pp, news-blind 10 points, spread 1pp) and when it ends (a fifth of a step past its limit), not every night; what was last told is in `data/audit_breach_state.json`, kept only for a message delivered or queued. Then each idea and holding graded so far against the index of companies its size (NSE's index lists weekly and the closes it lacks, about a call per index a night; section 7). |
 | `ledger_cleanup_weekly` | Monday 03:30 | Stale-lesson cleanup. |
 | `event_ingest_weekly` | Saturday 10:00 | Dossier events; event-ingest gate. |
@@ -5736,7 +5739,10 @@ steps:
    `data/backups/`.
 5. **Record** `data/backups/backup_status.json`. A failed drill then raises,
    so the scheduler's job-error alert fires.
-6. **Measure** every store on the volume (`store_sizes.py`, DATA-1), also when
+6. **Archive** the run logs' closed months (`history.py`, DATA-3), also when
+   the backup failed, but then nothing leaves the volume. "Run logs by month"
+   below has the rules.
+7. **Measure** every store on the volume (`store_sizes.py`, DATA-1), also when
    the backup failed: one row a store in `telemetry.db` `store_sizes`, with
    its bytes, files and rows. "Free space" below says who reads them.
 
@@ -6595,6 +6601,92 @@ watchdog reads only the last delivery time from `outbox_archive`, FIX-057)
   On 30 Nov 2026 the volume had 4,100 MB free and the
   archives were estimated at about 17 MB a month (about 20 MB with step C1's
   trims; an estimate).
+
+**Daily figures from the logs (DATA-2).** A question such as "how long did the
+news agent take in March" should not need March's raw log. Each morning the
+06:30 watchdog job first counts the day that closed into `data/metrics.db`
+(`core/ops/metrics_bridge.py`), then runs its checks. Each store has one short
+card (`services/data/stores/metrics_cards.py`): its kind, where its rows are,
+which field dates a row, and which fields become labels and which figures. No
+card names a user or a stock.
+
+- A day is an IST day; today is never counted. The first run counts every day
+  the raw rows still reach.
+- A day closes once it is counted, and a closed day is never counted again, so
+  a run twice changes nothing. An advice result may arrive months after its
+  question, so a result day stays open 450 days, longer than any grading
+  horizon; a ledger day stays open 7, for a review run again for a past day. A
+  trade is dated by when it was recorded.
+- A row with no readable date counts against every day it may belong to: the
+  latest dated day before it in its file, each day up to the next dated row
+  and, with none, each day since. So a log that renames its date field holds
+  its later days open, and never closes them at zero. (A result file is in
+  grading order, so there the day charged can be the wrong one.)
+- A day with under 95% of its rows understood stays open. It, and a day with
+  under half the rows that weekday usually has (an NSE holiday excepted),
+  reads "not known", never zero. A value that is not a number (NaN, infinity)
+  makes its row not understood.
+- A source that cannot be read is counted the next morning; the others go on.
+  The `metrics_bridge_current` invariant names it, a night that did not run, a
+  source a night never reached and a day of the last 30 read too little.
+- Each figure is a count, a sum and counts in bands 10% wide, so the median and
+  the 95th percentile of any number of days can be worked out. A stored 95th
+  percentile could not be added up.
+- `page_times` is the app's own record of each request for a page's data
+  (`services/api/page_timing.py`), grouped by screen. A worker holds its rows
+  until 25 wait or a minute has passed.
+
+Ask it with `python scripts/ops/metrics.py llm_calls.latency_ms 30 --by caller`.
+Nothing is deleted on the strength of these figures. A run log's closed month
+is read with its live file as the one file they were; once every month of a log
+has left the volume and no new row came, that is a quiet log, not a missing one.
+Rollback: `metrics.enabled: false`, or `metrics.page_times_enabled: false` for
+the request times alone.
+
+**Run logs by month (DATA-3).** The search shadow's log alone grew by about
+36 MB a month, and no screen or decision reads it back. So 90 days of the run
+logs stay on the volume, and older months live in the backup's bucket
+(`services/data/stores/history.py`). Each night, after the 23:30 backup:
+
+1. **Archive.** A closed month that is not in the bucket yet becomes one
+   Parquet file (zstd) that keeps every line as it was written. It is encrypted
+   as the backup is, uploaded, fetched back, and compared with the volume's
+   files by rows, size and hash. Only then is it in the index,
+   `data/archive/history/`, whose entry is in the bucket too. An object that is
+   there is never written over.
+2. **Roll.** In a new month `search_shadow.jsonl` is renamed to
+   `search_shadow.2026-12.jsonl`, and the next row starts a new file. Nothing is
+   cut out of a file, so a row written at that moment is not lost. A month's
+   file holds the rows up to the night it was closed.
+3. **Leave.** A month goes from the volume when its last row is older than
+   `history.volume_days` (90; under 30 is taken for 30), tonight's backup is
+   confirmed off-site, each of its days is closed in `data/metrics.db` (for the
+   logs counted there), and the bucket's copy, fetched again, still equals the
+   files byte for byte. Any doubt removes nothing.
+
+For example, December's searches are renamed on the first night of January, are
+in the bucket the night after, and leave the volume at the end of March.
+
+- **Reading.** `history("search_shadow", start, end)` gives the rows of any days
+  from both places, in the order written. When a month must come from the bucket
+  and the bucket does not answer, it raises: a shorter history is never passed
+  off as the whole. `python scripts/ops/readable_analysis.py MARUTI --from
+  2026-09-01 --to 2026-09-30` prints analyses as plain text, made from
+  `analysis_rich` on request; the separate plain-text log is written no more.
+- **Accounts.** No log that names an account is moved, and a row with an
+  account's field is refused, so an erased account leaves nothing in the bucket
+  through this path.
+- **Classes.** `services/data/stores/store_classes.py` names every store under
+  `data/`, its class and the least it is kept: decisions 5 years (SEBI's
+  Research Analysts Regulations 2014, regulation 25(2)), learning inputs 3,
+  operations 1. Nothing is deleted by class. A store in no class fails a test,
+  and the check below names one found on the volume.
+- **Told.** The `history_archive_current` invariant names, at 06:30, a night that
+  did not run, a month that failed, one that should have left and waits, and a
+  store in no class.
+
+With no bucket set, nothing moves. Rollback: `history.enabled: false`; what has
+left stays readable.
 
 **Expiry calendar (EXPIRY-1).** A sign-in, a key or a pack of credits that
 runs out stops something without an error until it has.

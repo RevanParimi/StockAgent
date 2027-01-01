@@ -10,6 +10,9 @@ Priority: **P2** · Scope: **planned** · Estimate: **5 points** (provisional) �
 ## What to build
 
 - One table of classes (research, section 3), each store named in it. A store in no class fails a test.
+- A raw row of a log may be dropped on the strength of `data/metrics.db` only for a day that is closed, known (`not_known` gives nothing) and
+  fully understood (`understood` = `read`). Ledger and result files are never dropped on it: they are records, and leave the volume only through
+  the verified archive below (DATA-2).
 - A closed month goes to Parquet (zstd) in the bucket; rows and hash are compared there; only then it leaves the volume.
 - One reader, `history(store, from, to)`, that joins the volume and the archive, so the learning sees one unbroken history.
 - `analysis_readable.log` (20 MB) says what `analysis_rich.jsonl` says: write it no more, and make it on request.
@@ -18,8 +21,15 @@ Priority: **P2** · Scope: **planned** · Estimate: **5 points** (provisional) �
 - The learning's state files go as whole months with their `.dropped` versions, never as numbers alone.
 - One analysis is stored four times. `analysis_rich.jsonl` becomes the archive's full record; nothing in the product reads it today.
 
+## Steps (1 Jan 2027)
+
+1. The run logs and the older versions of the learning's files: no product code reads them back. Design and decisions:
+   [the build sheet](../evidence/DATA-3-implementation.md).
+2. The large tables of `telemetry.db`, `score_history_archive` and the learning's dated files: a phase and a fresh review of its own.
+
 ## Done when
 
 - Every reader of a moved store gives the same answer before and after, on a copy of production's data. One difference stops the story.
 - A copy that is cut short, or a bucket that does not answer, removes nothing.
-- The five-year rule for class A is confirmed against SEBI's current text before a rule is written.
+- The five-year rule for class A is confirmed against SEBI's current text before a rule is written. Confirmed 1 Jan (build sheet);
+  the consolidated text on SEBI's own site could not be read from here.

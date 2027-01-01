@@ -16,6 +16,7 @@ scripts/backfill_score_history.py | run | sql-delete:score_history | 1 | kept | 
 services/data/stores/chat_session_store.py | _archive_beyond_newest | sql-delete:chat_turns | 1 | kept | a session's turns beyond the newest kept are copied into chat_turns_archive in the same transaction
 services/data/stores/chat_session_store.py | sweep_expired | sql-delete:chat_turns | 1 | kept | chat turns older than 7 days are copied into chat_turns_archive in the same transaction
 services/data/stores/score_store.py | ScoreStore.prune_old_records | sql-delete:score_history | 1 | kept | analyses beyond a stock's newest 90 are copied into score_history_archive in the same transaction
+services/data/stores/history.py | _leave | unlink | 1 | kept | a log month older than 90 days, only after the bucket's copy was fetched again and equals it, each of its days is counted and tonight's backup is off-site
 
 # -- caches and derived values -------------------------------------------------
 core/ops/background_owner.py | BackgroundOwner._drop_record | unlink | 1 | cache | the owner's own state, only when a job's start could not be written to it: the stale copy would let the next owner run that job again; the next good write makes it anew from memory
@@ -23,6 +24,10 @@ core/ops/error_backlog.py | refresh | sql-replace:error_backlog_cursor | 1 | cac
 services/data/stores/atlas_store.py | remove_user_instrument | sql-delete:user_instruments | 1 | cache | a membership index row; atlas_etl rebuilds it from each portfolio.json, with a new added date
 services/data/stores/eod_store.py | EodStore.prune | unlink | 1 | cache | daily price files older than 550 sessions; NSE publishes them and fetch_day reads any day again
 services/data/stores/log_store.py | rollup_cost_by_user_day | sql-delete:cost_by_user_day | 1 | cache | one day's cost totals, rebuilt in the same call from llm_calls, which is kept
+
+services/data/stores/metrics_store.py | write_day | sql-delete:metrics | 1 | cache | an open day's figures are replaced by a fresh count of the raw rows, which are kept; a closed day is never counted again
+services/data/stores/metrics_store.py | write_day | sql-replace:days | 1 | cache | that day's rows read and understood, from the same count
+services/data/stores/metrics_store.py | note_run | sql-replace:runs | 1 | cache | how the last night went, one row a source; each run is also a log line
 
 # -- copies whose original is kept ----------------------------------------------
 services/data/backup.py | prune_backups | unlink | 2 | copy | local backups beyond the newest 7 and the protected ones; 25 MB a night would fill the volume
@@ -49,6 +54,10 @@ services/data/stores/user_store.py | delete_user | sql-delete:chat_usage | 1 | p
 services/data/stores/user_store.py | delete_user | sql-delete:users | 1 | privacy | account deletion: the deleted account's user row
 
 # -- temporary and half-written files ------------------------------------------
+services/data/stores/history.py | _archive_month | unlink | 1 | temp | the Parquet file made in a temporary folder, once it is in the bucket
+services/data/stores/history.py | _check_copy | unlink | 1 | temp | the fetched copy, once compared
+services/data/stores/history.py | _fetch | unlink | 1 | temp | the downloaded encrypted file, once decrypted beside it
+services/data/stores/history.py | _put | unlink | 1 | temp | the encrypted copy made for the upload, once it read back
 scripts/docs/run_kt_checks.py | main | rmtree | 1 | temp | the copy of the tracked sources this run made to test in; its log and results are written outside it
 core/intelligence/rl/stores/ledger_propagator.py | _save_cold_store | unlink | 1 | temp | the half-written .tmp file after a failed write
 core/intelligence/rl/stores/prediction_store.py | PredictionStore._write_json | unlink | 1 | temp | the half-written .tmp file after a failed write

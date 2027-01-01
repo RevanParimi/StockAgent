@@ -492,6 +492,100 @@ def _folder_bytes(folder: Path) -> int:
     return total
 
 
+LOW_DAYS_NAMED = 30  # a day read too little is named this long; it stays open for good
+
+
+@check("metrics_current")
+def metrics_current() -> CheckResult:
+    """DATA-2. Names last night's faults of the logs-to-figures bridge: it did
+    not run, a source failed (counted again the next night), a recent day was
+    read too little to be believed."""
+    from core.config import settings
+    from services.data.stores import metrics_store
+    from services.data.stores.metrics_cards import CARDS
+
+    if not settings.METRICS_ENABLED:
+        return CheckResult("satisfied", "The metrics bridge is switched off.", quiet=True)
+    now = _now_ist()
+    runs = metrics_store.runs()
+    if not runs:
+        return CheckResult("unknown", "The metrics bridge has not run yet.")
+    yesterday = (now.date() - timedelta(days=1)).isoformat()
+    due = now.date().isoformat() if (now.hour, now.minute) >= (6, 30) else yesterday
+    last = max(r["ran_on"] for r in runs.values())
+    if last < due:
+        return CheckResult("pending", f"The metrics bridge has not run since {last}.",
+                           {"last_run": last}, subjects=("bridge",))
+    # A source's subject says what is wrong with it, so that a failure is said at
+    # once even while the source is already named for a day read too little.
+    faults: dict[str, str] = {}
+    subjects: list[str] = []
+    empty: list[str] = []
+    recent = (now.date() - timedelta(days=LOW_DAYS_NAMED)).isoformat()
+    for source in sorted(card.source for card in CARDS):
+        run = runs.get(source)
+        if run is None or run["ran_on"] < due:      # a night that stopped part way
+            faults[source] = "never counted" if run is None else f"not counted since {run['ran_on']}"
+            subjects.append(source)
+            continue
+        days = metrics_store.days_of(source)
+        if not days:
+            empty.append(source)
+        low = sorted(d for d, v in days.items() if d >= recent and v["read"]
+                     and v["understood"] < metrics_store.UNDERSTOOD_MIN * v["read"])
+        if run["error"]:
+            faults[source] = f"not counted ({run['error']})"
+            subjects.append(source)
+        elif low:
+            faults[source] = (f"{len(low)} day(s) read too little, the last {low[-1]}: "
+                              f"{metrics_store.not_known(days, low[-1])}")
+            subjects.append(f"{source}:low")
+        elif yesterday in days and "usually" in (why := metrics_store.not_known(days, yesterday) or ""):
+            faults[source] = f"{yesterday}: {why}"
+            subjects.append(f"{source}:usual")
+    evidence = {"last_run": last, "faults": faults, "empty": empty}
+    if faults:
+        said = "; ".join(f"{s}: {why}" for s, why in faults.items())
+        return CheckResult("pending", f"Last night's figures are not complete. {said}.", evidence,
+                           repeat_days=7, speak_when_new=True, subjects=tuple(subjects))
+    nothing = f" Nothing yet in: {', '.join(empty)}." if empty else ""
+    return CheckResult("satisfied", f"{len(CARDS) - len(empty)} sources counted up to {yesterday}.{nothing}",
+                       evidence, quiet=True)
+
+
+@check("history_archive")
+def history_archive() -> CheckResult:
+    """DATA-3. Names last night's faults of the history archive (closed months
+    of the run logs to the bucket): it did not run, a month failed, a month
+    that should have left the volume waits, a store is in no class."""
+    from core.config import settings
+    from services.data.stores import history
+
+    if not settings.HISTORY_ENABLED:
+        return CheckResult("satisfied", "The history archive is switched off.", quiet=True)
+    last = history.last_run(_DATA_DIR)
+    if last is None:
+        return CheckResult("unknown", "The history archive has not run yet.")
+    yesterday = (_now_ist().date() - timedelta(days=1)).isoformat()
+    if last["ran_on"] < yesterday:
+        return CheckResult("pending", f"The history archive has not run since {last['ran_on']}.",
+                           {"last_run": last["ran_on"]}, subjects=("run",))
+    said = [f"{what}: {why}" for what, why in last["faults"].items()]
+    said += [f"{what} stays on the volume: {why}" for what, why in last["waiting"].items()]
+    if last["unclassed"]:
+        said.append(f"in no class (store_classes.py): {', '.join(last['unclassed'])}")
+    evidence = {key: last[key] for key in ("ran_on", "state", "archived", "rolled", "left", "freed_bytes")}
+    if said:
+        return CheckResult("pending", f"Nothing was removed where in doubt. {'; '.join(said)}.", evidence,
+                           repeat_days=7, speak_when_new=True,
+                           subjects=(*last["faults"], *last["waiting"], *last["unclassed"]))
+    if last["state"] != "ran":
+        return CheckResult("satisfied", "No bucket is set: no month is archived and none leaves.",
+                           evidence, quiet=True)
+    return CheckResult("satisfied", f"{len(last['archived'])} month(s) archived and {len(last['left'])} "
+                       f"left the volume in the night of {last['ran_on']}.", evidence, quiet=True)
+
+
 @check("log_archive_size")
 def log_archive_size() -> CheckResult:
     """LOG-1. The console and model-call log archive is never pruned, so say

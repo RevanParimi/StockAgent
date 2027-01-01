@@ -109,8 +109,14 @@ submodules:
       - services/data/offsite.py
       - services/data/restore.py
       - services/data/stores/store_sizes.py
+      - services/data/stores/history.py
+      - services/data/stores/store_classes.py
+      - scripts/ops/readable_analysis.py
     code: ["services/data/backup.py::run_backup_job", "services/data/backup.py::BACKUP_KEEP",
-           "services/data/offsite.py::rota", "services/data/stores/store_sizes.py::growth"]
+           "services/data/offsite.py::rota", "services/data/stores/store_sizes.py::growth",
+           "services/data/stores/history.py::run", "services/data/stores/history.py::history",
+           "services/data/stores/store_classes.py::class_of"]
+    config: [history.enabled, history.volume_days]
     logic: |
       23:30: zip of everything that cannot be rebuilt (today's console log goes in from
       | the next night, gzipped)
@@ -121,6 +127,10 @@ submodules:
         | watchdog says when none is confirmed
         > off-site keep 7 nights, 4 weeks, 12 months
         > here keep 3; ?! no copy confirmed tonight ─► keep 7
+        > a run log's closed month ─► the bucket as Parquet, fetched back and compared
+        > ?! its last row over 90 days old, this backup off-site, its days counted, the bucket's
+        | copy equal byte for byte ─► it leaves the volume; any doubt removes nothing
+        > history(store, from, to) reads the volume and the bucket as one
         > the size of every store ─► telemetry.db store_sizes; the 06:30 watchdog reads
         | the pace and the day the volume is full
         nothing is emailed
@@ -183,3 +193,25 @@ submodules:
         > ! else GREEN
       06:30 watchdog, at its end ─► the witness's status check is pinged unless RED; silence
       | is the alarm
+  - id: M12.7
+    name: Daily figures
+    summary: each morning the logs of the day that closed become one small table
+    files:
+      - core/ops/metrics_bridge.py
+      - services/data/stores/metrics_cards.py
+      - services/data/stores/metrics_store.py
+      - services/api/page_timing.py
+      - scripts/ops/metrics.py
+    code: ["core/ops/metrics_bridge.py::run_bridge", "services/data/stores/metrics_store.py::query",
+           "services/api/page_timing.py::PageTiming", "scripts/ops/metrics.py::main"]
+    config: [metrics.enabled, metrics.db_path, metrics.page_times_enabled]
+    logic: |
+      06:30, before the watchdog's checks
+        each store, by its card: rows of each closed IST day ─► data/metrics.db, one row a
+        | day per measure and labels; no user or stock
+        > ?! a day already closed ─► not counted again
+        > ?! under 95% of a day's rows understood, or under half the usual ─► "not known"
+        > ?! a source cannot be read ─► the others go on; counted the next morning
+        > an advice result's day stays open 450 days, a ledger's 7
+      every request for a page's data ─► telemetry.db page_times: route as written, status, ms
+      scripts/ops/metrics.py <name> <days> reads it; no live decision does

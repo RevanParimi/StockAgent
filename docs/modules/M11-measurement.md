@@ -227,6 +227,7 @@ All of these are under `data/` on the volume and survive a redeploy. The nightly
 | `data/portfolio/<user>/advice_outcomes.jsonl` | one grade of one call at one horizon | A: 4,558 rows, 2.5 MB; B: none | auditor / report, weekly scorecard, active share, watchdog | yes |
 | `.../size_grades.jsonl` | the same grade against companies its size | 2,689 | auditor / joined onto the row (`store.py:57`) | yes |
 | `.../reason_judgements.jsonl` | one sale's or BUY dive's written reasons judged: held, failed or cannot tell, with the facts read | not deployed yet | auditor (`reasons.py`) / monthly mail, `scripts/reasons_check.py` | yes |
+| `.../reason_judge_tries.jsonl` | one line a failed try, so a subject that always fails goes last | not deployed yet | auditor (`reasons.py`) / auditor | yes |
 | `data/audit_last_run.json` | last night's run: date, graded, present, skipped, `pending_rows` | 101, 4,537, 0, **4,558** | auditor / watchdog `audit_graded_when_due` | yes |
 | `data/market_cache/size_yard/members.json`, `closes.json` | NSE's size lists; index closes | 100/150/251 names; about 99 sessions from 10 Jul | auditor / auditor | no (fetched again) |
 | `data/eval/scorecards/<month>_scorecard.json` | one month | 6, Jun to Nov | job / next month's deltas, watchdog | **no** |

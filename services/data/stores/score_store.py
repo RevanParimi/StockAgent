@@ -228,6 +228,18 @@ class ScoreStore:
             ).fetchall()
         return [dict(r) for r in rows]
 
+    def get_all_records(self, ticker: str) -> list[dict]:
+        """Every full record of a ticker, those `prune_old_records` moved to the
+        archive included, newest first: for a record about an old buy."""
+        with self._conn() as conn:
+            rows = [dict(r) for r in conn.execute(
+                "SELECT * FROM score_history WHERE ticker = ?", (ticker.upper(),))]
+            if conn.execute("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = "
+                            "'score_history_archive'").fetchone():
+                rows += [dict(r) for r in conn.execute(
+                    "SELECT * FROM score_history_archive WHERE ticker = ?", (ticker.upper(),))]
+        return sorted(rows, key=lambda r: r["run_at"], reverse=True)
+
     def get_by_date_range(self, since_iso: str, until_iso: str | None = None) -> list[dict]:
         """
         Return all score records with run_at between since_iso and until_iso (inclusive).

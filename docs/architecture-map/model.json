@@ -251,6 +251,7 @@
     "core/portfolio/parking.py",
     "core/portfolio/store.py",
     "services/clients/llm_client.py",
+    "services/clients/llm_failures.py",
     "services/data/financials/store.py",
     "services/data/stores/log_store.py",
     "services/data/stores/score_store.py",
@@ -258,7 +259,7 @@
     "src/backend/shared/data/fetchers/symbol_resolver.py",
     "src/backend/shared/pipeline/versions.py"
    ],
-   "lines": 610,
+   "lines": 672,
    "owner": "M11.1",
    "path": "core/audit/reasons.py"
   },
@@ -2851,7 +2852,7 @@
     "core/audit/store.py",
     "core/config/prompts/shared/reason_judge.py"
    ],
-   "lines": 104,
+   "lines": 111,
    "owner": "M11.1",
    "path": "scripts/reasons_check.py"
   },
@@ -3959,7 +3960,7 @@
     "services/data/stores/guest_lane.py",
     "services/data/stores/record_archive.py"
    ],
-   "lines": 359,
+   "lines": 371,
    "owner": "M3.1",
    "path": "services/data/stores/score_store.py"
   },
@@ -13091,7 +13092,7 @@
   ]
  },
  "stamp": {
-  "commit": "a69fc7c411bfc31b9d20746a8b6174c0f77d2d5d",
+  "commit": "c96fc979447a784a883bebb8dcdcb0f72c4e40e5",
   "uncommitted_code": true
  },
  "stores": [

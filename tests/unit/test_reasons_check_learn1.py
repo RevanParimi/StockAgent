@@ -2,6 +2,8 @@
 The card's gate: 20 rows read again without the first reading, 16 agreeing."""
 from __future__ import annotations
 
+import json
+
 from scripts import reasons_check
 
 
@@ -72,3 +74,24 @@ def test_the_same_verdict_from_opposite_readings_does_not_agree():
                            {"n": 2, "status": "held", "fact": "F1", "kind": "policy"}]}
     out = reasons_check.score([row], {row["key"]: swapped})
     assert out["agreed"] == 0 and (out["same_kind"], out["reasons"]) == (1, 2)
+
+
+def test_after_a_fix_only_rows_judged_since_are_read_again():
+    old = [{**_row(n), "judged_at": "2026-09-30T18:00:00+00:00"} for n in range(1, 4)]
+    new = [{**_row(n), "judged_at": "2026-10-05T18:00:00+00:00"} for n in range(4, 6)]
+    keys = [r["key"] for r in reasons_check.sample(old + new, after="2026-10-01")]
+    assert keys == ["sale:t4", "sale:t5"]
+
+
+def test_the_command_writes_the_sheet_and_scores_the_answers(tmp_path, capsys):
+    rows = [{**_row(n), "judged_at": "2026-10-05T18:00:00+00:00"} for n in range(1, 21)]
+    (tmp_path / "reason_judgements.jsonl").write_text(
+        "".join(json.dumps(r) + "\n" for r in rows))
+    assert reasons_check.main(["sheet", "--folder", str(tmp_path)]) == 0
+    assert "Row key: sale:t20" in capsys.readouterr().out
+    answers = tmp_path / "answers.json"
+    answers.write_text(json.dumps({r["key"]: _answer("failed") for r in rows}))
+    assert reasons_check.main(["score", str(answers), "--folder", str(tmp_path)]) == 0
+    assert json.loads(capsys.readouterr().out)["agreed"] == 20
+    assert reasons_check.main(["score", str(answers), "--folder", str(tmp_path),
+                               "--after", "2026-11-01"]) == 1

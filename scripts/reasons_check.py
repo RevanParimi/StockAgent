@@ -12,6 +12,9 @@ same held, failed or cannot tell on 16 or more. Until then `audit.reasons_mail` 
           rules apply to both readings (a status without a given fact is
           "cannot tell"); a row left out does not agree.
 
+A judge that failed the gate and was changed is read again on the rows judged
+since: `--after YYYY-MM-DD` on both commands (rows are never rewritten).
+
 Reads only. `--folder` is the directory holding reason_judgements.jsonl
 (default: the owner's portfolio folder).
 
@@ -41,30 +44,32 @@ ROWS = 20
 AGREE = 16
 
 
-def sample(rows: list[dict]) -> list[dict]:
-    """The first 20 rows with a held or failed reason, in the order judged."""
-    return [r for r in rows if r.get("verdict") != reasons.CANNOT_TELL][:ROWS]
+def sample(rows: list[dict], after: str = "") -> list[dict]:
+    """The first 20 rows with a held or failed reason, in the order judged;
+    `after` (YYYY-MM-DD) leaves out rows judged before it."""
+    return [r for r in rows if r.get("verdict") != reasons.CANNOT_TELL
+            and str(r.get("judged_at", ""))[:10] >= after][:ROWS]
 
 
 def _claims(row: dict) -> list[str]:
     return [r["claim"] for r in row["reasons"]]
 
 
-def sheet(rows: list[dict]) -> str:
+def sheet(rows: list[dict], after: str = "") -> str:
     parts = [REASON_JUDGE_SYSTEM_PROMPT, "",
              "Several rows follow. Answer with one JSON object that gives each row's key "
              "an object of the shape above."]
-    for row in sample(rows):
+    for row in sample(rows, after):
         parts += ["", f"=== Row key: {row['key']}",
                   reasons.prompt(row["symbol"], row.get("written_on") or row["start_on"],
                                  _claims(row), row["facts"])]
     return "\n".join(parts) + "\n"
 
 
-def score(rows: list[dict], second: dict) -> dict:
+def score(rows: list[dict], second: dict, after: str = "") -> dict:
     """A row agrees when every one of its reasons gets the same status: the same
     verdict from opposite readings is no agreement. The kind is counted beside."""
-    picked, agreed, total, same_kind = sample(rows), 0, 0, 0
+    picked, agreed, total, same_kind = sample(rows, after), 0, 0, 0
     for row in picked:
         answer = second.get(row["key"])
         again = (reasons.check_answer(json.dumps(answer), _claims(row), row["facts"])
@@ -84,6 +89,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("what", choices=("sheet", "score"))
     parser.add_argument("answers", nargs="?", help="score: the reader's JSON file")
     parser.add_argument("--folder", help="the directory holding reason_judgements.jsonl")
+    parser.add_argument("--after", default="",
+                        help="only rows judged on or after YYYY-MM-DD: after a change to the judge")
     args = parser.parse_args(argv)
     folder = args.folder
     if not folder:
@@ -91,11 +98,11 @@ def main(argv: list[str] | None = None) -> int:
         folder = AuditOutcomeStore().path.parent
     rows = reasons.load(folder)
     if args.what == "sheet":
-        print(sheet(rows))
+        print(sheet(rows, args.after))
         return 0
     if not args.answers:
         parser.error("score needs the reader's JSON file")
-    result = score(rows, json.loads(Path(args.answers).read_text(encoding="utf-8")))
+    result = score(rows, json.loads(Path(args.answers).read_text(encoding="utf-8")), args.after)
     print(json.dumps(result))
     return 0 if result["passed"] else 1
 

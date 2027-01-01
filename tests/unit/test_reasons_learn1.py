@@ -619,3 +619,151 @@ def test_a_torn_row_file_never_costs_the_audit_mail(tmp_path, monkeypatch):
     assert "1 judged" in reasons.mail_section(USER, base_dir=str(tmp_path))
     monkeypatch.setattr(reasons, "section", lambda rows: 1 / 0)
     assert reasons.mail_section(USER, base_dir=str(tmp_path)) == ""
+
+
+# The second Opus check (2 Jan): sentences it replayed from production's events.
+
+@pytest.mark.parametrize("text", [
+    "Saregama India spurted 15% to Rs 540 on the BSE.",
+    "Shares dip for third day.",
+    "TVS Motor Company Limited's stock is near its one-year peak again.",
+    "Happiest Minds Technologies is at an all-time low streak.",
+    "Paytm shares reclaimed their November 2021 listing price.",
+    "Coforge Ltd breaks consolidation and reaches a new high.",
+    "ABC shares down for a third day.",
+    "After a large order win, ABC rallied 12%.",
+    "ABC closed at Rs 437.50, its lowest since March.",
+    "ABC shares are up 5% since the order.",
+    "Stake sale: ABC shares 5% lower.",
+    "Shares of ABC hit an all-time high on record order book.",
+    "Coforge touched Rs 2108.2, achieving the Rs 2100 bull-case target.",
+])
+def test_a_real_price_sentence_never_reaches_the_judge(text):
+    assert reasons.facts_between(
+        "ABC", BUY_DAY, SALE_DAY, events=[_event("p", "2026-09-15", text)], rows=[]) == []
+
+
+@pytest.mark.parametrize("text", [
+    "Promoters to sell up to 2.87% stake in ABC.",
+    "RBI lets SBI Mutual Fund acquire up to 9.99% of ABC.",
+    "ABC told the stock exchange that its Q2 profit rose 23%.",
+    "ABC's net profit at Rs. 45 crore, up 23%.",
+    "ABC's Q2 provisions rose 40%.",
+    "ABC's order book is at an all-time high.",
+    "ABC posts record high quarterly revenue.",
+    "SVF II sold 4.5 crore ABC shares on 24 August, reducing its stake from 9.86% to 7.27%.",
+])
+def test_a_real_business_sentence_is_kept_whole(text):
+    [fact] = reasons.facts_between(
+        "ABC", BUY_DAY, SALE_DAY, events=[_event("b", "2026-09-15", text)], rows=[])
+    assert fact["text"].endswith(text)
+
+
+@pytest.mark.parametrize("text, kept, gone", [
+    ("ABC shares surge 11%; profit rises 21% to Rs 422 crore", "profit rises 21%", "surge"),
+    ("ABC completed an FDA inspection with no observations; shares rose 0.68%.",
+     "no observations", "0.68"),
+])
+def test_only_the_price_clause_of_a_sentence_is_dropped(text, kept, gone):
+    [fact] = reasons.facts_between(
+        "ABC", BUY_DAY, SALE_DAY, events=[_event("b", "2026-09-15", text)], rows=[])
+    assert kept in fact["text"] and gone not in fact["text"]
+
+
+def test_an_amount_before_a_comma_or_a_stop_is_hidden_and_a_large_one_is_not():
+    facts = [{"id": "F1", "date": "2026-09-15", "text":
+              "ABC touched \u20b92108.2, then Rs 437.50, and Rs 2,100. It won a "
+              "\u20b94,000-crore order, a Rs 500 lakh one and a \u20b9300 mn one."}]
+    sent = reasons.prompt("ABC", BUY_DAY, ["claim"], facts)
+    for price in ("2108", "437", "2,100"):
+        assert price not in sent
+    for kept in ("\u20b94,000-crore order", "Rs 500 lakh", "\u20b9300 mn"):
+        assert kept in sent
+
+
+def test_many_events_never_push_out_the_results_or_the_weighty_ones():
+    events = [_event("big", "2026-09-03", "ABC lost its largest customer.", "high")]
+    events += [_event(f"m{d}", f"2026-09-{d:02d}", f"ABC launched product {d}.", "medium")
+               for d in range(5, 35 - 5)]
+    rows = [_row_of("2026-06-30", "2026-09-04", sales=90.0)]
+    facts = reasons.facts_between("ABC", BUY_DAY, SALE_DAY, events=events, rows=rows)
+    assert len(facts) == reasons.MAX_FACTS < len(events)
+    text = " ".join(f["text"] for f in facts)
+    assert "quarter ended 2026-06-30" in text and "largest customer" in text
+    assert "product 29." in text and "product 5." not in text        # then the newest
+    assert [f["date"] for f in facts] == sorted(f["date"] for f in facts)
+
+
+def test_subjects_that_always_raise_do_not_hold_back_the_rest_for_ever(tmp_path):
+    _three_sales(tmp_path)
+    record = {"ticker": "ABC", "run_at": "2026-08-31T09:00:00",
+              "conviction_drivers": json.dumps(["The order book will grow"]),
+              "report_json": json.dumps({"decision_gate": {"status": "actionable"}})}
+    events = [_event(f"e{d}", d, "ABC said the order was cancelled.")
+              for d in ("2026-09-15", "2026-09-16")]
+
+    def refused(system, user):
+        raise RuntimeError("400 bad request")
+
+    read = lambda s: ([record], events, [])
+    assert _run(tmp_path, refused, read=read)["failed"] == 3      # the fourth not reached
+    assert _run(tmp_path, refused, read=read)["failed"] == 3
+    _run(tmp_path, Judge(), read=read)
+    assert len(_rows(tmp_path)) == 4                             # all once it answers
+
+
+def test_a_subject_not_yet_tried_goes_before_one_that_failed(tmp_path):
+    _three_sales(tmp_path)
+    events = [_event("e", "2026-09-15", "ABC said the order was cancelled.")]
+    record = {"ticker": "ABC", "run_at": "2026-08-31T09:00:00",
+              "conviction_drivers": json.dumps(["The order book will grow"]),
+              "report_json": json.dumps({"decision_gate": {"status": "actionable"}})}
+    asked = []
+
+    def refused(system, user):
+        asked.append(user)
+        raise RuntimeError("400 bad request")
+
+    read = lambda s: ([record], events, [])
+    _run(tmp_path, refused, read=read)
+    del asked[:]
+    _run(tmp_path, refused, read=read)
+    assert "Reasons written on 2026-09-09" in asked[0]           # the fourth, first
+
+
+def test_an_unreadable_answer_is_labelled_as_such(tmp_path, monkeypatch):
+    import services.clients.llm_failures as failures
+    seen = []
+    monkeypatch.setattr(failures, "note_invalid_output", lambda *a: seen.append(a))
+    _setup(tmp_path)
+    _run(tmp_path, Judge("sorry"))
+    assert [a[0] for a in seen] == [reasons.CALLER]
+
+
+def test_an_analysis_moved_to_the_archive_is_still_the_buys_reason(tmp_path, monkeypatch):
+    from core.config import settings
+    from core.events.store import EventStore
+    from services.data.financials.store import FinancialStore
+    from services.data.stores.score_store import ScoreStore
+    monkeypatch.setattr(settings, "SCORE_DB_PATH", str(tmp_path / "scores.db"))
+    monkeypatch.setattr(settings, "SCORE_HISTORY_MAX_ROWS", 1)
+    store = ScoreStore()
+    with store._conn() as conn:
+        for run_at in ("2026-08-31T09:00:00", "2026-12-01T09:00:00"):
+            conn.execute(
+                "INSERT INTO score_history (ticker, company_name, run_at, final_score, verdict,"
+                " agent_scores, investment_thesis, conviction_drivers, top_risks, report_json)"
+                " VALUES ('ABC','ABC',?,0.5,'BUY','{}','','[]','[]','{}')", (run_at,))
+    assert store.prune_old_records("ABC") == 1
+    monkeypatch.setattr(EventStore, "load", lambda self, s: [])
+    monkeypatch.setattr(FinancialStore, "load", lambda self, s: {"rows": []})
+    records = reasons._read("ABC")[0]
+    assert [r["run_at"] for r in records] == ["2026-12-01T09:00:00", "2026-08-31T09:00:00"]
+
+
+def test_rows_with_nothing_to_judge_are_said_and_make_no_kind():
+    empty = {**_judged("other", 0, 0), "facts": [], "verdict": "cannot_tell", "box": ""}
+    empty["reasons"] = reasons._unjudged(["a claim"])
+    out = reasons.report([empty])
+    assert out["kinds"]["other"]["cannot_tell"] == 0 and out["untold"] == 1
+    assert "1 of them could not be told" in reasons.section([empty])

@@ -42,6 +42,7 @@ import json
 import logging
 import re
 import time
+from collections import Counter
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
@@ -55,10 +56,11 @@ logger = logging.getLogger(__name__)
 CALLER = "reason_judge"
 FILE = "reason_judgements.jsonl"
 HELD, FAILED, CANNOT_TELL = "held", "failed", "cannot_tell"
+TRIES = "reason_judge_tries.jsonl"  # one line a failed try
 BOXES = ("right_gained", "right_lost", "wrong_gained", "wrong_lost")
 DIVE_HORIZON_TD = 30
 MAX_REASONS = 5
-MAX_FACTS = 12
+MAX_FACTS = 20
 TEXT_CHARS = 400
 MIN_JUDGED = 30                  # under it a kind reads "too few to judge"
 MAX_PROPOSALS = 3
@@ -74,34 +76,58 @@ CALL_TIMEOUT_S = 60
 _INSIDER = ("nse_insider", "nse_sast", "nse_pledge", "nse_shareholding")
 _WORTH = re.compile(r"\s*\bworth\s+₹\s?\d[\d,]*(\.\d+)?(\s*(crore|lakh))?", re.I)
 _PRICE_WORDS = re.compile(
-    r"\b((target|share|stock) price|price target|m-?cap|market cap(itali[sz]ation)?|apiece"
-    r"|upper circuit|lower circuit|52[- ]week|all[- ]time high|multi-?bagger)\b", re.I)
-_MOVE = (r"(rall(y|ies|ied)|surg(e|es|ed)|soar\w*|jump\w*|gain\w*|climb\w*|rose|rises?"
+    r"\b((target|share|stock|listing) price|price target|m-?cap|market cap(itali[sz]ation)?"
+    r"|apiece|upper circuit|lower circuit|52[- ]week|multi-?bagger|(bull|bear)[- ]case"
+    r"|break(s|ing)? (out|consolidation|resistance)|breakout)\b", re.I)
+_MOVE = (r"(rall(y|ies|ied)|surg(e|es|ed)|soar\w*|jump\w*|spurt\w*|gain\w*|climb\w*|rose|rises?"
          r"|fell|falls?|plung\w*|tank(s|ed)?|tumbl\w*|zoom\w*|slump\w*|crash\w*|drop\w*"
-         r"|declin\w*|slid\w*|down|up)")
+         r"|dip(s|ped)?|declin\w*|slid\w*|down|up(?!\s+to\b))")
+# A level: a price's ("near its one-year peak") or the business's ("record high sales").
+_LEVEL = (r"(\b(all[- ]time|record|lifetime|multi[- ](year|month)"
+          r"|(one|two|three|five|\d+)[- ](week|month|year))[- ](high|low|peak)\b"
+          r"|\bnew (high|low)\b|\b(highest|lowest) since\b)")
+_AMOUNT_RE = (r"(₹|\bRs\.?|\bINR)\s?\d[\d,]*(\.\d+)?"
+              r"(?!\d|,\d|\.\d|[\s-]?(crore|cr\b|lakh|million|mn\b|billion|bn\b|trillion))")
 # "shares ... tumbled", "shares ... Rs 437": not "shares to raise Rs 500 crore".
 _SHARES_MOVE = re.compile(
-    r"\b(shares|stock|scrip)\b[^.;]{0,60}?("
+    r"\b(shares|stock(?!\s+exchange)|scrip)\b[^.;]{0,60}?("
     r"\b(?!up\b|down\b)" + _MOVE + r"\b"
-    r"|\d+(\.\d+)?\s?(%|per ?cent)"
-    r"|(\bRs\.?|\bINR|₹)\s?\d[\d,]*(?![\d,]|\.\d|\s?(crore|cr\b|lakh|million|billion)))", re.I)
+    r"|\b(up|down)\s+(?!to\b)(\d|for\b|by\b|nearly\b|over\b|about\b|sharply\b|again\b)"
+    r"|" + _LEVEL + r"|\d+(\.\d+)?\s?(%|per ?cent)|" + _AMOUNT_RE + r")", re.I)
 # "ABC rallied 12%" is the price; "net profit rose 23%" is the business.
 _MOVE_PCT = re.compile(r"\b" + _MOVE + r"\b[^.;%]{0,20}?\d+(\.\d+)?\s?(%|per ?cent)", re.I)
+_LEVEL_RE = re.compile(_LEVEL, re.I)
+_HOLDING = re.compile(r"\b(stake|holding)s?( (from|to|of|at|by))? \d+(\.\d+)?\s?(%|per ?cent)"
+                      r"( to \d+(\.\d+)?\s?(%|per ?cent))?", re.I)
 _METRIC = re.compile(
-    r"\b(profit|revenue|sales|income|order|ebitda|margin|loss|debt|volume|deliver|production"
-    r"|output|demand|export|import|npa|deposit|loan|advance|aum|premium|collection|disburs"
-    r"|stake|holding|pledge|penalt|booking|offtake|dispatch|registration|wholesale|retail"
-    r"|capacity|expense|cost|turnover|pat\b|market[- ]share)", re.I)
-_AMOUNT = re.compile(
-    r"(₹|\bRs\.?|\bINR)\s?\d[\d,]*(\.\d+)?(?![\d,]|\.\d|\s?(crore|cr\b|lakh|million|billion|bn\b))",
-    re.I)
+    r"\b(profit|revenue|sales|income|order|ebit|margin|loss|debt|volume|deliver|production"
+    r"|output|demand|export|import|npa|gnpa|nnpa|nii\b|net interest|provision|slippage|deposit"
+    r"|loan|advance|aum|premium|collection|disburs|stake|holding|pledge|penalt|booking|offtake"
+    r"|dispatch|registration|wholesale|retail|capacity|expense|cost|turnover|pat\b|market[- ]share"
+    r"|gmv|arpu|subscriber|user|store|reali[sz]ation|yield|casa|exposure|asset|borrowing|eps\b"
+    r"|dividend|receivable|inventor|traffic|tonnage|occupancy|prices\b)", re.I)
+_AMOUNT = re.compile(_AMOUNT_RE, re.I)
+_SENTENCE = re.compile(r"(?<!\bRs)\.\s|[;:]\s")
+
+
+def _move_of_the_price(text: str, start: int) -> bool:
+    """No business figure is named beside the move that starts at `start`. Only
+    the words since the last comma count ("After an order win, ABC rallied"),
+    unless the move follows the comma itself ("profit at Rs 45 crore, up")."""
+    sentence = _SENTENCE.split(text[:start])[-1]
+    beside = sentence.rsplit(", ", 1)[-1]
+    return not _METRIC.search(beside if beside.strip() else sentence)
 
 
 def _price_talk(text: str) -> bool:
-    if _PRICE_WORDS.search(text) or _SHARES_MOVE.search(text):
+    # "sold ABC shares, cutting its stake from 9%": a holding's size, no price.
+    holding = _HOLDING.sub("", text)
+    if _PRICE_WORDS.search(text) or _SHARES_MOVE.search(holding):
         return True
-    return any(not _METRIC.search(re.split(r"[.;:]\s", text[:m.start()])[-1])
-               for m in _MOVE_PCT.finditer(text))
+    if any(_move_of_the_price(text, m.start()) for m in _MOVE_PCT.finditer(text)):
+        return True
+    return any(not _METRIC.search(sentence) for sentence in _SENTENCE.split(text)
+               if _LEVEL_RE.search(sentence))
 
 
 def enabled() -> bool:
@@ -129,6 +155,21 @@ def load(folder) -> list[dict]:
         except (ValueError, KeyError, TypeError):
             continue
     return list(out.values())
+
+
+def _tries(folder) -> Counter:
+    """How often each subject has failed."""
+    path = Path(folder) / TRIES
+    if not path.exists():
+        return Counter()
+    return Counter(path.read_text(encoding="utf-8", errors="replace").split())
+
+
+def _note_try(folder, key: str) -> None:
+    path = Path(folder) / TRIES
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with open(path, "a", encoding="utf-8") as fh:
+        fh.write("".join(key.split()) + "\n")
 
 
 def _append(folder, row: dict) -> None:
@@ -296,7 +337,7 @@ def facts_between(symbol: str, start_on: str, end_on: str, *, events: list,
         after = since
     end = date.fromisoformat(end_on)
     upto = datetime(end.year, end.month, end.day, 23, 59, 59, tzinfo=IST)
-    found: list[tuple[datetime, str]] = []
+    found: list[tuple[datetime, int, str]] = []    # (published, rank, text)
     for e in beside_other_promoters(events, upto):
         at = published_time(e)
         if (str(getattr(e, "symbol", "")).upper() != symbol or at is None
@@ -305,9 +346,12 @@ def facts_between(symbol: str, start_on: str, end_on: str, *, events: list,
         what = e.what or ""
         if e.source in _INSIDER:
             what = _WORTH.sub("", what)
-        elif _price_talk(what):
+        else:
+            what = "; ".join(c for c in what.split("; ") if not _price_talk(c))
+        if not what:
             continue
-        found.append((at, f"{e.source} {e.category} event: {what}"[:TEXT_CHARS]))
+        found.append((at, 1 if e.materiality == "high" else 2,
+                      f"{e.source} {e.category} event: {what}"[:TEXT_CHARS]))
     known = as_known_on(rows, upto)
     quarters = known["quarters"]
     for q in quarters:
@@ -322,10 +366,12 @@ def facts_between(symbol: str, start_on: str, end_on: str, *, events: list,
         if before:
             text += f"; the same quarter a year earlier: " + ", ".join(
                 f"{name} {value:,.0f}" for name, value in sorted(before["figures"].items()))
-        found.append((at, text[:TEXT_CHARS * 2]))
-    found.sort(key=lambda f: f[0])
+        found.append((at, 0, text[:TEXT_CHARS * 2]))
+    # Too many: the results stay, then the weighty events, then the newest.
+    found.sort(key=lambda f: (f[1], -f[0].timestamp()))
+    kept = sorted(found[:MAX_FACTS], key=lambda f: f[0])
     return [{"id": f"F{n}", "date": at.astimezone(IST).date().isoformat(), "text": text}
-            for n, (at, text) in enumerate(found[-MAX_FACTS:], start=1)]
+            for n, (at, _, text) in enumerate(kept, start=1)]
 
 
 def _read(symbol: str) -> tuple[list[dict], list, list[dict]]:
@@ -335,7 +381,7 @@ def _read(symbol: str) -> tuple[list[dict], list, list[dict]]:
     from core.events.store import EventStore
     from services.data.financials.store import FinancialStore
     from services.data.stores.score_store import ScoreStore
-    return (ScoreStore().get_records(symbol), EventStore().load(symbol),
+    return (ScoreStore().get_all_records(symbol), EventStore().load(symbol),
             FinancialStore().load(nse_symbol(symbol))["rows"])
 
 
@@ -382,7 +428,7 @@ def check_answer(raw: str, reasons: list[str], facts: list[dict]) -> list[dict] 
 
 
 def _unjudged(reasons: list[str]) -> list[dict]:
-    return [{"claim": c, "kind": "other", "status": CANNOT_TELL, "fact": "", "fact_date": "",
+    return [{"claim": c, "kind": "", "status": CANNOT_TELL, "fact": "", "fact_date": "",
              "why": ""} for c in reasons]
 
 
@@ -462,6 +508,7 @@ def judge_due(on: date, user_id: str | None = None, *, base_dir: str | None = No
     from core.discovery.dive_record import DiveRecord
     from core.portfolio.cases import CaseStore
     from core.portfolio.store import PortfolioStore
+    from services.clients import llm_failures
     from services.data.stores.log_store import calls_about
 
     uid = user_id or settings.PORTFOLIO_DEFAULT_USER_ID
@@ -486,6 +533,10 @@ def judge_due(on: date, user_id: str | None = None, *, base_dir: str | None = No
             summary["waiting"] += 1
         else:
             settled.append(subject)
+    # Those never failed first (the order above holds among equals), so what
+    # always fails cannot end every night before the rest is reached.
+    tries = _tries(folder)
+    settled.sort(key=lambda s: tries["".join(s["key"].split())])
     due_sales = [s for s in settled if s["kind"] == "sale"]
     if due_sales:
         lists = size_yard.members(on, fetch=fetch_members)
@@ -527,6 +578,9 @@ def judge_due(on: date, user_id: str | None = None, *, base_dir: str | None = No
                 if reasons is None:
                     logger.warning("[reasons] %s: the judge's answer was not the JSON asked for",
                                    subject["key"])
+                    llm_failures.note_invalid_output(CALLER, settings.LLM_MODEL_REASONING,
+                                                     "not the reasons JSON asked for")
+                    _note_try(folder, subject["key"])
                     summary["failed"] += 1
                     continue
             verdict = verdict_of(reasons)
@@ -541,6 +595,7 @@ def judge_due(on: date, user_id: str | None = None, *, base_dir: str | None = No
         except Exception as exc:
             logger.warning("[reasons] %s not judged (non-fatal): %s", subject["key"], exc,
                            exc_info=True)
+            _note_try(folder, subject["key"])
             summary["failed"] += 1
     summary["left"] = len(due) - summary["judged"] - summary["waiting"] - summary["failed"]
     return summary
@@ -559,6 +614,8 @@ def report(rows: list[dict]) -> dict:
             for row in at_buy for r in row.get("reasons") or []}
     kinds = {k: {HELD: 0, FAILED: 0, CANNOT_TELL: 0} for k in REASON_KINDS}
     for r in once.values():
+        if r.get("kind") == "":         # no fact to judge it on: no model named its kind
+            continue
         kinds.get(r.get("kind"), kinds["other"])[r.get("status", CANNOT_TELL)] += 1
     weak = []
     for kind, c in kinds.items():
@@ -570,6 +627,7 @@ def report(rows: list[dict]) -> dict:
                  for _, kind, failed, judged in sorted(weak, reverse=True)[:MAX_PROPOSALS]]
     boxes = {b: sum(row.get("box") == b for row in at_buy) for b in BOXES}
     return {"rows": len(rows), "sales": sum(row.get("kind") == "sale" for row in rows),
+            "untold": sum(row.get("verdict") == CANNOT_TELL for row in rows),
             "after_buy": len(rows) - len(at_buy), "kinds": kinds, "boxes": boxes,
             "proposals": proposals}
 
@@ -579,7 +637,11 @@ def section(rows: list[dict]) -> str:
     r = report(rows)
     lines = ["", "=" * 62, "Reasons — did what we bought for happen?", "=" * 62,
              f"{r['rows']} judged ({r['sales']} sales, {r['rows'] - r['sales']} BUY ideas "
-             "at 30 sessions)", ""]
+             "at 30 sessions)"]
+    if r["untold"]:
+        lines.append(f"{r['untold']} of them could not be told: no written reason, or no "
+                     "fact that bears on it")
+    lines.append("")
     for kind, c in r["kinds"].items():
         judged = c[HELD] + c[FAILED]
         share = (f"{c[HELD]} of {judged} held" if judged >= MIN_JUDGED

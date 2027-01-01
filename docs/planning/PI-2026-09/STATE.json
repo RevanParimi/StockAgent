@@ -1,18 +1,19 @@
 {
   "schema_version": 1,
   "pi": "PI-2026-09",
-  "updated_at": "2027-01-01",
+  "updated_at": "2027-01-02",
   "baseline_commit": "9a805878ed19c0cda7833d5b897ac05ee407436d",
   "audit": {
     "status": "complete",
     "report": "docs/audit/2026-09-10-repository-production-review.md",
     "production_modified": false
   },
-  "active_task": "LEARN-1",
-  "next_task": "LEARN-1",
-  "next_phase": "LEARN-1 first: finish it (LEARN-1-resume.md; branch head b42f902b, proven; owed: full suite, Opus check of b42f902b, merge, watch). Then DATA-3 step 2 (decision path; B-429 a, b first), HARNESS-41, 42, PR-049, PR-026. B-433 in a push window. PAPER-3 when its run ends. HARNESS-37 part 2 from 18 Jan. A P0 goes before all.",
+  "active_task": "EXAM-2",
+  "next_task": "EXAM-2",
+  "next_phase": "EXAM-2 first (light, STATE's order). Then DATA-3 step 2 (decision path; B-429 a, b first), HARNESS-41, 42, PR-049, PR-026. B-433 in a push window. LEARN-1-W1 from 3 Jan. PAPER-3 when its run ends. HARNESS-37 part 2 from 18 Jan. A P0 goes before all.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
+    {"id": "LEARN-1-W1", "story": "LEARN-1", "due_ist": "after the 23:45 audit job on a deploy carrying f0305943; first look Sun 3 Jan 2027, deadline Mon 11 Jan 2027", "status": "pending", "check": "Read only on production: reason_judgements.jsonl (the owner's portfolio folder) has rows, reason_judge_tries.jsonl and the log show no judge failing every night. With 20 or more rows that have a held or failed reason: `python -B scripts/reasons_check.py sheet` (there, or on a copy with --folder), a fresh subagent given only the sheet writes the answers, `score` them. Pass: 16 of 20 agree; then set audit.reasons_mail true (light) and record. Fail: the mail stays off; a FIX card for the judge, then read again with --after.", "trigger": "The first continue from Sun 3 Jan 2027.", "record_in": "docs/planning/PI-2026-09/evidence/LEARN-1-implementation.md (a 'Production' section) and STATE/HANDOFF"},
     {"id": "DATA-3-W1", "story": "DATA-3", "due_ist": "after the second night on a deploy carrying 1c32daa7; first look Mon 4 Jan 2027, deadline Mon 11 Jan 2027", "status": "pending", "check": "Read only on production, no product import: data/archive/history/status.json and the index files beside it (stockagent-history-*.json), or the watchdog's history_archive. Pass, after the second night: ran_on is last night, state 'ran', faults and waiting empty, unclassed empty; every month file the first night renamed (<name>.<month>.jsonl) is listed in an index entry. Say what left the volume. Fail: a FIX card naming the fault; nothing is removed where in doubt.", "trigger": "The first continue from Mon 4 Jan 2027.", "record_in": "docs/planning/PI-2026-09/evidence/DATA-3-implementation.md (a 'Production' section) and STATE/HANDOFF"},
     {"id": "DATA-2-W1", "story": "DATA-2", "due_ist": "after the deploy carrying 6b5ed3dd; first look Mon 4 Jan 2027, deadline Mon 18 Jan 2027", "status": "pending", "check": "Read only on production: `scripts/ops/metrics.py <source> 7` for each source against the same count of the raw rows per IST day (telemetry.db and the files; since DATA-3 a month's older rows are in <name>.<month>.jsonl, so read <name>*.jsonl); `metrics_bridge_current` in /ops/status or the watchdog state; `page_times` rows per day and metrics.db's size. Pass: 7 past days equal the raw counts for every source that has rows, every source's `ran_on` is today, no source is named."},
     {"id": "OPS-009-W1", "story": "OPS-009", "due_ist": "after the deploy carrying OPS-009; first look Mon 4 Jan 2027, deadline Fri 8 Jan 2027", "status": "pending", "check": "Read-only, railway ssh from StockAgent. First: the live deploy contains the OPS-009 commit; if not, wait. Pass: (1) the container's config/expiries.yaml has main's dates for claude_signin_a and claude_signin_b (31 and 28 Jan 2027 unless renewed again); (2) after a 06:30 run on that deploy, data/watchdog_state.json entries.nothing_lapses_soon names neither sign-in: last_state satisfied, or pending or unknown for another item or OpenRouter's key only. Fail: a FIX card.", "trigger": "The first continue from Mon 4 Jan 2027.", "record_in": "docs/planning/PI-2026-09/evidence/OPS-009.md (Production) and STATE/HANDOFF"},
@@ -7356,7 +7357,7 @@
       "points": 5,
       "priority": "P1",
       "scope": "planned",
-      "status": "in_progress",
+      "status": "done",
       "origin": "The owner, 29 Dec 2026, in a manual chat; evidence/LEARNING-2026-12-29.md.",
       "depends_on": [
         "DATA-4"
@@ -7364,10 +7365,10 @@
       "review_lane": "light: a record and a report; no buy, sell, size or grade reads it",
       "implementation_receipt": "docs/planning/PI-2026-09/evidence/LEARN-1-implementation.md",
       "review_receipt": null,
-      "reviewed_revision": null,
+      "reviewed_revision": "872b0ace (full suite passed; accepted without a fresh-session review), merged as f0305943",
       "production_verification": {
-        "status": "not_started",
-        "evidence": null
+        "status": "pending",
+        "evidence": "LEARN-1-W1 from Sun 3 Jan 2027"
       },
       "blocked_reason": null,
       "owner_word": "1 Jan 2027, in chat: 'Go ahead' to one more try after the three-tries guard (taken from the inbox by autopilot 0101-2337-p1)."
@@ -8122,6 +8123,7 @@
     }
   ],
   "history": [
+    {"date": "2027-01-02", "event": "LEARN-1 done (autopilot 0102-0059-p5, Sonnet 5.6; light, accepted without a fresh-session review): the full suite passed on 872b0ace (13,521 + 59 browser), the Opus check's last three rounds fixed or filed (B-436), merged f0305943. Watch LEARN-1-W1 from 3 Jan. Next EXAM-2."},
     {"date": "2027-01-01", "event": "EXAM-1 done (autopilot 0101-2344-p2, Sonnet 5.6; light, accepted without a fresh-session review): the exam's 114 tests pass, selfcheck 0 failed, all as frozen; exam 262d310 (private). EXAM-2 is ready. Next LEARN-1."},
     {"date": "2027-01-01", "event": "DATA-3's fresh review finished (autopilot 0101-1445-p20, Opus 5.6): accepted at 74b0f9c2 if its full suite (started in the clean copy) passes. Own model of 1,515 nights and production's copy: no line lost, doubled or changed. Five low findings: two missing tests added, B-431, B-432. EXAM-1 is next."},
     {"date": "2027-01-01", "event": "DATA-3 review_required (autopilot 0101-1439-p19, Opus 5.6): the suite passed on 9b3f371e; main merged into the branch (819eceb9). The fresh review read the diff and the code around it, four low findings and one older one so far, and was cut at the context budget before any test; no verdict. Notes: evidence/DATA-3-review.md."},

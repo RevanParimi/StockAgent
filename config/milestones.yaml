@@ -768,6 +768,16 @@ watches:
     deadline: 2027-01-15
     action: "STATE pending_production_checks, row FIX-101-W1, has the check and the pass rule."
 
+  - id: LEARN-1-W1
+    story: LEARN-1
+    title: "The reason judge writes rows and a second, blind reading agrees on 16 of 20"
+    check: manual_confirmation
+    needs: read
+    since: 2027-01-02
+    due: 2027-01-03
+    deadline: 2027-01-11
+    action: "STATE pending_production_checks, row LEARN-1-W1, has the check and the pass rule."
+
   - id: DATA-3-W1
     story: DATA-3
     title: "Closed months reach the bucket every night, with no fault and no store in no class"

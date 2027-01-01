@@ -1,8 +1,8 @@
-# Current handoff - 2027-01-01 (b9ac9f0 live; DATA-3 step 1 merged, its push waits)
+# Current handoff - 2027-01-02 (7cffa62 live, CI green; LEARN-1 merged, its push waits)
 
 ## Now
 
-- **Live: `7cffa62`** (pushed 2 Jan about 00:30; deploy SUCCESS): DATA-3 step 1; before it `b9ac9f0`, the code of the 13:34 push (FIX-097, 099, 104,
+- **Live: `7cffa62`** (pushed 2 Jan about 00:30; deploy SUCCESS, CI green): DATA-3 step 1; before it `b9ac9f0`, the code of the 13:34 push (FIX-097, 099, 104,
   SA-028 step 1, DATA-2, DATA-4, OPS-009) and records. FIX-083 to 096: of them only 088 and 096 are seen working.
 - **Watches:** `CLEAN-003-W1` and `SA-029-W2` **passed** (1 Jan). Railway's health check may now be set (B-433, in a push window).
 - **Evening triage, 1 Jan** (12 causes, no P0, all marked). 39/40: a holding bought 31 Dec, no forecast row before
@@ -22,8 +22,9 @@
 - **[EXAM-1](evidence/EXAM-1.md) done 1 Jan**; [EXAM-2](stories/EXAM-2.md) is ready. [OPS-009](evidence/OPS-009.md) done and live (`OPS-009-W1`, 4 Jan).
 - **[DATA-2](evidence/DATA-2-review.md) live** (`DATA-2-W1`, 4 Jan); B-429, 430.
 - **[HARNESS-37](evidence/HARNESS-37.md) part 1 passed** (1 Jan): 31 of 31 cards exact; part 2 from 18 Jan.
-- **[LEARN-1](evidence/LEARN-1-resume.md)**: two more checks fixed (`b42f902b`, branch); full suite and re-check of that commit owed.
-  Filed 1 Jan: HARNESS-40, 41, 42, PR-049 (Ateve), and a Haiku test in HARNESS-23.
+- **[LEARN-1](evidence/LEARN-1-implementation.md) done 2 Jan** (light): each sale's and BUY dive's reasons judged by the
+  23:45 audit job; its mail is off until `LEARN-1-W1` (from 3 Jan). EXAM-2 is next. Filed 1 Jan: HARNESS-40, 41, 42,
+  PR-049 (Ateve), and a Haiku test in HARNESS-23.
 - **[FIX-098](evidence/FIX-098-review.md) done 31 Dec, live** (merged `2e865194`): growth is a year's growth, only EBITDA is called EBITDA, and
   a buyback in the news is checked against NSE's list and a size limit. `FIX-098-W1`, 3 Jan. B-416.
 - **[PAPER-5](stories/PAPER-5.md)** (the blind scorer) is still queued from 28 Dec.

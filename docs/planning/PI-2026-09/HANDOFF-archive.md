@@ -1,5 +1,10 @@
 # HANDOFF archive - PI-2026-09
 
+## LEARN-1, moved from Now on acceptance, 2 Jan 2027
+
+- **LEARN-1 (resume file)**: two more checks fixed (`b42f902b`, branch); full suite and re-check of that commit owed.
+  Filed 1 Jan: HARNESS-40, 41, 42, PR-049 (Ateve), and a Haiku test in HARNESS-23.
+
 ## EXAM-1, moved from Now on acceptance, 1 Jan 2027
 
 - **EXAM-1** (evidence/EXAM-1-resume.md): re-sit clean; freeze built; run its tests, commit and close.

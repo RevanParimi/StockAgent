@@ -998,7 +998,8 @@ dividend) is hidden from the judge with the prices. (c) A rumour of a price in w
 reading does not test for it. (d) After a failed gate and a change to the judge, the mail would still count the failed judge's
 rows. (e) "Buy on strong loan growth, target Rs 900": a broker's target after a comma, with a business figure before it, passes
 (its amount is still hidden). (f) "ABC hits record high, bags Rs 500 crore order": the level passes when the business news
-follows it. **Trigger:** such a row in `reason_judgements.jsonl`.
+follows it. (g) "After a large order win, ABC closed at Rs 437.50, its highest since March": the level passes, its amount hidden.
+**Trigger:** such a row in `reason_judgements.jsonl`.
 
 **B-433 · ops · 1 Jan 2027 (`SA-029-W2` passed): Railway's health check is still off.** `/ready` answered 301 times out of 301 with 200 through the
 whole 16:30 review window, the slowest 0.50 s, so the M12 runbook's settings may be set (Healthcheck Path `/ready`, timeout 300 s, draining 30 s, replicas stay 1).

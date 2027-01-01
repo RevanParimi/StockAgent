@@ -102,3 +102,26 @@ test files with `test_job_runs_sa036.py`: 219 passed. Broad-except and deletions
 B-417 (their trigger names "LEARN-1's phase") not taken: they concern lessons and the thesis reviewer, which this story
 does not change.
 
+
+## Session 4, 2 Jan 2027 (autopilot `0102-0059-p5`, Sonnet 5.6): checked, fixed, accepted
+
+Status: **done, accepted without a fresh-session review** (light). Merged to main as `f0305943`.
+
+**Opus check 4** (`checker`, xhigh) of `b42f902b`: 2 must-fix (company names with "passenger" slipped the price filter;
+"breaks out of" a chart range passed), 4 should-fix (company targets and "buy now, pay later" hidden; "fell 5% on the
+BSE" and a level after a comma passed) and "depository". All fixed in `d23c0b51`: 13 new sentences seen failing first.
+**Check 5** of `d23c0b51`: 1 must-fix ("its lowest since" dropped a business figure), fixed in `872b0ace`, 2 sentences seen
+failing first; 2 should-fix filed as B-436 (e), (f). **Check 6** of `872b0ace`: accept; its one example filed as B-436 (g).
+
+**Replayed** on the local copy of production events (1,092 clauses, medium or high, insiders left out): 133 hidden at
+`b42f902b` and at the head; no clause changed.
+
+**Tests on `872b0ace`:** full suite through the guard: 13,521 passed, 5 skipped, 1 xfailed; browser step 59 passed.
+`proof main..HEAD`: "LEARN-1: fails without the change (1 error), passes with it (122 passed)". Broad-except guard passed;
+map and Atlas rebuilt. Three suite runs this session were stopped by me to fix findings ("FAIL, exit 5" for `41c9243`
+and `d23c0b5` are those stops, not tests).
+
+**Base** `3466de62`; **diff digest** (sha256, first 16, of `git diff 3466de62..872b0ace`): `1d15501feb1060ec`.
+**Changed files:** config.yaml core/audit/reasons.py core/config/prompts/shared/reason_judge.py docs/TEAM_TESTING_GUIDE.md docs/TECHNICAL_DESIGN.md docs/architecture-map/TREES.md docs/architecture-map/atlas.html docs/architecture-map/model.json docs/modules/M11-measurement.md docs/planning/PI-2026-09/BACKLOG.md scripts/reasons_check.py services/data/stores/score_store.py services/scheduler/python/scheduler.py tests/conftest.py tests/unit/test_reasons_check_learn1.py tests/unit/test_reasons_learn1.py tools/architecture_map/model/curated/modules/M11-measurement.yaml
+
+**Production:** nothing read yet. Watch `LEARN-1-W1`; the mail stays off until its blind reading passes.

@@ -983,6 +983,15 @@ object and never gives it back gets one more copy each night. (c) The daily figu
 cannot be counted again after a lost `metrics.db` or for a new measure. **Trigger:** the same `archive` fault two weeks running, or a figure
 wanted for days older than 90.
 
+**B-434 · learning · 2 Jan 2027 (LEARN-1's Opus check): "not followed" reads the same as "nothing happened".** Events are
+collected only for held, watched and shelf stocks, and results only when a stock is analysed, so a dive that left the shelf
+is judged "cannot tell" for good. **Do:** record on the row what was collected over its window, and count those rows apart.
+**Trigger:** more than a third of judged dives read "cannot tell" on every reason.
+
+**B-435 · learning · 2 Jan 2027 (LEARN-1's Opus check): two sales are split or paired wrongly.** After a symbol change or a
+demerger a sale finds no buy and no case (`applied_moves` has the link); after top-ups the return is on the average cost but
+the market and size legs run from the first buy. A record only. **Trigger:** such a sale in `reason_judgements.jsonl`.
+
 **B-433 · ops · 1 Jan 2027 (`SA-029-W2` passed): Railway's health check is still off.** `/ready` answered 301 times out of 301 with 200 through the
 whole 16:30 review window, the slowest 0.50 s, so the M12 runbook's settings may be set (Healthcheck Path `/ready`, timeout 300 s, draining 30 s, replicas stay 1).
 **Do:** set them in Railway's service settings inside a push window, then see that the next deploy goes live and record it (rollback: empty the path).

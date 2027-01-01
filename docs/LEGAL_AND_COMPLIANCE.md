@@ -95,7 +95,7 @@ position-sized personal instructions.
     The nightly backup encrypts its off-site copy client-side
     (AES-256-GCM; the key stays with the owner) and needs a private bucket with a key scoped
     to it; none is configured yet. The archive is not emailed. One gap remains: an erased account
-    survives in off-site copies until retention removes them (30 nightly copies by default).
+    survives in off-site copies until retention removes them (7 nights, 4 weeks and 12 months: up to a year).
 
 ---
 

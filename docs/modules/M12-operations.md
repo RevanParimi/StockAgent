@@ -42,9 +42,9 @@ backup passed its restore drill; the volume is 12% full **[M]**. Six things matt
    spending limit, so what is left reads "unknown" (both readings, 1 and 2 Dec) **[M][C]**.
    **Setting a monthly limit on the key is yours** (SA-035, decision D3). The refusal alert and the
    failure-streak alert work without it. **B-197.**
-6. **Every copy of the records is on one disk.** Seven nightly archives sit on the volume they
-   protect; there is no off-site target (you deferred it); the macro news feed and the monthly
-   scorecards are not in them (B-118, B-193) **[C][M]**.
+6. **The nightly archive leaves two things out.** The macro news feed and the monthly scorecards
+   are not in it (B-118, B-193) **[C]**. Since 29 Dec an encrypted copy of each night's archive is
+   also in a bucket outside the volume (DATA-1) **[M]**.
 
 **What this deep dive found** (no code changed; none of it reaches a buy, a size or a grade):
 
@@ -218,7 +218,7 @@ review's partial-output alert reports too.
          SQLite stores copied through SQLite's own backup call
      ─► restore drill on a scratch copy (ledgers compared with the previous archive)
      ─► keep the newest 7, plus the newest that passed and the newest whole one
-     ─► off-site copy, encrypted, only if the drill passed ─► ?! no target set: skipped (today)
+     ─► off-site copy, encrypted, only if the drill passed ─► ?! no target set: skipped
      ─► status written ─► ?! the drill failed: the job raises ─► critical alert
 ```
 
@@ -231,9 +231,10 @@ review's partial-output alert reports too.
 - Largest inside it, packed: predictions 6.1 MB, the search shadow's log 5.2, `analysis_rich.jsonl`
   5.1, `scores.db` 4.7, `analysis_readable.log` 3.4, `telemetry.db` 2.5.
 - The console file of a day goes in the **next** night's archive, after it is gzipped.
-- After the backup, the run logs' closed months go to the same bucket and leave the volume at 90 days,
-  each compared there first (`history.py`; TECHNICAL_DESIGN, "Run logs by month") **[C]**.
-- Off-site: no target, no key; nothing has ever left the volume. Nothing is emailed (CLEAN-007).
+- After the backup, the run logs' closed months, and those of `telemetry.db`'s `request_attempts`, go to
+  the same bucket and leave the volume at 90 days, each compared there first (`history.py`;
+  TECHNICAL_DESIGN, "Run logs by month") **[C]**.
+- Off-site: a bucket, in use since 29 Dec (DATA-1) **[M]**. Nothing is emailed (CLEAN-007).
 - Restore is by hand: `python -m services.data.restore fetch --dest <empty folder>` or
   `drill <archive>`; neither writes into `data/` (KT section 10, "Backups and recovery").
 - A night when the job never runs is not reported until two are missed (the status may be 36 hours
@@ -313,7 +314,8 @@ repository.
 
 This section is the product's logging map (12.5). Each module's file says what its own lines mean.
 
-**`telemetry.db`** (`log_store.py:121-247`; kept with no cap, in the nightly backup):
+**`telemetry.db`** (`log_store.py:121-247`; kept with no cap but for `request_attempts`, in the nightly
+backup):
 
 | Table | One row | Rows, since **[M]** |
 |---|---|---|
@@ -324,6 +326,7 @@ This section is the product's logging map (12.5). Each module's file says what i
 | `cost_by_user_day` | a UTC day's calls and tokens per account, rebuilt from `llm_calls` at 23:15 IST, so calls after that are never counted (B-199); no product code reads it | 109, 103 days from 22 Aug |
 | `job_runs` | one scheduled run | 74, 29 Nov |
 | `budget_readings` | one balance read | 4, 1 Dec |
+| `request_attempts` | one request sent, retries included: kind, host, model, run id, outcome, tokens, cost. 90 days here, older months in the bucket; `scripts/ops/run_cost.py <run>` reads both | 35,055 on 31 Dec, 24 Dec |
 | `error_issues` and its two helpers | section 2 | |
 
 **Files in `data/logs/`** (appended to; in a new month the run logs that no product code reads back are
@@ -372,9 +375,10 @@ the 4,000-character cut, and the backup status written over.
 | What | Where | Kept first? |
 |---|---|---|
 | Local backups beyond the newest 7 and the protected ones | `backup.py:358-380` | copies of live data |
-| Off-site copies beyond 30; half-made `.part` files | `offsite.py` | copies; no target today |
+| Off-site copies outside the rota (7 nights, 4 weeks, 12 months); half-made `.part` files | `offsite.py` | copies |
 | A day's plain console file | `console_archive.py:212-240` | after its gzipped copy reads back the same |
 | A run log's closed month older than 90 days | `history.py::_leave` | after the bucket's copy, fetched again, equals it byte for byte |
+| A month of `request_attempts` older than 90 days | `history.py::_leave_table` | the same, all its rows or none |
 | A backlog issue unseen for 90 days (never an active one) | `error_backlog.py:822` | copied to `error_issues_archive` |
 | A re-triaged issue's old row | `error_backlog.py::_save` | copied first |
 | One day's `cost_by_user_day` rows | `log_store.py:605` | rebuilt in the same call |
@@ -424,8 +428,8 @@ seconds and you are told ([M1](M1-platform.md), section 7).
 | `logging.telemetry_db_path` | `data/telemetry.db` | the warning and telemetry store |
 | `logging.console_archive.enabled` (`CONSOLE_ARCHIVE_ENABLED`), `warn_above_mb`, `stop_below_free_mb` | true, 250, 300 | the archive; its size warning; it stops writing under this free space (DATA-1) |
 | `LOG_LEVEL` | INFO; unset | section 1.6 |
-| `BACKUP_OFFSITE_TARGET`, `BACKUP_ENCRYPTION_KEY`, `BACKUP_S3_BUCKET`, `BACKUP_OFFSITE_DIR` | unset **[M]** (the other `BACKUP_S3_*` were not read) | off-site copies |
-| `history.enabled` (`HISTORY_ENABLED`), `.volume_days` (`HISTORY_VOLUME_DAYS`) | true, 90 | closed months of the run logs go to the backup's bucket; how long they stay on the volume too (under 30 is taken for 30) |
+| `BACKUP_OFFSITE_TARGET`, `BACKUP_ENCRYPTION_KEY`, `BACKUP_S3_*` | `s3`, set since 29 Dec (DATA-1) | off-site copies and the logs' old months. **Before the key or the bucket is changed:** TECHNICAL_DESIGN, "Owner configuration" |
+| `history.enabled` (`HISTORY_ENABLED`), `.volume_days` (`HISTORY_VOLUME_DAYS`) | true, 90 | closed months of the run logs and of `request_attempts` go to the backup's bucket; how long they stay on the volume too (under 30 is taken for 30) |
 | `BACKUP_OFFSITE_KEEP` | 7 | the newest nights kept off-site; one a week for 4 weeks and one a month for 12 stay as well (DATA-1) |
 | `HC_PING_KEY` | unset (environment only, a secret) | the outside witness: unset, off ([runbook](M12-witness-runbook.md)) |
 | `ops.witness.ping_url`, `.timeout_seconds`, `.checks` | `https://hc-ping.com`, 3, ten jobs | where it pings, how long one try waits, which jobs ping which check |
@@ -508,6 +512,5 @@ select status, count(*) from error_issues group by status;
 | How fast the volume really grows | B-198; B-92 (nothing stops writing) |
 | The daily cost rollup misses the night's calls | B-199 |
 | Put web and thread crashes in the warning store | B-95, SA-034 |
-| An off-site copy: when | SA-007, deferred by you; B-118 first |
 | An outside witness for "the watchdog is dead" | SA-042 |
 | `app_logs` is not masked: safe today by what it holds, not by a rule | B-175 |

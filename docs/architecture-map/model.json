@@ -2308,9 +2308,11 @@
     "core/discovery/candidates.py",
     "core/intelligence/rl/nse_calendar.py",
     "core/portfolio/exit_shadow.py",
+    "services/data/offsite.py",
+    "services/data/stores/history.py",
     "services/data/stores/score_store.py"
    ],
-   "lines": 138,
+   "lines": 159,
    "owner": "M5",
    "path": "core/portfolio/provenance.py"
   },
@@ -2822,9 +2824,11 @@
   },
   {
    "imports": [
-    "core/config/settings/__init__.py"
+    "core/config/settings/__init__.py",
+    "services/data/offsite.py",
+    "services/data/stores/history.py"
    ],
-   "lines": 213,
+   "lines": 230,
    "owner": "M1.5",
    "path": "scripts/ops/run_cost.py"
   },
@@ -3886,7 +3890,7 @@
     "services/data/stores/metrics_store.py",
     "services/data/stores/store_classes.py"
    ],
-   "lines": 522,
+   "lines": 707,
    "owner": "M12.4",
    "path": "services/data/stores/history.py"
   },
@@ -3905,7 +3909,7 @@
     "services/data/stores/console_archive.py",
     "services/data/stores/source_health.py"
    ],
-   "lines": 1154,
+   "lines": 1155,
    "owner": "M12.5",
    "path": "services/data/stores/log_store.py"
   },
@@ -11946,6 +11950,11 @@
         },
         {
          "children": [],
+         "text": "a month of telemetry.db request_attempts over 90 days old ─► the same way, all its\nrows in one transaction or none",
+         "then": true
+        },
+        {
+         "children": [],
          "text": "history(store, from, to) reads the volume and the bucket as one",
          "then": true
         },
@@ -13092,7 +13101,7 @@
   ]
  },
  "stamp": {
-  "commit": "73beb1c931ed2bc0189759573d44385c440d962f",
+  "commit": "d4d9e05a9c5014ea80b3f1353c87ef04219faae7",
   "uncommitted_code": true
  },
  "stores": [
@@ -13548,7 +13557,7 @@
    ]
   },
   {
-   "holds": "model calls, run summaries, warnings, data health, job runs, provider balance readings, the error backlog and each row it pruned or replaced",
+   "holds": "model calls, 90 days of requests sent, run summaries, warnings, data health, job runs, provider balance readings, the error backlog and each row it pruned or replaced",
    "id": "S.telemetry",
    "name": "Telemetry",
    "path": "data/telemetry.db",
@@ -13582,7 +13591,7 @@
    "code": [
     "services/data/stores/history.py::MOVED"
    ],
-   "holds": "the run logs, 90 days close by; older months in the backup's bucket, and the index of them; never deleted; no user",
+   "holds": "the run logs, 90 days close by; their older months, and those of telemetry.db's request_attempts, in the backup's bucket, and the index of them; never deleted; no user",
    "id": "S.runlogs",
    "name": "Run logs and their months",
    "path": "data/logs/ (search_shadow.jsonl, analysis_rich.jsonl, agent_calls.jsonl) and data/archive/history/",

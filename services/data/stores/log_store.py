@@ -15,7 +15,8 @@ WARNING and above only.
 Tables
 ------
 request_attempts : one row per model, search or market-data request sent,
-                   retries included (SA-025)
+                   retries included (SA-025); 90 days here, older months in
+                   the backup's bucket (history.py, DATA-3)
 llm_calls : one row per LLM call (caller, model, tokens, latency, success)
             → permanent cost/reliability analytics across model swaps. A
             failed call also stores error_class (auth / credits / rate_limit /
@@ -49,8 +50,8 @@ Design rules
   philosophy as llm_client.record_llm_call).
 - WAL mode + busy_timeout: safe under multiple uvicorn workers writing
   concurrently.
-- No retention cap: rows are tiny text; the 4.9 GB volume holds years.
-  (Add a purge job if the DB ever matters on `du` — it won't soon.)
+- No retention cap: rows are tiny text; the 4.9 GB volume holds years. Only
+  request_attempts grows fast enough to move, and it is moved, not purged.
 
 Querying (examples)
 -------------------

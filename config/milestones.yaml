@@ -788,6 +788,16 @@ watches:
     deadline: 2027-01-11
     action: "STATE pending_production_checks, row DATA-3-W1, has the check and the pass rule."
 
+  - id: DATA-3-W2
+    story: DATA-3
+    title: "December's request rows left telemetry.db and every old run still reads the same"
+    check: manual_confirmation
+    needs: read
+    since: 2027-04-01
+    due: 2027-04-02
+    deadline: 2027-04-12
+    action: "STATE pending_production_checks, row DATA-3-W2, has the check and the pass rule."
+
   - id: DATA-2-W1
     story: DATA-2
     title: "The daily figures equal the raw logs and every source is counted"

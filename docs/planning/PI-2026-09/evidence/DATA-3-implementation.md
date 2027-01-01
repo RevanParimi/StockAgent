@@ -172,3 +172,26 @@ day, a harmed copy: nothing removed; an unreadable time stays. Then the replay o
 **With it:** `store_classes.py` `TABLES`, `deletions_allowlist.txt`, `DELETIONS.md`, `TECHNICAL_DESIGN.md` (the table's row "kept with no cap"; "Run logs by
 month"), `config.yaml`'s comment, the curated map and the Atlas. B-431: "Owner configuration" and "Limits" (30 copies, no bucket, "the only copies"),
 `M12-operations.md:427`. **First removal in production: the night of 1 Apr 2027** (December's rows end on 31 Dec): the merge needs a watch `DATA-3-W2`.
+
+## Step 2, phase 2: the table's archive is built (2 Jan 2027)
+
+Autopilot `0102-0236-p9`, Opus 5.6. Commit **`3b0c9bb5`** on `story/DATA-3-step2`. Handed over at the context budget. Not done: the replay on the
+copy, the timing, the documents, the map and the Atlas, `proof` of this commit, the self-review of the whole diff, the suite.
+
+| Task | What it does | Before | It helped if | After |
+|---|---|---|---|---|
+| DATA-3, step 2 (in progress) | whole months of `request_attempts` older than 90 days go to the bucket | about 20 MB a month, kept with no cap | the table stops growing after its 4th month; every reader answers the same on the copy | built on the branch; not yet tried on the copy |
+
+**Tests:** 14 cases written first and seen failing (and one of step 1's, widened to tables). After the build, on its first run: this file and
+`test_run_cost_sa025.py`, `test_provenance_data4.py`, `test_metrics_bridge_data2.py`, 156 passed. Deletions and broad-except guards pass.
+
+**Where the build differs from the sheet above, and why**
+1. **`walk_back` fetches an old run's searches from the bucket.** The sheet had it answer None. That is another answer than before, and the card
+   stops on one difference. None is left for a bucket that does not answer.
+2. **`run_cost.py` asks the bucket also when the table has some of the run's rows.** A run over midnight at a month's end has half its rows in
+   each place; the sheet's "with no row in the table" would have shown half the cost. A run with no summary (20 of 390 on the copy) has no known
+   day, so every archived month is searched.
+3. **A line's keys are sorted**, not in column order: a table made by a migration and one made new have their columns in another order.
+4. **"Is the month still in the table?"** also compares that row's month: a table made anew starts its ids at 1 again and would have hidden a
+   month of the bucket.
+5. **No count after the delete:** the ids were read in the same write transaction, so none can be missing.

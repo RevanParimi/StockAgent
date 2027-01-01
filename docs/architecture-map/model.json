@@ -2552,7 +2552,7 @@
   },
   {
    "imports": [],
-   "lines": 82,
+   "lines": 85,
    "owner": "shared",
    "path": "scripts/ci/check_resume.py"
   },
@@ -13092,7 +13092,7 @@
   ]
  },
  "stamp": {
-  "commit": "d23c0b516ebb605910b3dd08d2351c07df7978c4",
+  "commit": "2fc6cb972047cdc544505dcc4513afd8c90fda9c",
   "uncommitted_code": true
  },
  "stores": [

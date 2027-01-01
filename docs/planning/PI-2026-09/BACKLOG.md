@@ -1028,3 +1028,11 @@ while `tests/hermetic.py` (`SEEDED`) reads that tracked file. `check_kt_docs.py`
 the room does not ask for yet.
 **Do:** first list which reads go past 90 days; then whole months with their `.dropped` versions, through `history()`, as the card of DATA-3 says.
 **Trigger:** the 06:30 forecast names a full volume within 12 months.
+
+## B-440 — the ruled-out list can be lost at a handover (filed 2 Jan 2027, HARNESS-41's Opus check)
+
+**Seen** (by reading): a phase replaces the resume file and "never adds to it", and a fresh review never uses it as its
+source, so a review that ends with changes requested can drop what the builder ruled out (`8971432a` dropped other lines
+of FIX-094's file that way). A story parked after three tries is `blocked`, which the rule does not name.
+**Do:** "(carried over from the file it replaces)" in AGENTS.md step 5; say whether `blocked` keeps a file.
+**Trigger:** a phase repeats an idea that an earlier file had ruled out.

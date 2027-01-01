@@ -4,11 +4,12 @@ of CI's guards job.
     python scripts/ci/check_resume.py
 
 The file is `docs/planning/PI-2026-09/evidence/<ID>-resume.md`, at most 2 KB: what is done, the
-decisions, the files with line ranges, the failing tests, the exact next step. A phase that ends
-with its story in progress, changes requested or review required replaces it, never adds to it;
-the next phase that builds reads it first instead of the card, the receipts and the code again. A
-fresh review does not use it as its source. When the story is `done` the file is deleted (its
-receipt stays the record). Fails when:
+decisions, what was ruled out and the evidence against it, the files with line ranges, the failing
+tests, the exact next step; after changes requested, which findings to fix and which accepted parts
+to leave alone. A phase that ends with its story in progress, changes requested or review required
+replaces it, never adds to it; the next phase that builds reads it first instead of the card, the
+receipts and the code again. A fresh review does not use it as its source. When the story is `done`
+the file is deleted (its receipt stays the record). Fails when:
   - a story in flight has no resume file, or an empty one;
   - any resume file is over 2,048 bytes;
   - a `done` story still has one, or a resume file names no story in STATE.
@@ -42,7 +43,9 @@ def problems(root: Path = ROOT) -> list[str]:
         if status in IN_FLIGHT and path is None:
             out.append(f"{story_id} is {status} and has no resume file: write "
                        f"{PI}/evidence/{story_id}{SUFFIX} (at most {LIMIT_BYTES:,} bytes: done, "
-                       "decisions, files with line ranges, failing tests, the exact next step)")
+                       "decisions, what was ruled out and the evidence against it, files with line "
+                       "ranges, failing tests, the exact next step; after changes requested, which "
+                       "findings to fix and which accepted parts to leave alone)")
         elif status == "todo" and path is not None:
             out.append(f"{story_id} is {status}: delete {path.relative_to(root).as_posix()} "
                        "(a story not begun keeps no resume file)")

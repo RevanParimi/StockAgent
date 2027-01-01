@@ -1,5 +1,10 @@
 # HANDOFF archive - PI-2026-09
 
+## Finished entry, moved from Now to make room, 2 Jan 2027 (HARNESS-41)
+
+- **HARNESS-25 done, switched off** (24 Dec, light; [receipt](evidence/HARNESS-25.md)): a script answers `autopilot status`
+  and `push window` with no model. Do not run `answer.py on` before your trial (Waits for you).
+
 ## LEARN-1, moved from Now on acceptance, 2 Jan 2027
 
 - **LEARN-1 (resume file)**: two more checks fixed (`b42f902b`, branch); full suite and re-check of that commit owed.

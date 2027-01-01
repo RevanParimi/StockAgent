@@ -29,7 +29,7 @@ inbox.jsx           ← window.InboxPanel (the brief panel on Today)
 settings.jsx        ← window.SettingsPage
 inline <script>     ← App(), saShownScreen(), OperatorScreen(), ReactDOM.createRoot().render()
 
-owner only, after /auth/me says role 'owner' (saLoadOperator → Babel.transformScriptTags):
+owner only, after /auth/me says role 'owner' (saLoadOperator → saRunOperator):
 agents-page.jsx     ← window.AgentsPage, window.AGENT_SOURCES, the AGENT_TASKS catalogue
 analytics.jsx       ← window.AnalyticsPage
 logs.jsx            ← window.LogsPage
@@ -38,7 +38,7 @@ rl-monitor.jsx      ← window.RLMonitorPage
 ```
 `sw.js` precaches the member files only; the operator files are not in its list.
 
-**Why Babel standalone:** No build step. All JSX files are tagged `type="text/babel"` — Babel parses and transpiles in-browser at page load. Suitable for prototype iteration only.
+**Two ways the same files run (SA-028).** The **served app** is compiled ahead: the image's build stage runs `scripts/frontend/build.mjs` (`npm run build`, output `src/frontend/dist/`, ignored by git). Each `.jsx` file and index.html's inline app script go through the Babel and settings the browser used, then esbuild minifies them; they stay separate classic scripts in the same order, so the globals they share work as before. React is its production build; marked and DOMPurify are the same bytes as before, served by us. Every script and the stylesheet is `/assets/<name>.<hash>.<ext>`, sent compressed with a year's cache; `sw.js` gets those names and a `VERSION` with the build's hash. **Local work** still needs no build: `uvicorn` in a checkout serves this folder, where Babel compiles in the browser. So a new screen file is one `<script type="text/babel">` tag (and its line in `sw.js`'s `SHELL`), as before; a library tag must name the version `package-lock.json` installs, or the build fails.
 
 ### Global state sharing
 No React context. All shared data is attached to `window.*` by data.jsx and read directly inside components. Agent/task mutable state is lifted into `AgentsPage` local state and initialized from `window.AGENTS` / `window.AGENT_TASKS`.

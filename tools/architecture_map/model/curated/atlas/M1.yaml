@@ -211,8 +211,9 @@ asked:
     q: When does boot fetch the holiday list?
     passages:
       - {text: "Only when the holiday file is missing, unreadable or has no entry for the current year. It does not judge what a year's entry holds.", source: "server.py::_ensure_calendar_file"}
-      - {text: "A yearly job at 23:00 on 31 December fetches the next year.", source: "rl_calendar_update · calendar_updater.py::update_calendar"}
-    note: Backlog B-103 records that the next year's list can come back with only the fixed national dates.
+      - {text: "A yearly job at 23:00 on 31 December fetches the next year. When NSE has no list yet, it adds only the fixed national dates and records partial, not ok.", source: "rl_calendar_update · calendar_updater.py::run_dec31_update"}
+      - {text: "A holiday counts when it is in the file or in the built-in list, which holds NSE's lists for 2025 to 2027. The job cannot drop a built-in date.", source: "nse_calendar.py::_build_holiday_set"}
+      - {text: "While this year or the next holds only the fixed national dates, the worker that runs the jobs logs a warning when it starts.", source: "nse_calendar.py::reload_holidays"}
   - id: boot-loser
     at: M1.1
     q: What can the worker that loses the lock do?

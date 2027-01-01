@@ -968,9 +968,13 @@ One reasoning-tier call (temperature 0.1) returns the invalidated and intact
 assumptions, whether the thesis is intact, and a
 `horizon_confidence_multiplier` between 0.3 and 1.0. Below 1.0, the multiplier
 cuts every remaining row's confidence (step 7b); at or below 0.5 it also
-triggers a re-forecast (section 27.2). Any failure returns an intact thesis
-with multiplier 1.0. Each review is stored on the feedback entry and appended
-to the store's `thesis_calls.jsonl`.
+triggers a re-forecast (section 27.2). Each review is stored on the feedback
+entry and appended to the store's `thesis_calls.jsonl`.
+
+The answer has room for 1,500 tokens. One that cannot be read (cut there,
+empty, not JSON, or with no verdict) and a call that failed are **no review**
+(FIX-099): the entry holds none, nothing is cut or re-forecast because of it,
+and `thesis_calls.jsonl` gets a line with nulls. It is never "intact".
 
 **Example:** a remaining row at confidence 0.60, after a review that finds
 the low-input-cost assumption broken (multiplier 0.70), drops to 0.42.
@@ -1145,7 +1149,7 @@ bulk `deepseek/deepseek-v4-flash`. Production's values are not recorded here.
 | `tag_events`, `apply_lesson_emphasis` | `schemas/feedback.py`, `rl/algorithms/lesson_emphasis.py` | Static | Section 23.3 |
 | `to_digest`, `open_guidance` | `src/backend/shared/schemas/dossier.py` | Static | Section 23.1 |
 | `FeedbackAgent.run` | `rl/agents/feedback_agent.py` | LLM, reasoning tier, temperature 0.3 | Degraded output on failure |
-| `ThesisReviewer.review` | `rl/agents/thesis_reviewer.py` | LLM, reasoning tier, temperature 0.1 | Intact thesis on failure |
+| `ThesisReviewer.review` | `rl/agents/thesis_reviewer.py` | LLM, reasoning tier, temperature 0.1 | No review on failure |
 | `PriceInterpolator.get_profile` | `rl/algorithms/price_interpolator.py` | LLM, bulk tier | Static fallback |
 | `PromptEnhancer` fallback queries | `core/intelligence/prompt_enhancer/enhancer.py` | LLM, bulk tier | Only when no template matches |
 | `DossierCurator.run`, `distill_dossier` | `rl/agents/dossier_curator.py` | LLM, bulk tier, temperature 0.2 | Static merge enforces every bound |

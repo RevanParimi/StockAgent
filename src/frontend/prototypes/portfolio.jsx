@@ -505,7 +505,7 @@ function PortfolioPage({ onNav, openChat }) {
                 with its count, opened by a tap. */}
             {isLive && live.digest?.deployment && (
               <Fold title="New buys at the last review"
-                    count={((live.digest.deployment.bought || []).length) + ' bought'}>
+                    count={lastBuysCount(live.digest)}>
                 <LastBuysCard digest={live.digest}/>
               </Fold>
             )}
@@ -1183,15 +1183,44 @@ function ActivityCard({ items }) {
 // result and its reason in view, and the day's idle-cash record from the
 // latest digest: what the review bought and why it bought nothing more.
 
-// The ledger's verdict codes in the screen's words; any other code shows as is.
+// The ledger's verdict codes in the screen's words; a code with none is never shown (FIX-097).
 const TRADE_KINDS = {
   DEPLOY: 'new position from idle cash', ADD: 'top-up', TRIM: 'trim',
-  EXIT: 'exit', SWITCH: 'switch',
+  EXIT: 'exit', SWITCH: 'switch', PARK: 'index units bought', UNPARK: 'index units sold',
 };
 
 function tradeKind(t) {
   if (t.source === 'manual' || t.source === 'seed') return 'by you';
-  return TRADE_KINDS[t.verdict] || t.verdict || t.source || '';
+  return TRADE_KINDS[t.verdict] || t.source || '';
+}
+
+// The executor's rule note (core/portfolio/autopilot.py) opens with a code: its words (FIX-097).
+const RULE_NOTES = [
+  [/\bexit_full\b/g, 'the whole holding was sold'],
+  [/\btrim_to_zero\b/g, 'less than one share would have been left, so all of it was sold'],
+  [/\badd_tranche\b/g, 'a top-up of a stock already held'],
+  [/\bdeploy_idle_cash\b/g, 'a new position from idle cash'],
+];
+function ruleNote(note) {
+  return window.saPlainWords(RULE_NOTES.reduce((s, [code, said]) => s.replace(code, said), String(note || '')));
+}
+
+// What the last review bought, as its card's headline. The idle-cash record names new positions
+// only; a switch's buy and the top-ups are in the day's trades (FIX-097: a day with two top-ups
+// read "Bought nothing").
+function lastBuysLine(dep, trades) {
+  const buys = (trades || []).filter(t => t.side === 'BUY');
+  const fresh = [...(dep.bought || []), ...buys.filter(t => t.verdict === 'SWITCH').map(t => t.symbol)];
+  const more = buys.filter(t => t.verdict === 'ADD').map(t => `${t.symbol} (${Math.round(t.qty)} share${Math.round(t.qty) === 1 ? '' : 's'})`);
+  const first = fresh.length ? `Bought ${fresh.length}: ${fresh.join(', ')}` : more.length ? 'No new stock' : 'Bought nothing';
+  return more.length ? `${first}. Bought more of ${more.join(', ')}` : first;
+}
+
+function lastBuysCount(digest) {
+  const buys = (digest.trades || []).filter(t => t.side === 'BUY');
+  const fresh = (digest.deployment.bought || []).length + buys.filter(t => t.verdict === 'SWITCH').length;
+  const more = buys.filter(t => t.verdict === 'ADD').length;
+  return `${fresh} bought${more ? `, ${more} topped up` : ''}`;
 }
 
 // The trade's own reason, or an honest line when none was kept with it.
@@ -1368,11 +1397,11 @@ function TradeRow({ t, onPick }) {
     {open && t.plain && details && (
       <div className="sa-trade-details" style={{ fontSize:11, color:'var(--ink-3)', marginTop:6, lineHeight:1.5 }}>
         <div>As recorded: {why}</div>
-        {t.note && <div style={{ marginTop:4 }}>Rule notes: {window.saPlainWords(t.note)}</div>}
+        {t.note && <div style={{ marginTop:4 }}>Rule notes: {ruleNote(t.note)}</div>}
       </div>
     )}
     {open && !t.plain && t.note && (
-      <div style={{ fontSize:11, color:'var(--ink-3)', marginTop:4, lineHeight:1.5 }}>Rule notes: {window.saPlainWords(t.note)}</div>
+      <div style={{ fontSize:11, color:'var(--ink-3)', marginTop:4, lineHeight:1.5 }}>Rule notes: {ruleNote(t.note)}</div>
     )}
     <div style={{ display:'flex', gap:14 }}>
       {(long || t.plain) && <button onClick={() => { setOpen(v => !v); setDetails(false); }}
@@ -1429,6 +1458,7 @@ const DEPLOY_OUTCOMES = {
   price: 'no close for the session', before_dive: 'priced before its analysis',
   surveillance: 'not cleared by NSE surveillance', band: 'above its entry band',
   invalidated: 'at or below invalidation', size: 'no room under a cap', ledger: 'already in the ledger',
+  other_company: 'researched as another company',
 };
 
 // The latest digest's idle-cash record: what the review bought, how far the
@@ -1440,7 +1470,6 @@ function LastBuysCard({ digest }) {
   const plain = digest.plain_review;
   const showRecord = !plain || details;
   const dep = digest.deployment || {};
-  const bought = dep.bought || [];
   const ideas = dep.ideas || [];
   const reasons = dep.reasons || [];
   const shownIdeas = all ? ideas : ideas.slice(0, 6);
@@ -1452,11 +1481,11 @@ function LastBuysCard({ digest }) {
       {day && <div style={{ fontSize:11, color:'var(--ink-3)', marginBottom:10 }}>
         The review of {day}: its buys are booked at that day's close.</div>}
       {dep.error && !plain ? (
-        <div style={{ fontSize:14, fontWeight:700 }}>Nothing bought: {window.saPlainWords(dep.error)}</div>
+        <div style={{ fontSize:14, fontWeight:700 }}>{lastBuysLine(dep, digest.trades).replace(/^Bought nothing$/, 'Nothing bought')}: {window.saPlainWords(dep.error)}</div>
       ) : (
         <>
           <div style={{ fontSize:16, fontWeight:800, marginBottom:6 }}>
-            {bought.length ? `Bought ${bought.length}: ${bought.join(', ')}` : 'Bought nothing'}
+            {lastBuysLine(dep, digest.trades)}
           </div>
           {plain && <PlainParts plain={plain} keys={['why', 'wrong_if', 'next']}/>}
           {plain && (
@@ -1500,7 +1529,7 @@ function LastBuysCard({ digest }) {
                 <span style={{ marginLeft:6, padding:'1px 7px', borderRadius:999, fontSize:10, fontWeight:700,
                   background: it.outcome === 'bought' ? 'var(--buy-soft)' : 'var(--neutral-soft)',
                   color: it.outcome === 'bought' ? 'var(--buy-strong)' : 'var(--neutral)' }}>
-                  {DEPLOY_OUTCOMES[it.outcome] || it.outcome}</span>
+                  {DEPLOY_OUTCOMES[it.outcome] || 'not bought'}</span>
                 {it.why && it.outcome !== 'bought' && <span style={{ color:'var(--ink-3)' }}> {window.saPlainWords(it.why)}</span>}
               </div>
             ))}

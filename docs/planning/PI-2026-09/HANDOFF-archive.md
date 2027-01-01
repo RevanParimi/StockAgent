@@ -7,6 +7,12 @@ only when a card points here (AGENTS.md, "Continuing the active PI", step 1).
 **Newest first.** When a story is accepted, its dated entry moves from HANDOFF.md to the top of
 this file, directly below the line that ends this note.
 
+## Moved from "Now", 31 Dec 2026 (evening triage of 31 Dec)
+
+- **Evening triage, 30 Dec** (7 causes, no P0, all marked): 5 are thesis reviews cut at 300 tokens, 4 of 23 calls
+  (`41afeaf9`, `22d1e740`, `6bd576a8`, `96267233`, `db465582`) ─► [FIX-099](stories/FIX-099.md); `7c508ae6` sector keys ─► B-13;
+  noise `7ad3b1a8` (the backup watch closed: copy off-site). B-413 new.
+
 ## Moved from "Now", 31 Dec 2026 (autopilot 1231-1130-p15, CI-1 accepted)
 
 - **[CI-1](stories/CI-1.md) waits on its suite** (`story/CI-1`, `210ed1b6`, started 11:03; GitHub green on it in 275 s;

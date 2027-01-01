@@ -144,7 +144,7 @@ hermetic boundary (call): the test reached outside the sandbox (see tests/hermet
 
 Stub the seam the message names, at the lowest level the test does not
 exercise, and give it the answer the application gives when that call fails.
-For example, `ThesisReviewer._call_llm` returns an intact thesis, and
+For example, `ThesisReviewer._call_llm` raises (a failed call is no review), and
 `OffMarketFetcher.__init__` opens no NSE session. If the call came from a
 background thread (the message says so), look for a thread the test started:
 `with TestClient(app)` runs the app's startup, so use the `api_worker_app`

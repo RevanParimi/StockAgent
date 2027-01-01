@@ -23,6 +23,7 @@ Three scheduled jobs
                            Fetches NSE holidays for the coming year from the official
                            NSE API (yfinance fallback, then fixed-holidays fallback).
                            Writes data/nse_holidays.json and hot-reloads the calendar.
+                           `partial` when only the fixed holidays were written.
 
 Public API
 ----------
@@ -1403,14 +1404,14 @@ class AutomobileScheduler:
         _job_banner("NSE Calendar Update (Dec 31 annual)")
         try:
             from core.intelligence.rl.calendar_updater import run_dec31_update
-            run_dec31_update()
+            shortfall = run_dec31_update()
             logger.info("[Scheduler] Calendar update complete")
         except Exception as exc:
             logger.error("[Scheduler] Calendar update FAILED: %s", exc, exc_info=True)
             _job_banner("NSE Calendar Update", done=True)
             return failed(exc)
         _job_banner("NSE Calendar Update", done=True)
-        return outcome(OK)
+        return outcome(PARTIAL if shortfall else OK, note=shortfall)
 
     def _macro_market_news_job(self) -> dict:
         """

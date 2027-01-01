@@ -12,7 +12,7 @@ import { createServer } from 'node:http';
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { FRONTEND, REPO } from './chat_harness.mjs';
+import { REPO, SOURCE } from './chat_harness.mjs';
 import { SCREENS, boxBusy, compareScores, lastRun, lighthouseScores, liveCheck, report, shootScreens,
          startDemoServer } from '../../scripts/ui/screens.mjs';
 
@@ -52,7 +52,7 @@ test('every main screen is drawn on demo data at phone and PC size', async () =>
 /** A copy of the front end with one file changed, served as the demo app is. */
 async function planted(name, file, edit) {
   const dir = path.join(tmp, name);
-  cpSync(FRONTEND, dir, { recursive: true });
+  cpSync(SOURCE, dir, { recursive: true });
   const before = readFileSync(path.join(dir, file), 'utf8');
   const after_ = edit(before);
   assert.notEqual(after_, before, `${file}: nothing planted`);
@@ -67,7 +67,7 @@ test('a screen that shows it could not load its data fails', async () => {
     // Judged by its pressed tab alone, so only the screen's own error says it did not draw.
     const screens = only('inbox-digest').map((s) => ({ ...s, ready: s.ready[0] }));
     const [digest] = await shootScreens(app.server.url, path.join(tmp, 'bad-route'),
-                                        { sizes: ['phone'], offline: true, timeout: 4000, screens });
+                                        { sizes: ['phone'], offline: true, screens });
     assert.match(String(digest.failure), /^shows it could not load/);
   } finally {
     await app.server.close();
@@ -95,7 +95,7 @@ test('each screen is judged by what only it shows', async () => {
 
 test('the command fails loudly, naming the screen, when a screen does not render', async () => {
   const broken = path.join(tmp, 'broken-app');
-  cpSync(FRONTEND, broken, { recursive: true });
+  cpSync(SOURCE, broken, { recursive: true });
   writeFileSync(path.join(broken, 'portfolio.jsx'),
                 'function PortfolioPage() { throw new Error("portfolio is broken"); }\nwindow.PortfolioPage = PortfolioPage;\n');
   const out = path.join(tmp, 'broken-out');
@@ -137,7 +137,7 @@ test('axe-core and Lighthouse give scores', async () => {
 test('the deployed-app check passes on a working app and fails on one that does not draw', async () => {
   const good = await liveCheck(server.url, path.join(tmp, 'live'), { profile: path.join(tmp, 'phone'), timeout: 30000, offline: true });
   assert.deepEqual(good.failures, []);
-  assert.match(good.liveVersion, /^v\d+$/);
+  assert.match(good.liveVersion, /^v\d+-[0-9a-f]{8}$/);        // the built worker
   const blank = createServer((req, res) => { res.writeHead(200, { 'Content-Type': 'text/html' }); res.end('<p></p>'); });
   await new Promise((resolve) => blank.listen(0, '127.0.0.1', resolve));
   try {
@@ -151,7 +151,7 @@ test('the deployed-app check passes on a working app and fails on one that does 
 });
 
 test('a phone left on the old version fails the deployed-app check, an updated one passes', async () => {
-  const sw = readFileSync(path.join(FRONTEND, 'sw.js'), 'utf8');
+  const sw = readFileSync(path.join(SOURCE, 'sw.js'), 'utf8');
   const app = await planted('upgrade', 'sw.js', () => readFileSync(path.join(REPO, 'tests', 'frontend', 'fixtures', 'sw-v19.js'), 'utf8'));
   const options = { profile: path.join(tmp, 'phone-upgrade'), timeout: 15000, offline: true };
   try {
@@ -161,7 +161,8 @@ test('a phone left on the old version fails the deployed-app check, an updated o
     // A next version whose worker does not parse: the browser keeps the old worker and its cache.
     const now = sw.match(/VERSION = '(v\d+)'/)[1];
     writeFileSync(path.join(app.dir, 'sw.js'), "const VERSION = 'v9999';\nthis is not a script\n");
-    const stuck = await liveCheck(app.server.url, path.join(tmp, 'stuck'), { ...options, timeout: 6000 });
+    // The limit is the page's too, and this folder is compiled in the browser: 6 s was too short on a busy box.
+    const stuck = await liveCheck(app.server.url, path.join(tmp, 'stuck'), { ...options, timeout: 20000 });
     assert.deepEqual(stuck.failures, [`second open: the app serves v9999, the phone still holds ${now}`]);
   } finally {
     await app.server.close();

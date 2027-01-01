@@ -507,6 +507,7 @@ asked:
     q: Can the words of earlier trades be written?
     passages:
       - {text: "Yes, by an operator script that does a dry run first and writes only with --apply.", source: "scripts/explain_trades.py::backfill"}
+      - {text: "Older rows that say what did not happen are counted by a second script, which appends corrected ones with --apply and never changes the ledger.", source: "scripts/reword_reasons.py::reword"}
   - id: m58-same
     at: M5.8
     q: Do the digest and the alert say the same thing?

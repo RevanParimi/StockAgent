@@ -250,7 +250,7 @@ transactions, advice, switch or value-history files) are never removed and hold 
 | `audit_nightly` | daily 23:45 | The auditor grades advice, switch pairs and alerts from these files (M11) |
 | `morning_brief` | Mon to Fri 08:50 | M9 reads the latest digest and the cases |
 | A manual add or the CSV import | on demand | `POST /portfolio/holdings`, `/import-csv`, `/deposit`: a ledger row each; a manual add with an analysis also writes a case |
-| Operator scripts | on demand | `scripts/backfill_cases.py` (PR-005), `scripts/explain_trades.py` (PR-007), `scripts/seed_autopilot.py`, `identity_reconcile plan` and `apply`, `scripts/ops/open_guest_book.py` (opens a guest book; a dry run without `--apply`) |
+| Operator scripts | on demand | `scripts/backfill_cases.py` (PR-005), `scripts/explain_trades.py` (PR-007), `scripts/reword_reasons.py` (FIX-097: counts, and with `--apply` corrects, older false sentences), `scripts/seed_autopilot.py`, `identity_reconcile plan` and `apply`, `scripts/ops/open_guest_book.py` (opens a guest book; a dry run without `--apply`) |
 
 **There is no separate clock for the money**: a weekday holiday still fires the job, with D the last
 trading day (B-152).

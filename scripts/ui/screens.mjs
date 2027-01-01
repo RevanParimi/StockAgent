@@ -13,8 +13,8 @@
  * Exit: 0 every screen drew, 1 one or more did not, 2 bad arguments, 3 the box
  * is busy (a test suite or another browser is running).
  *
- * The app is served from this checkout on 127.0.0.1, with the CDN scripts from
- * node_modules, `?demo=1` sample data, and the invented API answers of
+ * The app is built from this checkout (scripts/frontend/build.mjs, as the image
+ * serves it) and served on 127.0.0.1, `?demo=1` sample data, and the invented API answers of
  * demo-api.json for what demo mode does not hold. The browser resolves no other host
  * than the two Google Fonts hosts the app itself loads (none with --offline).
  * Lighthouse's error reporting is never switched on; axe-core runs in the page.
@@ -92,7 +92,7 @@ const send = (res, status, type, body) => {
 };
 const sendJson = (res, status, body) => send(res, status, 'application/json', JSON.stringify(body));
 
-/** Serve the front end of `root` with the CDN scripts from node_modules. */
+/** Serve the front end of `root`; an unbuilt page's CDN scripts come from node_modules. */
 export async function startDemoServer(root = FRONTEND) {
   const base = path.resolve(root);
   const local = new Set(CDN_FILES.map(([, rel]) => rel));

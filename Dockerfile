@@ -1,7 +1,18 @@
 # ============================================================
 # StockAgent — Python FastAPI (serves the prototype PWA at root)
-# Single-stage build
+# Two stages: Node compiles the browser client (SA-028); the running
+# image is Python only and holds the compiled files.
 # ============================================================
+# The client build, pinned by digest like the base below. Its libraries are package-lock.json's
+# `dependencies`; the browser tests' tools are left out.
+FROM node:24-slim@sha256:57701ab7c5e907b8a28c043c4ae5dad66156fc2016bc05602f07d688cf2c0202 AS client
+WORKDIR /client
+COPY package.json package-lock.json ./
+RUN npm ci --omit=dev --ignore-scripts
+COPY scripts/frontend/build.mjs ./scripts/frontend/
+COPY src/frontend/prototypes/ ./src/frontend/prototypes/
+RUN node scripts/frontend/build.mjs src/frontend/prototypes /client/dist
+
 # Pinned by digest (SA-033): the tag moves on Docker Hub, and a moved base rebuilds every
 # layer. This is the image production was built from on 11 Dec 2026. Changing it is a diff.
 FROM python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34
@@ -26,9 +37,9 @@ COPY config.yaml ./config.yaml
 # CWD-relative; without this COPY the prod image silently used defaults.
 COPY config/     ./config/
 
-# Frontend: the prototype app + PWA assets (manifest.json, sw.js, icons,
-# .well-known/assetlinks.json). Served by services/api/server.py at "/".
-COPY src/frontend/prototypes/ ./frontend/prototypes/
+# Frontend: the compiled app + PWA assets (manifest.json, sw.js, icons).
+# Served by services/api/server.py at "/".
+COPY --from=client /client/dist/ ./frontend/prototypes/
 
 # Create data directories — volumes mount here at runtime
 RUN mkdir -p \

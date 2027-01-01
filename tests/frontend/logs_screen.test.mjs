@@ -13,7 +13,7 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import path from 'node:path';
-import { launch, ORIGIN, REPO, FRONTEND, CDN_FILES, CONTENT_TYPES } from './chat_harness.mjs';
+import { launch, ORIGIN, REPO, FRONTEND, CDN_FILES, CONTENT_TYPES, scriptTag, inlineTag } from './chat_harness.mjs';
 
 const PAGE = `${ORIGIN}/logs-harness.html`;
 const MARKER = 'FIX007-BROWSER-u_7f3a9c21';
@@ -21,12 +21,10 @@ const MARKER = 'FIX007-BROWSER-u_7f3a9c21';
 function harnessHtml() {
   const index = readFileSync(path.join(FRONTEND, 'index.html'), 'utf8');
   return index.slice(0, index.indexOf('<body>')) + `<body><div id="root"></div>
-<script type="text/babel" src="icons.jsx"></script>
-<script type="text/babel">function TopNav() { return null; }</script>
-<script type="text/babel" src="logs.jsx"></script>
-<script type="text/babel">
-ReactDOM.createRoot(document.getElementById('root')).render(<LogsPage onNav={() => {}}/>);
-</script>
+${scriptTag('icons.jsx')}
+${inlineTag('function TopNav() { return null; }')}
+${scriptTag('logs.jsx')}
+${inlineTag("ReactDOM.createRoot(document.getElementById('root')).render(React.createElement(LogsPage, { onNav() {} }));")}
 </body></html>`;
 }
 

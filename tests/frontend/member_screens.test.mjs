@@ -4,8 +4,8 @@
  *
  *   node --test tests/frontend/member_screens.test.mjs
  *
- * Serves src/frontend/prototypes/index.html from a fake origin, as
- * no_invented_figures.test.mjs does: CDN scripts from node_modules, every API
+ * Serves the built client from a fake origin, as
+ * no_invented_figures.test.mjs does: every API
  * path a test does not plan answered 503, everything else outside aborted.
  * Every same-origin file the page requests is recorded, so a test can say
  * which files a browser downloaded.
@@ -29,7 +29,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
-import { launch, stopAnimations, answerDelay, countRequests, answered, ORIGIN, REPO, FRONTEND, CDN_FILES, CONTENT_TYPES } from './chat_harness.mjs';
+import { launch, stopAnimations, answerDelay, countRequests, answered, ORIGIN, REPO, FRONTEND, CDN_FILES, CONTENT_TYPES, SOURCE, assetOf, sourceOf } from './chat_harness.mjs';
 
 const OPERATOR_FILES = ['agents-page.jsx', 'analytics.jsx', 'logs.jsx', 'rl-data.jsx', 'rl-monitor.jsx'];
 const REMOVED_FILES = ['learn.jsx', 'tweaks-panel.jsx', 'prompt-lab.jsx'];
@@ -73,16 +73,18 @@ function liveApi(overrides = {}) {
   };
 }
 
-const fromCheckout = (name) => {
-  const file = path.join(FRONTEND, name);
-  return existsSync(file) ? readFileSync(file) : null;
-};
+// Files are asked for by their source names here; the built client holds each under its own.
+const readIf = (file) => (existsSync(file) ? readFileSync(file) : null);
+const fromCheckout = (name) => readIf(path.join(FRONTEND, assetOf(name)));
+const fromSource = (name) => readIf(path.join(SOURCE, name));
 
 /**
  * Open the app. plan.api maps an API path (no query) to a response or a
  * function; plan.user is the account (/auth/me and /auth/login answer it);
  * plan.staticFile(name) supplies every file but index.html (default: the
- * checkout), so a test can serve the previous version's scripts.
+ * built checkout); plan.root is the folder index.html comes from (default: the
+ * built one; SOURCE for the page a developer runs, with the previous version's
+ * scripts).
  */
 async function openApp(browser, plan = {}) {
   const context = await browser.newContext({
@@ -104,7 +106,7 @@ async function openApp(browser, plan = {}) {
       const u = new URL(url);
       if (u.pathname === '/' || u.pathname === '/index.html') {
         return route.fulfill({ status: 200, contentType: 'text/html',
-                               body: readFileSync(path.join(FRONTEND, 'index.html')) });
+                               body: readFileSync(path.join(plan.root || FRONTEND, 'index.html')) });
       }
       const isStatic = /\.(jsx?|html|css|json|png|svg|ico)$/.test(u.pathname);
       if (!isStatic && API_PREFIXES.some(p => u.pathname.startsWith(p))) {
@@ -114,7 +116,7 @@ async function openApp(browser, plan = {}) {
         if (answer === undefined) return route.fulfill(json({ detail: 'not in this test plan' }, 503));
         return route.fulfill(typeof answer === 'function' ? await answer(u, route.request()) : answer);
       }
-      const name = decodeURIComponent(u.pathname.slice(1));
+      const name = sourceOf(decodeURIComponent(u.pathname.slice(1)));
       requests.push(name);
       const body = name && !name.includes('..') ? staticFile(name) : null;
       if (!body) return route.fulfill({ status: 404, body: 'not found' });
@@ -306,16 +308,19 @@ test('a member requests no operator file from sign-in through every screen; the 
 test("the service worker's list holds no operator, removed or demo-only file, and names real files", () => {
   const sw = readFileSync(path.join(FRONTEND, 'sw.js'), 'utf8');
   const block = sw.slice(sw.indexOf('const SHELL = ['), sw.indexOf('];', sw.indexOf('const SHELL = [')));
-  const listed = [...block.matchAll(/'\/([^']*)'/g)].map(m => m[1]).filter(Boolean);
+  const served = [...block.matchAll(/'\/([^']*)'/g)].map(m => m[1]).filter(Boolean);
+  const listed = served.map(sourceOf);
   assert.ok(listed.includes('home.jsx') && listed.includes('inbox.jsx') && listed.includes('ideas.jsx'), listed.join(','));
   for (const f of [...OPERATOR_FILES, ...REMOVED_FILES, 'demo-fixtures.js']) {
     assert.ok(!listed.includes(f), `sw.js lists ${f}`);
   }
-  for (const f of listed) assert.ok(existsSync(path.join(FRONTEND, f)), `sw.js lists a missing file: ${f}`);
+  for (const f of served) assert.ok(existsSync(path.join(FRONTEND, f)), `sw.js lists a missing file: ${f}`);
 });
 
 // -- The first open after an update ------------------------------------------
 
+// The page a developer runs, unbuilt (a built page asks only for its own build's files, so it
+// cannot meet older ones; client_build.test.mjs covers its updates).
 // The scripts a browser may still hold when the new index.html arrives: the
 // version in production before this change (origin/main at its writing) and
 // the commit it was built on.
@@ -339,7 +344,7 @@ const filesAt = (rev) => (name) => {
 // An old revision has no ideas.jsx or portfolio-compare.jsx (PORT-UI-3), but the server that sends the new
 // index.html sends those files too (the service worker's cache does not hold them yet, so it asks the network).
 const NEW_FILES = ['ideas.jsx', 'portfolio-compare.jsx', 'record-view.jsx'];
-const withNewIdeas = (older) => (name) => (NEW_FILES.includes(name) ? fromCheckout(name) : older(name));
+const withNewIdeas = (older) => (name) => (NEW_FILES.includes(name) ? fromSource(name) : older(name));
 
 // PR-020: the record's screen is its own file. Where that file did not load, the button that opens it
 // must not show: opening a page that is not there would blank the app.
@@ -361,7 +366,7 @@ test('without record-view.jsx the Portfolio screen offers no record, and still r
 for (const [label, rev] of Object.entries(PREVIOUS)) {
   test(`the new index.html renders over the scripts of ${label} (${rev})`, async (t) => {
     if (!hasRevision(rev)) { t.skip(`revision ${rev} is not in this clone`); return; }
-    const member = await openApp(browser, { user: MEMBER, api: liveApi(), staticFile: withNewIdeas(filesAt(rev)) });
+    const member = await openApp(browser, { user: MEMBER, api: liveApi(), root: SOURCE, staticFile: withNewIdeas(filesAt(rev)) });
     try {
       await settled(member.page);
       assert.match(await member.page.locator('h1').first().innerText(), /Ravi/);
@@ -374,7 +379,7 @@ for (const [label, rev] of Object.entries(PREVIOUS)) {
       assert.deepEqual(member.errors, []);
     } finally { await member.context.close(); }
 
-    const owner = await openApp(browser, { user: OWNER, api: liveApi(), staticFile: withNewIdeas(filesAt(rev)) });
+    const owner = await openApp(browser, { user: OWNER, api: liveApi(), root: SOURCE, staticFile: withNewIdeas(filesAt(rev)) });
     try {
       await settled(owner.page);
       await operatorLoaded(owner.page);

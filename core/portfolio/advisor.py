@@ -138,6 +138,9 @@ class AdvisorSignals(BaseModel):
     # FIX-073: the earlier review day whose TRIM already sold part of this
     # holding for a reason that has not gone away since; "" otherwise.
     trimmed_on: str = ""
+    # FIX-097: what broke the case (plain_words.case_broken_parts), set after the
+    # decision when `case_broken` fired. For the narration alone: no rule reads it.
+    broken: list[dict] = Field(default_factory=list)
 
 
 class ExitEvidence(BaseModel):

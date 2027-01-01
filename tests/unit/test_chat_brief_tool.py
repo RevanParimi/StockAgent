@@ -41,4 +41,4 @@ def test_falls_back_to_digest_then_helpful_message(tmp_path, monkeypatch):
                       "close": 80.0, "reason": "stop", "notes": []}],
         "escalations": ["OLDCO"]})
     out = _dispatch("get_portfolio_brief", {})
-    assert "OLDCO" in out and "EXIT" in out
+    assert "OLDCO: Consider exiting" in out and "EXIT" not in out      # FIX-097

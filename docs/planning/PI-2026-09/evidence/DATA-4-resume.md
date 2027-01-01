@@ -1,24 +1,20 @@
-# DATA-4 resume (decision path, Opus; autopilot 1231-1130-p15, 31 Dec)
+# DATA-4 resume (decision path, Opus; autopilot 1231-1221-p18, 31 Dec)
 
-**Product code and its test file are written; both compile; no test was ever run.** All on `story/DATA-4`, `120bb17c`
-(31 files, cut from main before CI-1 merged). Nothing uncommitted.
-Design: [the build sheet](DATA-4-implementation.md); section 7 says what was built where and what is checked.
-p15 read the whole diff and the tests once: no fault found. Reading only.
+**Built, replayed, proven; the fresh review accepts it on two conditions** ([review](DATA-4-review.md)). All on `story/DATA-4`, `68f11900` (pushed).
+Nothing uncommitted. Design and results: [the build sheet](DATA-4-implementation.md).
 
 **Decisions**
 - `rationale_hash`, `advice_ref`, `txn_id` and `score_history.run_at` are unchanged.
-- An idea shelved before this keeps no run ("" = not known) until its re-dive.
-- The watch judges a trade by its verdict, not by `basis`, and reads all of a stock's analyses.
-- `versions` is taken out of the four member routes, `/history/{ticker}/latest` included.
-- Section 5, item 5 replays the review of 29 Dec on OPS-008's copy of production (its last review is 28 Dec).
+- The watch judges a trade by its verdict, not by `basis`, and reads a stock's archived analyses too.
+- `versions` stays out of the four member routes; the ids and `basis` may show.
+- The review's one finding (run_cost counts measurements, B-418) does not hold the merge.
 
-**Failing tests:** not known. Expect some of the new file's own stubs to need a correction at the first run.
+**Failing tests:** none known. The full suite was queued at 12:22 IST behind main's push.
 
 **Next, in this order**
-1. `autopilot.sh suite status` and `pushing`: while one runs, run nothing. `git checkout story/DATA-4`, merge main in.
-2. Run `tests/unit/test_provenance_data4.py`, then the tests of each changed file.
-3. Item 5: `analysis_data/data4/run.sh main story/DATA-4` (never run; ignored by git, this box only). The control must show 0
-   differences and the arms must trade, else the replay proves nothing. It also prints the time of `advice_runs`.
-4. Architecture map, living documents, `proof main..story/DATA-4`, self-review, then the suite in the clean copy (not while a
-   push waits in its window).
-5. No Opus check is owed (Opus builds). Stop at `review_required`: a fresh session reviews it.
+1. `autopilot.sh suite result 68f11900`. Not a pass: read its output. A test that compares two runs' files byte for byte may need the id and
+   time held still; never loosen the comparison. A new commit needs a new suite run.
+2. On a pass, with the box free: the two runs under "Owed" in the review. Write their results there.
+3. If main's code has not moved since `8b0a1357` (documents only on 31 Dec), merge into main; else merge main in and run the suite again.
+4. With the merge's records: the registry and STATE rows of `DATA-4-W1` (check `trade_leads_to_analysis`, 10 trading days), and the sentence at
+   `docs/TECHNICAL_DESIGN.md:6286` ("so a run's own cost leaves them out"), which is not true until B-418 is done.

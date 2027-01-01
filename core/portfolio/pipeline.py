@@ -28,6 +28,7 @@ from core.portfolio.identity_reconcile import holding_identity_issue, symbol_ide
 from core.portfolio.narrator import narrate
 from core.portfolio import (
     books, deployment, guest_reads, loss_limit, parking, provenance, sizing)
+from core.portfolio.plain_words import broken_phrase, case_broken_parts
 from core.portfolio.pricing import PriceUnavailableError, session_close
 from core.portfolio.store import PortfolioStore, active_user_ids
 from services.data.fetchers.corporate_events import (
@@ -127,6 +128,22 @@ def advice_alert_fields(rec, shelf_index: dict, plain: dict | None = None) -> di
         "status": status,
         "next_step": next_step,
     }
+
+
+def what_broke(rec, evidence) -> list[dict]:
+    """FIX-097: which reasons broke the case, when that rule fired, so that the
+    narration names them and no other. A failure costs only the words."""
+    if evidence is None or "case_broken" not in rec.triggers:
+        return []
+    try:
+        broken = case_broken_parts(evidence.model_dump(), rec.close)
+        for part in broken:
+            broken_phrase(part)             # one that cannot be worded is found here
+        return broken
+    except Exception as exc:
+        logger.warning("[portfolio_pipeline] %s: what broke its case is not worded "
+                       "(non-fatal): %s", rec.symbol, exc)
+        return []
 
 
 def gated_decide(signals, holding, risk_profile, *, shelf_ideas, sector_weights,
@@ -500,6 +517,7 @@ def run_post_review_pipeline(review_date: date, guests: bool = False) -> dict:
                 rec.date = review_date.isoformat()
                 # SA-008: the advice keeps the instrument its close priced.
                 rec.instrument = resolve_identity(holding.symbol, review_date).stamp()
+                signals.broken = what_broke(rec, evidence)
                 with calls_about(holding.symbol):          # DATA-4
                     rec.narrative = narrate(rec, signals)
                 rec.close_source = quote.source   # FIX-037: "yfinance" = NSE unchecked

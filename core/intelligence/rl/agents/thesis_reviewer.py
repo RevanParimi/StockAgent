@@ -34,10 +34,16 @@ LLM COST:
   ~250 input tokens, ~80 output tokens.  Fires at most once per ticker per
   significant-miss day — typically 1-3 times per month across all tickers.
 
+AN ANSWER THAT CANNOT BE READ (FIX-099):
+  Cut at the cap, empty, not JSON, without a verdict, or a failed call: review()
+  returns None, no review. It is never "intact": no confidence cut, no
+  thesis_break re-forecast, and nothing on the feedback entry.
+
 CALIBRATION TELEMETRY:
   Each review appends a jsonl record to data/predictions/<sector>/<ticker>/
   thesis_calls.jsonl capturing the multiplier, thesis_intact flag, and the
   price error that triggered the review.  Used for future accuracy analysis.
+  A review that could not be read is a record with both as null.
 """
 
 from __future__ import annotations
@@ -61,6 +67,11 @@ THESIS_REVIEW_THRESHOLD: float = settings.RL_ATR_THRESHOLD_FLOOR
 
 # Miss types that warrant thesis review even below the price error threshold.
 THESIS_REVIEW_MISS_TYPES: frozenset[str] = frozenset({"direction_flip", "model_bias"})
+
+# Room for the answer, in tokens. FIX-099: at 300, 2 to 6 of about 20 answers a
+# day were cut and lost. The answer repeats the assumptions it was sent (at most
+# three) and adds one or two sentences. Only the tokens written are paid for.
+_ANSWER_MAX_TOKENS = 1500
 
 _SYSTEM_PROMPT = """\
 You are a quantitative analyst reviewing whether a stock prediction thesis is still valid \
@@ -127,15 +138,44 @@ def _strip_fences(raw: str) -> str:
     return stripped
 
 
-def _unreadable_json(raw: str) -> str | None:
-    """Why `_parse` will not read this answer as JSON, or None when it can
-    (SA-035 step B: the answer's class, invalid_output)."""
-    if not isinstance(raw, str):
-        return None
+class _Unreadable(ValueError):
+    """The answer holds no review. Its message says why, without the model's
+    words: each different text would be a new issue in the operations backlog."""
+
+
+def _read_answer(raw: str | None) -> ThesisReview:
+    """The review an answer holds; raises _Unreadable when it holds none."""
+    if not isinstance(raw, str) or not raw.strip():
+        raise _Unreadable("the answer is empty")
     try:
-        json.loads(_strip_fences(raw))
+        data = json.loads(_strip_fences(raw))
     except json.JSONDecodeError as exc:
-        return f"the answer is not JSON ({exc.msg} at character {exc.pos})"
+        raise _Unreadable(f"the answer is not JSON ({exc.msg} at character {exc.pos})") from None
+    if not isinstance(data, dict):
+        raise _Unreadable("the answer is not a JSON object")
+    if data.get("thesis_intact") is None and data.get("horizon_confidence_multiplier") is None:
+        raise _Unreadable("the answer gives no verdict")
+    try:
+        multiplier = float(data.get("horizon_confidence_multiplier", 1.0))
+        multiplier = max(0.3, min(1.0, multiplier))
+        return ThesisReview(
+            assumptions_invalidated=data.get("assumptions_invalidated", [])[:5],
+            assumptions_still_valid=data.get("assumptions_still_valid", [])[:5],
+            thesis_intact=bool(data.get("thesis_intact", True)),
+            revised_narrative=str(data.get("revised_narrative", ""))[:300],
+            horizon_confidence_multiplier=round(multiplier, 3),
+        )
+    except (TypeError, ValueError, KeyError) as exc:
+        raise _Unreadable(f"a field has the wrong type ({type(exc).__name__})") from None
+
+
+def _why_unreadable(raw: str | None) -> str | None:
+    """Why `_parse` finds no review in this answer, or None when it finds one
+    (SA-035 step B: the answer's class, invalid_output)."""
+    try:
+        _read_answer(raw)
+    except _Unreadable as exc:
+        return str(exc)
     return None
 
 
@@ -201,7 +241,7 @@ class ThesisReviewer:
         market_context: str,
         price_error_pct: float = 0.0,
         base_dir: str | None = None,
-    ) -> ThesisReview:
+    ) -> ThesisReview | None:
         """
         Run the thesis review LLM call.
 
@@ -210,38 +250,41 @@ class ThesisReviewer:
         a paper review passes the paper root.
 
         Returns a ThesisReview on success.
-        On any LLM/parse failure, returns a safe default (thesis_intact=True,
-        multiplier=1.0) so the daily review is never blocked.
+        On any LLM/parse failure, returns None: no review (FIX-099). Never
+        raises, so the daily review is never blocked.
         """
+        result: ThesisReview | None = None
         try:
             user_prompt = _format_prompt(ticker, sector, key_assumptions, fb_output, market_context)
-            raw = self._call_llm(user_prompt)
-            result = self._parse(raw, key_assumptions)
-            # --- calibration telemetry ---
-            try:
-                import json as _json
-                from datetime import date as _date
-                from pathlib import Path as _Path
-                _cal_dir = _Path(base_dir or "data/predictions") / sector / ticker
-                _cal_dir.mkdir(parents=True, exist_ok=True)
-                _entry = _json.dumps({
-                    "date": str(_date.today()),
-                    "ticker": ticker,
-                    "multiplier": result.horizon_confidence_multiplier,
-                    "thesis_intact": result.thesis_intact,
-                    "price_error_at_trigger": round(abs(price_error_pct), 2),
-                })
-                with open(_cal_dir / "thesis_calls.jsonl", "a", encoding="utf-8") as _fh:
-                    _fh.write(_entry + "\n")
-            except Exception:
-                pass
-            return result
+            result = self._parse(self._call_llm(user_prompt), key_assumptions)
         except Exception as exc:
             logger.warning(
-                "[ThesisReviewer] Failed for %s (%s) — returning safe default: %s",
+                "[ThesisReviewer] Failed for %s (%s): recorded as no review: %s",
                 ticker, sector, exc,
             )
-            return ThesisReview(thesis_intact=True, horizon_confidence_multiplier=1.0)
+        self._log_review(result, ticker, sector, price_error_pct, base_dir)
+        return result
+
+    @staticmethod
+    def _log_review(result: ThesisReview | None, ticker: str, sector: str,
+                    price_error_pct: float, base_dir: str | None) -> None:
+        """Calibration telemetry: one line a review, nulls when it was not read."""
+        try:
+            from datetime import date
+            from pathlib import Path
+            folder = Path(base_dir or "data/predictions") / sector / ticker
+            folder.mkdir(parents=True, exist_ok=True)
+            entry = json.dumps({
+                "date": str(date.today()),
+                "ticker": ticker,
+                "multiplier": result.horizon_confidence_multiplier if result else None,
+                "thesis_intact": result.thesis_intact if result else None,
+                "price_error_at_trigger": round(abs(price_error_pct), 2),
+            })
+            with open(folder / "thesis_calls.jsonl", "a", encoding="utf-8") as fh:
+                fh.write(entry + "\n")
+        except Exception as exc:
+            logger.debug("[ThesisReviewer] telemetry line not written: %s", exc)
 
     # ------------------------------------------------------------------
     # LLM call
@@ -262,7 +305,7 @@ class ThesisReviewer:
                         resp = self._client.chat.completions.create(
                             model=settings.LLM_MODEL_REASONING,
                             temperature=0.1,        # low temp — we want deterministic validity assessment
-                            max_tokens=300,
+                            max_tokens=_ANSWER_MAX_TOKENS,
                             messages=[
                                 {"role": "system", "content": _SYSTEM_PROMPT},
                                 {"role": "user",   "content": user_prompt},
@@ -278,7 +321,7 @@ class ThesisReviewer:
                 tokens_in = getattr(usage, "prompt_tokens", 0) or 0
                 tokens_out = getattr(usage, "completion_tokens", 0) or 0
                 try:
-                    content = resp.choices[0].message.content or "{}"
+                    content = resp.choices[0].message.content or ""
                 except (TypeError, IndexError, AttributeError):
                     # An answer with no choices (OpenRouter's error in a 200
                     # body): a failed call, of the class the observer saw.
@@ -288,9 +331,8 @@ class ThesisReviewer:
                     raise
                 # SA-035 step B: an answer _parse cannot read (in September a
                 # JSON cut off mid-string) is a failed call of class
-                # invalid_output, not a success skipped in silence. The
-                # content returned, and so the review, are unchanged.
-                unreadable = _unreadable_json(content)
+                # invalid_output, not a success skipped in silence.
+                unreadable = _why_unreadable(content)
                 if unreadable:
                     finish = getattr(resp.choices[0], "finish_reason", None)
                     note_invalid_output("thesis_reviewer", settings.LLM_MODEL_REASONING,
@@ -318,21 +360,10 @@ class ThesisReviewer:
     # Parse
     # ------------------------------------------------------------------
 
-    def _parse(self, raw: str, original_assumptions: list[str]) -> ThesisReview:
-        stripped = _strip_fences(raw)
+    def _parse(self, raw: str, original_assumptions: list[str]) -> ThesisReview | None:
         try:
-            data = json.loads(stripped)
-        except json.JSONDecodeError as exc:
-            logger.warning("[ThesisReviewer] JSON parse error: %s — raw: %.200s", exc, raw)
-            return ThesisReview(thesis_intact=True, horizon_confidence_multiplier=1.0)
-
-        multiplier = float(data.get("horizon_confidence_multiplier", 1.0))
-        multiplier = max(0.3, min(1.0, multiplier))
-
-        return ThesisReview(
-            assumptions_invalidated=data.get("assumptions_invalidated", [])[:5],
-            assumptions_still_valid=data.get("assumptions_still_valid", [])[:5],
-            thesis_intact=bool(data.get("thesis_intact", True)),
-            revised_narrative=str(data.get("revised_narrative", ""))[:300],
-            horizon_confidence_multiplier=round(multiplier, 3),
-        )
+            return _read_answer(raw)
+        except _Unreadable as exc:
+            logger.warning("[ThesisReviewer] Answer not read, recorded as no review: %s; "
+                           "%d characters", exc, len(raw or ""))
+            return None

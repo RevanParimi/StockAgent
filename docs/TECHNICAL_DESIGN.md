@@ -1595,7 +1595,11 @@ decision's evidence (SA-013).
    mode weights change; in `observe` mode they are held. Lessons and other
    learning state are updated.
 7. Conditional thesis review, reforecasting, dossier curation and shared
-   knowledge updates can run under their feature gates. The feedback entry
+   knowledge updates can run under their feature gates. A thesis review
+   whose answer cannot be read (cut at its 1,500 tokens, empty, no verdict)
+   or whose call failed is stored as no review, never as "intact" (FIX-099):
+   it cuts no confidence and starts no re-forecast, and the advisor keeps
+   reading the latest review that was read. The feedback entry
    records when it was written, and each change to a forecast row's
    confidence its time and the value before it, so a decision booked at an
    earlier close reads them as they stood then (section 6).
@@ -1856,8 +1860,16 @@ The pipeline loads active users' portfolios, obtains closes and signals,
 evaluates held positions, records advice and optionally executes it.
 The LLM narrates the rule-driven decision; triggers remain available when
 narration fails. The [narrator](../core/portfolio/narrator.py) is given the
-verdict, symbol, close, regime label and rule codes only, on the bulk tier,
-so its text can restate the rule but not the company's facts. That narrative
+symbol, close, verdict, market mood, reasons and remarks on the bulk tier, each
+in words, never as a code. When the case broke, the reason names which part
+did, from the same evidence the rule read: the filing and its date, the
+research verdict, or the price level. It is told to add no other cause. Given
+only `case_broken`, it once told a sale on a director's resignation as "a
+structural breakdown in its price action" (MOTILALOFS, 16 Dec 2026). When a rule was
+met and held back, or none was asked, it is told that no rule acted, not that none was
+met. A crisis sale on an earlier day's mood says when the market was last known to be in a
+downturn, not that it is in one. Books share
+a day's text only when they were given the same reasons. That narrative
 is the audit text, kept in the ledger and the advice record. What a reader
 sees first are the plain words beside it ("Plain explanations", below), which
 read the investment case.
@@ -1909,12 +1921,12 @@ On a day the live inputs left it open (Cash deployment, below), the review's
 feedback entry says why its label was kept, and the advisor holds the ADD
 in either gate mode with the note `REGIME_UNAVAILABLE`. The record's
 `regime_unavailable` says "market regime unavailable for 2026-10-30: India
-VIX did not answer", and so does the fallback narrative; the LLM's audit line
-gets only the code, and the plain words name the day and the cause ("Plain
+VIX did not answer", and so does the fallback narrative; the LLM is told only
+that an input did not answer and that the mood is not known for the day, and the plain words name the day and the cause ("Plain
 explanations"). A holding whose own review wrote no entry
 for the day (an older one, or none at all) reads the market-wide record for
 that day, the label another ticker's review recorded: it replaces the older
-label for ADD, for the crisis exit and for the narrative. Example: the
+label for ADD and for the crisis exit. Example: the
 holding's last entry, Tuesday's, says MACRO_CRISIS; Wednesday's review of
 another stock recorded NORMAL, so the holding may add on Wednesday. The other
 way round, Tuesday's NORMAL never lets it add on a Wednesday recorded RISK_OFF.
@@ -2110,11 +2122,25 @@ included, is the same code under both
   the company's share count from Yahoo, asked only then; the year of a date or
   of a law is no number of shares. A size that cannot be known (no figure, no
   count, or a bonus or split from 30 days before the filing on, which may not be
-  in Yahoo's count) sells nothing, and the row's `gaps` say so. One thing filed
-  twice is one reason:
-  the later filing is a watch item. The words are NSE's (`text`); an event
+  in Yahoo's count) sells nothing, and the row's `gaps` say so. The words are NSE's (`text`); an event
   stored before the feed kept them has only the model's sentence, which is
   then read.
+
+  **One event told twice is told once** (`sale_kinds.same_event`): the later
+  filing is a watch item. This decides words only. The first filing of each
+  event always breaks the case, and one is enough, so it changes no sale. Two
+  filings at most 14 days apart are one event only when they show it: on one day
+  in the same words; one post and one name of somebody who left (a notice that
+  names nobody, on the same day only); or one number of shares sold, on the same
+  trade days, by no two sellers, filed as an insider trade, under Regulation 29
+  or announced. In doubt they are two and both are told: a second rating cut, a
+  second default, two people who left.
+
+  **News known at the purchase can still sell when it is filed again.** An event
+  filed before the close of the purchase day never sells, but a second filing of
+  it afterwards does. Example: an auditor's resignation filed on Friday, the
+  stock bought on Monday, the same resignation filed again on Wednesday: the
+  review of session 10 sells.
 
   **Example.** 30 Nov 2026, MOTILALOFS: the model read "collectively sold an
   aggregate of 12,29,600 Equity Shares of the Company", a gift to charity, as
@@ -2465,10 +2491,9 @@ earliest week the gate could pass at it (section 7, "What waiting cost" and
   leaves it unused (above). The entry rule still reads the shelf idea's
   unadjusted level, so a stock whose price a demerger lowered after its dive
   can be refused a buy it would have passed.
-- Under `evidence`, a sale's audit narrative names the three kinds of reason,
-  not the one that fired. Its plain words, which the alert and the screens
-  show, name the one that did, from the same evidence the rule read: the event
-  and its date, the research verdict and its IST day, or the close and the
+- Under `evidence`, a sale's audit narrative and its plain words, which the alert
+  and the screens show, name the reason that fired, from the same evidence the
+  rule read: the event and its date, the research verdict and its IST day, or the close and the
   level; `exit_shadow.jsonl` keeps it too.
 - The TRIM-to-HOLD tax softening still reads the thesis review under both
   rules.
@@ -2968,7 +2993,12 @@ grade reads the plain words.
 - **The review's card is code only.** Its lead is the rule that stopped the
   buying, then the count of ideas held back by each reason (with how far above
   the planned price), then what would change it for that rule. A goal is told
-  only on a day one is in force.
+  only on a day one is in force. A book more than one position above its goal is
+  told so, with why nothing is sold: the goal limits opening positions, and no
+  rule sells a stock to get back to it ("88.4% of the money was in stocks, above
+  our goal of 50.0% ..."). More holdings than aimed for reads "27 stocks, 2 more
+  than the 25 we aim for". The card also names a switch's buy and each top-up,
+  read from the day's trades, since the deployment record holds new positions only.
 - **Banned words** in this text: trigger, note, verdict and market-condition
   codes, "envelope", "ATR", "reversion prior", "conviction streak", "data gate",
   "rationale hash", "agent" and "market regime". A fact that carries one is
@@ -2997,6 +3027,17 @@ grade reads the plain words.
   text again) and `advisor.narrate_model`, the model `scripts/role_bench.py`
   chose ("" = the reasoning tier). The only calls are one per purchase. `scripts/explain_trades.py` drafts earlier trades:
   a dry run first, then `--apply`, at the owner's word in production.
+  `plain_reasons` does not govern the audit narrative (`advisor.narrate` does), so
+  switching it off shows more of that text, not less.
+- **Correcting older rows.** `scripts/reword_reasons.py --user U --before DAY`
+  counts stored cards and sales whose words were false before FIX-097 (the goal
+  "reached" when far over it, "27 of the 25", top-ups left out, one event told
+  twice, a cause a model guessed from `case_broken`). With `--apply` it appends a
+  corrected row for each to `explanations.jsonl`, and the trade history's
+  "details" then shows the re-worded reason and says it was re-worded. The ledger
+  is not changed, and a second run finds nothing. A sale whose events cannot all
+  be read is counted and left, so a run after the event file is back corrects it;
+  so is a card whose digest is gone or damaged. A user with no folder is refused.
 - **Not covered:** the sector's move since purchase (the product keeps no sector
   index series); news since the last review that did not break a case is not
   mentioned, so a sale never reads as caused by it; a sale made before this has
@@ -5116,7 +5157,7 @@ All times are **Asia/Kolkata (IST)** defaults.
 | `watch_report` | Sunday 20:00 | One owner-only report on every open production watch, also written to `data/ops/watch_report.json` (section 10); watchdog gate. |
 | `scorecard_monthly` | Calendar first 02:00 | The money-side audit of the record to date, mailed; with `rl.learning_diagnostics_enabled`, the scorecard and learning evidence too; scorecard gate. |
 | `rl_monthly_forecast` | Calendar first 09:00 | Forecast envelopes. |
-| `rl_calendar_update` | December 31 23:00 | Holiday calendar refresh. |
+| `rl_calendar_update` | December 31 23:00 | Next year's NSE holidays into `data/nse_holidays.json`. When NSE has no list yet, only the fixed national dates are added and the run is `partial`. The calendar merges the file with the built-in list (2025 to 2027), so the job cannot drop a built-in date; a year with fixed dates only logs a warning. |
 
 Startup self-heal, the post-review portfolio/digest hook and the outbox drainer
 are **not additional cron jobs**. An 08:50 brief is not guaranteed to wait for
@@ -5954,7 +5995,7 @@ controls), Analytics, Logs and RL Monitor. While the role is unknown none
 show, and a member sent to an operator screen lands on Today. Their code is
 the owner's too: `index.html` loads only the member screens' scripts, and
 requests `agents-page.jsx`, `analytics.jsx`, `logs.jsx`, `rl-data.jsx` and
-`rl-monitor.jsx` (`SA_OPERATOR_FILES`, through Babel's script loader) once the
+`rl-monitor.jsx` (`SA_OPERATOR_FILES`) once the
 role is `owner`; `sw.js` precaches none of them. The agents' task catalogue
 lives in `agents-page.jsx`. The app's files come
 from the network first (FIX-062): the server sends them with `Cache-Control:
@@ -5963,6 +6004,23 @@ newest it has had) only without a network, on a server error or, for any file
 but the page, after 4 s, and a new `VERSION` reopens an open app once, so a
 deploy shows on the first open. `index.html` still renders any screen it does
 not know as Today, for a cached script of an older version.
+The served app is compiled ahead (SA-028). The image's first stage
+(`node`, pinned by digest) runs `scripts/frontend/build.mjs`: each `.jsx` file
+and the page's inline app script go through the same Babel presets the browser
+used and are minified, one file each, in the same order; React's production
+build, marked and DOMPurify come from `package-lock.json`, at the versions
+`index.html` names, and the build fails when the installed bytes do not match
+`index.html`'s integrity hashes. Every script and the stylesheet is served as
+`/assets/<name>.<hash of its bytes>`, gzipped, `Cache-Control: immutable` for a
+year; `sw.js` answers those from its cache, lists them, and takes a `VERSION`
+with the build's hash, so every frontend deploy installs a new worker and
+reopens an open app once. A built worker keeps for offline only the page it
+installed with all its files. The running image holds no Node, and the served
+page asks no other host for code (web fonts still come from Google). A checkout
+run locally serves the source folder, compiled in the browser as before. No
+Content-Security-Policy is sent yet. Back-out: redeploy the previous image; its
+`sw.js` differs, so phones install it and drop the compiled files.
+
 Hiding is not the protection: the server keeps `require_owner` on every
 tuning write and on the log reads. The Agents page states the learning mode
 beside the weight controls (from `/ui/rl/weights/<ticker>`), and that its
@@ -6179,7 +6237,7 @@ nothing told the owner.
 - **The row.** `llm_calls` gains `error_class` and `status_code` (added to an
   existing database at boot; a row is still written when another worker held
   the lock). A failed call stores the class its caller names (the thesis
-  review's unreadable JSON is `invalid_output`, with its tokens), else the one
+  review's unreadable answer is `invalid_output`, with its tokens), else the one
   the observer saw for that call in the same thread or task within two
   minutes, else `other`; a success stores neither. The deep dive, the
   aggregator and the ticker resolution now record their failed calls too, in
@@ -6282,8 +6340,9 @@ trade (transactions.jsonl)      basis, advice_id, source_run_id
   ([versions.py](../src/backend/shared/pipeline/versions.py)). A part that cannot be read is "". No member
   route sends it.
 - **A call outside a run** (a review's feedback, a narration, a case) names its stock and no run
-  (`log_store.calls_about`); a call about several stocks or none names neither. A shadow's calls keep
-  their run's id and are marked `measure:` in `retry_cause`, so a run's own cost leaves them out.
+  (`log_store.calls_about`); a call about several stocks or none names neither. A measurement's
+  calls (a shadow's, the bare judge's, the challenge's) keep their run's id and are marked `measure:`
+  in `retry_cause`. `scripts/ops/run_cost.py` lists that cause but still counts them in the run's cost.
 - **Not known stays not known.** A row from before has none of these fields and is never filled in. Its
   old reference (`advice_ref`: day, stock and reason) names the advice only when one row alone carries it.
 - `provenance.walk_back` answers the whole chain for one trade, read-only. The watch
@@ -6887,7 +6946,7 @@ section 10) are part of the current design.
 | [SA-025](planning/PI-2026-09/stories/SA-025.md) | Count actual provider calls and fallback cost | Open | 4 Research; 10 Cost | SA-011 |
 | [SA-026](planning/PI-2026-09/stories/SA-026.md) | Consolidate sector definitions into sector lenses | On hold | 2 Repository; 4 Research | SA-003, SA-009, SA-010 |
 | [SA-027](planning/PI-2026-09/stories/SA-027.md) | Retire redundant fallback only when measured replacements work | On hold | 4 Research; 11 Planned redesign | SA-025, SA-026, SA-047 |
-| [SA-028 (stretch)](planning/PI-2026-09/stories/SA-028.md) | Repair packaging and compile the browser client | Open | 3 Runtime; 10 Interface | SA-001, SA-005 |
+| [SA-028 (stretch)](planning/PI-2026-09/stories/SA-028.md) | Repair packaging and compile the browser client | Step 1 (the client) done; step 2 open | 3 Runtime; 10 Interface | SA-001, SA-005 |
 | [SA-029](planning/PI-2026-09/stories/SA-029.md) | Verify readiness and recover background ownership | Done | 3 Runtime; 9 Jobs | SA-004, SA-007 |
 | [SA-030 (stretch)](planning/PI-2026-09/stories/SA-030.md) | Reconcile or retire stale Atlas projections | Open | 3 Storage | SA-009, SA-013 |
 | [SA-031](planning/PI-2026-09/stories/SA-031.md) | Verify final architecture and operator-documentation consistency | Open | All: final consistency check | SA-024, SA-027, SA-029 |

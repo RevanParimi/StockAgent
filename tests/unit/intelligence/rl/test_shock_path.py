@@ -127,7 +127,7 @@ def _patch_common(dr, monkeypatch, tmp_path, actual_close: float = 98.0):
     # SA-005 (T1): fetch_all is stubbed above, but the constructor opened a
     # live NSE session, and the thesis reviewer called OpenRouter whenever a
     # test did not replace review(). Both now stay in-process: no session, and
-    # an intact thesis (the reviewer's own answer when its LLM fails).
+    # an intact thesis (FIX-099: a failed call is no review, so an answer is given).
     monkeypatch.setattr(offmarket_mod.OffMarketFetcher, "__init__",
                         lambda self: setattr(self, "_nse", None))
     from core.intelligence.rl.agents.thesis_reviewer import ThesisReviewer

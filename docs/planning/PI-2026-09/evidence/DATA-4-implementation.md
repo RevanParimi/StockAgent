@@ -1,12 +1,12 @@
 # DATA-4 implementation: build sheet (31 Dec 2026)
 
-**The product code and the test file are written and compile; no test was run.** Autopilot 1231-1107-p11 wrote this design, 1231-1112-p12 read what
+**Built, tested near the change and replayed (section 8); the full suite, the proof and the review are still to come.** Autopilot 1231-1107-p11 wrote this design, 1231-1112-p12 read what
 section 6 had left open and wrote the call logs, 1231-1118-p13 wrote the rest, 1231-1123-p14 the tests (all Opus 5.6; section 7). Each reached
-its context budget. The 31 files are on `story/DATA-4`, `120bb17c` (1231-1130-p15). Lines are those of main at `bb5866d7`. Card: [DATA-4](../stories/DATA-4.md).
+its context budget. 1231-1130-p15 read it all; 1231-1138-p16 ran it. On `story/DATA-4`, `a9e1658a`. Lines are those of main at `bb5866d7`. Card: [DATA-4](../stories/DATA-4.md).
 
 | Task | What it does | Before | It helped if | After |
 |---|---|---|---|---|
-| DATA-4 (in progress) | links each trade to its advice, its analysis and the code that made it | 14 of 72 trades made on an advice can be followed back | every trade made on an advice leads to its analysis, 10 trading days | not built yet |
+| DATA-4 (in progress) | links each trade to its advice, its analysis and the code that made it | 14 of 72 trades made on an advice can be followed back | every trade made on an advice leads to its analysis, 10 trading days | built, not live. On a replayed day: 72 of 72 trades lead to their analysis |
 
 ## 1. Advice
 
@@ -138,3 +138,40 @@ run id and would otherwise count as the run's own cost in `scripts/ops/run_cost.
 **Tests written (p14), not run:** `tests/unit/test_provenance_data4.py` covers section 5, items 1 to 4: the walk back through the real
 `analyse`, pipeline, advisor and executor; every kind of trade; old rows; the call logs with an old and an unmigrated database; the stamp; dives
 and ideas; the four member routes; the watch, a guest book included. Item 5: scripts written (p15), not run.
+
+## 8. First runs (31 Dec, p16)
+
+- **The new tests:** 11 of 39 failed at the first run. Nine were one wrong stub call and one a stub a level too deep, corrected in the
+  test. **One was a real fault:** the store moves all but a stock's newest 90 analyses to `score_history_archive`, and the
+  watch read only the live table, so an old trade would have counted as leading nowhere. It reads both now. 39 of 39 pass.
+- **The nearest 164 of 517 test files:** four tests failed, all comparing two runs' files byte for byte (`test_exit_evidence_pr009.py` two,
+  `test_loss_limit_pr028.py`, `test_two_book_days_fresh1.py`). An advice now has a random id and a time, so these are held still there;
+  every other byte is compared as before. All four pass.
+- **Item 5, the review of 29 Dec replayed on a copy of production**, old code (`8b0a1357`) against new (`df6b4d16`; only documents and tests
+  changed after it), the same prices:
+
+| Prices | Advice and trades | Differences in books, ledgers, digests and other files |
+|---|---|---|
+| mixed (-30% to +15%) | 49 advice rows: HOLD, EXIT, TRIM, SWITCH; 39 trades | 0; old against old also 0 |
+| all 18% down | 37 EXIT, 7 SWITCH, 5 HOLD | 0; first run two log rows (one more failed Nifty download, network off), a repeat 0 |
+| flat | 49 HOLD, idle cash spent, parking sold | 0 |
+
+  Left out of the comparison: DATA-4's own fields, clock times, latencies and the text of log lines. A planted paisa and a planted verdict were
+  both noticed.
+- **The walk back on that day:** the watch counts 28 (mixed) and 44 (down) trades made on an advice, none leading nowhere. On the old code's
+  28 trades it counts 28.
+- **The cost of `advice_runs`:** 0.5 s for the 49 holdings of a review, 0.09 s the slowest.
+- **The prompt hash** is the same in two processes, for all five prompt sets.
+- Written with it: the design's section 10 and data tables, the autopilot guide, modules M1, M3, M5, M6, testing case 09-S, the map and the Atlas.
+- **Not run:** the other 353 test files, `proof`, the full suite, the fresh review.
+
+## 9. The proof, and a test for every part (31 Dec, p17)
+
+- **Proof** (`autopilot.sh proof main..story/DATA-4`): proven, on `a9e1658a` and again on `68f11900`. It says little by itself: without the change the test
+  file stops at an import, because `versions.py` is not there. So each part was checked alone.
+- **Each of the 67 parts (hunks) of the changed product files was put back alone** and the new test file run. 52 were noticed. Of the 15 others, four are two
+  comments and two schema lines the migration adds as well. The other eleven were **seven behaviours without a test**: the stock and the run on the model
+  calls of `bare_judge`, `challenge`, `cases` and `explain`; a watchlist idea's run; the stamp on a new forecast and on a re-forecast.
+- **Four tests now cover those seven** (`68f11900`, tests only; 43 in the file). Put back again, all eleven parts are noticed. No product line changed.
+- The whole diff and its tests were read again: no fault found.
+- **Not run:** the full suite on `68f11900`, the fresh review.

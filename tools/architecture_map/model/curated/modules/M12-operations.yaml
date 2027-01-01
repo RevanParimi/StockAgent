@@ -183,3 +183,25 @@ submodules:
         > ! else GREEN
       06:30 watchdog, at its end ─► the witness's status check is pinged unless RED; silence
       | is the alarm
+  - id: M12.7
+    name: Daily figures
+    summary: each morning the logs of the day that closed become one small table
+    files:
+      - core/ops/metrics_bridge.py
+      - services/data/stores/metrics_cards.py
+      - services/data/stores/metrics_store.py
+      - services/api/page_timing.py
+      - scripts/ops/metrics.py
+    code: ["core/ops/metrics_bridge.py::run_bridge", "services/data/stores/metrics_store.py::query",
+           "services/api/page_timing.py::PageTiming", "scripts/ops/metrics.py::main"]
+    config: [metrics.enabled, metrics.db_path, metrics.page_times_enabled]
+    logic: |
+      06:30, before the watchdog's checks
+        each store, by its card: rows of each closed IST day ─► data/metrics.db, one row a
+        | day per measure and labels; no user or stock
+        > ?! a day already closed ─► not counted again
+        > ?! under 95% of a day's rows understood, or under half the usual ─► "not known"
+        > ?! a source cannot be read ─► the others go on; counted the next morning
+        > an advice result's day stays open 450 days, a ledger's 7
+      every request for a page's data ─► telemetry.db page_times: route as written, status, ms
+      scripts/ops/metrics.py <name> <days> reads it; no live decision does

@@ -247,6 +247,14 @@ watchdog:
       bhavcopy_daily_sync: [outside_sources_working]
       discovery_weekly: [discovery_signals_lit, discovery_pledge_table]
 
+# DATA-2: each morning, before the 06:30 checks, the day that closed is counted into
+# data/metrics.db, one row a day per store, measure and labels. Ask it with
+# scripts/ops/metrics.py. No reader of a live decision reads it.
+metrics:
+  enabled: true                  # ROLLBACK LINE: false. Nothing is counted; every raw store stays as it is.
+  db_path: "data/metrics.db"
+  page_times_enabled: true       # ROLLBACK LINE: false. How long each page's data took is not kept.
+
 # SA-042: the outside witness for missed jobs (core/ops/witness.py). Each job
 # named under `checks` pings Healthchecks.io (owner decision D1) at its start
 # and end; Healthchecks.io messages the owner on Telegram (D2) when a ping is

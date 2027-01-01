@@ -14,7 +14,7 @@ Priority: **P2** · Scope: **planned** · Estimate: **5 points** (provisional) �
 - `metrics.db` (SQLite): `day, source, name, labels, count, sum, steps`. The steps are counts in bands 10% wide, of either sign, so that a month's p95 can be
   worked out; a stored p95 cannot be added up (up to 23% off). Labels come from a fixed list; no stock-by-user pairs.
 - One nightly step reads the day that closed from `telemetry.db`, the run logs, the request log and DATA-1's sizes.
-- A day stays open as long as its kind needs: events one night, results 140 days, counted on the day of the question. Raw rows may not go before their
+- A day stays open as long as its kind needs: events one night, results 450 days (longer than any grading horizon), counted on the day of the question. Raw rows may not go before their
   day is closed; a closed day is never recounted.
 - **A card that reads little says so.** In the trial one card matched no row of 49,897 and gave no error. Under 95% of rows understood, or half of
   the usual number, the number is "not known", never zero.

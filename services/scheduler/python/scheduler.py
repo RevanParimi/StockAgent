@@ -1738,6 +1738,11 @@ class AutomobileScheduler:
         a process with.
         """
         _job_banner("Operational watchdog")
+        try:                    # DATA-2: before the checks, so that they see last night
+            from core.ops.metrics_bridge import run_bridge
+            run_bridge()
+        except Exception as exc:
+            logger.warning("[Scheduler] metrics bridge failed (the check names it): %s", exc)
         try:
             from core.ops.watchdog.runner import run_watchdog
             out = run_watchdog()

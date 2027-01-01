@@ -10,6 +10,9 @@ Priority: **P2** · Scope: **planned** · Estimate: **5 points** (provisional) �
 ## What to build
 
 - One table of classes (research, section 3), each store named in it. A store in no class fails a test.
+- A raw row of a log may be dropped on the strength of `data/metrics.db` only for a day that is closed, known (`not_known` gives nothing) and
+  fully understood (`understood` = `read`). Ledger and result files are never dropped on it: they are records, and leave the volume only through
+  the verified archive below (DATA-2).
 - A closed month goes to Parquet (zstd) in the bucket; rows and hash are compared there; only then it leaves the volume.
 - One reader, `history(store, from, to)`, that joins the volume and the archive, so the learning sees one unbroken history.
 - `analysis_readable.log` (20 MB) says what `analysis_rich.jsonl` says: write it no more, and make it on request.

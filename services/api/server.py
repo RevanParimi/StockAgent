@@ -46,6 +46,8 @@ from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
+from services.api import page_timing
+from services.api.page_timing import PageTiming
 from services.api.routes.analyse import router as analyse_router
 from services.api.routes.history import router as history_router
 from services.api.routes.stream import router as stream_router
@@ -544,6 +546,7 @@ async def lifespan(app: FastAPI):
 
     # ── Shutdown ─────────────────────────────────────────────────────────────
     _background.stop()
+    page_timing.flush()                 # DATA-2: the request times still in memory
     logger.info("[shutdown] Clean shutdown complete")
 
 
@@ -563,6 +566,7 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+app.add_middleware(PageTiming)          # DATA-2: how long each page's data took
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],   # Frontend is same-origin; broad allow for API clients

@@ -10,7 +10,7 @@
   },
   "active_task": "DATA-3",
   "next_task": "DATA-3",
-  "next_phase": "DATA-3 step 2: the fresh review of 7f3988ce asks for changes (2 Jan). Next, on Opus: fix its findings on story/DATA-3-step2, start at evidence/DATA-3-resume.md; then the suite and a new fresh review. Then HARNESS-42, PR-049, PR-026. EXAM-2 is blocked on the owner (evidence/EXAM-2-resume.md). B-433 in a push window. LEARN-1-W1 from 3 Jan. PAPER-3 when its run ends. HARNESS-37 part 2 from 18 Jan. A P0 goes before all.",
+  "next_phase": "DATA-3 step 2, on Opus: write the six fixes designed on 2 Jan (nothing written yet) on story/DATA-3-step2, start at evidence/DATA-3-resume.md; then the suite and a new fresh review. FIX-106's count on production before Sun 3 Jan 23:30, whoever runs then. Then HARNESS-42 (light; its resume file), PR-049, PR-026. EXAM-2 is blocked on the owner. B-433 in a push window. LEARN-1-W1 from 3 Jan. PAPER-3 when its run ends. HARNESS-37 part 2 from 18 Jan. A P0 goes before all.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {"id": "LEARN-1-W1", "story": "LEARN-1", "due_ist": "after the 23:45 audit job on a deploy carrying f0305943; first look Sun 3 Jan 2027, deadline Mon 11 Jan 2027", "status": "pending", "check": "Read only on production: reason_judgements.jsonl (the owner's portfolio folder) has rows, reason_judge_tries.jsonl and the log show no judge failing every night. With 20 or more rows that have a held or failed reason: `python -B scripts/reasons_check.py sheet` (there, or on a copy with --folder), a fresh subagent given only the sheet writes the answers, `score` them. Pass: 16 of 20 agree; then set audit.reasons_mail true (light) and record. Fail: the mail stays off; a FIX card for the judge, then read again with --after.", "trigger": "The first continue from Sun 3 Jan 2027.", "record_in": "docs/planning/PI-2026-09/evidence/LEARN-1-implementation.md (a 'Production' section) and STATE/HANDOFF"},
@@ -7504,7 +7504,7 @@
         "evidence": "step 1: DATA-3-W1 from Mon 4 Jan 2027"
       },
       "blocked_reason": null,
-      "scope_note": "1 Jan 2027: step 1 (the run logs and the older versions of the learning's files) is accepted and merged. Left is step 2 (the large tables of telemetry.db, score_history_archive, the learning's dated files), its own phase and fresh review. 2 Jan: measured, only request_attempts moves; B-429 (a) is fixed on story/DATA-3-step2 (b2a73d6d), (b) stays in BACKLOG since no console row is removed. B-431 goes with it. Built (7f3988ce), suite passed; the fresh review of 2 Jan asks for changes: run_cost.py misses rows of a run whose id is used again weeks later. evidence/DATA-3-resume.md."
+      "scope_note": "1 Jan 2027: step 1 (the run logs and the older versions of the learning's files) is accepted and merged. Left is step 2 (the large tables of telemetry.db, score_history_archive, the learning's dated files), its own phase and fresh review. 2 Jan: measured, only request_attempts moves; B-429 (a) is fixed on story/DATA-3-step2 (b2a73d6d), (b) stays in BACKLOG since no console row is removed. B-431 goes with it. Built (7f3988ce), suite passed; the fresh review of 2 Jan asks for changes: run_cost.py misses rows of a run whose id is used again weeks later. Fixed the same day (77639b8c), suite passed; the second fresh review asks for changes: run_cost.py's list of latest runs differs, and typed text can reach the bucket. evidence/DATA-3-resume.md."
     },
     {
       "id": "HARNESS-37",
@@ -7601,12 +7601,13 @@
       "points": 3,
       "priority": "P2",
       "scope": "planned",
-      "status": "todo",
+      "status": "in_progress",
+      "branch": "story/HARNESS-42",
       "origin": "The owner's inbox, 1 Jan 2027 08:15 (\"Ya go ahead on the queue and add haiku search test as well\"); filed by autopilot 0101-0837-p5.",
       "depends_on": [],
       "lane": "light",
       "review_lane": "light: harness tooling and planning checks, no app code; a blocking check changes how decision-path stories are accepted",
-      "implementation_receipt": null,
+      "implementation_receipt": "docs/planning/PI-2026-09/evidence/HARNESS-42.md",
       "review_receipt": null,
       "reviewed_revision": null,
       "production_verification": {
@@ -8121,9 +8122,33 @@
         "evidence": null
       },
       "blocked_reason": null
+    },
+    {
+      "id": "FIX-106",
+      "title": "What a user typed can reach the bucket through the run logs",
+      "story": "docs/planning/PI-2026-09/stories/FIX-106.md",
+      "sprint": "routed",
+      "points": 2,
+      "priority": "P2",
+      "scope": "planned",
+      "status": "todo",
+      "origin": "DATA-3 step 2's second fresh review, finding 2, looked at wider on 2 Jan 2027. Before the night of Sun 3 Jan: the count in the card. Built before the night of 2 Feb 2027.",
+      "depends_on": [],
+      "lane": "decision path",
+      "review_lane": "decision path: it changes what the kept records say of a run, and the bucket keeps them for good; fresh-session review",
+      "implementation_receipt": null,
+      "review_receipt": null,
+      "reviewed_revision": null,
+      "production_verification": {
+        "status": "not_started",
+        "evidence": null
+      },
+      "blocked_reason": null
     }
   ],
   "history": [
+    {"date": "2027-01-02", "event": "DATA-3 step 2: the second review's fixes designed, none written (autopilot 0102-0519-p16, Opus 5.6); counted on production: no typed text in request_attempts or any moved log. Filed FIX-106: step 1's logs can take typed text to the bucket, needed before the night of 2 Feb. Handed over at the context budget."},
+    {"date": "2027-01-02", "event": "DATA-3 step 2: the fresh review's three findings fixed (autopilot 0102-0415-p13, Opus 5.6), 77639b8c on story/DATA-3-step2: the index names each month's runs, a part of a month is never read as the whole, five guards have a test; no difference on the copy, proven; its suite runs in the clean copy, then a new fresh review. Handed over at the context budget."},
     {"date": "2027-01-02", "event": "DATA-3 step 2's code built (autopilot 0102-0236-p9, Opus 5.6): months of request_attempts older than 90 days go to the bucket, and history(), run_cost.py and walk_back read both places; 14 test cases seen failing first, 156 passed; 3b0c9bb5 on story/DATA-3-step2; handed over at the context budget; owed: the replay on the copy, timing, documents, map, proof, self-review, the suite, then a fresh review"},
     {"date": "2027-01-02", "event": "DATA-3 step 2 begun (autopilot 0102-0227-p8, Opus 5.6): measured on the copy of 31 Dec, only request_attempts (about 20 MB a month) will move; the learning's files stay, live forecasts read them. B-429 (a) fixed and proven, b2a73d6d on story/DATA-3-step2. Build sheet and resume file written. Handed over at the context budget."},
     {"date": "2027-01-02", "event": "EXAM-2 built, not accepted (autopilot 0102-0142-p6, Sonnet 5.6): the exam room in the private exam folder (copies, prompts, limits, leak search, marking, two judges, sitting, report); 153 exam tests; the judges passed their own test (100% of 42). Uncommitted there: the Opus check is owed, then a smoke run and the full dry run. Handed over at the context budget."},
@@ -9206,6 +9231,8 @@
     {"date": "2027-01-02", "event": "LEARN-1 built out and its Opus check fixed (autopilot 0101-2347-p3, Sonnet 5.6): 9 must-fix findings fixed with tests on story/LEARN-1 (9fe9c41b); handed over at the context budget; owed: proof, a new Opus check, the full suite, the watch"},
     {"date": "2027-01-02", "event": "LEARN-1 (autopilot 0102-0012-p4, Sonnet 5.6): two more Opus checks, their findings fixed with tests on story/LEARN-1 (7a1b6c07, b42f902b), proven; handed over at the context budget; owed: the full suite and a check of b42f902b, then merge and the watch"},
     {"date": "2027-01-02", "event": "HARNESS-41 done (autopilot 0102-0309-p11, Sonnet 5.6, light): AGENTS.md step 5 and check_resume.py ask the resume file for ruled-out ideas and, after changes requested, what to leave alone; proven; suite passed; Opus check clean; B-440"},
-    {"date": "2027-01-02", "event": "DATA-3 step 2 reviewed fresh (autopilot 0102-0403-p12, Opus 5.6): changes requested at 7f3988ce. Medium: run_cost.py leaves out rows of a run whose id the reason judge uses again weeks later. Low: half a month put back reads as the whole; five tests missing. Nothing lost or removed early in an own model of 900 nights and a replay on the copy."}
+    {"date": "2027-01-02", "event": "DATA-3 step 2 reviewed fresh (autopilot 0102-0403-p12, Opus 5.6): changes requested at 7f3988ce. Medium: run_cost.py leaves out rows of a run whose id the reason judge uses again weeks later. Low: half a month put back reads as the whole; five tests missing. Nothing lost or removed early in an own model of 900 nights and a replay on the copy."},
+    {"date": "2027-01-02", "event": "HARNESS-42 half done (autopilot 0102-0432-p14, Sonnet 5.6, light): check_reviewed_code.py on story/HARNESS-42, 7 of 8 Opus findings fixed; watch, proof, second check, suite and merge owed. Handed over at the context budget."},
+    {"date": "2027-01-02", "event": "DATA-3 step 2 reviewed fresh again (autopilot 0102-0513-p15, Opus 5.6): changes requested at 77639b8c. Medium: what a user typed can be stored as a request's ticker and go to the bucket. Low: run_cost.py's list of latest runs differs after a month has left; DATA-3-W2's first step is not named in time; three documents. The first review's findings are fixed."}
   ]
 }

@@ -1,5 +1,10 @@
 # HANDOFF archive - PI-2026-09
 
+## Watch notes moved from Now, 1 Jan 2027
+
+- **Watches:** 32 passed 25 Dec. `FIX-014-W1`, `067-W1`, `070-W1`, `071-W1`, `SA-041-W1` passed 26 Dec. Sunday report of
+  27 Dec: `FIX-028-W1` passed, none failed; `FIX-019-W1` extended to 27 Feb 2027.
+
 Moved out of HANDOFF's "Now" on 1 Jan 2027 (size limit):
 
 - **Your inbox, 28 Dec:** [FIX-098](stories/FIX-098.md) (three buy facts),

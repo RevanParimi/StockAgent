@@ -10,7 +10,7 @@
   },
   "active_task": "DATA-2",
   "next_task": "DATA-2",
-  "next_phase": "DATA-2 (light with a fresh review). LEARN-1 is parked for the owner's word (its resume file; branch story/LEARN-1). A phase after 17:15 today first reads SA-029-W2 (its timer's file) and CLEAN-003-W1 (rows in pending_production_checks). EXAM-1 (light) once exam/mine/out/sit.jsonl.done is there: its resume file. PAPER-3 when its run ends. A P0 goes before all.",
+  "next_phase": "DATA-2 is half built: uncommitted in the tree on main (story/DATA-2 not made yet), its 21 tests pass; Opus check, guards, docs, proof and suite owed. Read evidence/DATA-2-resume.md first. LEARN-1 is parked for the owner's word. After 17:15 on 1 Jan first read SA-029-W2 and CLEAN-003-W1. EXAM-1 once exam/mine/out/sit.jsonl.done is there. PAPER-3 when its run ends. A P0 goes before all.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {"id": "OPS-009-W1", "story": "OPS-009", "due_ist": "after the deploy carrying OPS-009; first look Mon 4 Jan 2027, deadline Fri 8 Jan 2027", "status": "pending", "check": "Read-only, railway ssh from StockAgent. First: the live deploy contains the OPS-009 commit; if not, wait. Pass: (1) the container's config/expiries.yaml has main's dates for claude_signin_a and claude_signin_b (31 and 28 Jan 2027 unless renewed again); (2) after a 06:30 run on that deploy, data/watchdog_state.json entries.nothing_lapses_soon names neither sign-in: last_state satisfied, or pending or unknown for another item or OpenRouter's key only. Fail: a FIX card.", "trigger": "The first continue from Mon 4 Jan 2027.", "record_in": "docs/planning/PI-2026-09/evidence/OPS-009.md (Production) and STATE/HANDOFF"},
@@ -7480,7 +7480,7 @@
       "points": 5,
       "priority": "P2",
       "scope": "planned",
-      "status": "todo",
+      "status": "in_progress",
       "origin": "The owner, 29 Dec 2026, in a manual chat; evidence/DATA-RESEARCH-2026-12-29.md.",
       "depends_on": [
         "DATA-1"
@@ -9171,6 +9171,7 @@
     {"date": "2027-01-01", "event": "DATA-4 (autopilot 0101-0704-p1, Opus 5.6): main merged into story/DATA-4 (0a9dd0a5, one conflict in pipeline.py, both sides kept); proven; both owed runs passed (29 Dec reviewed by old and new code: same verdicts, sizes and prices; the day reviewed twice: no trade booked twice, 72 of 72 trades lead to their analysis). Full suite running there since 07:20. Not merged."},
     {"date": "2027-01-01", "event": "EXAM-1 (autopilot 0101-0722-p2, Sonnet 5.6, checked by Opus 5.6): the sitting runs on each change's own clock; the check's findings fixed with tests (exam 35fadb3, private); all 143 sit again. Accepted nothing. Inbox: the two sign-in dates are OPS-009, the wrong-account sign-in HARNESS-39."},
     {"date": "2027-01-01", "event": "DATA-4 done (decision path; autopilot 0101-0758-p3, Opus 5.6): its full suite passed on 0a9dd0a5 (13,306 and 59) and main's code had not moved, so it was merged as 21501f9f. Watch DATA-4-W1."},
-    {"date": "2027-01-01", "event": "Five watches read in production and passed (autopilot 0101-0758-p3): MODEL-1-W1, FIX-088-W1, FIX-072-W1, FIX-096-W1, FIX-064-W1 (closed on (a) and the tests: NSE seems to drop an issue once it closes). SA-029-W2's timer is set for today 16:25 to 17:15."}
+    {"date": "2027-01-01", "event": "Five watches read in production and passed (autopilot 0101-0758-p3): MODEL-1-W1, FIX-088-W1, FIX-072-W1, FIX-096-W1, FIX-064-W1 (closed on (a) and the tests: NSE seems to drop an issue once it closes). SA-029-W2's timer is set for today 16:25 to 17:15."},
+    {"date": "2027-01-01", "event": "DATA-2 in progress (autopilot 0101-0846-p6, Sonnet 5.6): engine, cards, page times, command and 06:30 check built, 21 new tests pass; handed over at the context budget with the code uncommitted; Opus check, docs, guards, proof and suite owed."}
   ]
 }

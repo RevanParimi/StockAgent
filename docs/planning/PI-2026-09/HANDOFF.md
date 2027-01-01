@@ -1,11 +1,10 @@
-# Current handoff - 2027-01-01 (026df8c live; OPS-009 done, LEARN-1 next)
+# Current handoff - 2027-01-01 (026df8c live; DATA-2 half built)
 
 ## Now
 
 - **Live: `026df8c`** (pushed 31 Dec 12:55; deploy SUCCESS, `/health` 200 at 14:09, CI green): FIX-098, FIX-101, DATA-1, CI-1. PR-024
   (shadow, watch `PR-024-W1`, 3 Jan) is live; FIX-083 to 096 are live since 28 Dec 14:18; of them only 088 and 096 are seen working.
-- **Watches:** 32 passed 25 Dec. `FIX-014-W1`, `067-W1`, `070-W1`, `071-W1`, `SA-041-W1` passed 26 Dec. Sunday report of
-  27 Dec: `FIX-028-W1` passed, none failed; `FIX-019-W1` extended to 27 Feb 2027. **Passed 1 Jan:** `MODEL-1-W1`, `FIX-064-W1`,
+- **Watches:** **Passed 1 Jan:** `MODEL-1-W1`, `FIX-064-W1`,
   `072-W1`, `088-W1`, `096-W1`. **Read today after 17:15:** `SA-029-W2` (its timer runs; STATE row) and `CLEAN-003-W1`.
 - **SA-041 is live:** `. ~/.ops_env; python scripts/ops/fetch_status.py` reads status.
 - **CLEAN-003 step B's light half done** (25 Dec 01:15; [receipt](evidence/CLEAN-003-B-implementation.md)): the daily weight
@@ -20,7 +19,8 @@
 - `pytest` here exits 1 with all passed: a local file ([076](evidence/FIX-076.md), "Session 6").
 - **[HARNESS-38](evidence/HARNESS-38.md) live 1 Jan, with a push runner:** waiting commits go out by themselves; ask nobody. `HARNESS-38-W1`, 31 Jan.
 - **[EXAM-1](stories/EXAM-1.md) waits on a re-sit** (1 Jan; all 143, tmux `-L exam`): read it then ([resume](evidence/EXAM-1-resume.md)).
-  Then [EXAM-2](stories/EXAM-2.md). [OPS-009](evidence/OPS-009.md) done 1 Jan, not live (`OPS-009-W1`, 4 Jan). **Next: DATA-2.**
+  Then [EXAM-2](stories/EXAM-2.md). [OPS-009](evidence/OPS-009.md) done 1 Jan, not live (`OPS-009-W1`, 4 Jan).
+- **[DATA-2](evidence/DATA-2-resume.md) half built** (1 Jan): uncommitted in the tree; 21 new tests pass; not checked by Opus. Next.
 - **[LEARN-1](evidence/LEARN-1-implementation.md) parked, waits for your word:** a new test failed three times (the test's own
   set-up); work on `story/LEARN-1`, not on main. Filed 1 Jan: HARNESS-40, 41, 42, PR-049 (Ateve), and a Haiku test in HARNESS-23.
 - **[CI-1](evidence/CI-1-implementation.md) done 31 Dec:** GitHub's tests in 275 s, trialled beside the box suite for ten pushes; `CI-1-W1`, 8 Jan.

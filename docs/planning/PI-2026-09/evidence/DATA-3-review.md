@@ -1,45 +1,52 @@
-# DATA-3 step 1, fresh review: notes, **not finished, no verdict**
+# DATA-3 step 1, fresh review
 
-**Session 1:** 1 Jan 2027, autopilot `0101-1439-p19`, Opus 5.6, fresh (it built none of DATA-3). It read the whole diff and traced the code
-around it, and was cut at the context budget **before it ran any test**. These notes are leads for the next reviewer, who reads the whole
-diff and runs the checks itself (owner, TOKEN-2). Nothing here accepts the story.
+**Verdict: accepted at `74b0f9c2`, provided its full suite passes** (started 1 Jan 2027 in the clean copy; not finished when this
+was written). No critical, high or medium finding in the product code. Until that pass the story stays `review_required` and unmerged.
 
-**Reviewed:** `0930e316..9b3f371e`, sha256 of `git diff` `cae65baa…48f1`, 30 files. The suite passed on exactly `9b3f371e` (13:59 IST: 13,397
-passed, 5 skipped, 1 xfailed; 59 passed). Main had moved (`config/milestones.yaml`), so main is merged into the branch:
-**`819eceb9`**, no conflict, the same 30 files (`git diff main...story/DATA-3`, sha256 `b5ef3a29…750e`). **No test has run on `819eceb9`.**
+**Who:** session 2, 1 Jan 2027, autopilot `0101-1445-p20`, Opus 5.6, fresh: it built none of DATA-3. It read the whole diff and the code around
+it again and ran every check below itself. Session 1 (`0101-1439-p19`, also fresh) was cut before any test; its notes were used as leads only.
 
-## Read in the code, and found right
+**Reviewed:** `git diff main...story/DATA-3` at `819eceb9`, 30 files, sha256 `b5ef3a29…750e`. Then two tests were added by this review (below): `74b0f9c2`,
+sha256 of the same diff `4bb375b5…0f6d3`. Between the two only `tests/unit/ops/test_history_data3.py` and the map's commit stamp differ; **no product code**.
 
-| Question | Answer |
-|---|---|
-| Does product code read a moved log back? | No. A search of `core`, `services`, `src`, `scripts`: only `metrics_cards._run_log` (changed here) and the new command |
-| Can a rename lose a row? | The writers of the seven JSON logs and of the older versions open the file by name for each row. None keeps it open, trims it or reads it back, `append_lines`' look at the last byte aside |
-| Does a month go before it is safe? | `offsite_confirmed` is true only when the archive and its manifest read back. A month archived and let go in the same night is still in that night's backup, as a file |
-| Is the index itself backed up? | Yes: `archive` is not in `backup.EXCLUDE_DIRS`, and no name in it looks like a secret |
-| Can the backup's rota delete an object? | No: `S3Store.list` drops names with a `/`, `DirStore.list` gives files only, and `prune_remote` touches only names made like a backup |
-| Do the figures change over a roll? | The months and the live file are joined into one before the card sees them, so an undated line keeps its neighbours |
-| Which open watches name a moved file? | Three of the 50, the builder's list: `FIX-044-W1`, `FIX-098-W1`, `PR-021-W1`. None in `milestones.yaml`, none in the autopilot's folder |
-| Does a row name an account? | No such key at the top of any of the seven JSON logs on the copy of 31 Dec. `agent_calls` keeps what was typed to find a stock: all 1,067 such rows there have a ticker's shape |
+## What was checked, and the result
 
-## Found so far (each read in the code, none reproduced; none removes a record)
+| Check | How | Result |
+|---|---|---|
+| No line is lost or doubled | own model: 5 files of 4 stores with random rows (late, torn, undated, not text), 7 runs, 1,515 nights, with a silent bucket, copies cut short or changed on the way, a copy gone bad at rest, kills between steps, a writer that holds the file over the rename, and the volume put back from an older backup. After every night the volume and the bucket (opened with the key and `pyarrow`, not the product's reader) are joined and compared with what was written | equal byte for byte every night; 146 month files left the volume |
+| Nothing leaves too early | same model: each leaving needs that night's backup, every day closed in `metrics.db`, a last row over 90 days old, a sound copy | held each time; a month whose copy had gone bad never left |
+| The reader gives the whole or raises | same model: 68 reads over random days; then the bucket silent | the rows written, in order; with the bucket silent it raised or needed nothing from it |
+| Production's data (copy of 31 Dec) | own script: 272 files, 24,662 lines; objects opened without the product's code | 271 files the same bytes in the bucket, 1 still live (`analysis_readable.log`, written on 1 Jan), 0 lost; 8 stores' rows the same through `history()` |
+| The daily figures | counted afresh before and after the rename (2,977 rows, 458 source-days); again after all months had left | the same; the kept figures unchanged |
+| Do the story's tests hold the guards? | 12 guards of `history.py` taken out one at a time | 10 noticed, 2 not: finding 1, now 12 of 12 |
+| Who reads the moved files | search of `core`, `services`, `src`, `scripts`, STATE, `milestones.yaml`, the runbooks | only the daily figures and the new command; three open watches name them (below) |
+| Tests | `819eceb9`: the story's and its neighbours' 111 passed. `74b0f9c2`: the story's 45 passed; the 54 files that touch the map or the Atlas 834 and 981 passed, 1 skipped | pass |
+| `proof main..story/DATA-3` | on `74b0f9c2` | proven: fails without the change, 113 pass with it |
+| Guards | deletions, broad-except, watches, handoff size, resume | pass |
 
-| # | Severity | Where | What | Proposed |
+Not exercised: the real bucket (the first nights show it: `DATA-3-W1`), and two copies of the app running the night at once (the background
+owner allows one; if it failed, the month would stay on the volume and be named, by reading).
+
+## Findings
+
+| # | Severity | Where | What | Done |
 |---|---|---|---|---|
-| 1 | low | `TECHNICAL_DESIGN.md` "Owner configuration", near line 5787 | After a month has left, one object is its only copy, and it opens only with the key of its night. A new `BACKUP_ENCRYPTION_KEY` or bucket was harmless before (old copies age out); now it makes old months unreadable, seen only when one is read | a sentence there, and a B-nn (trigger: the key or bucket is to change) |
-| 2 | low | `history.py:440` | The months of one store share one guarded step: one that fails for good (a refused row) also stops that store's later months. Named each week | B-nn (trigger: the same `archive` fault two weeks running) |
-| 3 | low | `history.py:337` | If the bucket takes an object but never gives it back, each night uploads one more (`-2`, `-3`), since none is indexed. Named at 06:30 | with 2 |
-| 4 | low | `metrics_cards.py:114` | The figures read the volume only, so a day whose month has left cannot be counted afresh (a lost `metrics.db`, a new measure) | with 1, or as a stated limit |
-| 5 | before this story | `TECHNICAL_DESIGN.md:5818`, `:5821` | "30 nightly copies by default" and "no bucket exists yet" look out of date since DATA-1 | check, then correct with the records |
+| 1 | low (tests) | `history.py` `roll` | Two guards stop a second rename onto a closed month. Without the first, a late row after a failed archive night would write over the month's file; without the second, a month in the bucket would be hidden from the reader. The code is right; no test failed without either | two tests added in `74b0f9c2`, each seen failing without its guard |
+| 2 | low | `TECHNICAL_DESIGN.md` "Owner configuration" | A month that has left has one copy, which opens only with the key of its night. A new `BACKUP_ENCRYPTION_KEY` or bucket makes old months unreadable, and nothing says so | B-431 |
+| 3 | low | `history.py:440`, `:337` | A month that fails for good also holds back that store's later months; a bucket that takes an object and never gives it back gets one more each night. Both are named, nothing is lost | B-432 |
+| 4 | low | `metrics_cards.py:114` | The daily figures read the volume only, so the days of a month that has left cannot be counted again (a lost `metrics.db`, a new measure) | B-432 |
+| 5 | low, older than this story | `TECHNICAL_DESIGN.md:5812`, `:5818`, `:5821`; `M12-operations.md:427` | They say 30 nightly copies, and that no bucket exists. Since DATA-1 the rota is 7 nights, 4 weeks, 12 months, and the bucket is in use | B-431 |
 
-## Left for the next reviewer, in order
+B-429 (rows missing from a day that reads closed) is about tables and the console. Step 1 moves neither; it stands before step 2.
 
-1. Read `git diff main...story/DATA-3` and the code itself.
-2. **An independent run** (not begun): a model that writes random rows to several logs over some months, with the bucket failing, crashes
-   between steps and unconfirmed backups. After each night every written line is on the volume or in the bucket, and `history()` gives
-   all of them or raises. Cap threads well under 100.
-3. **The copy of production's data**, without the builder's `part.py`: open the objects with `pyarrow` and the key directly and compare
-   their bytes with the files in `~/work/data3/copy/restored`; compare the daily figures before and after. Print counts only.
-4. The focused tests and the guards on `819eceb9`, before any suite starts.
-5. `autopilot.sh suite start` on the commit to be accepted. The verdict needs that pass.
-6. On acceptance: the findings above routed, the watch `DATA-3-W1` (STATE and `config/milestones.yaml`), the checks of the three watches
-   changed to `<name>*.jsonl` (`FIX-044-W1` is due 5 Jan), step 2 kept open as its own phase, and the owner told to delete `~/work/data3`.
+## To accept (the next phase; it may be any session, the review is done)
+
+1. Take `waits_for_run` out of DATA-3's row. `/home/coder/project/autopilot/autopilot.sh suite result 74b0f9c2`: only exit 0 is a pass. A failure:
+   find the cause; a change to product code needs a fresh review of that change.
+2. `git diff --name-only 74b0f9c2...main -- ':(exclude,glob)docs/**' ':(exclude,glob)*.md'` must list nothing; else merge main in and run the
+   suite on that commit first.
+3. Merge `story/DATA-3` into main. In the records: `DATA-3-W1` in STATE and `config/milestones.yaml` (after the second night: last month in the
+   index, no fault, no store in no class); the checks of `FIX-044-W1` (due 5 Jan, with its probe `analysis_data/fix044/prod_state_probe.py`),
+   `FIX-098-W1` and `PR-021-W1` read `<name>*.jsonl`.
+4. Step 2 (telemetry's large tables, `score_history_archive`, the learning's dated files) stays open as its own phase, with a fresh review.
+5. The owner may now delete the copy of production's data: `! rm -r ~/work/data3` (HANDOFF).

@@ -8,9 +8,9 @@
     "report": "docs/audit/2026-09-10-repository-production-review.md",
     "production_modified": false
   },
-  "active_task": "DATA-3",
-  "next_task": "DATA-3",
-  "next_phase": "DATA-3 first (Opus): its fresh review was begun and cut at the context budget before any test ran. A new session that built none of it reads the diff of story/DATA-3 (819eceb9) and does the list in evidence/DATA-3-review.md: own run, the copy, focused tests, then the suite on that commit. EXAM-1 closes in 5 minutes (EXAM-1-resume.md) before a suite starts. After 17:15 read SA-029-W2 and CLEAN-003-W1. LEARN-1 is parked for the owner. PAPER-3 when its run ends. HARNESS-37 part 2 from 18 Jan. A P0 goes before all.",
+  "active_task": "EXAM-1",
+  "next_task": "EXAM-1",
+  "next_phase": "DATA-3 first if its suite has ended: the fresh review accepts story/DATA-3 at 74b0f9c2 once that suite passes; do 'To accept' in evidence/DATA-3-review.md (result, merge, watch, three watches' checks). Then EXAM-1 (5 minutes, EXAM-1-resume.md; not while a suite runs). Today after 17:15 read SA-029-W2 and CLEAN-003-W1. Then HARNESS-41, 42, PR-049, PR-026. LEARN-1 is parked for the owner. PAPER-3 when its run ends. HARNESS-37 part 2 from 18 Jan. A P0 goes before all.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {"id": "DATA-2-W1", "story": "DATA-2", "due_ist": "after the deploy carrying 6b5ed3dd; first look Mon 4 Jan 2027, deadline Mon 18 Jan 2027", "status": "pending", "check": "Read only on production: `scripts/ops/metrics.py <source> 7` for each source against the same count of the raw rows per IST day (telemetry.db and the files); `metrics_bridge_current` in /ops/status or the watchdog state; `page_times` rows per day and metrics.db's size. Pass: 7 past days equal the raw counts for every source that has rows, every source's `ran_on` is today, no source is named."},
@@ -7512,12 +7512,13 @@
       "review_lane": "decision path: it moves records the learning reads; fresh-session review",
       "implementation_receipt": "docs/planning/PI-2026-09/evidence/DATA-3-implementation.md",
       "review_receipt": "docs/planning/PI-2026-09/evidence/DATA-3-review.md",
-      "reviewed_revision": null,
+      "reviewed_revision": "74b0f9c2",
       "production_verification": {
         "status": "not_started",
         "evidence": null
       },
-      "blocked_reason": null
+      "blocked_reason": null,
+      "waits_for_run": {"done_file": "/home/coder/project/autopilot/runs/suite/74b0f9c250f203d8a1f7ffdb41cd573bc9ff10de.done", "look_at": "2027-01-01 16:41"}
     },
     {
       "id": "HARNESS-37",
@@ -8115,6 +8116,7 @@
     }
   ],
   "history": [
+    {"date": "2027-01-01", "event": "DATA-3's fresh review finished (autopilot 0101-1445-p20, Opus 5.6): accepted at 74b0f9c2 if its full suite (started in the clean copy) passes. Own model of 1,515 nights and production's copy: no line lost, doubled or changed. Five low findings: two missing tests added, B-431, B-432. EXAM-1 is next."},
     {"date": "2027-01-01", "event": "DATA-3 review_required (autopilot 0101-1439-p19, Opus 5.6): the suite passed on 9b3f371e; main merged into the branch (819eceb9). The fresh review read the diff and the code around it, four low findings and one older one so far, and was cut at the context budget before any test; no verdict. Notes: evidence/DATA-3-review.md."},
     {"date": "2027-01-01", "event": "HARNESS-40 done (autopilot 0101-1323-p18, Sonnet 5.6, Opus check): the runner's end line and status name the phase's story and whether it is finished; agent-harness 32cd6fa; shows from the runner's next start."},
     {"date": "2027-01-01", "event": "EXAM-1 (autopilot 0101-1310-p17, Sonnet 5.6, Opus check in three reads): the re-sit is clean (143: right 100, empty 0; exam dfd7005); fingerprints built and 100 questions of the paper's pool flagged that were not; uncommitted until the exam's tests run, after the two suites. Still in progress. Next HARNESS-40."},

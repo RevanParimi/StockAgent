@@ -970,3 +970,15 @@ format that changes during a day is taken for traceback text (`_console`). Laten
 result is charged to a day by grading order, not its own (result files are never removed). A new low day of a source
 already named `:low` waits for the weekly repeat. A torn last line of a file that never gets another row is charged to
 each new day, so it is named beyond 30 days. **Trigger:** a wrong or repeated notice seen in production.
+
+**B-431 · documents · 1 Jan 2027 (DATA-3's fresh review, findings 2 and 5): the backup's documents are behind.** (a) Since DATA-3 a log
+month that has left the volume has one copy, in the bucket, and it opens only with the `BACKUP_ENCRYPTION_KEY` of its night.
+`TECHNICAL_DESIGN.md` ("Owner configuration") should say: before changing the key or the bucket, copy or encrypt `history/` again. (b) The same
+chapter still says 30 nightly copies and that no bucket exists, `M12-operations.md` that `BACKUP_OFFSITE_TARGET` is unset; since DATA-1 it is 7
+nights, 4 weeks and 12 months in a bucket in use. **Trigger:** DATA-3 step 2, or before the key or the bucket is changed.
+
+**B-432 · data · 1 Jan 2027 (DATA-3's fresh review, findings 3 and 4): three limits of the log archive, none loses a record.** (a) A month that
+fails for good (a refused row) also holds back that store's later months (`history.py` `_night`, `one_store`). (b) A bucket that takes an
+object and never gives it back gets one more copy each night. (c) The daily figures read the volume only, so the days of a month that has left
+cannot be counted again after a lost `metrics.db` or for a new measure. **Trigger:** the same `archive` fault two weeks running, or a figure
+wanted for days older than 90.

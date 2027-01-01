@@ -1,4 +1,4 @@
-# Current handoff - 2027-01-01 (423c71d live; DATA-3 in review)
+# Current handoff - 2027-01-01 (423c71d live; DATA-3 waits for its suite)
 
 ## Now
 
@@ -31,7 +31,7 @@
 - **[PAPER-5](stories/PAPER-5.md)** (the blind scorer) is still queued from 28 Dec.
 - **New tasks, 29 Dec** (yours; [research](evidence/DATA-RESEARCH-2026-12-29.md)): **[DATA-4](evidence/DATA-4-review.md) live** (a trade
   names its advice, its analysis and the code; `DATA-4-W1`, 4 to 22 Jan; B-418). Then [LEARN-1](evidence/LEARNING-2026-12-29.md).
-  **[DATA-3](evidence/DATA-3-implementation.md) step 1, `story/DATA-3` `819eceb9`:** review begun, no test run yet; [go on here](evidence/DATA-3-review.md).
+  **[DATA-3](evidence/DATA-3-implementation.md) step 1, `story/DATA-3` `74b0f9c2`:** review passed; merge once its suite does ([steps](evidence/DATA-3-review.md)).
   **[DATA-1](evidence/DATA-1.md) done 31 Dec:** the off-site copy restored, 7 of 7 databases readable; `DATA-1-W1`, 8 Jan.
 - **PR-025 step 1 is in** (light; `8ae47ad9`; [receipt](evidence/PR-025-implementation.md)): for 14 days discovery asks up to 20
   analyses twice and records both; nothing acts on it. Live. Watch `PR-025-W1` (3 Jan).
@@ -61,7 +61,7 @@
 
 - **Optional, silence keeps them:** five exam papers cannot reach 100 questions from the history (bug fixing 82,
   coding 61, diagnosis 78, finding gaps 84, test writing 55); they grow as stories are accepted.
-- **After DATA-3's review:** `! rm -r ~/work/data3` deletes its copy of production data (no session may).
+- **Now, when you like:** `! rm -r ~/work/data3` deletes DATA-3's copy of production data (the review is done; no session may).
 - **Two builders at once (HARNESS-36):** the plan is in `devops-product/docs/PARALLEL-STAGE1-OWNER.md`; nothing to
   say until the paper's main run is over.
 - **Optional, silence keeps today:** **"raise standing faults"** (B-194: a fault still happening is

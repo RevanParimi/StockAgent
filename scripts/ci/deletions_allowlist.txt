@@ -24,6 +24,10 @@ services/data/stores/atlas_store.py | remove_user_instrument | sql-delete:user_i
 services/data/stores/eod_store.py | EodStore.prune | unlink | 1 | cache | daily price files older than 550 sessions; NSE publishes them and fetch_day reads any day again
 services/data/stores/log_store.py | rollup_cost_by_user_day | sql-delete:cost_by_user_day | 1 | cache | one day's cost totals, rebuilt in the same call from llm_calls, which is kept
 
+services/data/stores/metrics_store.py | write_day | sql-delete:metrics | 1 | cache | an open day's figures are replaced by a fresh count of the raw rows, which are kept; a closed day is never counted again
+services/data/stores/metrics_store.py | write_day | sql-replace:days | 1 | cache | that day's rows read and understood, from the same count
+services/data/stores/metrics_store.py | note_run | sql-replace:runs | 1 | cache | how the last night went, one row a source; each run is also a log line
+
 # -- copies whose original is kept ----------------------------------------------
 services/data/backup.py | prune_backups | unlink | 2 | copy | local backups beyond the newest 7 and the protected ones; 25 MB a night would fill the volume
 services/data/offsite.py | DirStore.delete | unlink | 1 | copy | off-site rotation keeps the newest 30 copies; no off-site target is set today

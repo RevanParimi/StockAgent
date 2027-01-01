@@ -183,6 +183,12 @@
   holds: model calls, run summaries, warnings, data health, job runs, provider balance readings, the error backlog and each row it pruned or replaced
   writers: [M1.5, M3.1, M12.3, M12.5]
   readers: [M12.2, M12.3, M12.5, M12.6]
+- id: S.metrics
+  name: Daily figures
+  path: data/metrics.db
+  holds: one row a day per store, measure and labels, counted from the logs; never pruned; no user or stock
+  writers: [M12.7]
+  readers: [M12.3, M12.7]
 - id: S.logarchive
   name: Log archive
   path: data/logs/ (console/, llm_log/)

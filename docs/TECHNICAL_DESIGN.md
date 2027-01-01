@@ -393,6 +393,8 @@ evidence.
 | `telemetry.db`: `job_runs` | One row per scheduled job run, and per session a daily review run by hand reviewed (no `scheduled_for`, a `manual:` note), kept with no cap: when it was due, started and finished, its status, its expected and produced counts, its error class, and Railway's deploy id and commit (section 9). |
 | `telemetry.db`: `request_attempts` | One row per model, search or market-data request that left the process, retries included (SA-025, section 10), kept with no cap: the time, the kind, the host called, the model, the upstream or engine that served it, the run id and the stock (DATA-4), the retry number and why it was made again, the outcome, HTTP status, latency, whether streamed, and the tokens, cost and credits the provider reported (NULL when it did not say). No user id, header, prompt, search text or answer. |
 | `telemetry.db`: `budget_readings` | One row per provider balance read (SA-035, section 10), kept with no cap: the provider (`openrouter`, `serper`), the time, `ok` or `dark`, what is left (USD for OpenRouter, credits for Serper) and, for OpenRouter, the limit, the UTC day's, week's, month's and all-time usage and the reset period; and a dark read's error class. A dark read, or an OpenRouter key with no limit, has no remaining (NULL), never 0. No key is stored. |
+| `telemetry.db`: `page_times` | One row per request for a page's data (DATA-2), kept with no cap: the time, the route as written in the code (never the path), the method, the status and how long the answer took to start. No account or stock. |
+| `data/metrics.db`: `metrics`, `days`, `runs` | The daily figures the morning bridge counts from the logs (DATA-2, section 10): one row a day per store, measure and set of labels, kept with no cap. `scripts/ops/metrics.py` and the 06:30 check read it; no reader of a live decision does. |
 | `data/ops/background_owner.json` | The background owner's record (section 3, Runtime): which worker runs the scheduled jobs, since when, its last sign of life, the jobs running now, the last 20 losses, each job's last start, until when the scheduler was seen running, and when it was asked to stop. Written by the owner alone; read by the next owner, the standby, `GET /ready` and `GET /ops/status`. |
 | `data/scheduler_job_outcomes.json`; `data/watchdog_state.json` | Each scheduled job's last run (the `job_runs` fields and the job's own detail, including the daily review's per-ticker outcomes; a failed run without its own detail keeps the earlier one, with `detail_from`), and milestone state. Not proof of financial performance. |
 | `data/archive/` | What a retention rule moves out of a folder the product reads (section 10): `macro_news/` (each day's news feed past 90 days) and `removed_tickers/<sector>/<TICKER>-<UTC time>/` (a removed ticker's prediction folder). What a trim drops when it rewrites a record (section 10): `predictions/` (each dossier's, ledger's and weight-observation file's `<name>.dropped.jsonl`, at the same path as the file), `ipo/` (pruned demand snapshots and verdicts), `delivery/alerts_sent.jsonl`, `events/ownership/<SYMBOL>.dropped.jsonl`, `logs/api_usage_months.jsonl`, and any of those files found unreadable (`<name>.unreadable-<UTC time>`). What a save writing over a record replaces (section 10), at the record's own path with `.dropped.jsonl`: `predictions/` (envelopes, feedback and control logs, weight memory, off-market signals, the cold store, prompt enhancements, `_regime_state`, `<sector>/_seasonal_validation`), `eval/` (scorecards, learning evidence), `discovery/` (`shelf`, `screens/`), `ops/watch_report`, `ipo/ipo_history.dropped.jsonl`, and the owner's settings files at its top. An account's value-history points past the cap, and what a save replaces in its `portfolio.json`, digests, briefs and weekly reviews, are in its own `portfolio/<user>/archive/`. Nothing reads it or prunes it; the nightly backup keeps it; it is outside every folder the evaluators walk. |
@@ -6595,6 +6597,36 @@ watchdog reads only the last delivery time from `outbox_archive`, FIX-057)
   On 30 Nov 2026 the volume had 4,100 MB free and the
   archives were estimated at about 17 MB a month (about 20 MB with step C1's
   trims; an estimate).
+
+**Daily figures from the logs (DATA-2).** A question such as "how long did the
+news agent take in March" should not need March's raw log. Each morning the
+06:30 watchdog job first counts the day that closed into `data/metrics.db`
+(`core/ops/metrics_bridge.py`), then runs its checks. Each store has one short
+card (`services/data/stores/metrics_cards.py`): its kind, where its rows are,
+which field dates a row, and which fields become labels and which figures. No
+card names a user or a stock.
+
+- A day is an IST day; today is never counted. The first run counts every day
+  the raw rows still reach.
+- A day closes once it is counted, and a closed day is never counted again, so
+  a run twice changes nothing. An advice result may arrive months after its
+  question, so a result day stays open 140 days; a ledger day stays open 7, for
+  a review run again for a past day. A trade is dated by when it was recorded.
+- A day with under 95% of its rows understood stays open. It, and a day with
+  under half the rows that weekday usually has, reads "not known", never zero.
+- A source that cannot be read is counted the next morning; the others go on.
+  The `metrics_bridge_current` invariant names it, a night that did not run and
+  a day read too little.
+- Each figure is a count, a sum and counts in bands 10% wide, so the median and
+  the 95th percentile of any number of days can be worked out. A stored 95th
+  percentile could not be added up.
+- `page_times` is the app's own record of each request for a page's data
+  (`services/api/page_timing.py`), grouped by screen.
+
+Ask it with `python scripts/ops/metrics.py llm_calls.latency_ms 30 --by caller`.
+Nothing is deleted: removing raw rows is later work, and only for closed days.
+Rollback: `metrics.enabled: false`, or `metrics.page_times_enabled: false` for
+the request times alone.
 
 **Expiry calendar (EXPIRY-1).** A sign-in, a key or a pack of credits that
 runs out stops something without an error until it has.

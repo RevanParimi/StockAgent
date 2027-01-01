@@ -198,6 +198,7 @@ money:
     M12.4: {lines: 9, why: "copies the data, tests the copy, drops old copies and measures the disk"}
     M12.5: {lines: 13, why: "keeps the logs, and counts which outside sources worked"}
     M12.6: {lines: 10, why: "says whether production is healthy; it reads, and decides nothing"}
+    M12.7: {lines: 8, why: "counts the logs into daily figures; no decision reads them"}
 # The product's own words (ATLAS-8): shown where a text first uses one, on hover and on focus.
 # The build checks each source against the model as it does the written parts.
 glossary:

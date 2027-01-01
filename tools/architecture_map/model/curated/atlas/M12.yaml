@@ -226,6 +226,37 @@ chapters:
       - q: Does reading the report change anything?
         a: No. The telemetry database is opened read-only, files are only read, and no job or thread starts.
         source: "core/ops/status.py::build_status · KT section 10"
+  M12.7:
+    why:
+      - "Before this, a question about one day months later meant reading that day's raw logs, and no raw log could be removed without losing the answer."
+      - "This part counts each closed day into one small table: how often, how much and how long."
+      - "It only reads the logs, and no live decision reads what it writes."
+    example:
+      title: A card that no longer fits its log
+      note: Made-up figures. A run log renames a field, so the card for it reads one row of three.
+      steps:
+        - {step: Count, text: "At 06:30 the day that closed is counted by each store's card."}
+        - {step: Doubt, text: "Under 95% of the rows are understood, so the day stays open."}
+        - {step: Say, text: "The day reads as not known, and the watchdog names the store."}
+        - {step: Mend, text: "The card is corrected and the next morning counts the day again."}
+      table:
+        head: [Rows of the day, Understood, What a question gets]
+        rows:
+          - ["3", "3", "3, and the day is closed"]
+          - ["3", "1", "not known, and the day stays open"]
+          - ["19, where that weekday usually has 40", "19", "not known"]
+      after:
+        - "So a card that has stopped fitting shows as a fault, never as a quiet day."
+    check:
+      - q: Is a day that was read badly shown as zero?
+        a: No. It reads as not known and is left out of the total.
+        source: "services/data/stores/metrics_store.py::not_known"
+      - q: Does running the count twice change a figure?
+        a: No. A closed day is never counted again.
+        source: "core/ops/metrics_bridge.py::run_bridge"
+      - q: Does any buy or sell read these figures?
+        a: No. Only the command and the 06:30 check read them.
+        source: "scripts/ops/metrics.py::main · core/ops/watchdog/checks.py::metrics_current"
 asked:
   - id: m12-ways
     at: M12
@@ -432,4 +463,29 @@ asked:
     q: What if it is asked again and again?
     passages:
       - {text: "One report serves every read for 10 seconds, and each worker answers 30 reads a minute; the rest get 429. A caller without the token is refused first and uses none of them.", source: "ops.status.cache_seconds = 10 · ops.status.calls_per_minute = 30"}
+  - id: m127-ask
+    at: M12.7
+    q: How do I find how often something happened on an old day?
+    passages:
+      - {text: "With the command `scripts/ops/metrics.py`, a name and a number of days. It prints a count for each day and, for a measured figure, the sum, the median and the 95th percentile.", source: "scripts/ops/metrics.py::main · services/data/stores/metrics_store.py::query"}
+  - id: m127-counted
+    at: M12.7
+    q: What is counted each morning?
+    passages:
+      - {text: "Model calls, outside requests, warnings, job runs, page requests, the run logs, the console archive, the ledgers and graded advice, each by its own short card.", source: "services/data/stores/metrics_cards.py::screen_of · core/ops/metrics_bridge.py::run_bridge"}
+  - id: m127-private
+    at: M12.7
+    q: Do the daily figures name a user or a stock?
+    passages:
+      - {text: "No. A card has no label for either, and a model caller's name is cut before the stock it ends with.", source: "services/data/stores/metrics_cards.py::_caller"}
+  - id: m127-late
+    at: M12.7
+    q: What about a result that arrives months after its question?
+    passages:
+      - {text: "An advice result is counted on the day of its question, and that day stays open 140 days. A ledger day stays open 7.", source: "core/ops/metrics_bridge.py::run_bridge"}
+  - id: m127-pages
+    at: M12.7
+    q: Where does a page's load time come from?
+    passages:
+      - {text: "From the app itself: one row a request with the route as written in the code, never the path, grouped by screen in the daily figures.", source: "services/api/page_timing.py::PageTiming · metrics.page_times_enabled = true"}
 checked: {by: "an Opus reviewer (every item; the Sonnet build then applied its fixes)", date: "2026-12-03", revision: "125b673"}

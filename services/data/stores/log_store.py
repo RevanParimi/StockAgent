@@ -32,6 +32,7 @@ job_runs  : one row per scheduled job run (SA-036): when it was due, started
             and finished, its status (ok / partial / failed / skipped_by_gate),
             expected and produced counts, the error class and the deploy.
 source_health_day, error_signatures : SA-040, written by source_health.py.
+page_times : one row per request for a page's data (DATA-2), by route.
 budget_readings : one row per read of a provider's balance (SA-035): what
             is left under the key's limit and what it has used; a failed
             read is `dark`, with nothing left recorded as unknown, never 0.
@@ -340,6 +341,18 @@ CREATE TABLE IF NOT EXISTS store_sizes (
     rows   INTEGER,
     PRIMARY KEY (day, store)
 );
+
+-- DATA-2 — one row per request for a page's data (services/api/page_timing.py):
+-- the route as written in the code, never the path. No user id.
+CREATE TABLE IF NOT EXISTS page_times (
+    id      INTEGER PRIMARY KEY AUTOINCREMENT,
+    ts      TEXT NOT NULL,
+    route   TEXT NOT NULL,
+    method  TEXT NOT NULL,
+    status  INTEGER NOT NULL,
+    ms      REAL NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_page_times_ts ON page_times (ts);
 
 -- SA-040 — per (IST day, source), the live calls that worked and failed.
 CREATE TABLE IF NOT EXISTS source_health_day (
@@ -934,6 +947,23 @@ def log_store_sizes(day: str, sizes: list[dict]) -> bool:
         return True
     except Exception as exc:
         logger.warning("[log_store] store sizes write failed (non-fatal): %s", exc)
+        return False
+
+
+def log_page_times(rows: list[dict]) -> bool:
+    """Persist a batch of request times (DATA-2). Never raises; False when
+    they could not be written."""
+    try:
+        conn = _get_conn()
+        if conn is None:
+            return False
+        with _lock:
+            conn.executemany("INSERT INTO page_times (ts, route, method, status, ms) "
+                             "VALUES (:ts, :route, :method, :status, :ms)", rows)
+            conn.commit()
+        return True
+    except Exception as exc:
+        logger.warning("[log_store] page times write failed (non-fatal): %s", exc)
         return False
 
 

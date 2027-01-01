@@ -174,6 +174,18 @@ invariants:
       notices reach the owner only.
     docs: docs/TECHNICAL_DESIGN.md
 
+  - id: metrics_bridge_current
+    kind: invariant
+    title: "Last night's logs became figures"
+    check: metrics_current
+    action: >
+      The nightly bridge (data/metrics.db) did not finish. A source that failed
+      is counted again the next morning by itself. "Read too little" means the
+      store's rows no longer match its card
+      (services/data/stores/metrics_cards.py): fix the card; the day stays open
+      and is counted again. Its raw rows must not be removed until it is closed.
+    docs: docs/TECHNICAL_DESIGN.md
+
   - id: log_archive_within_size
     kind: invariant
     title: "The log archive is within its size"

@@ -492,6 +492,46 @@ def _folder_bytes(folder: Path) -> int:
     return total
 
 
+@check("metrics_current")
+def metrics_current() -> CheckResult:
+    """DATA-2. Names last night's faults of the logs-to-figures bridge: it did
+    not run, a source failed (counted again the next night), a day was read too
+    little to be believed."""
+    from core.config import settings
+    from services.data.stores import metrics_store
+
+    if not settings.METRICS_ENABLED:
+        return CheckResult("satisfied", "The metrics bridge is switched off.", quiet=True)
+    now = _now_ist()
+    runs = metrics_store.runs()
+    if not runs:
+        return CheckResult("unknown", "The metrics bridge has not run yet.")
+    today, yesterday = now.date().isoformat(), (now.date() - timedelta(days=1)).isoformat()
+    last = max(r["ran_on"] for r in runs.values())
+    if last < yesterday or (last < today and (now.hour, now.minute) >= (6, 30)):
+        return CheckResult("pending", f"The metrics bridge has not run since {last}.",
+                           {"last_run": last}, subjects=("bridge",))
+    faults: dict[str, str] = {}
+    for source, run in sorted(runs.items()):
+        days = metrics_store.days_of(source)
+        low = sorted(d for d, v in days.items()
+                     if v["read"] and v["understood"] < metrics_store.UNDERSTOOD_MIN * v["read"])
+        if run["error"]:
+            faults[source] = f"not counted ({run['error']})"
+        elif low:
+            faults[source] = (f"{len(low)} day(s) read too little, the last {low[-1]}: "
+                              f"{metrics_store.not_known(days, low[-1])}")
+        elif yesterday in days and "usually" in (why := metrics_store.not_known(days, yesterday) or ""):
+            faults[source] = f"{yesterday}: {why}"
+    evidence = {"last_run": last, "faults": faults}
+    if faults:
+        said = "; ".join(f"{s}: {why}" for s, why in faults.items())
+        return CheckResult("pending", f"Last night's figures are not complete. {said}.", evidence,
+                           repeat_days=7, speak_when_new=True, subjects=tuple(faults))
+    return CheckResult("satisfied", f"{len(runs)} sources counted up to {yesterday}.", evidence,
+                       quiet=True)
+
+
 @check("log_archive_size")
 def log_archive_size() -> CheckResult:
     """LOG-1. The console and model-call log archive is never pruned, so say

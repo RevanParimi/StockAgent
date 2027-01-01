@@ -1646,6 +1646,17 @@
   {
    "imports": [
     "core/config/settings/__init__.py",
+    "services/data/stores/console_archive.py",
+    "services/data/stores/metrics_cards.py",
+    "services/data/stores/metrics_store.py"
+   ],
+   "lines": 198,
+   "owner": "M12.7",
+   "path": "core/ops/metrics_bridge.py"
+  },
+  {
+   "imports": [
+    "core/config/settings/__init__.py",
     "core/delivery/alerts.py",
     "services/data/stores/log_store.py",
     "src/backend/shared/config/settings/loader.py"
@@ -1720,10 +1731,11 @@
     "services/data/stores/atlas_store.py",
     "services/data/stores/console_archive.py",
     "services/data/stores/log_store.py",
+    "services/data/stores/metrics_store.py",
     "services/data/stores/store_sizes.py",
     "services/data/stores/user_store.py"
    ],
-   "lines": 1242,
+   "lines": 1282,
    "owner": "M12.1",
    "path": "core/ops/watchdog/checks.py"
   },
@@ -2728,6 +2740,14 @@
   },
   {
    "imports": [
+    "services/data/stores/metrics_store.py"
+   ],
+   "lines": 81,
+   "owner": "M12.7",
+   "path": "scripts/ops/metrics.py"
+  },
+  {
+   "imports": [
     "core/audit/benchmark.py",
     "core/config/settings/__init__.py",
     "core/intelligence/rl/nse_calendar.py",
@@ -2946,6 +2966,15 @@
    "lines": 336,
    "owner": "M1.4",
    "path": "services/api/log_buffer.py"
+  },
+  {
+   "imports": [
+    "core/config/settings/__init__.py",
+    "services/data/stores/log_store.py"
+   ],
+   "lines": 105,
+   "owner": "M12.7",
+   "path": "services/api/page_timing.py"
   },
   {
    "imports": [],
@@ -3197,6 +3226,7 @@
     "core/portfolio/store.py",
     "services/api/auth.py",
     "services/api/log_buffer.py",
+    "services/api/page_timing.py",
     "services/api/routes/analyse.py",
     "services/api/routes/analytics.py",
     "services/api/routes/audit_api.py",
@@ -3223,7 +3253,7 @@
     "services/scheduler/python/review_runs.py",
     "services/scheduler/python/scheduler.py"
    ],
-   "lines": 714,
+   "lines": 718,
    "owner": "M1.1",
    "path": "services/api/server.py"
   },
@@ -3804,7 +3834,7 @@
     "services/data/stores/console_archive.py",
     "services/data/stores/source_health.py"
    ],
-   "lines": 1124,
+   "lines": 1154,
    "owner": "M12.5",
    "path": "services/data/stores/log_store.py"
   },
@@ -3816,6 +3846,24 @@
    "lines": 101,
    "owner": "M10.1",
    "path": "services/data/stores/market_snapshot.py"
+  },
+  {
+   "imports": [
+    "core/audit/store.py",
+    "core/config/settings/__init__.py",
+    "services/data/stores/console_archive.py"
+   ],
+   "lines": 212,
+   "owner": "M12.7",
+   "path": "services/data/stores/metrics_cards.py"
+  },
+  {
+   "imports": [
+    "core/config/settings/__init__.py"
+   ],
+   "lines": 211,
+   "owner": "M12.7",
+   "path": "services/data/stores/metrics_store.py"
   },
   {
    "imports": [],
@@ -3981,6 +4029,7 @@
     "core/intelligence/rl/workflows/review_outcomes.py",
     "core/ipo/deep_dive.py",
     "core/ops/background_owner.py",
+    "core/ops/metrics_bridge.py",
     "core/ops/provider_budget.py",
     "core/ops/status.py",
     "core/ops/watchdog/report.py",
@@ -4012,7 +4061,7 @@
     "src/backend/shared/config/settings/loader.py",
     "src/backend/shared/pipeline/no_analysis.py"
    ],
-   "lines": 2279,
+   "lines": 2284,
    "owner": "M1.2",
    "path": "services/scheduler/python/scheduler.py"
   },
@@ -4359,7 +4408,7 @@
    "imports": [
     "src/backend/shared/config/settings/loader.py"
    ],
-   "lines": 1333,
+   "lines": 1338,
    "owner": "M1.3",
    "path": "src/backend/shared/config/settings/base.py"
   },
@@ -11976,6 +12025,81 @@
       "scripts/ops/fetch_status.py"
      ],
      "summary": "one read-only verdict on production, GREEN, AMBER or RED, with its evidence"
+    },
+    {
+     "code": [
+      "core/ops/metrics_bridge.py::run_bridge",
+      "services/data/stores/metrics_store.py::query",
+      "services/api/page_timing.py::PageTiming",
+      "scripts/ops/metrics.py::main"
+     ],
+     "config": [
+      "metrics.enabled",
+      "metrics.db_path",
+      "metrics.page_times_enabled"
+     ],
+     "files": [
+      "core/ops/metrics_bridge.py",
+      "services/data/stores/metrics_cards.py",
+      "services/data/stores/metrics_store.py",
+      "services/api/page_timing.py",
+      "scripts/ops/metrics.py"
+     ],
+     "id": "M12.7",
+     "logic": [
+      {
+       "children": [
+        {
+         "children": [],
+         "text": "each store, by its card: rows of each closed IST day ─► data/metrics.db, one row a\nday per measure and labels; no user or stock"
+        },
+        {
+         "children": [],
+         "ends": true,
+         "kind": "decision",
+         "text": "a day already closed ─► not counted again",
+         "then": true
+        },
+        {
+         "children": [],
+         "ends": true,
+         "kind": "decision",
+         "text": "under 95% of a day's rows understood, or under half the usual ─► \"not known\"",
+         "then": true
+        },
+        {
+         "children": [],
+         "ends": true,
+         "kind": "decision",
+         "text": "a source cannot be read ─► the others go on; counted the next morning",
+         "then": true
+        },
+        {
+         "children": [],
+         "text": "an advice result's day stays open 140 days, a ledger's 7",
+         "then": true
+        }
+       ],
+       "text": "06:30, before the watchdog's checks"
+      },
+      {
+       "children": [],
+       "text": "every request for a page's data ─► telemetry.db page_times: route as written, status, ms"
+      },
+      {
+       "children": [],
+       "text": "scripts/ops/metrics.py <name> <days> reads it; no live decision does"
+      }
+     ],
+     "name": "Daily figures",
+     "python_files": [
+      "core/ops/metrics_bridge.py",
+      "scripts/ops/metrics.py",
+      "services/api/page_timing.py",
+      "services/data/stores/metrics_cards.py",
+      "services/data/stores/metrics_store.py"
+     ],
+     "summary": "each morning the logs of the day that closed become one small table"
     }
    ],
    "summary": "watchdog, error backlog, ops alerts, backups, logs, production status"
@@ -12834,7 +12958,7 @@
   ]
  },
  "stamp": {
-  "commit": "68f11900faf6f6f859726db376e358a7d9369f83",
+  "commit": "3a65e2ab0545793b921fc8cef7b186fa3cdd3a90",
   "uncommitted_code": true
  },
  "stores": [
@@ -13305,6 +13429,19 @@
     "M3.1",
     "M12.3",
     "M12.5"
+   ]
+  },
+  {
+   "holds": "one row a day per store, measure and labels, counted from the logs; never pruned; no user or stock",
+   "id": "S.metrics",
+   "name": "Daily figures",
+   "path": "data/metrics.db",
+   "readers": [
+    "M12.3",
+    "M12.7"
+   ],
+   "writers": [
+    "M12.7"
    ]
   },
   {
@@ -14030,6 +14167,24 @@
    "default_source": "config.yaml",
    "env": "MACRO_NEWS_ENABLED",
    "key": "macro_news.enabled"
+  },
+  {
+   "default": "data/metrics.db",
+   "default_source": "config.yaml",
+   "env": "METRICS_DB_PATH",
+   "key": "metrics.db_path"
+  },
+  {
+   "default": true,
+   "default_source": "config.yaml",
+   "env": "METRICS_ENABLED",
+   "key": "metrics.enabled"
+  },
+  {
+   "default": true,
+   "default_source": "config.yaml",
+   "env": "PAGE_TIMES_ENABLED",
+   "key": "metrics.page_times_enabled"
   },
   {
    "default": [

@@ -78,6 +78,8 @@ jobs:
         run: python scripts/ci/check_handoff_size.py
       - name: A story in flight has its resume file within 2 KB; an accepted one has none (HARNESS-17)
         run: python scripts/ci/check_resume.py
+      - name: An accepted review counts only for the code it read (HARNESS-42)
+        run: python scripts/ci/check_reviewed_code.py
 
   # FIX-035: one test file at a time, in groups. CI-1: each group is a job of its own, so they run
   # side by side. A red run says which group failed, every group runs even after another failed, and

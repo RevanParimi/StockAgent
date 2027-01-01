@@ -299,7 +299,8 @@ def test_only_the_bridge_the_check_and_the_command_read_metrics():
     """No reader of a live decision reads metrics.db."""
     root = Path(__file__).resolve().parents[3]
     allowed = {"core/ops/metrics_bridge.py", "core/ops/watchdog/checks.py", "scripts/ops/metrics.py",
-               "services/data/stores/metrics_store.py"}
+               "services/data/stores/metrics_store.py",
+               "services/data/stores/history.py"}       # DATA-3: which days are counted, before a log leaves
     readers = set()
     for top in ("core", "services", "scripts", "src/backend"):
         for path in (root / top).rglob("*.py"):

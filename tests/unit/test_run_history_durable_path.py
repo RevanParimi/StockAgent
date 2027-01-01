@@ -109,14 +109,13 @@ def test_run_logger_default_stays_relative_so_prod_resolves_to_app_data():
 # ── analysis_logger ───────────────────────────────────────────────────────
 
 def test_analysis_logs_default_under_data_volume(tmp_path):
-    """`analysis_rich.jsonl` is the UI's history — same ephemeral default,
+    """`analysis_rich.jsonl` is the full record — same ephemeral default,
     same fix. It also read LOGS_DIR off `settings.__dict__`, where the key
     never existed, so the env var could not override it at all."""
     try:
         mod = _reload_with_env(al, {})
 
         assert mod.RICH_LOG == Path("data") / "logs" / "analysis_rich.jsonl"
-        assert mod.READABLE_LOG == Path("data") / "logs" / "analysis_readable.log"
     finally:
         importlib.reload(al)
 

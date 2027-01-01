@@ -140,11 +140,12 @@ def test_every_byte_is_counted_once_and_rows_are_counted(data_dir):
 
 
 def test_a_night_is_kept_once_and_read_back(data_dir):
-    assert store_sizes.record_store_sizes(data_dir, "2027-01-02")
-    assert store_sizes.record_store_sizes(data_dir, "2027-01-02")
-    rows = log_store.store_size_rows("2027-01-01")
-    assert [(r["day"], r["store"], r["rows"]) for r in rows] == [("2027-01-02", "scores.db", 3)]
-    assert log_store.store_size_rows("2027-01-03") == []
+    # Far ahead: a test that runs the backup job may have kept today's sizes before.
+    assert store_sizes.record_store_sizes(data_dir, "2099-01-02")
+    assert store_sizes.record_store_sizes(data_dir, "2099-01-02")
+    rows = log_store.store_size_rows("2099-01-01")
+    assert [(r["day"], r["store"], r["rows"]) for r in rows] == [("2099-01-02", "scores.db", 3)]
+    assert log_store.store_size_rows("2099-01-03") == []
 
 
 def test_the_backup_job_keeps_the_sizes_also_when_the_backup_fails(monkeypatch):

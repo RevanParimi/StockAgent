@@ -437,6 +437,12 @@ asked:
     q: Can the report show a user's data or a secret?
     passages:
       - {text: "No. It holds numbers, times, colours and names that fit a strict pattern; a job's note, a log message and an alert's text are not even read.", source: "core/ops/status.py::build_status · KT section 10"}
+  - id: m124-months
+    at: M12.4
+    q: Where are the logs of half a year ago?
+    passages:
+      - {text: "In the backup's bucket, one object a month for each run log. The last 90 days are on the volume, and one reader joins the two.", source: "services/data/stores/history.py::history · history.volume_days = 90"}
+      - {text: "A month leaves the volume only when the bucket's copy, fetched again, equals it byte for byte; any doubt removes nothing.", source: "services/data/stores/history.py::_leave"}
   - id: m126-read
     at: M12.6
     q: How does the owner read it?

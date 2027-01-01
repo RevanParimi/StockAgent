@@ -553,6 +553,39 @@ def metrics_current() -> CheckResult:
                        evidence, quiet=True)
 
 
+@check("history_archive")
+def history_archive() -> CheckResult:
+    """DATA-3. Names last night's faults of the history archive (closed months
+    of the run logs to the bucket): it did not run, a month failed, a month
+    that should have left the volume waits, a store is in no class."""
+    from core.config import settings
+    from services.data.stores import history
+
+    if not settings.HISTORY_ENABLED:
+        return CheckResult("satisfied", "The history archive is switched off.", quiet=True)
+    last = history.last_run(_DATA_DIR)
+    if last is None:
+        return CheckResult("unknown", "The history archive has not run yet.")
+    yesterday = (_now_ist().date() - timedelta(days=1)).isoformat()
+    if last["ran_on"] < yesterday:
+        return CheckResult("pending", f"The history archive has not run since {last['ran_on']}.",
+                           {"last_run": last["ran_on"]}, subjects=("run",))
+    said = [f"{what}: {why}" for what, why in last["faults"].items()]
+    said += [f"{what} stays on the volume: {why}" for what, why in last["waiting"].items()]
+    if last["unclassed"]:
+        said.append(f"in no class (store_classes.py): {', '.join(last['unclassed'])}")
+    evidence = {key: last[key] for key in ("ran_on", "state", "archived", "rolled", "left", "freed_bytes")}
+    if said:
+        return CheckResult("pending", f"Nothing was removed where in doubt. {'; '.join(said)}.", evidence,
+                           repeat_days=7, speak_when_new=True,
+                           subjects=(*last["faults"], *last["waiting"], *last["unclassed"]))
+    if last["state"] != "ran":
+        return CheckResult("satisfied", "No bucket is set: no month is archived and none leaves.",
+                           evidence, quiet=True)
+    return CheckResult("satisfied", f"{len(last['archived'])} month(s) archived and {len(last['left'])} "
+                       f"left the volume in the night of {last['ran_on']}.", evidence, quiet=True)
+
+
 @check("log_archive_size")
 def log_archive_size() -> CheckResult:
     """LOG-1. The console and model-call log archive is never pruned, so say

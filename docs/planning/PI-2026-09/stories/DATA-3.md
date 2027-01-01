@@ -21,8 +21,15 @@ Priority: **P2** · Scope: **planned** · Estimate: **5 points** (provisional) �
 - The learning's state files go as whole months with their `.dropped` versions, never as numbers alone.
 - One analysis is stored four times. `analysis_rich.jsonl` becomes the archive's full record; nothing in the product reads it today.
 
+## Steps (1 Jan 2027)
+
+1. The run logs and the older versions of the learning's files: no product code reads them back. Design and decisions:
+   [the build sheet](../evidence/DATA-3-implementation.md).
+2. The large tables of `telemetry.db`, `score_history_archive` and the learning's dated files: a phase and a fresh review of its own.
+
 ## Done when
 
 - Every reader of a moved store gives the same answer before and after, on a copy of production's data. One difference stops the story.
 - A copy that is cut short, or a bucket that does not answer, removes nothing.
-- The five-year rule for class A is confirmed against SEBI's current text before a rule is written.
+- The five-year rule for class A is confirmed against SEBI's current text before a rule is written. Confirmed 1 Jan (build sheet);
+  the consolidated text on SEBI's own site could not be read from here.

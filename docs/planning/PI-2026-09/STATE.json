@@ -10,7 +10,7 @@
   },
   "active_task": "DATA-3",
   "next_task": "DATA-3",
-  "next_phase": "DATA-3 next (decision path: build on story/DATA-3, then a fresh review). After 17:15 on 1 Jan first read SA-029-W2 and CLEAN-003-W1. HARNESS-39 is done. LEARN-1 is parked for the owner. EXAM-1 once exam/mine/out/sit.jsonl.done is there. PAPER-3 when its run ends. HARNESS-37 part 2 from 18 Jan. A P0 goes before all.",
+  "next_phase": "Resume DATA-3 step 1 (evidence/DATA-3-resume.md; two new files uncommitted in the checkout, never run), then its fresh review. After 17:15 on 1 Jan first read SA-029-W2 and CLEAN-003-W1. HARNESS-39 is done. LEARN-1 is parked for the owner. EXAM-1 once exam/mine/out/sit.jsonl.done is there. PAPER-3 when its run ends. HARNESS-37 part 2 from 18 Jan. A P0 goes before all.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {"id": "DATA-2-W1", "story": "DATA-2", "due_ist": "after the deploy carrying 6b5ed3dd; first look Mon 4 Jan 2027, deadline Mon 18 Jan 2027", "status": "pending", "check": "Read only on production: `scripts/ops/metrics.py <source> 7` for each source against the same count of the raw rows per IST day (telemetry.db and the files); `metrics_bridge_current` in /ops/status or the watchdog state; `page_times` rows per day and metrics.db's size. Pass: 7 past days equal the raw counts for every source that has rows, every source's `ran_on` is today, no source is named."},
@@ -7504,14 +7504,14 @@
       "points": 5,
       "priority": "P2",
       "scope": "planned",
-      "status": "todo",
+      "status": "in_progress",
       "origin": "The owner, 29 Dec 2026, in a manual chat; evidence/DATA-RESEARCH-2026-12-29.md.",
       "depends_on": [
         "DATA-1",
         "DATA-2"
       ],
       "review_lane": "decision path: it moves records the learning reads; fresh-session review",
-      "implementation_receipt": null,
+      "implementation_receipt": "docs/planning/PI-2026-09/evidence/DATA-3-implementation.md",
       "review_receipt": null,
       "reviewed_revision": null,
       "production_verification": {
@@ -9177,6 +9177,7 @@
     {"date": "2027-01-01", "event": "Five watches read in production and passed (autopilot 0101-0758-p3): MODEL-1-W1, FIX-088-W1, FIX-072-W1, FIX-096-W1, FIX-064-W1 (closed on (a) and the tests: NSE seems to drop an issue once it closes). SA-029-W2's timer is set for today 16:25 to 17:15."},
     {"date": "2027-01-01", "event": "DATA-2 in progress (autopilot 0101-0846-p6, Sonnet 5.6): engine, cards, page times, command and 06:30 check built, 21 new tests pass; handed over at the context budget with the code uncommitted; Opus check, docs, guards, proof and suite owed."},
     {"date": "2027-01-01", "event": "DATA-2 accepted by a fresh review (autopilot 0101-1043-p10): its own examples equal the raw rows; three low limits in B-429; merged as 6b5ed3dd. DATA-2-W1 from 4 Jan."},
-    {"date": "2027-01-01", "event": "HARNESS-39 done (autopilot 0101-1100-p11, Opus 5.6, light): autopilot.sh login a|b signs in beside and puts the sign-in in place only for the same account; 11 tests, seen failing first; the calendar's two entries name it. First real use: b, by 28 Jan. Next DATA-3."}
+    {"date": "2027-01-01", "event": "HARNESS-39 done (autopilot 0101-1100-p11, Opus 5.6, light): autopilot.sh login a|b signs in beside and puts the sign-in in place only for the same account; 11 tests, seen failing first; the calendar's two entries name it. First real use: b, by 28 Jan. Next DATA-3."},
+    {"date": "2027-01-01", "event": "DATA-3 in progress (autopilot 0101-1210-p12, Opus 5.6): SEBI's five-year rule confirmed; step 1 designed and its two modules drafted, compiled only, no tests, uncommitted; handed over at the context budget. Step 2 (telemetry tables, the learning's dated files) is a later phase with its own review."}
   ]
 }

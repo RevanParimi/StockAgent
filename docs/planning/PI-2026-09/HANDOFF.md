@@ -1,4 +1,4 @@
-# Current handoff - 2026-12-31 (026df8c live; next DATA-4 suite)
+# Current handoff - 2027-01-01 (026df8c live; DATA-4 suite, then EXAM-1)
 
 ## Now
 
@@ -19,7 +19,7 @@
   kept with the date they became public, beside the analysis; no analysis reads them. `PR-021-W1` keeps its dates.
 - `pytest` here exits 1 with all passed: a local file ([076](evidence/FIX-076.md), "Session 6"). Money fixes 075 to 095 are live: entries in the archive.
 - **[HARNESS-38](evidence/HARNESS-38.md) live 1 Jan, with a push runner:** waiting commits go out by themselves; ask nobody. `HARNESS-38-W1`, 31 Jan.
-- **[EXAM-1](stories/EXAM-1.md) waits on its run** (73 of 143 at 08:30; it stands still while others test): two old tests depend on the
+- **[EXAM-1](stories/EXAM-1.md) is next** (its run ended, 143 of 143): two old tests depend on the
   day they run; exam code uncommitted, one Opus check owed ([resume](evidence/EXAM-1-resume.md)). Then [EXAM-2](stories/EXAM-2.md).
 - **[CI-1](evidence/CI-1-implementation.md) done 31 Dec:** GitHub's tests in 275 s, trialled beside the box suite for ten pushes; `CI-1-W1`, 8 Jan.
   [OPS-008](evidence/OPS-008.md) done 30 Dec.
@@ -30,7 +30,7 @@
   `94c27760` (no NSE history row for KBUILD, the bhavcopy gave the close; can recur) and `3e81572b` (its notice).
 - **Your inbox, 28 Dec:** [FIX-098](stories/FIX-098.md) (three buy facts),
   [OPS-008](stories/OPS-008.md) (the eyes checks are Claude's), [PAPER-5](stories/PAPER-5.md) (the blind scorer).
-- **New tasks, 29 Dec** (yours; [research](evidence/DATA-RESEARCH-2026-12-29.md)): **DATA-4: [review](evidence/DATA-4-review.md) accepts it if its suite (never ran, B-419: start again) and two runs pass; `story/DATA-4`** ([resume](evidence/DATA-4-resume.md)), then [LEARN-1](evidence/LEARNING-2026-12-29.md),
+- **New tasks, 29 Dec** (yours; [research](evidence/DATA-RESEARCH-2026-12-29.md)): **DATA-4: [accepted](evidence/DATA-4-review.md), both owed runs passed; its suite runs on `0a9dd0a5`, then merge** ([resume](evidence/DATA-4-resume.md)), then [LEARN-1](evidence/LEARNING-2026-12-29.md),
   DATA-2, DATA-3, HARNESS-37, in STATE after FIX-099. **[DATA-1](evidence/DATA-1.md) done 31 Dec:** the off-site copy restored, 7 of 7 databases readable; `DATA-1-W1`, 8 Jan.
 - **PR-025 step 1 is in** (light; `8ae47ad9`; [receipt](evidence/PR-025-implementation.md)): for 14 days discovery asks up to 20
   analyses twice and records both; nothing acts on it. Live. Watch `PR-025-W1` (3 Jan).

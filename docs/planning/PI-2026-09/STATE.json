@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
   "pi": "PI-2026-09",
-  "updated_at": "2026-12-31",
+  "updated_at": "2027-01-01",
   "baseline_commit": "9a805878ed19c0cda7833d5b897ac05ee407436d",
   "audit": {
     "status": "complete",
     "report": "docs/audit/2026-09-10-repository-production-review.md",
     "production_modified": false
   },
-  "active_task": "DATA-4",
-  "next_task": "DATA-4",
-  "next_phase": "DATA-4 (Opus): its suite on 68f11900 never ran (refused, B-419): start it again (suite start), then its resume file. PAPER-3, EXAM-1: when their runs end. A P0 goes before all.",
+  "active_task": "EXAM-1",
+  "next_task": "EXAM-1",
+  "next_phase": "DATA-4 first if its suite on 0a9dd0a5 has ended (suite result; Opus): a pass is merged, steps in its resume file. Else EXAM-1 (light): its run ended 31 Dec 10:03, 143 of 143; resume file. PAPER-3 when its run ends. A P0 goes before all.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {"id": "FIX-098-W1", "story": "FIX-098", "due_ist": "after the first Saturday discovery run on a deploy carrying FIX-098; first look Sun 3 Jan 2027, deadline Sun 17 Jan 2027", "status": "pending", "check": "Read-only (testing guide 02-Y). (1) today.text of every row since the deploy in data/logs/reported_financials.jsonl: a \"Same quarter a year earlier\" line, no \"nan\", and no \"EBITDA Margin\" beside a line that is EBIT. (2) Three companies of that Saturday against their own published quarter: Revenue YoY within 1 point or \"not available\", a margin called EBITDA within 3 points. (3) Every buyback note since the deploy (section_provenance in data_health.jsonl: company_news reason, second_search.buyback_check): the raw row in search_shadow.jsonl shows what went; none of it is the company's own fact, and no analysis that read \"[left out]\" counts it as a risk. No \"the news is read unchecked\" warning. No note at all by the deadline: close (3) on the tests. Fail: a FIX card, or B-416 promoted if its wording is seen.", "trigger": "The first continue from Sun 3 Jan 2027.", "record_in": "docs/planning/PI-2026-09/evidence/FIX-098-implementation.md (Production) and STATE/HANDOFF"},
@@ -7344,8 +7344,8 @@
       },
       "blocked_reason": null,
       "waits_for_run": {
-        "done_file": "/home/coder/project/autopilot/runs/suite/68f11900faf6f6f859726db376e358a7d9369f83.done",
-        "look_at": "2026-12-31 15:42"
+        "done_file": "/home/coder/project/autopilot/runs/suite/0a9dd0a527ad054878ee94df0d5cb13d7a2fad8c.done",
+        "look_at": "2027-01-01 09:05"
       }
     },
     {
@@ -9063,6 +9063,7 @@
     {"date": "2026-12-31", "event": "EXAM-1 (autopilot 1231-0200-p15, Sonnet 5.6, Opus checks): all 555 questions ready (542 before): 2 review questions read, 11 gap-hunt faults proven by their own probes; LOG-1's racy test dropped; 4 machinery findings of the check fixed; 53 exam tests pass. Exam 24df708."},
     {"date": "2026-12-31", "event": "CI-1 built and Opus-checked (autopilot 1231-0857-p3, Sonnet 5.6): on story/CI-1 219646c4, proven, pushed to ci-trial/first; its full suite has not run (the paper's main run holds the box lock), so it stays in_progress. FIX-098's suite passed on 7a80a019: review_required."},
     {"date": "2026-12-31", "event": "FIX-098's fresh review (autopilot 1231-0934-p4, Opus 5.6): changes requested on 7a80a019. On production's own search records the buyback filter also removes the company's own news (EMCURE, GULFOILLUB, METROPOLIS, SHARDAMOTR) and calls it another company's. PAPER-3 unblocked: amendment 3 filed, main run going."},
-    {"date": "2026-12-31", "event": "DATA-4's fresh review (autopilot 1231-1221-p18, Opus 5.6), by reading only, since main's push held the box: no critical, high or medium finding; accepted at 68f11900 if its full suite (queued 12:22 IST) passes and two runs agree. One low finding: B-418."}
+    {"date": "2026-12-31", "event": "DATA-4's fresh review (autopilot 1231-1221-p18, Opus 5.6), by reading only, since main's push held the box: no critical, high or medium finding; accepted at 68f11900 if its full suite (queued 12:22 IST) passes and two runs agree. One low finding: B-418."},
+    {"date": "2027-01-01", "event": "DATA-4 (autopilot 0101-0704-p1, Opus 5.6): main merged into story/DATA-4 (0a9dd0a5, one conflict in pipeline.py, both sides kept); proven; both owed runs passed (29 Dec reviewed by old and new code: same verdicts, sizes and prices; the day reviewed twice: no trade booked twice, 72 of 72 trades lead to their analysis). Full suite running there since 07:20. Not merged."}
   ]
 }

@@ -39,7 +39,32 @@ product files, the new test file (43 tests), three older tests, documents, the m
 2. On a scratch book: review a day that books a sale, then review the same day again. Expected: two advice rows with two ids, one trade, its
    `advice_id` in the first row, and `walk_back` reaches the analysis.
 
+## The owed runs, on main merged in (1 Jan 2027, autopilot `0101-0704-p1`, Opus 5.6; it built none of the story)
+
+Main's code had moved (FIX-097, FIX-099, FIX-104, SA-028), so main `17180d90` was merged into the story: **`0a9dd0a5`**. One conflict in code,
+`core/portfolio/pipeline.py`: FIX-097 sets `signals.broken` just before the narration, DATA-4 runs the narration inside `calls_about`; both kept, in that
+order. The map and the Atlas were made again. The cost sentence of TECHNICAL_DESIGN now says what `run_cost.py` does (B-418).
+The story's added and removed lines under `core`, `services`, `src` and `tests` are the same set as at `68f11900` (`a4efee984d093520`, both).
+Main's other changes were read for what the review had checked: no new route returns a whole report or advice, and no new code reads the new fields.
+
+| Check | Result |
+|---|---|
+| `proof main..story/DATA-4` | proven, 0 not proven |
+| story tests, the three older ones, FIX-097's and FIX-099's | 302 passed, 0 failed |
+| Owed 1: 29 Dec reviewed by main and by the merge, 49 advices, prices mixed, flat and 18% down | every verdict, size and price the same; only the new fields differ |
+| the same, old against old | 0 differences |
+| time of `advice_runs` on the real-size database | 0.3 s for 49 holdings, slowest 0.03 s |
+| Owed 2: the day reviewed twice on one book, prices mixed and 18% down | no trade booked twice (87 stayed 87); every advice row has an id of its own; every trade on an advice names a row of the first review |
+| `walk_back` from those trades | 72 of 72 reach their analysis |
+
+`compare.py` counted one difference in the mixed prices: an old console log zipped by the run. Its text is the same in all seven runs; the zip's header
+keeps the second it was made. Scripts: `analysis_data/data4/run.sh 17180d90 0a9dd0a5`, `twice.py` (this box only).
+
+**Left:** the full suite on `0a9dd0a5`, started 07:20 IST in the clean copy.
+
 ## Production
 
-Watch `DATA-4-W1` (`trade_leads_to_analysis`, 10 trading days) opens at the merge. One honest failure to expect: a sale of a stock whose only analyses are
-from before 16 Oct, which kept no report, names no run and counts as wrong.
+Watch `DATA-4-W1` opens at the merge, in `config/milestones.yaml` and STATE: check `trade_leads_to_analysis`, `since: 2027-01-04T00:00:00+05:30` (the first
+review after the deploy; later if it is not live by then, since a trade of the old code counts as wrong), `needed: 8`, `deadline: 2027-01-22`. Why 8:
+December had about 1.3 such trades a trading day, so 8 is some 6 to 10 trading days. One honest failure was expected, a sale of a stock whose only
+analyses are from before 16 Oct; on the copy of 29 Dec all 42 held stocks have an analysis that names its run, so none is likely.

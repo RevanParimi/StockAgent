@@ -1,20 +1,20 @@
-# DATA-4 resume (decision path, Opus; autopilot 1231-1221-p18, 31 Dec)
+# DATA-4 resume (decision path, Opus; autopilot 0101-0704-p1, 1 Jan)
 
-**Built, replayed, proven; the fresh review accepts it on two conditions** ([review](DATA-4-review.md)). All on `story/DATA-4`, `68f11900` (pushed).
-Nothing uncommitted. Design and results: [the build sheet](DATA-4-implementation.md).
+**Accepted by its fresh review; both owed runs passed; only the full suite is left** ([review](DATA-4-review.md), "The owed runs").
+All on `story/DATA-4`, `0a9dd0a5` (main `17180d90` merged in). Nothing uncommitted.
 
 **Decisions**
 - `rationale_hash`, `advice_ref`, `txn_id` and `score_history.run_at` are unchanged.
 - The watch judges a trade by its verdict, not by `basis`, and reads a stock's archived analyses too.
 - `versions` stays out of the four member routes; the ids and `basis` may show.
-- The review's one finding (run_cost counts measurements, B-418) does not hold the merge.
+- B-418 (run_cost counts measurements) does not hold the merge; the design's sentence is already put right on the branch.
 
-**Failing tests:** none known. The full suite was queued at 12:22 IST behind main's push.
+**Failing tests:** none known.
 
 **Next, in this order**
-1. `autopilot.sh suite result 68f11900`. Not a pass: read its output. A test that compares two runs' files byte for byte may need the id and
-   time held still; never loosen the comparison. A new commit needs a new suite run.
-2. On a pass, with the box free: the two runs under "Owed" in the review. Write their results there.
-3. If main's code has not moved since `8b0a1357` (documents only on 31 Dec), merge into main; else merge main in and run the suite again.
-4. With the merge's records: the registry and STATE rows of `DATA-4-W1` (check `trade_leads_to_analysis`, 10 trading days), and the sentence at
-   `docs/TECHNICAL_DESIGN.md:6286` ("so a run's own cost leaves them out"), which is not true until B-418 is done.
+1. `autopilot.sh suite result 0a9dd0a5`. Not a pass: read its output. "It did not run" (exit 6) is B-419: start it again when the box is free.
+   A test that compares two runs' files byte for byte may need the id and time held still; never loosen the comparison.
+2. Main's code moved since (`git diff --name-only 0a9dd0a5...main -- ':(exclude,glob)docs/**' ':(exclude,glob)*.md'` lists a file)? Merge main
+   in, make the map and the Atlas again, and run the suite on that commit first.
+3. Else merge into main. In the records commit: the two rows of `DATA-4-W1` as the review's "Production" gives them, status `done`, the archive
+   script, this file deleted, the link to it in HANDOFF gone.

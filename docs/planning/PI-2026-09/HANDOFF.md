@@ -1,4 +1,4 @@
-# Current handoff - 2027-01-01 (026df8c live; DATA-3 half built)
+# Current handoff - 2027-01-01 (026df8c live; DATA-3 built)
 
 ## Now
 
@@ -10,7 +10,7 @@
 - **CLEAN-003 step B's light half done** (25 Dec 01:15; [receipt](evidence/CLEAN-003-B-implementation.md)): the daily weight
   proposal and the monthly forecast scorecard are off (`rl.learning_diagnostics_enabled: false`); the 1st's mail is the money
   audit alone. Live. The story is blocked on PR-048. Watch `CLEAN-003-W1` (1 Jan).
-- **PAPER-3's main run is going** on account b since 31 Dec 09:28 (amendment 3 is filed; 316 reviews; ends 11 Jan): start no second one. Unpaused 14:38 ([resume](evidence/PAPER-3-resume.md)).
+- **PAPER-3's main run is going** on account b since 31 Dec 09:28 (amendment 3 is filed; 316 reviews; ends 11 Jan): start no second one ([resume](evidence/PAPER-3-resume.md)).
 - **[FIX-104](evidence/FIX-104.md) done 31 Dec, not live** (NSE's 2027 holidays; `FIX-104-W1`, 4 Jan), nor is
   [FIX-099](evidence/FIX-099.md) (cut thesis reviews; `FIX-099-W1`, 8 Jan), nor [SA-028](evidence/SA-028.md) step 1 (the app compiled ahead; `SA-028-W1`, 8 Jan; B-421),
   nor [FIX-097](evidence/FIX-097.md) (true reasons; `FIX-097-W1`, 8 Jan; B-425 to 427).
@@ -32,7 +32,7 @@
 - **[PAPER-5](stories/PAPER-5.md)** (the blind scorer) is still queued from 28 Dec.
 - **New tasks, 29 Dec** (yours; [research](evidence/DATA-RESEARCH-2026-12-29.md)): **[DATA-4](evidence/DATA-4-review.md) done 1 Jan, not live** (a trade
   names its advice, its analysis and the code; `DATA-4-W1`, 4 to 22 Jan; B-418). Then [LEARN-1](evidence/LEARNING-2026-12-29.md).
-  **[DATA-3](evidence/DATA-3-implementation.md) step 1 built, not reviewed:** 18 files uncommitted on main; replay, documents, suite left ([resume](evidence/DATA-3-resume.md)).
+  **[DATA-3](evidence/DATA-3-implementation.md) step 1 on `story/DATA-3` (`712b1edb`):** replayed, no difference; proof, suite, review left ([resume](evidence/DATA-3-resume.md)).
   **[DATA-1](evidence/DATA-1.md) done 31 Dec:** the off-site copy restored, 7 of 7 databases readable; `DATA-1-W1`, 8 Jan.
 - **PR-025 step 1 is in** (light; `8ae47ad9`; [receipt](evidence/PR-025-implementation.md)): for 14 days discovery asks up to 20
   analyses twice and records both; nothing acts on it. Live. Watch `PR-025-W1` (3 Jan).
@@ -62,6 +62,7 @@
 
 - **Optional, silence keeps them:** five exam papers cannot reach 100 questions from the history (bug fixing 82,
   coding 61, diagnosis 78, finding gaps 84, test writing 55); they grow as stories are accepted.
+- **After DATA-3's review:** `! rm -r ~/work/data3` deletes its copy of production data (no session may).
 - **Two builders at once (HARNESS-36):** the plan is in `devops-product/docs/PARALLEL-STAGE1-OWNER.md`; nothing to
   say until the paper's main run is over.
 - **Optional, silence keeps today:** **"raise standing faults"** (B-194: a fault still happening is

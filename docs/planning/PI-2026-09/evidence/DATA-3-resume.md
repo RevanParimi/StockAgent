@@ -1,20 +1,21 @@
-# DATA-3 resume (1 Jan 2027, autopilot 0101-1219-p13; step 1 built and tested, records and replay left)
+# DATA-3 resume (1 Jan 2027, autopilot 0101-1232-p14; step 1 built, replayed and documented, suite left)
 
-**State:** code and tests are written; 198 tests in the touched files pass. **Uncommitted in the checkout, on main** (no commit on
-`story/DATA-3` yet; it equals main of 12:20). First: `git checkout story/DATA-3 && git merge --ff-only main`, the files come along.
+**State:** all of step 1 is committed on **`story/DATA-3`, `712b1edb`** (base `0930e316`). Nothing is uncommitted. The replay on production's
+data shows no difference. Tests near the change pass; the full suite and `proof` have not run.
 
-**Uncommitted:** `git status` shows 18 files, all of this story: `history.py`, `store_classes.py`, `readable_analysis.py` and
-`test_history_data3.py` are new (untracked); the rest are edits (job, check, settings, `config.yaml`, `milestones.yaml`, cards, logger,
-metrics store and bridge, allowlist, `DELETIONS.md`, three tests).
-
-**Read:** [the build sheet](DATA-3-implementation.md): "Phase 2", "Design" (settled) and "Left to do in step 1" (7 to 9).
+**Read:** [the build sheet](DATA-3-implementation.md): "Phase 3", "Design" and "Left to do in step 1".
 
 **Next step, exactly:**
-1. Item 7, the replay on a copy of production's data (how DATA-1 restored it: [DATA-1](DATA-1.md), "Part 2"). One difference stops the story.
-2. Item 8, the documents, the map (`python tools/architecture_map/model/generate.py`) and the Atlas build.
-3. Self-review of the whole diff (two sessions built it), commit on `story/DATA-3`, `autopilot.sh proof main..story/DATA-3`, the suite in the
-   clean copy, then `review_required`. Item 9 is for the merge's records.
+1. `git checkout story/DATA-3`. Read the whole diff once (`git diff 0930e316..HEAD -- services core scripts src config.yaml config`), three
+   sessions built it. Main files: `services/data/stores/history.py`, `store_classes.py`, `metrics_cards.py` (`_run_log`),
+   `tests/unit/ops/test_history_data3.py`.
+2. `/home/coder/project/autopilot/autopilot.sh proof main..story/DATA-3`.
+3. Back on main: `autopilot.sh suite start <commit>`; write `waits_for_run` in STATE and go on with the next ready story.
+4. When the suite passed on that commit: `review_required`. The fresh review is another session's.
 
-**Box:** the paper's run goes on. Before tests, a suite or a browser, make `/home/coder/project/paper/experiment/reviews.pause`; remove it after.
+**Box:** before tests, a suite or a browser make `/home/coder/project/paper/experiment/reviews.pause`; remove it after.
 
-**Failing tests:** none known. The full suite has not run on this code.
+**Failing tests:** none known.
+
+**Kept for the reviewer:** the copy of production's data in `~/work/data3`. The safety rail lets no session delete it: after the review the owner
+runs one command (HANDOFF, "Waits for you").

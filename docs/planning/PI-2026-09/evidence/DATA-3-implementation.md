@@ -18,7 +18,29 @@ the whole diff, `proof`, the full suite.
 
 | Task | What it does | Before | It helped if | After |
 |---|---|---|---|---|
-| DATA-3, step 1 (in progress) | closed months of the run logs go to the bucket, 90 days stay close by, one reader sees both | every log stays on the volume; `search_shadow` alone adds about 36 MB a month | every reader gives the same answer before and after, on a copy of production's data | built, holds in tests; the copy of production's data is not tried yet; not live |
+| DATA-3, step 1 (in progress) | closed months of the run logs go to the bucket, 90 days stay close by, one reader sees both | every log stays on the volume; `search_shadow` alone adds about 36 MB a month | every reader gives the same answer before and after, on a copy of production's data | no difference on the copy of 31 Dec, after one fix; not reviewed, not live |
+
+**Phase 3:** 1 Jan 2027, autopilot `0101-1232-p14`, Opus 5.6. Items 7 and 8 done; the code is committed: **`712b1edb` on `story/DATA-3`**
+(base `0930e316`, 30 files). Handed over at the context budget. Not done: `proof`, the self-review of the whole diff, the full suite.
+
+- **The replay** on production's backup of 31 Dec 18:00 UTC (drill clean, 0 errors), a folder as the bucket, nights from 1 Jan to 6 Apr
+  2027. Before = after, no difference, in: every row and its order of the 8 stores that have rows (24,662 rows); the bytes of all 272 files;
+  every source's daily figures counted afresh after the rename (23,308 figures, 1,723 source-days); the logs' kept figures after every month
+  had left (2,977 and 453 rows); the plain text of all 3,609 analyses, equal to the old log's whole file.
+- **It found one difference, fixed with a test seen failing first:** when every month of a log had left and no new row came, the morning
+  bridge called the log "not there", a false alarm every day. Now that is a quiet log (`history.has_left`); an index that cannot be read is
+  still a fault.
+- **And two stores in no class**, left by code removed long ago: `user_profiles/` (old chat sessions, class F) and `prompt_deploy_status.json`.
+  Production itself, read by names only, has none left without a class.
+- **Accounts:** no account field at any depth in any moved store. Six account values were looked for in the text: the matches are an
+  ordinary English word that is also a demo session's id, and a common name in five public page excerpts.
+- **Cost of the first archive night:** 2.4 s, about 320 MB more memory for that moment (production holds 1.26 of 24 GB); 102 MB become
+  26 MB in the bucket, and 21 MB more (7 MB there) when the plain-text log follows a month later: production wrote it last on 1 Jan.
+- **Only in the copy:** `page_times` is not counted there, since production does not have that table before its next deploy.
+- **Tests:** this story's file 42 passed; with its neighbours 110; the map, documents, guards and settings tests 1,127; Atlas 149 (61, 65, 23)
+  and 200 of the map after the last edit. Deletions, broad-except, watches and map guards pass.
+- **Kept for the review, outside the repository:** `~/work/data3/copy/restored` (the copy, readable by this user only) and
+  `~/work/data3/part.py history|figures|text|cost` (about 45 s side by side; it works in `/tmp`).
 
 ## The five-year rule, confirmed before it was written (card, "Done when")
 
@@ -57,17 +79,11 @@ the learning's dated files as whole months, each only after its readers of old r
 
 ## Left to do in step 1, in order
 
-Items 1 to 6 (day helper, settings, the figures' reader, the plain text on request, the job and its check, the tests) are done: phase 2.
-
-7. **The replay on production's data:** the newest off-site copy restored on the box as DATA-1 did, a folder as the bucket; compare every
-   reader before and after; then delete the copy. One difference stops the story.
-   Look there as well: does any row hold an account deeper than its top fields (`_PERSONAL` is read at the top level only); does
-   `readable_block` render every old row (a missing thesis raises); how long and how much memory the first archive night takes.
-8. `DELETIONS.md` and the allowlist are done. Left: TECHNICAL_DESIGN (the stores table near line 385, "Backups" step 6, "Daily figures"),
-   M1 line 160, M3 line 312, M12 lines 232, 337, 405-425 and 453, the map's `M12-operations.yaml` and `stores.yaml`, `atlas/M12.yaml`, `atlas.yaml`
-   (a new part changes the counts in the two Atlas tests), the testing guide (12-AE), a watch `DATA-3-W1`.
-9. **Two open watches read these logs by name:** `FIX-098-W1` and `PR-021-W1`. After the first roll older rows are in
-   `<name>.<month>.jsonl`: change their checks to `<name>*.jsonl` in the merge's records.
+1. Self-review of the whole diff (`git diff 0930e316..story/DATA-3`; three sessions built it), merge main into the branch if main's code moved,
+   `autopilot.sh proof main..story/DATA-3`, the suite in the clean copy, then `review_required`.
+2. **In the merge's records:** a watch `DATA-3-W1` (two edits: STATE and `config/milestones.yaml`): after the second night, the months are in
+   the index, no fault, no store in no class. And two open watches read these logs by name: in `FIX-098-W1` and `PR-021-W1` change the
+   checks to `<name>*.jsonl`, since older rows are in `<name>.<month>.jsonl` after the first roll.
 
 Checked: the glob for a store directly in `logs/` works. A live file with no dated row is never rolled, so it stays on the volume. A month's
 file is named after the month before the night it was closed; the days it really holds are in its index entry.

@@ -1,19 +1,20 @@
-# DATA-3 resume (1 Jan 2027, autopilot 0101-1232-p14; step 1 built, replayed and documented, suite left)
+# DATA-3 resume (1 Jan 2027, autopilot 0101-1255-p15; step 1 self-reviewed and proven, suite left)
 
-**State:** all of step 1 is committed on **`story/DATA-3`, `712b1edb`** (base `0930e316`). Nothing is uncommitted. The replay on production's
-data shows no difference. Tests near the change pass; the full suite and `proof` have not run.
+**State:** all of step 1 is committed on **`story/DATA-3`, `9b3f371e`** (base `0930e316`). Nothing is uncommitted. The whole diff was read
+once more, one gap fixed with its test; `proof`: proven. Tests near the change pass; the full suite has not run.
 
-**Read:** [the build sheet](DATA-3-implementation.md): "Phase 3", "Design" and "Left to do in step 1".
+**Read:** [the build sheet](DATA-3-implementation.md): "Phase 4" and "Left to do in step 1".
 
 **Next step, exactly:**
-1. `git checkout story/DATA-3`. Read the whole diff once (`git diff 0930e316..HEAD -- services core scripts src config.yaml config`), three
-   sessions built it. Main files: `services/data/stores/history.py`, `store_classes.py`, `metrics_cards.py` (`_run_log`),
-   `tests/unit/ops/test_history_data3.py`.
-2. `/home/coder/project/autopilot/autopilot.sh proof main..story/DATA-3`.
-3. Back on main: `autopilot.sh suite start <commit>`; write `waits_for_run` in STATE and go on with the next ready story.
-4. When the suite passed on that commit: `review_required`. The fresh review is another session's.
+1. `git diff --name-only 9b3f371e...main -- ':(exclude,glob)docs/**' ':(exclude,glob)*.md'`: if it lists a file, merge main into the branch and
+   take that commit instead.
+2. `autopilot.sh suite start 9b3f371e` (it waits for a push under way; it refuses while a push is next in line). Write the `waits_for_run` it
+   prints into STATE and go on with the next ready story; do not watch it.
+3. `autopilot.sh suite result 9b3f371e` exits 0: set `review_required`. The fresh review is another session's.
+4. In the merge's records: the watch `DATA-3-W1`, and the checks of three open watches (build sheet, item 2; `FIX-044-W1` is due 5 Jan).
 
-**Box:** before tests, a suite or a browser make `/home/coder/project/paper/experiment/reviews.pause`; remove it after.
+**Box:** `/home/coder/project/paper/experiment/reviews.pause` is there for the push and runs out by itself at 14:50 IST on 1 Jan. Still
+needed then (the suite has not started): `touch` it again, and remove it when the suite has ended. Every hour of it costs the paper reviews.
 
 **Failing tests:** none known.
 

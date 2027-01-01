@@ -4,13 +4,12 @@
 
 - **Live: `026df8c`** (pushed 31 Dec 12:55; deploy SUCCESS, `/health` 200 at 14:09, CI green): FIX-098, FIX-101, DATA-1, CI-1. PR-024
   (shadow, watch `PR-024-W1`, 3 Jan) is live; FIX-083 to 096 are live since 28 Dec 14:18; of them only 088 and 096 are seen working.
-- **Watches:** **Passed 1 Jan:** `MODEL-1-W1`, `FIX-064-W1`,
-  `072-W1`, `088-W1`, `096-W1`. **Read today after 17:15:** `SA-029-W2` (its timer runs; STATE row) and `CLEAN-003-W1`.
+- **Watches:** **read today after 17:15:** `SA-029-W2` (its timer runs; STATE row) and `CLEAN-003-W1`.
 - **SA-041 is live:** `. ~/.ops_env; python scripts/ops/fetch_status.py` reads status.
 - **CLEAN-003 step B's light half done** (25 Dec 01:15; [receipt](evidence/CLEAN-003-B-implementation.md)): the daily weight
   proposal and the monthly forecast scorecard are off (`rl.learning_diagnostics_enabled: false`); the 1st's mail is the money
   audit alone. Live. The story is blocked on PR-048. Watch `CLEAN-003-W1` (1 Jan).
-- **PAPER-3's main run is going** on account b since 31 Dec 09:28 (amendment 3 is filed; 316 reviews; ends 11 Jan): start no second one ([resume](evidence/PAPER-3-resume.md)).
+- **PAPER-3's main run is going** on account b since 31 Dec 09:28 (amendment 3 is filed; 316 reviews; ends 11 Jan): start no second one ([resume](evidence/PAPER-3-resume.md)). Paused to 14:50 on 1 Jan for the push.
 - **[FIX-104](evidence/FIX-104.md) done 31 Dec, not live** (NSE's 2027 holidays; `FIX-104-W1`, 4 Jan), nor is
   [FIX-099](evidence/FIX-099.md) (cut thesis reviews; `FIX-099-W1`, 8 Jan), nor [SA-028](evidence/SA-028.md) step 1 (the app compiled ahead; `SA-028-W1`, 8 Jan; B-421),
   nor [FIX-097](evidence/FIX-097.md) (true reasons; `FIX-097-W1`, 8 Jan; B-425 to 427).
@@ -32,7 +31,7 @@
 - **[PAPER-5](stories/PAPER-5.md)** (the blind scorer) is still queued from 28 Dec.
 - **New tasks, 29 Dec** (yours; [research](evidence/DATA-RESEARCH-2026-12-29.md)): **[DATA-4](evidence/DATA-4-review.md) done 1 Jan, not live** (a trade
   names its advice, its analysis and the code; `DATA-4-W1`, 4 to 22 Jan; B-418). Then [LEARN-1](evidence/LEARNING-2026-12-29.md).
-  **[DATA-3](evidence/DATA-3-implementation.md) step 1 on `story/DATA-3` (`712b1edb`):** replayed, no difference; proof, suite, review left ([resume](evidence/DATA-3-resume.md)).
+  **[DATA-3](evidence/DATA-3-implementation.md) step 1 on `story/DATA-3` (`9b3f371e`):** replayed, proven; suite, review left ([resume](evidence/DATA-3-resume.md)).
   **[DATA-1](evidence/DATA-1.md) done 31 Dec:** the off-site copy restored, 7 of 7 databases readable; `DATA-1-W1`, 8 Jan.
 - **PR-025 step 1 is in** (light; `8ae47ad9`; [receipt](evidence/PR-025-implementation.md)): for 14 days discovery asks up to 20
   analyses twice and records both; nothing acts on it. Live. Watch `PR-025-W1` (3 Jan).

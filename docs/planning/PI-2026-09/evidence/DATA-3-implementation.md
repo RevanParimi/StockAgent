@@ -18,7 +18,7 @@ the whole diff, `proof`, the full suite.
 
 | Task | What it does | Before | It helped if | After |
 |---|---|---|---|---|
-| DATA-3, step 1 (in progress) | closed months of the run logs go to the bucket, 90 days stay close by, one reader sees both | every log stays on the volume; `search_shadow` alone adds about 36 MB a month | every reader gives the same answer before and after, on a copy of production's data | no difference on the copy of 31 Dec, after one fix; not reviewed, not live |
+| DATA-3, step 1 (in progress) | closed months of the run logs go to the bucket, 90 days stay close by, one reader sees both | every log stays on the volume; `search_shadow` alone adds about 36 MB a month | every reader gives the same answer before and after, on a copy of production's data | no difference on the copy of 31 Dec, after two fixes; not reviewed, not live |
 
 **Phase 3:** 1 Jan 2027, autopilot `0101-1232-p14`, Opus 5.6. Items 7 and 8 done; the code is committed: **`712b1edb` on `story/DATA-3`**
 (base `0930e316`, 30 files). Handed over at the context budget. Not done: `proof`, the self-review of the whole diff, the full suite.
@@ -41,6 +41,20 @@ the whole diff, `proof`, the full suite.
   and 200 of the map after the last edit. Deletions, broad-except, watches and map guards pass.
 - **Kept for the review, outside the repository:** `~/work/data3/copy/restored` (the copy, readable by this user only) and
   `~/work/data3/part.py history|figures|text|cost` (about 45 s side by side; it works in `/tmp`).
+
+**Phase 4:** 1 Jan 2027, autopilot `0101-1255-p15`, Opus 5.6. The whole diff read once more; one fix, **`9b3f371e` on `story/DATA-3`**; `proof`:
+proven (fails without the change, 111 tests pass with it). Not done: the full suite (a push of 38 commits goes first).
+
+- **Found and fixed, its test seen failing first:** `history()` lists the month files first and opens the live file last, after the bucket
+  has answered. A roll in between left that month's rows out without a word. It now raises: "a month was closed while it was read".
+- **A third open watch is affected, missed before:** `FIX-044-W1` (from 5 Jan) reads `_regime_state.dropped.jsonl`, which step 1 renames too.
+- **Checked and right:** the backup's rota and its clean-up never see the archive's objects (S3 names with a `/` are left out of the list, and
+  only names made like a backup are touched); `head` says "not there" only on a 404; `pyarrow` is in `requirements.txt`; every line of product
+  code that names a moved log by its path only writes it; `rl/verdict_shadow.jsonl`, which the shelf reads, is not moved.
+- **Seen and left, none removes or hides a record:** a row dated far ahead keeps its month on the volume with no message; one dated long ago
+  makes the month wait, named each week; the morning figures read the files by name too, so a run by hand at the very moment of the roll
+  (about 23:35 on a month's first night) fails for that log or counts short until the next morning.
+- **Tests:** this story's file 43 passed; figures, sizes, watchdog and scheduler 90; backup and job runs 207; map 200; five guards pass.
 
 ## The five-year rule, confirmed before it was written (card, "Done when")
 
@@ -79,11 +93,11 @@ the learning's dated files as whole months, each only after its readers of old r
 
 ## Left to do in step 1, in order
 
-1. Self-review of the whole diff (`git diff 0930e316..story/DATA-3`; three sessions built it), merge main into the branch if main's code moved,
-   `autopilot.sh proof main..story/DATA-3`, the suite in the clean copy, then `review_required`.
+1. The suite in the clean copy on `9b3f371e` (merge main into the branch first if main's code moved), then `review_required`.
 2. **In the merge's records:** a watch `DATA-3-W1` (two edits: STATE and `config/milestones.yaml`): after the second night, the months are in
-   the index, no fault, no store in no class. And two open watches read these logs by name: in `FIX-098-W1` and `PR-021-W1` change the
-   checks to `<name>*.jsonl`, since older rows are in `<name>.<month>.jsonl` after the first roll.
+   the index, no fault, no store in no class. And three open watches read these files by name: in `FIX-098-W1`, `PR-021-W1` and `FIX-044-W1`
+   (with its probe, `analysis_data/fix044/prod_state_probe.py`) change the checks to `<name>*.jsonl`, since older rows are in
+   `<name>.<month>.jsonl` after the first roll.
 
 Checked: the glob for a store directly in `logs/` works. A live file with no dated row is never rolled, so it stays on the volume. A month's
 file is named after the month before the night it was closed; the days it really holds are in its index entry.

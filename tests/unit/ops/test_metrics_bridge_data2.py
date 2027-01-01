@@ -535,3 +535,54 @@ def test_the_command_shows_rows_it_could_not_read(capsys):
     metrics_bridge.run_bridge()
     assert metrics.main(["agent_calls", "1"]) == 0
     assert "(1 unread)" in capsys.readouterr().out
+
+
+def test_one_torn_line_is_named_for_a_month_not_for_ever(monkeypatch):
+    # DAYS[2] is a Friday and DAYS[5] a Monday: nothing is logged on the weekend between.
+    jsonl(run_log(), *[agent_row(DAYS[2])] * 30, "{ torn", *[agent_row(DAYS[5])] * 30, *[agent_row(DAYS[6])] * 30)
+    run()
+    assert checks.run_check("metrics_current").state == "pending"
+    later = NOW + timedelta(days=90)
+    monkeypatch.setattr(checks, "_now_ist", lambda: later)
+    run(later)
+    assert checks.run_check("metrics_current").state == "satisfied"
+    assert closed("agent_calls", DAYS[3]) is False       # it stays open and not known for good
+
+
+def test_a_source_already_named_for_a_low_day_is_named_anew_when_it_fails():
+    """Only a new subject is said at once: a failure must not hide behind an old low day."""
+    jsonl(run_log(), agent_row(DAYS[-1]), "{ torn")
+    run(NOW)
+    low = checks.run_check("metrics_current")
+    run_log().unlink()
+    run(NOW)
+    failed = checks.run_check("metrics_current")
+    assert set(failed.subjects) - set(low.subjects)
+
+
+def test_a_table_row_whose_time_cannot_be_read_holds_its_day_open():
+    call(DAYS[-2])
+    run(NOW - timedelta(days=1))
+    call(DAYS[-1])
+    noon = datetime(DAYS[-1].year, DAYS[-1].month, DAYS[-1].day, 12, tzinfo=IST)
+    put("llm_calls", ts=str(int(noon.timestamp())), caller="a", model="m1")
+    put("llm_calls", ts="19/01/2027 12:00", caller="a", model="m1")
+    run()
+    assert metrics_store.days_of("llm_calls")[DAYS[-1].isoformat()] == {
+        "read": 3, "understood": 1, "closed": False, "kind": "event"}
+
+
+def test_a_message_line_that_starts_with_another_days_date_is_no_record():
+    day = DAYS[4]
+    console_day(day, good_line(day), "2026-06-01 1234.5", good_line(day))
+    run()
+    assert "2026-06-01" not in metrics_store.days_of("console")
+    assert closed("console", day) is True
+
+
+def test_a_source_that_holds_nothing_is_said_not_called_counted():
+    call(DAYS[-1])
+    run()
+    result = checks.run_check("metrics_current")
+    assert result.state == "satisfied" and "search_shadow" in result.detail
+    assert "llm_calls" not in result.detail

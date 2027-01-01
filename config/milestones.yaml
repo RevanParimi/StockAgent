@@ -183,7 +183,8 @@ invariants:
       is counted again the next morning by itself. "Read too little" means the
       store's rows no longer match its card
       (services/data/stores/metrics_cards.py): fix the card; the day stays open
-      and is counted again. Raw rows may go only for a day that is closed, known
+      and is counted again. One torn line cannot be mended: its days stay not
+      known, and are named for 30 days. Raw rows may go only for a day that is closed, known
       and fully understood; ledger and result files never.
     docs: docs/TECHNICAL_DESIGN.md
 

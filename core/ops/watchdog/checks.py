@@ -492,11 +492,14 @@ def _folder_bytes(folder: Path) -> int:
     return total
 
 
+LOW_DAYS_NAMED = 30  # a day read too little is named this long; it stays open for good
+
+
 @check("metrics_current")
 def metrics_current() -> CheckResult:
     """DATA-2. Names last night's faults of the logs-to-figures bridge: it did
-    not run, a source failed (counted again the next night), a day was read too
-    little to be believed."""
+    not run, a source failed (counted again the next night), a recent day was
+    read too little to be believed."""
     from core.config import settings
     from services.data.stores import metrics_store
     from services.data.stores.metrics_cards import CARDS
@@ -513,29 +516,41 @@ def metrics_current() -> CheckResult:
     if last < due:
         return CheckResult("pending", f"The metrics bridge has not run since {last}.",
                            {"last_run": last}, subjects=("bridge",))
+    # A source's subject says what is wrong with it, so that a failure is said at
+    # once even while the source is already named for a day read too little.
     faults: dict[str, str] = {}
+    subjects: list[str] = []
+    empty: list[str] = []
+    recent = (now.date() - timedelta(days=LOW_DAYS_NAMED)).isoformat()
     for source in sorted(card.source for card in CARDS):
         run = runs.get(source)
         if run is None or run["ran_on"] < due:      # a night that stopped part way
             faults[source] = "never counted" if run is None else f"not counted since {run['ran_on']}"
+            subjects.append(source)
             continue
         days = metrics_store.days_of(source)
-        low = sorted(d for d, v in days.items()
-                     if v["read"] and v["understood"] < metrics_store.UNDERSTOOD_MIN * v["read"])
+        if not days:
+            empty.append(source)
+        low = sorted(d for d, v in days.items() if d >= recent and v["read"]
+                     and v["understood"] < metrics_store.UNDERSTOOD_MIN * v["read"])
         if run["error"]:
             faults[source] = f"not counted ({run['error']})"
+            subjects.append(source)
         elif low:
             faults[source] = (f"{len(low)} day(s) read too little, the last {low[-1]}: "
                               f"{metrics_store.not_known(days, low[-1])}")
+            subjects.append(f"{source}:low")
         elif yesterday in days and "usually" in (why := metrics_store.not_known(days, yesterday) or ""):
             faults[source] = f"{yesterday}: {why}"
-    evidence = {"last_run": last, "faults": faults}
+            subjects.append(f"{source}:usual")
+    evidence = {"last_run": last, "faults": faults, "empty": empty}
     if faults:
         said = "; ".join(f"{s}: {why}" for s, why in faults.items())
         return CheckResult("pending", f"Last night's figures are not complete. {said}.", evidence,
-                           repeat_days=7, speak_when_new=True, subjects=tuple(faults))
-    return CheckResult("satisfied", f"{len(CARDS)} sources counted up to {yesterday}.", evidence,
-                       quiet=True)
+                           repeat_days=7, speak_when_new=True, subjects=tuple(subjects))
+    nothing = f" Nothing yet in: {', '.join(empty)}." if empty else ""
+    return CheckResult("satisfied", f"{len(CARDS) - len(empty)} sources counted up to {yesterday}.{nothing}",
+                       evidence, quiet=True)
 
 
 @check("log_archive_size")

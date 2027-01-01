@@ -84,8 +84,11 @@ def _table(table: str, column: str, *fields: str) -> Callable:
             sql = f"SELECT {', '.join((column, *fields))} FROM {table}"
             args: tuple = ()
             if since is not None:
-                sql += f" WHERE {column} >= ?"
-                args = ((since - timedelta(days=1)).isoformat(),)
+                # A time that is no time would sort out of the window and its row be lost
+                # unseen: those written since the window's first row are read as well.
+                sql += (f" WHERE {column} >= ? OR (({column} IS NULL OR {column} NOT GLOB '????-??-??*')"
+                        f" AND rowid > COALESCE((SELECT MIN(rowid) FROM {table} WHERE {column} >= ?), 0))")
+                args = ((since - timedelta(days=1)).isoformat(),) * 2
             for row in conn.execute(sql + " ORDER BY rowid", args):
                 yield dict(row)
         finally:
@@ -157,8 +160,11 @@ def _console(since: date | None) -> Iterator:
                 if record is None:
                     other += bool(line.strip())
                     continue
-                records += 1
                 found = _CONSOLE.match(line)       # a row of its day alone is not understood
+                if found is None and record.group(1) != path.name[:10]:
+                    other += 1                     # message text that starts with a date
+                    continue
+                records += 1
                 yield {"day": record.group(1), **(found.groupdict() if found else {})}
         if other and not records:       # no line starts as a record does: the file's own day
             yield {"day": path.name[:10]}

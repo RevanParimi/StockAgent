@@ -12,6 +12,8 @@ rows. The 06:30 watchdog job runs it before its checks.
   7, for a review run again for a past day.
 - A row with no readable date counts, as not understood, against every day it
   may belong to: with no readable row after it in its file, every later day.
+  A result file is in grading order, not in date order, so there the day
+  charged can be the wrong one (a figure only: such files are never removed).
 - A day with under 95% of its rows understood stays open and is said.
 - A source that fails is named by the check and counted the next night; the
   others go on.

@@ -6616,14 +6616,15 @@ card names a user or a stock.
 - A row with no readable date counts against every day it may belong to: the
   latest dated day before it in its file, each day up to the next dated row
   and, with none, each day since. So a log that renames its date field holds
-  its later days open, and never closes them at zero.
+  its later days open, and never closes them at zero. (A result file is in
+  grading order, so there the day charged can be the wrong one.)
 - A day with under 95% of its rows understood stays open. It, and a day with
   under half the rows that weekday usually has (an NSE holiday excepted),
   reads "not known", never zero. A value that is not a number (NaN, infinity)
   makes its row not understood.
 - A source that cannot be read is counted the next morning; the others go on.
   The `metrics_bridge_current` invariant names it, a night that did not run, a
-  source a night never reached and a day read too little.
+  source a night never reached and a day of the last 30 read too little.
 - Each figure is a count, a sum and counts in bands 10% wide, so the median and
   the 95th percentile of any number of days can be worked out. A stored 95th
   percentile could not be added up.

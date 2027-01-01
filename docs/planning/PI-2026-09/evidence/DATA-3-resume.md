@@ -1,20 +1,23 @@
-# DATA-3 resume (1 Jan 2027, autopilot 0101-1219-p13; step 1 built and tested, records and replay left)
+# DATA-3 resume (1 Jan 2027, autopilot 0101-1305-p16; step 1 proven, its full suite started)
 
-**State:** code and tests are written; 198 tests in the touched files pass. **Uncommitted in the checkout, on main** (no commit on
-`story/DATA-3` yet; it equals main of 12:20). First: `git checkout story/DATA-3 && git merge --ff-only main`, the files come along.
+**State:** all of step 1 is committed on **`story/DATA-3`, `9b3f371e`** (base `0930e316`). Nothing is uncommitted. Self-reviewed by
+0101-1255-p15; `proof`: proven. Its full suite was started in the clean copy on 1 Jan at 13:06 IST, behind the push's own suite (a suite
+takes about 27 minutes, so its end is expected near 14:05). p16 wrote no code.
 
-**Uncommitted:** `git status` shows 18 files, all of this story: `history.py`, `store_classes.py`, `readable_analysis.py` and
-`test_history_data3.py` are new (untracked); the rest are edits (job, check, settings, `config.yaml`, `milestones.yaml`, cards, logger,
-metrics store and bridge, allowlist, `DELETIONS.md`, three tests).
-
-**Read:** [the build sheet](DATA-3-implementation.md): "Phase 2", "Design" (settled) and "Left to do in step 1" (7 to 9).
+**Read:** [the build sheet](DATA-3-implementation.md): "Phase 4" and "Left to do in step 1".
 
 **Next step, exactly:**
-1. Item 7, the replay on a copy of production's data (how DATA-1 restored it: [DATA-1](DATA-1.md), "Part 2"). One difference stops the story.
-2. Item 8, the documents, the map (`python tools/architecture_map/model/generate.py`) and the Atlas build.
-3. Self-review of the whole diff (two sessions built it), commit on `story/DATA-3`, `autopilot.sh proof main..story/DATA-3`, the suite in the
-   clean copy, then `review_required`. Item 9 is for the merge's records.
+1. Remove `waits_for_run` from DATA-3's row in STATE. `/home/coder/project/autopilot/autopilot.sh suite result 9b3f371e`: only exit 0 is a
+   pass (3: still running). Not a pass: read the output it names, find the cause, and run again on a new commit.
+2. `git diff --name-only 9b3f371e...main -- ':(exclude,glob)docs/**' ':(exclude,glob)*.md'`: if it lists a file, merge main into the branch
+   and run the suite on that commit before the story is called done.
+3. A pass: set `review_required`. A session that built none of it does the fresh review (REVIEW.md), from the diff and the code.
+4. In the merge's records: the watch `DATA-3-W1`, and the checks of three open watches (build sheet, item 2; `FIX-044-W1` is due 5 Jan).
 
-**Box:** the paper's run goes on. Before tests, a suite or a browser, make `/home/coder/project/paper/experiment/reviews.pause`; remove it after.
+**Box:** `/home/coder/project/paper/experiment/reviews.pause` holds the paper's reviews for the push and runs out by itself at 14:50 IST on
+1 Jan. Once the push and this suite have both ended, remove it: every hour of it costs the paper reviews.
 
-**Failing tests:** none known. The full suite has not run on this code.
+**Failing tests:** none known.
+
+**Kept for the reviewer:** the copy of production's data in `~/work/data3`. The safety rail lets no session delete it: after the review the
+owner runs one command (HANDOFF, "Waits for you").

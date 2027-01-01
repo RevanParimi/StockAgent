@@ -1,26 +1,25 @@
-# Current handoff - 2027-01-01 (026df8c live; DATA-3 half built)
+# Current handoff - 2027-01-01 (026df8c live; DATA-3 built)
 
 ## Now
 
-- **Live: `026df8c`** (pushed 31 Dec 12:55; deploy SUCCESS, `/health` 200 at 14:09, CI green): FIX-098, FIX-101, DATA-1, CI-1. PR-024
-  (shadow, watch `PR-024-W1`, 3 Jan) is live; FIX-083 to 096 are live since 28 Dec 14:18; of them only 088 and 096 are seen working.
-- **Watches:** **Passed 1 Jan:** `MODEL-1-W1`, `FIX-064-W1`,
-  `072-W1`, `088-W1`, `096-W1`. **Read today after 17:15:** `SA-029-W2` (its timer runs; STATE row) and `CLEAN-003-W1`.
+- **Live: `423c71d`** (pushed 1 Jan 13:34; deploy SUCCESS, `/health` 200, CI green): now also FIX-097, 099, 104, SA-028 step 1,
+  DATA-2, DATA-4, OPS-009. FIX-083 to 096 are live since 28 Dec; of them only 088 and 096 are seen working.
+- **Watches:** **read today after 17:15:** `SA-029-W2` (its timer runs; STATE row) and `CLEAN-003-W1`.
 - **SA-041 is live:** `. ~/.ops_env; python scripts/ops/fetch_status.py` reads status.
 - **CLEAN-003 step B's light half done** (25 Dec 01:15; [receipt](evidence/CLEAN-003-B-implementation.md)): the daily weight
   proposal and the monthly forecast scorecard are off (`rl.learning_diagnostics_enabled: false`); the 1st's mail is the money
   audit alone. Live. The story is blocked on PR-048. Watch `CLEAN-003-W1` (1 Jan).
-- **PAPER-3's main run is going** on account b since 31 Dec 09:28 (amendment 3 is filed; 316 reviews; ends 11 Jan): start no second one. Unpaused 14:38 ([resume](evidence/PAPER-3-resume.md)).
-- **[FIX-104](evidence/FIX-104.md) done 31 Dec, not live** (NSE's 2027 holidays; `FIX-104-W1`, 4 Jan), nor is
-  [FIX-099](evidence/FIX-099.md) (cut thesis reviews; `FIX-099-W1`, 8 Jan), nor [SA-028](evidence/SA-028.md) step 1 (the app compiled ahead; `SA-028-W1`, 8 Jan; B-421),
-  nor [FIX-097](evidence/FIX-097.md) (true reasons; `FIX-097-W1`, 8 Jan; B-425 to 427).
+- **PAPER-3's main run is going** on account b since 31 Dec 09:28 (amendment 3 is filed; 316 reviews; ends 11 Jan): start no second one ([resume](evidence/PAPER-3-resume.md)). Paused to 14:50 on 1 Jan for the push.
+- **Live since 1 Jan, not yet seen working:** [FIX-104](evidence/FIX-104.md) (`FIX-104-W1`, 4 Jan), [FIX-099](evidence/FIX-099.md)
+  (`-W1`, 8 Jan), [SA-028](evidence/SA-028.md) step 1 (`-W1`, 8 Jan; B-421), [FIX-097](evidence/FIX-097.md) (`-W1`, 8 Jan; B-425 to 427).
 - **[PR-021](evidence/PR-021-review.md) and [FIX-102](evidence/FIX-102.md) live since 31 Dec:** each company's reported results are
   kept with the date they became public, beside the analysis; no analysis reads them. `PR-021-W1` keeps its dates.
 - `pytest` here exits 1 with all passed: a local file ([076](evidence/FIX-076.md), "Session 6").
 - **[HARNESS-38](evidence/HARNESS-38.md) live 1 Jan, with a push runner:** waiting commits go out by themselves; ask nobody. `HARNESS-38-W1`, 31 Jan.
-- **[EXAM-1](stories/EXAM-1.md) waits on a re-sit** (1 Jan; all 143, tmux `-L exam`): read it then ([resume](evidence/EXAM-1-resume.md)).
-  Then [EXAM-2](stories/EXAM-2.md). [OPS-009](evidence/OPS-009.md) done 1 Jan, not live (`OPS-009-W1`, 4 Jan).
-- **[DATA-2](evidence/DATA-2-review.md) done 1 Jan, not live** (`DATA-2-W1`, 4 Jan); B-429, 430.
+- **[EXAM-1](evidence/EXAM-1-resume.md):** re-sit clean; freeze built; run its tests, commit and close.
+  Then [EXAM-2](stories/EXAM-2.md). [OPS-009](evidence/OPS-009.md) done and live (`OPS-009-W1`, 4 Jan).
+- **[DATA-2](evidence/DATA-2-review.md) live** (`DATA-2-W1`, 4 Jan); B-429, 430.
+- **[HARNESS-40](evidence/HARNESS-40.md) done 1 Jan:** a phase's end names its story and whether it is finished; from the runner's next start.
 - **[HARNESS-37](evidence/HARNESS-37.md) part 1 passed** (1 Jan): 31 of 31 cards exact; part 2 from 18 Jan.
 - **[HARNESS-39](evidence/HARNESS-39.md) done 1 Jan:** renew a Claude sign-in only with `autopilot.sh login a|b` (the wrong account is
   not put in place). First real use: b, by 28 Jan.
@@ -30,9 +29,9 @@
 - **[FIX-098](evidence/FIX-098-review.md) done 31 Dec, live** (merged `2e865194`): growth is a year's growth, only EBITDA is called EBITDA, and
   a buyback in the news is checked against NSE's list and a size limit. `FIX-098-W1`, 3 Jan. B-416.
 - **[PAPER-5](stories/PAPER-5.md)** (the blind scorer) is still queued from 28 Dec.
-- **New tasks, 29 Dec** (yours; [research](evidence/DATA-RESEARCH-2026-12-29.md)): **[DATA-4](evidence/DATA-4-review.md) done 1 Jan, not live** (a trade
+- **New tasks, 29 Dec** (yours; [research](evidence/DATA-RESEARCH-2026-12-29.md)): **[DATA-4](evidence/DATA-4-review.md) live** (a trade
   names its advice, its analysis and the code; `DATA-4-W1`, 4 to 22 Jan; B-418). Then [LEARN-1](evidence/LEARNING-2026-12-29.md).
-  **[DATA-3](evidence/DATA-3-implementation.md) step 1 built, not reviewed:** 18 files uncommitted on main; replay, documents, suite left ([resume](evidence/DATA-3-resume.md)).
+  **[DATA-3](evidence/DATA-3-implementation.md) step 1 on `story/DATA-3` (`9b3f371e`):** suite passed 13:59; its fresh review is next ([resume](evidence/DATA-3-resume.md)).
   **[DATA-1](evidence/DATA-1.md) done 31 Dec:** the off-site copy restored, 7 of 7 databases readable; `DATA-1-W1`, 8 Jan.
 - **PR-025 step 1 is in** (light; `8ae47ad9`; [receipt](evidence/PR-025-implementation.md)): for 14 days discovery asks up to 20
   analyses twice and records both; nothing acts on it. Live. Watch `PR-025-W1` (3 Jan).
@@ -62,6 +61,7 @@
 
 - **Optional, silence keeps them:** five exam papers cannot reach 100 questions from the history (bug fixing 82,
   coding 61, diagnosis 78, finding gaps 84, test writing 55); they grow as stories are accepted.
+- **After DATA-3's review:** `! rm -r ~/work/data3` deletes its copy of production data (no session may).
 - **Two builders at once (HARNESS-36):** the plan is in `devops-product/docs/PARALLEL-STAGE1-OWNER.md`; nothing to
   say until the paper's main run is over.
 - **Optional, silence keeps today:** **"raise standing faults"** (B-194: a fault still happening is

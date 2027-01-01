@@ -1,21 +1,17 @@
-# DATA-3 resume (2 Jan 2027, autopilot 0102-0236-p9: step 2's code is built, handed over at the context budget)
+# DATA-3 resume (2 Jan 2027, autopilot 0102-0247-p10: step 2 is built; its suite runs, then a fresh review)
 
-Lane: decision path, then a fresh review. Branch **`story/DATA-3-step2`** (base `73beb1c9`): `b2a73d6d` (B-429 a), `3b0c9bb5` (the table's
-archive). Nothing uncommitted. Detail: [build sheet](DATA-3-implementation.md), its last two sections.
+Lane: decision path. Branch **`story/DATA-3-step2`**, tip `7f3988ce`. Nothing uncommitted. Detail: [build sheet](DATA-3-implementation.md),
+"Step 2, phase 3". Built by sessions p8, p9 and p10 of autopilot `0102`: the reviewer must be another session.
 
-**Built:** `services/data/stores/history.py` (`Moved.is_table`, "a table's rows", `_archive_table`, `_leave_table`, `_table_history`,
-`rows_that_left`, `_night`), `scripts/ops/run_cost.py` `_rows_of`, `core/portfolio/provenance.py` `_searches`, `deletions_allowlist.txt`.
-Tests: "step 2" in `tests/unit/ops/test_history_data3.py`, 14 cases; seen failing first. With three neighbouring files: 156 passed.
-
-**Not done:** the replay, the timing, documents, map, Atlas, `proof` of `3b0c9bb5`, self-review, the suite.
+**Done:** code, replay (no difference), timing, documents, map, Atlas, guards, `proof` (proven), watch `DATA-3-W2` and its STATE row (on the branch).
 
 ## Next, in order
 
-1. If it is 4 Jan or later, read `DATA-3-W1` first; a fault in step 1 goes before this.
-2. `git switch story/DATA-3-step2`, merge main.
-3. The replay on `~/work/data3/copy/restored` (`~/work/data3/part.py` shows how; copy `telemetry.db` too): history, all 390 runs in `run_cost`,
-   `walk_back`, the daily figures, before and after the nights of 1 Apr and 1 May 2027. One difference stops the story.
-4. Time `_leave_table` on 130,000 rows and read the write-ahead log's size after it: a writer waits at most 5 s, then loses its row.
-5. Documents: the sheet's "With it" (B-431 included), `log_store.py`'s "No retention cap", `store_classes.py` `TABLES` and its "(step 2)" lines;
-   BACKLOG: B-429 (a) fixed, (b)'s new trigger, one entry for the learning's files.
-6. Map, Atlas, guards, self-review of `main...story/DATA-3-step2`, `proof`, the suite in the clean copy, then `review_required`.
+1. `/home/coder/project/autopilot/autopilot.sh suite result 7f3988ceb0438872d038cfb7ca133b0307c2ad2c`. Exit 0: a pass. 3: still running, take another
+   story. Anything else: read its output, fix on the branch, commit, a new run.
+2. On a pass: remove `waits_for_run` from the DATA-3 row, set `review_required`, and do the fresh review of `main...story/DATA-3-step2` in that same
+   session (it did not implement). It reads the diff itself and uses the sheet only as leads.
+3. If main's code moved since (`git diff --name-only 7f3988ce...main -- ':(exclude,glob)docs/**' ':(exclude,glob)*.md'` lists a file), merge main and
+   run the suite on that commit before acceptance.
+4. On acceptance: merge; testing guide 12-AE is written; the copy `~/work/data3` may go (only the owner can delete it: tell them).
+5. If it is 4 Jan or later, read `DATA-3-W1` first; a fault in step 1 goes before this.

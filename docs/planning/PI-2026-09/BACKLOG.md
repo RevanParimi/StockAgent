@@ -1020,3 +1020,11 @@ a test of the guard.
 while `tests/hermetic.py` (`SEEDED`) reads that tracked file. `check_kt_docs.py` still passes.
 **Do:** copy the seeded files, with a test that shows the failure first.
 **Trigger:** the next task that touches the document checks.
+
+## B-439 — the learning's files and the full reports stay on the volume (filed 2 Jan 2027, DATA-3 step 2)
+
+**Seen** (production's copy of 31 Dec): `predictions/` and `rl/` month files 82 MB, about 25 MB a month; `scores.db` full reports 43.7 MB, about 23;
+`archived_envelopes/` 37 MB, about 11. Live forecasts, the advisor and the screens read old rows of each, so a bucket on those paths is a risk
+the room does not ask for yet.
+**Do:** first list which reads go past 90 days; then whole months with their `.dropped` versions, through `history()`, as the card of DATA-3 says.
+**Trigger:** the 06:30 forecast names a full volume within 12 months.

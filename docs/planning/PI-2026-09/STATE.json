@@ -8,9 +8,9 @@
     "report": "docs/audit/2026-09-10-repository-production-review.md",
     "production_modified": false
   },
-  "active_task": "DATA-3",
-  "next_task": "DATA-3",
-  "next_phase": "DATA-3 step 2 (decision path, Opus; story/DATA-3-step2): its code is built (3b0c9bb5); replay on the copy, timing, documents, suite: evidence/DATA-3-resume.md. Then HARNESS-41, 42, PR-049, PR-026. EXAM-2 is blocked on the owner (evidence/EXAM-2-resume.md). B-433 in a push window. LEARN-1-W1 from 3 Jan. PAPER-3 when its run ends. HARNESS-37 part 2 from 18 Jan. A P0 goes before all.",
+  "active_task": "HARNESS-41",
+  "next_task": "HARNESS-41",
+  "next_phase": "HARNESS-41 (light), while DATA-3 step 2's suite runs in the clean copy (no test, proof or packet until it ends). When it has passed: the fresh review of DATA-3 step 2 (decision path, Opus, story/DATA-3-step2, evidence/DATA-3-resume.md), before the next story. Then HARNESS-42, PR-049, PR-026. EXAM-2 is blocked on the owner (evidence/EXAM-2-resume.md). B-433 in a push window. LEARN-1-W1 from 3 Jan. PAPER-3 when its run ends. HARNESS-37 part 2 from 18 Jan. A P0 goes before all.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {"id": "LEARN-1-W1", "story": "LEARN-1", "due_ist": "after the 23:45 audit job on a deploy carrying f0305943; first look Sun 3 Jan 2027, deadline Mon 11 Jan 2027", "status": "pending", "check": "Read only on production: reason_judgements.jsonl (the owner's portfolio folder) has rows, reason_judge_tries.jsonl and the log show no judge failing every night. With 20 or more rows that have a held or failed reason: `python -B scripts/reasons_check.py sheet` (there, or on a copy with --folder), a fresh subagent given only the sheet writes the answers, `score` them. Pass: 16 of 20 agree; then set audit.reasons_mail true (light) and record. Fail: the mail stays off; a FIX card for the judge, then read again with --after.", "trigger": "The first continue from Sun 3 Jan 2027.", "record_in": "docs/planning/PI-2026-09/evidence/LEARN-1-implementation.md (a 'Production' section) and STATE/HANDOFF"},
@@ -7503,7 +7503,8 @@
         "evidence": "step 1: DATA-3-W1 from Mon 4 Jan 2027"
       },
       "blocked_reason": null,
-      "scope_note": "1 Jan 2027: step 1 (the run logs and the older versions of the learning's files) is accepted and merged. Left is step 2 (the large tables of telemetry.db, score_history_archive, the learning's dated files), its own phase and fresh review. 2 Jan: measured, only request_attempts moves; B-429 (a) is fixed on story/DATA-3-step2 (b2a73d6d), (b) stays in BACKLOG since no console row is removed. B-431 goes with it. Next: evidence/DATA-3-resume.md."
+      "scope_note": "1 Jan 2027: step 1 (the run logs and the older versions of the learning's files) is accepted and merged. Left is step 2 (the large tables of telemetry.db, score_history_archive, the learning's dated files), its own phase and fresh review. 2 Jan: measured, only request_attempts moves; B-429 (a) is fixed on story/DATA-3-step2 (b2a73d6d), (b) stays in BACKLOG since no console row is removed. B-431 goes with it. Built and tried on the copy, no difference (7f3988ce); its suite runs, then a fresh review: evidence/DATA-3-resume.md.",
+      "waits_for_run": {"done_file": "/home/coder/project/autopilot/runs/suite/7f3988ceb0438872d038cfb7ca133b0307c2ad2c.done", "look_at": "2027-01-02 04:52"}
     },
     {
       "id": "HARNESS-37",

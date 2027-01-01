@@ -195,3 +195,32 @@ copy, the timing, the documents, the map and the Atlas, `proof` of this commit, 
 4. **"Is the month still in the table?"** also compares that row's month: a table made anew starts its ids at 1 again and would have hidden a
    month of the bucket.
 5. **No count after the delete:** the ids were read in the same write transaction, so none can be missing.
+
+## Step 2, phase 3: tried on the copy, timed, documented (2 Jan 2027)
+
+Autopilot `0102-0247-p10`, Opus 5.6. `story/DATA-3-step2`: `d4d9e05a` (the write lock), `7f3988ce` (documents, map, Atlas, watch). The build is
+complete; its full suite runs in the clean copy on `7f3988ce`. Sessions that built step 2: `0102-0227-p8`, `0102-0236-p9`, `0102-0247-p10`.
+
+| Task | What it does | Before | It helped if | After |
+|---|---|---|---|---|
+| DATA-3, step 2 (built, for review) | whole months of `request_attempts` older than 90 days go to the bucket | about 20 MB a month, kept with no cap | the table stops growing after its 4th month; every reader answers the same on the copy | every answer the same on the copy; not live, first month leaves 1 Apr 2027 |
+
+**The replay, on production's copy of 31 Dec** (a folder as the bucket; counts and hashes only). No difference in any part:
+- **As it is:** 35,055 rows, all December. Nights of 31 Mar, 1 Apr (no day counted; backup not confirmed; all in order), 1, 2 and 3 May. Before and
+  after: the whole history, three days of it, `run_cost` for 522 runs (390 with rows, 20 with no summary), 410 walks back (370 reach an analysis,
+  1,239 searches). Nothing left before 1 Apr, or while a day was uncounted or the backup unconfirmed.
+- **Times moved on so that a run crosses the month's end:** December left on 1 Apr, January on 2 May; 123 runs, all with no summary and the one
+  over midnight among them. A second night did nothing. A bucket that does not answer was said.
+- **Daily figures:** the table's kept figures to 31 Dec unchanged (314 + 8 rows); it is not called missing on the mornings after.
+- Not covered: the copy is from before DATA-4, so no trade names a run; each run stood in as an idea a trade rests on.
+
+**Timed, and one fault found.** 140,220 rows held the write lock for 2.2 s, three quarters of it comparing. A writer waits 5 s, then its row is lost
+(`log_store.py`). Now the rows are compared in a read view first and the lock is taken for the delete only: **0.4 s**. SQLite refuses the delete if
+anything was written since; then once more under the lock (2.3 s with a write every 20 ms, none lost). Two tests, seen failing first. The
+write-ahead log reaches 21 to 26 MB that night; peak memory 182 MB.
+
+**Checks:** 735 tests of the files touched passed; seven guards pass; `proof main..story/DATA-3-step2`: proven. Self-review of the code diff: no
+further fault. The suite's result is not in yet.
+
+**Limits for the reviewer to weigh:** `rows_that_left` opens the database the settings name, while `walk_back` takes a path (no product code passes
+one). The time was measured on this box, not on production's disk.

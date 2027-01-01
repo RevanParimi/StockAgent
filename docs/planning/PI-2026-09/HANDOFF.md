@@ -19,11 +19,11 @@
   kept with the date they became public, beside the analysis; no analysis reads them. `PR-021-W1` keeps its dates.
 - `pytest` here exits 1 with all passed: a local file ([076](evidence/FIX-076.md), "Session 6").
 - **[HARNESS-38](evidence/HARNESS-38.md) live 1 Jan, with a push runner:** waiting commits go out by themselves; ask nobody. `HARNESS-38-W1`, 31 Jan.
-- **[EXAM-1](evidence/EXAM-1.md) done 1 Jan**; [EXAM-2](evidence/EXAM-2-resume.md): built, not checked, uncommitted in `exam`. [OPS-009](evidence/OPS-009.md) done and live (`OPS-009-W1`, 4 Jan).
+- **[EXAM-1](evidence/EXAM-1.md) done 1 Jan**; [EXAM-2](evidence/EXAM-2-resume.md): **blocked**, on exam branch `story/EXAM-2`. [OPS-009](evidence/OPS-009.md) done and live (`OPS-009-W1`, 4 Jan).
 - **[DATA-2](evidence/DATA-2-review.md) live** (`DATA-2-W1`, 4 Jan); B-429, 430.
 - **[HARNESS-37](evidence/HARNESS-37.md) part 1 passed** (1 Jan): 31 of 31 cards exact; part 2 from 18 Jan.
 - **[LEARN-1](evidence/LEARN-1-implementation.md) done 2 Jan** (light): each sale's and BUY dive's reasons judged by the
-  23:45 audit job; its mail is off until `LEARN-1-W1` (from 3 Jan). EXAM-2 goes on next. Filed 1 Jan: HARNESS-40, 41, 42,
+  23:45 audit job; its mail is off until `LEARN-1-W1` (from 3 Jan). DATA-3 step 2 is next. Filed 1 Jan: HARNESS-40, 41, 42,
   PR-049 (Ateve), and a Haiku test in HARNESS-23.
 - **[FIX-098](evidence/FIX-098-review.md) done 31 Dec, live** (merged `2e865194`): growth is a year's growth, only EBITDA is called EBITDA, and
   a buyback in the news is checked against NSE's list and a size limit. `FIX-098-W1`, 3 Jan. B-416.

@@ -8,9 +8,9 @@
     "report": "docs/audit/2026-09-10-repository-production-review.md",
     "production_modified": false
   },
-  "active_task": "EXAM-2",
-  "next_task": "EXAM-2",
-  "next_phase": "EXAM-2: Opus check of the uncommitted code in /home/coder/project/exam, then smoke run and full dry run (evidence/EXAM-2-resume.md). Then DATA-3 step 2 (decision path; B-429 a, b first), HARNESS-41, 42, PR-049, PR-026. B-433 in a push window. LEARN-1-W1 from 3 Jan. PAPER-3 when its run ends. HARNESS-37 part 2 from 18 Jan. A P0 goes before all.",
+  "active_task": "DATA-3",
+  "next_task": "DATA-3",
+  "next_phase": "DATA-3 step 2 (decision path; B-429 a, b first). Then HARNESS-41, 42, PR-049, PR-026. EXAM-2 is blocked on the owner (evidence/EXAM-2-resume.md). B-433 in a push window. LEARN-1-W1 from 3 Jan. PAPER-3 when its run ends. HARNESS-37 part 2 from 18 Jan. A P0 goes before all.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {"id": "LEARN-1-W1", "story": "LEARN-1", "due_ist": "after the 23:45 audit job on a deploy carrying f0305943; first look Sun 3 Jan 2027, deadline Mon 11 Jan 2027", "status": "pending", "check": "Read only on production: reason_judgements.jsonl (the owner's portfolio folder) has rows, reason_judge_tries.jsonl and the log show no judge failing every night. With 20 or more rows that have a held or failed reason: `python -B scripts/reasons_check.py sheet` (there, or on a copy with --folder), a fresh subagent given only the sheet writes the answers, `score` them. Pass: 16 of 20 agree; then set audit.reasons_mail true (light) and record. Fail: the mail stays off; a FIX card for the judge, then read again with --after.", "trigger": "The first continue from Sun 3 Jan 2027.", "record_in": "docs/planning/PI-2026-09/evidence/LEARN-1-implementation.md (a 'Production' section) and STATE/HANDOFF"},
@@ -2452,7 +2452,7 @@
       "points": 5,
       "priority": "P2",
       "scope": "planned",
-      "status": "in_progress",
+      "status": "blocked",
       "origin": "The owner's inbox, 29 Dec 2026 (autopilot 1230-0054-p7).",
       "depends_on": [
         "EXAM-1"
@@ -2466,7 +2466,7 @@
         "status": "not_applicable",
         "evidence": "Box tooling; nothing deploys."
       },
-      "blocked_reason": null
+      "blocked_reason": "Parked 2 Jan 02:25 by the three-tries guard (HARNESS-9): test_peeks_by_relative_and_linked_routes_are_seen failed 3 times in the exam folder (1: the planned failing run before the fix; 2 and 3: the test's own setup, a link into /usr and a copy under /tmp, both places the peek search allows). Work is on exam branch story/EXAM-2 (167 passed, 1 failed). Guard's recommended option, taken: park. Mine, for your word: 'continue EXAM-2', and the next phase finishes it (evidence/EXAM-2-resume.md)."
     },
     {
       "id": "FIX-068",

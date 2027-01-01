@@ -33,3 +33,30 @@ confines the file tools to the copy while `Bash` still runs.
 The box has no unprivileged namespaces (`unshare` refused, no `bwrap`), so a solver that runs commands (coding, bug
 fixing, test writing) cannot be cut off from the network or the disk. Its file tools are confined, `git push`,
 `railway`, `gh`, `curl`, `wget`, `ssh` are refused, and its calls are searched afterwards: a peek counts 0 and is named.
+
+## 2 January 2027, later (autopilot 0102-0157-p7): the Opus check, fixes, then parked by the three-tries guard
+
+**Opus check (Sonnet's code): changes requested, 15 findings**, reproduced. Worst: (1) no test could run in any solver copy of
+the three papers that run tests, because the watch list was removed; (2) the map's pages in the copy told the answer of 28
+questions; (3) the peek search missed 18 of 18 realistic routes and zeroed honest commands; (4) a false alarm on a clean
+change could score 100; also right answers that could not score 100, a question that always failed blocking the report,
+slow tests scoring for nothing, a resume that ignored fingerprints. The dry run would have passed over 1 to 4 and 7.
+
+**Haiku smoke run** (the code before the fixes; the live session path works): logic 1.0 (10 s), diagnosis 0.0 (69 s), coding
+0.0 after 26 minutes, in the copy where no test could run (finding 1). Judges asked 0.
+
+**Fixes written** (exam branch `story/EXAM-2`, commit `5525869`; `master` stays at `262d310`) for 1 to 8, 11 to 14, part of 9,
+10 and 15: 15 new tests, all 15 seen failing first. Last run: **167 passed, 1 failed**,
+`test_peeks_by_relative_and_linked_routes_are_seen`. **Nothing is accepted**: not re-frozen, judges' test not re-run, not
+re-checked.
+
+**Why it stopped.** HARNESS-9's guard: 3 failed tries at one error. The three: the planned failing run before any fix; after
+the fixes, a test setup that linked `.stockai` to `/usr/lib`, a place the search allows; then `git -C ../../marking-0`, which
+from the test's folder under `/tmp` lands in `/tmp`, also allowed. By reading, both are the test's setup, but the second also
+shows that the search allows any `/tmp` path outside `/tmp/claude*`. No fourth run. The guard counts a test-first red run as
+a try, so this can come back (B-437).
+
+**Open from the check, not fixed:** 9 (other strings the id strip changes beyond the colon case: not re-measured), 10 (no
+`faults` judge cases yet), 15 (a judge's usage limit makes the solver sit again; planted and real faults not shown apart).
+Finding 3's tool results are not searched. The sentence above that a peek "counts 0 and is named" holds only for what the
+search sees.

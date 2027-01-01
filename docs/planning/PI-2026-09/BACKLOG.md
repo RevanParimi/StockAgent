@@ -1005,3 +1005,18 @@ follows it. (g) "After a large order win, ABC closed at Rs 437.50, its highest s
 whole 16:30 review window, the slowest 0.50 s, so the M12 runbook's settings may be set (Healthcheck Path `/ready`, timeout 300 s, draining 30 s, replicas stay 1).
 **Do:** set them in Railway's service settings inside a push window, then see that the next deploy goes live and record it (rollback: empty the path).
 **Trigger:** the next phase that runs inside a push window.
+
+## B-437 — the three-tries guard counts the planned failing run as a try (filed 2 Jan 2027, EXAM-2)
+
+**Seen:** `autopilot/three_tries.py` counted the red run of a test-first fix (15 new tests, all meant to fail) as try 1, so two
+more rounds on one of them stopped the story. Every fix here is test-first, so it can come back.
+**Do:** count a failing test only once it has passed, or not on the run before the first change of product code; decide with
+a test of the guard.
+**Trigger:** the next harness task that touches the guard, or the next story parked this way.
+
+## B-438 — `run_kt_checks.py` cannot start its tests (filed 2 Jan 2027, EXAM-2)
+
+**Seen:** exit 4, `FileNotFoundError .../test_checkout_*/data/nse/key_registry.json`: the runner leaves `data/` out of its copy,
+while `tests/hermetic.py` (`SEEDED`) reads that tracked file. `check_kt_docs.py` still passes.
+**Do:** copy the seeded files, with a test that shows the failure first.
+**Trigger:** the next task that touches the document checks.

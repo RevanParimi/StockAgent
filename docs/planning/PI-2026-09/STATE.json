@@ -8113,6 +8113,28 @@
       "reviewed_revision": null,
       "production_verification": {"status": "verified", "evidence": "FIX-072-W1 passed 2027-01-01: see evidence/FIX-072.md, 'Production read, 1 Jan 2027'."},
       "blocked_reason": null
+    },
+    {
+      "id": "FIX-105",
+      "title": "A newly added stock counts as a missed review until its first forecast day",
+      "story": "docs/planning/PI-2026-09/stories/FIX-105.md",
+      "sprint": "routed",
+      "points": 2,
+      "priority": "P2",
+      "scope": "planned",
+      "status": "todo",
+      "origin": "Evening triage 1 Jan 2027: BACKLOG B-253's trigger seen again (39/40, the witness down).",
+      "depends_on": [],
+      "lane": "light",
+      "review_lane": "light: the run's counting and report; no buy, sell, size, grade or ledger change",
+      "implementation_receipt": null,
+      "review_receipt": null,
+      "reviewed_revision": null,
+      "production_verification": {
+        "status": "not_started",
+        "evidence": null
+      },
+      "blocked_reason": null
     }
   ],
   "history": [
@@ -9187,6 +9209,7 @@
     {"date": "2027-01-01", "event": "DATA-2 in progress (autopilot 0101-0846-p6, Sonnet 5.6): engine, cards, page times, command and 06:30 check built, 21 new tests pass; handed over at the context budget with the code uncommitted; Opus check, docs, guards, proof and suite owed."},
     {"date": "2027-01-01", "event": "DATA-2 accepted by a fresh review (autopilot 0101-1043-p10): its own examples equal the raw rows; three low limits in B-429; merged as 6b5ed3dd. DATA-2-W1 from 4 Jan."},
     {"date": "2027-01-01", "event": "HARNESS-39 done (autopilot 0101-1100-p11, Opus 5.6, light): autopilot.sh login a|b signs in beside and puts the sign-in in place only for the same account; 11 tests, seen failing first; the calendar's two entries name it. First real use: b, by 28 Jan. Next DATA-3."},
-    {"date": "2027-01-01", "event": "DATA-3 in progress (autopilot 0101-1210-p12, Opus 5.6): SEBI's five-year rule confirmed; step 1 designed and its two modules drafted, compiled only, no tests, uncommitted; handed over at the context budget. Step 2 (telemetry tables, the learning's dated files) is a later phase with its own review."}
+    {"date": "2027-01-01", "event": "DATA-3 in progress (autopilot 0101-1210-p12, Opus 5.6): SEBI's five-year rule confirmed; step 1 designed and its two modules drafted, compiled only, no tests, uncommitted; handed over at the context budget. Step 2 (telemetry tables, the learning's dated files) is a later phase with its own review."},
+    {"date": "2027-01-01", "event": "Evening triage (autopilot 0101-1831-p1, Sonnet): 12 causes, no P0, all marked; FIX-105 filed from B-253; B-298 and B-422 noted."}
   ]
 }

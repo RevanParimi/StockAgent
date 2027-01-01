@@ -1,5 +1,13 @@
 # HANDOFF archive - PI-2026-09
 
+## Finished entries, moved from Now to make room, 1 Jan 2027 (evening triage)
+
+- **[HARNESS-40](evidence/HARNESS-40.md) done 1 Jan:** a phase's end names its story and whether it is finished; from the runner's next start.
+- **[HARNESS-39](evidence/HARNESS-39.md) done 1 Jan:** renew a Claude sign-in only with `autopilot.sh login a|b` (the wrong account is
+  not put in place). First real use: b, by 28 Jan.
+- **[CI-1](evidence/CI-1-implementation.md) done 31 Dec:** GitHub's tests in 275 s, trialled beside the box suite for ten pushes; `CI-1-W1`, 8 Jan.
+- **[FIX-101](evidence/FIX-101.md) done 31 Dec, live:** Portfolio and Today open from stored prices (first open was 11.3 s, B-285); `FIX-101-W1`, 8 Jan.
+
 ## The evening triage of 31 Dec, moved from Now, 1 Jan 2027 (every cause has its task)
 
 - **Evening triage, 31 Dec** (6 causes, no P0, all marked): thesis reviews cut at 300 tokens, FIX-099 not being live

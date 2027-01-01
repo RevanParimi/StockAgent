@@ -10,7 +10,7 @@
   },
   "active_task": "DATA-3",
   "next_task": "DATA-3",
-  "next_phase": "Resume DATA-3 step 1 (evidence/DATA-3-resume.md; two new files uncommitted in the checkout, never run), then its fresh review. After 17:15 on 1 Jan first read SA-029-W2 and CLEAN-003-W1. HARNESS-39 is done. LEARN-1 is parked for the owner. EXAM-1 once exam/mine/out/sit.jsonl.done is there. PAPER-3 when its run ends. HARNESS-37 part 2 from 18 Jan. A P0 goes before all.",
+  "next_phase": "Resume DATA-3 step 1 (evidence/DATA-3-resume.md; built and tested, 18 files uncommitted on main; replay, documents, suite left), then its fresh review. After 17:15 on 1 Jan first read SA-029-W2 and CLEAN-003-W1. HARNESS-39 is done. LEARN-1 is parked for the owner. EXAM-1 once exam/mine/out/sit.jsonl.done is there. PAPER-3 when its run ends. HARNESS-37 part 2 from 18 Jan. A P0 goes before all.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {"id": "DATA-2-W1", "story": "DATA-2", "due_ist": "after the deploy carrying 6b5ed3dd; first look Mon 4 Jan 2027, deadline Mon 18 Jan 2027", "status": "pending", "check": "Read only on production: `scripts/ops/metrics.py <source> 7` for each source against the same count of the raw rows per IST day (telemetry.db and the files); `metrics_bridge_current` in /ops/status or the watchdog state; `page_times` rows per day and metrics.db's size. Pass: 7 past days equal the raw counts for every source that has rows, every source's `ran_on` is today, no source is named."},
@@ -8116,6 +8116,7 @@
     }
   ],
   "history": [
+    {"date": "2027-01-01", "event": "DATA-3 (autopilot 0101-1219-p13, Opus 5.6): step 1 built and tested (39 new tests), handed over at the context budget, still in progress. Left: the replay on a copy of production's data, documents and map, proof, full suite, then the fresh review."},
     {"date": "2027-01-01", "event": "DATA-2 review_required (autopilot 0101-0921-p8, Sonnet 5.6): the first Opus check's seven findings and four of the second's fixed, each test first; proof proven (48 tests); the third pass of the Opus check: no changes needed. Full suite on 1ac0513a running in the clean copy. B-429, B-430. Next HARNESS-37."},
     {"date": "2027-01-01", "event": "LEARN-1 parked (autopilot 0101-0837-p5, Sonnet 5.6): the three-tries guard, one new test failed three times on its own set-up; 16 of 17 pass; unfinished work on story/LEARN-1 (32095397), Opus check, proof and suite owed. Five inbox lines filed: HARNESS-40, 41, 42, PR-049 and an addition to HARNESS-23. Next DATA-2."},
     {"date": "2027-01-01", "event": "OPS-009 done (autopilot 0101-0806-p4, Sonnet 5.6, light): config/expiries.yaml has sign-in a to 31 Jan 2027 and b to 28 Jan 2027; watch OPS-009-W1. Next LEARN-1."},

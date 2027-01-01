@@ -1,21 +1,20 @@
-# DATA-3 resume (1 Jan 2027, autopilot 0101-1210-p12; step 1 half built)
+# DATA-3 resume (1 Jan 2027, autopilot 0101-1219-p13; step 1 built and tested, records and replay left)
 
-**State:** drafted, compiled, **never run, no tests**. Nothing is committed but the records. `story/DATA-3` exists and equals main:
-check it out (bring it up to main first), the two files come along.
+**State:** code and tests are written; 198 tests in the touched files pass. **Uncommitted in the checkout, on main** (no commit on
+`story/DATA-3` yet; it equals main of 12:20). First: `git checkout story/DATA-3 && git merge --ff-only main`, the files come along.
 
-**Uncommitted, new, in the checkout (leave them):**
-- `services/data/stores/store_classes.py`: each store's class and why it stays; `class_of`, `unclassed`.
-- `services/data/stores/history.py`: `MOVED`, `roll`, `_archive_month`, `_leave`, `run` (the night), `history` (the reader), `files_of`.
+**Uncommitted:** `git status` shows 18 files, all of this story: `history.py`, `store_classes.py`, `readable_analysis.py` and
+`test_history_data3.py` are new (untracked); the rest are edits (job, check, settings, `config.yaml`, `milestones.yaml`, cards, logger,
+metrics store and bridge, allowlist, `DELETIONS.md`, three tests).
 
-**Read:** the build sheet, [DATA-3-implementation.md](DATA-3-implementation.md): "Design" (8 decisions, settled) and "Left to do in step 1".
-SEBI's five years are confirmed there; do not search again.
+**Read:** [the build sheet](DATA-3-implementation.md): "Phase 2", "Design" (settled) and "Left to do in step 1" (7 to 9).
 
-**Next step, exactly:** "Left to do" 1 and 2 (the draft does not run without them: `metrics_store.ist_day`, `settings.HISTORY_ENABLED`,
-`settings.HISTORY_VOLUME_DAYS`), then the tests of 6, then 3 to 5.
-
-**Patterns to copy:** DATA-2's wiring (`git show 71aaa784 --stat`: check, milestones, settings, map, Atlas); a folder as the bucket:
-`BACKUP_OFFSITE_TARGET=dir` with `BACKUP_OFFSITE_DIR` and `BACKUP_ENCRYPTION_KEY` (`tests/unit/ops/test_store_sizes_data1.py`).
+**Next step, exactly:**
+1. Item 7, the replay on a copy of production's data (how DATA-1 restored it: [DATA-1](DATA-1.md), "Part 2"). One difference stops the story.
+2. Item 8, the documents, the map (`python tools/architecture_map/model/generate.py`) and the Atlas build.
+3. Self-review of the whole diff (two sessions built it), commit on `story/DATA-3`, `autopilot.sh proof main..story/DATA-3`, the suite in the
+   clean copy, then `review_required`. Item 9 is for the merge's records.
 
 **Box:** the paper's run goes on. Before tests, a suite or a browser, make `/home/coder/project/paper/experiment/reviews.pause`; remove it after.
 
-**Failing tests:** none written.
+**Failing tests:** none known. The full suite has not run on this code.

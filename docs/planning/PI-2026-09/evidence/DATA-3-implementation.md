@@ -4,9 +4,21 @@
 **compiled only: nothing has been run and no test is written.** Two new files, uncommitted in the checkout:
 `services/data/stores/store_classes.py`, `services/data/stores/history.py`.
 
+**Phase 2:** 1 Jan 2027, autopilot `0101-1219-p13`, Opus 5.6. Items 1 to 6 of "Left to do" built and tested. Handed over at the context
+budget; uncommitted in the checkout (18 files, the list is in the resume file). Not done: items 7 to 9, the self-review of
+the whole diff, `proof`, the full suite.
+
+- **Tests:** `tests/unit/ops/test_history_data3.py`, 39 tests. With the neighbouring files: 198 passed, 0 failed.
+  Before that all of `tests/unit/ops` and four files beside it: 1,668 passed, 4 failed; the four are fixed and were run again.
+- **Changed in the draft:** an object in the bucket is never written over (a volume restored from an older backup has an older index); the
+  night's own errors cannot reach the backup job.
+- **The job:** `history.run` runs after the backup, also when the backup failed (then `backup_confirmed` is false and nothing leaves).
+- **A test on main that breaks by date, fixed here:** `test_store_sizes_data1.py::test_a_night_is_kept_once_and_read_back` asked for sizes since
+  1 Jan 2027; from that day on, a backup-job test run before it in the same process adds today's row. It now uses a day in 2099.
+
 | Task | What it does | Before | It helped if | After |
 |---|---|---|---|---|
-| DATA-3, step 1 (in progress) | closed months of the run logs go to the bucket, 90 days stay close by, one reader sees both | every log stays on the volume; `search_shadow` alone adds about 36 MB a month | every reader gives the same answer before and after, on a copy of production's data | not built yet: drafted, not run |
+| DATA-3, step 1 (in progress) | closed months of the run logs go to the bucket, 90 days stay close by, one reader sees both | every log stays on the volume; `search_shadow` alone adds about 36 MB a month | every reader gives the same answer before and after, on a copy of production's data | built, holds in tests; the copy of production's data is not tried yet; not live |
 
 ## The five-year rule, confirmed before it was written (card, "Done when")
 
@@ -45,23 +57,17 @@ the learning's dated files as whole months, each only after its readers of old r
 
 ## Left to do in step 1, in order
 
-1. `metrics_store.ist_day`: move `_day` there from `metrics_bridge.py` (the draft calls it); the bridge keeps its name for it.
-2. Settings `HISTORY_ENABLED` (true) and `HISTORY_VOLUME_DAYS` (90): a `history:` block in `config.yaml` with a ROLLBACK LINE, `base.py`.
-3. `metrics_cards._run_log` reads `history.files_of(...)`, the months then the live file, **as one file** (one `NEXT_FILE`, at the end), and
-   raises `Missing` only when there is none: after a roll the live file is absent until the next row.
-4. `analysis_logger.py`: stop writing the readable log; `scripts/ops/readable_analysis.py` renders it on request from `history("analysis_rich")`.
-   `tests/unit/test_run_history_durable_path.py:119` names the old constant.
-5. `scheduler._backup_job`: call `history.run(backup_confirmed=...)` after the backup. A check `history_archive` at 06:30 (not run, faults,
-   waiting, unclassed) with its entry in `config/milestones.yaml`.
-6. Tests first where they can be (`tests/unit/ops/test_history_data3.py`): every store in `stores.yaml`, every telemetry table and every
-   `data/<name>` in the code has a class; a copy cut short, changed, or a silent bucket removes nothing; a row written during the roll is
-   kept; a second night changes nothing; a crash between index and removal; the metrics and `history` are equal before and after; a row
-   with a user id is refused; torn and undated lines come back byte for byte.
+Items 1 to 6 (day helper, settings, the figures' reader, the plain text on request, the job and its check, the tests) are done: phase 2.
+
 7. **The replay on production's data:** the newest off-site copy restored on the box as DATA-1 did, a folder as the bucket; compare every
    reader before and after; then delete the copy. One difference stops the story.
-8. `DELETIONS.md` and the allowlist (`_leave`, `_put`, `_fetch`, `_check_copy`, `_archive_month`), TECHNICAL_DESIGN, the M1, M3 and M12 pages,
-   the map's files and the Atlas, the testing guide, a watch `DATA-3-W1`.
+   Look there as well: does any row hold an account deeper than its top fields (`_PERSONAL` is read at the top level only); does
+   `readable_block` render every old row (a missing thesis raises); how long and how much memory the first archive night takes.
+8. `DELETIONS.md` and the allowlist are done. Left: TECHNICAL_DESIGN (the stores table near line 385, "Backups" step 6, "Daily figures"),
+   M1 line 160, M3 line 312, M12 lines 232, 337, 405-425 and 453, the map's `M12-operations.yaml` and `stores.yaml`, `atlas/M12.yaml`, `atlas.yaml`
+   (a new part changes the counts in the two Atlas tests), the testing guide (12-AE), a watch `DATA-3-W1`.
 9. **Two open watches read these logs by name:** `FIX-098-W1` and `PR-021-W1`. After the first roll older rows are in
    `<name>.<month>.jsonl`: change their checks to `<name>*.jsonl` in the merge's records.
 
-To check in the draft: the glob for a store directly in `logs/` (`./name.[0-9]...`); a live file with no dated row is never rolled.
+Checked: the glob for a store directly in `logs/` works. A live file with no dated row is never rolled, so it stays on the volume. A month's
+file is named after the month before the night it was closed; the days it really holds are in its index entry.

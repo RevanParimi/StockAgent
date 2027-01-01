@@ -6743,6 +6743,14 @@ before the write lock is taken, because a writer waits 5 seconds at most and
 then loses its row: 140,220 rows held the lock for 0.4 s. The
 other tables stay: none adds more than 2.5 MB a month.
 
+A month's index entry also names the runs with rows in it. A run's id is used
+again weeks later: the reason judge asks about a dive of 20 December in
+February, under that dive's id. So every month that names the run is read, and
+no other is fetched. If an older `telemetry.db` is put back that ends inside a
+month that had left, the readers take the missing rows from the bucket and give
+each row once. That month no longer equals its copy, so its rows stay in the
+table and the check below names it every morning until they are removed by hand.
+
 - **Reading.** `history("search_shadow", start, end)` gives the rows of any days
   from both places, in the order written. `scripts/ops/run_cost.py <run>` and the
   walk back from a trade (`provenance.walk_back`) find an old run's requests in

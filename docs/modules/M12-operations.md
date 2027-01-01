@@ -461,6 +461,7 @@ the credits alert does (`ops_alerts.py::_last_reading`).
 | The volume fills | warnings 60 days ahead and under 500 MB free, or the archive over 250 MB | the console archive stops under 300 MB free, with one marker line; the other stores go on (DATA-1) |
 | The volume is not mounted | an ERROR at start; `/ready` answers 503 | everything is written to the container's own disk, that ERROR too, and lost at the next redeploy |
 | The volume is lost | | at most one day: the newest encrypted copy in the bucket (restored on 31 Dec 2026, every database readable) |
+| An older `telemetry.db` is put back that ends inside a month that had left | the 06:30 check names the month each day ("changed after it was archived") until its rows are deleted from the table by hand | nothing: readers take the whole month from the bucket |
 | OpenRouter runs out | the first refused call; the streak | no early warning while the key has no limit (B-197) |
 
 **Space** **[M][I]**: 583 MB of 4,838 MB used, 4,238 MB free (decimal). On 30 Nov DELETIONS.md read

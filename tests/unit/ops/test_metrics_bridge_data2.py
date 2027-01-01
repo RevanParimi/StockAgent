@@ -573,8 +573,8 @@ def test_a_table_row_whose_time_cannot_be_read_holds_its_day_open():
         "read": 3, "understood": 1, "closed": False, "kind": "event"}
 
 
-# One sorts before every ISO date, the other after.
-unreadable_times = pytest.mark.parametrize("ts", ["19/01/2027 12:00", "no time"])
+# Sorted before every ISO date, or after; the last two have a date's form and are none.
+unreadable_times = pytest.mark.parametrize("ts", ["19/01/2027 12:00", "no time", "2026-13-40", "2027-13-40"])
 
 
 def unreadable_call(ts: str) -> None:

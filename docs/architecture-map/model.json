@@ -2312,7 +2312,7 @@
     "services/data/stores/history.py",
     "services/data/stores/score_store.py"
    ],
-   "lines": 159,
+   "lines": 156,
    "owner": "M5",
    "path": "core/portfolio/provenance.py"
   },
@@ -2828,7 +2828,7 @@
     "services/data/offsite.py",
     "services/data/stores/history.py"
    ],
-   "lines": 230,
+   "lines": 227,
    "owner": "M1.5",
    "path": "scripts/ops/run_cost.py"
   },
@@ -3890,7 +3890,7 @@
     "services/data/stores/metrics_store.py",
     "services/data/stores/store_classes.py"
    ],
-   "lines": 707,
+   "lines": 723,
    "owner": "M12.4",
    "path": "services/data/stores/history.py"
   },
@@ -13101,7 +13101,7 @@
   ]
  },
  "stamp": {
-  "commit": "7f3988ceb0438872d038cfb7ca133b0307c2ad2c",
+  "commit": "615ef2d5f681416a889c1e73d8a859bd8285a83e",
   "uncommitted_code": true
  },
  "stores": [

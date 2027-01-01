@@ -37,7 +37,7 @@ for _p in (_ROOT, _ROOT / "src"):
 
 from core.config import settings  # noqa: E402
 from services.data.offsite import OffsiteError  # noqa: E402
-from services.data.stores.history import HistoryError, rows_that_left  # noqa: E402
+from services.data.stores.history import HistoryError, with_rows_that_left  # noqa: E402
 
 LATEST = 10
 OK, NO_ROWS, UNREADABLE = 0, 1, 2
@@ -85,22 +85,19 @@ def _symbol(ticker: str | None) -> str | None:
     return ticker if ticker and _SYMBOL.fullmatch(ticker) else None
 
 
-def _rows_of(db: Path, run_id: str, ended: str | None) -> list[dict]:
+def _rows_of(db: Path, run_id: str) -> list[dict]:
     """A run's rows, in the order written: those in the table and those whose
-    month has left it. `ended` is the time of its summary, when it has one."""
-    rows = {r["id"]: r for r in _query(
-        db, f"SELECT {', '.join(_COLUMNS)} FROM request_attempts WHERE run_id = ? ORDER BY id", (run_id,))}
-    when = next(iter(rows.values()))["ts"] if rows else ended
-    for old in rows_that_left("request_attempts", run_id, when):
-        rows.setdefault(old["id"], {column: old.get(column) for column in _COLUMNS})
-    return [rows[key] for key in sorted(rows)]
+    month has left it."""
+    rows = _query(db, f"SELECT {', '.join(_COLUMNS)} FROM request_attempts WHERE run_id = ?", (run_id,))
+    return [{column: row.get(column) for column in _COLUMNS}
+            for row in with_rows_that_left("request_attempts", run_id, rows)]
 
 
 def run_report(db: Path, run_id: str) -> dict | None:
     """One run's requests, grouped by kind, host and model. None: no rows."""
     summary = _query(db, "SELECT ts, ticker, total_cost_usd FROM run_summaries "
                          "WHERE run_id = ? ORDER BY id DESC LIMIT 1", (run_id,))
-    rows = _rows_of(db, run_id, summary[0]["ts"] if summary else None)
+    rows = _rows_of(db, run_id)
     if not rows:
         return None
     groups: dict[tuple, list[dict]] = {}

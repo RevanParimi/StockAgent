@@ -32,6 +32,8 @@ than `history.volume_days`, its rows are written out as such a file, one line a
 row, and archived the same way; they then leave the table under the same three
 conditions, all in one transaction that first makes the lines again and
 compares them. A row that comes later for that month gets an object of its own.
+The index names the runs of each month, since a run's id is used again weeks
+later (the reason judge, core/audit/reasons.py).
 A row whose time cannot be read stays in the table. SQLite uses the freed pages
 again, so the database stops growing and does not shrink.
 
@@ -243,17 +245,18 @@ def _closed_months(conn: sqlite3.Connection, moved: Moved, before: date, entries
     return found
 
 
-def _in_table(conn: sqlite3.Connection, moved: Moved, entry: dict) -> bool:
-    """Whether an object's rows are still in the table: they leave all at once,
-    so its first one tells. A table made anew gives the same ids to other rows,
-    so that row's month counts too."""
-    return any(day is not None and day[:7] == entry["month"]
-               for day, _ in _table_rows(conn, moved, "id = ?", (entry["ids"][0],)))
+def _held(conn: sqlite3.Connection, moved: Moved, entry: dict) -> int:
+    """How many of an object's rows are in the table. They leave all at once, so
+    it is all or none, and a part only when an older telemetry.db was put back.
+    A table made anew gives the same ids to other rows, so the month counts too."""
+    days = (_day(moved, {moved.when: when}) for (when,) in conn.execute(
+        f"SELECT {moved.when} FROM {moved.live} WHERE id BETWEEN ? AND ?", tuple(entry["ids"])))
+    return sum(day is not None and day[:7] == entry["month"] for day in days)
 
 
 def _still_in_table(moved: Moved, entry: dict) -> bool:
     with closing(_open_db()) as conn:
-        return _in_table(conn, moved, entry)
+        return _held(conn, moved, entry) > 0
 
 
 # -- the index: which month is in which object -----------------------------------------------
@@ -407,7 +410,7 @@ def _put(bucket, path: Path, name: str, key: bytes) -> dict:
 
 
 def _archive_month(moved: Moved, month: str, files: dict[str, Path], bucket, key: bytes,
-                   data_dir: Path, now: datetime, ids: list[int] | None = None) -> str:
+                   data_dir: Path, now: datetime, of_table: dict | None = None) -> str:
     from services.data.offsite import ENC_SUFFIX
     taken = {e["object"] for e in _index(data_dir)}
     base = f"stockagent-history-{moved.name}-{month}"
@@ -425,9 +428,7 @@ def _archive_month(moved: Moved, month: str, files: dict[str, Path], bucket, key
                  "first_day": min(f["first_day"] for f in facts),
                  "last_day": max(f["last_day"] for f in facts),
                  "rows": sum(f["rows"] for f in facts), "files": facts,
-                 "encrypted": _put(bucket, parquet, name, key)}
-        if ids is not None:
-            entry["ids"] = ids
+                 "encrypted": _put(bucket, parquet, name, key), **(of_table or {})}
         parquet.unlink()
         _check_copy(bucket, key, entry, Path(td))
         manifest = Path(td) / (name + ".json")
@@ -443,9 +444,13 @@ def _archive_table(moved: Moved, before: date, bucket, key: bytes, data_dir: Pat
     with closing(_open_db()) as conn, tempfile.TemporaryDirectory(prefix="stockagent-history-") as td:
         for month, ids in sorted(_closed_months(conn, moved, before, _index(data_dir)).items()):
             path = Path(td) / f"{moved.live}.{month}.jsonl"
+            runs = set()
             with open(path, "wb") as out:
-                out.writelines(line for _, line in _month_lines(conn, moved, month, ids))
-            yield _archive_month(moved, month, {path.name: path}, bucket, key, data_dir, now, ids)
+                for _, line in _month_lines(conn, moved, month, ids):
+                    out.write(line)
+                    runs.add(_row(line).get("run_id"))
+            yield _archive_month(moved, month, {path.name: path}, bucket, key, data_dir, now,
+                                 {"ids": ids, "run_ids": sorted(runs - {None})})
 
 
 # -- leaving the volume ------------------------------------------------------------------------
@@ -611,11 +616,15 @@ def _fetch_all(name: str, entries: list[dict], data_dir: Path, folder: Path) -> 
     return {entry["object"]: _fetch(bucket, key, entry, folder) for entry in entries}
 
 
-def _left(conn: sqlite3.Connection, moved: Moved, first: str, last: str, data_dir: Path) -> list[dict]:
-    """The objects with rows of these days whose rows are not in the table now."""
-    return [entry for entry in _index(data_dir)
-            if entry["store"] == moved.name and entry["first_day"] <= last and entry["last_day"] >= first
-            and not _in_table(conn, moved, entry)]
+def _left(conn: sqlite3.Connection, moved: Moved, entries: list[dict]) -> list[dict]:
+    """Those of a table's objects whose rows are not all in the table now."""
+    return [entry for entry in entries if _held(conn, moved, entry) < entry["rows"]]
+
+
+def _place(moved: Moved, row: dict) -> tuple[int, str]:
+    """A row's place in the order written. Its time is part of it: a table put
+    back from an older copy gives the ids of the rows it lost again."""
+    return row["id"], row[moved.when]
 
 
 def _table_history(moved: Moved, start: date, end: date, data_dir: Path) -> Iterator[tuple[str, dict]]:
@@ -625,31 +634,38 @@ def _table_history(moved: Moved, start: date, end: date, data_dir: Path) -> Iter
         # that leaves meanwhile is still in this view.
         conn.execute("BEGIN")
         conn.execute(f"SELECT 1 FROM {moved.live} LIMIT 1").fetchone()
-        fetched = _fetch_all(moved.name, _left(conn, moved, first, last, data_dir), data_dir, Path(td))
+        entries = [entry for entry in _index(data_dir) if entry["store"] == moved.name
+                   and entry["first_day"] <= last and entry["last_day"] >= first]
+        fetched = _fetch_all(moved.name, _left(conn, moved, entries), data_dir, Path(td))
         parts = [((_day(moved, row), row) for _, line in _lines_in(path) for row in [_row(line)])
                  for path in fetched.values()]
         parts.append(_table_rows(conn, moved, f"{moved.when} >= ? AND {moved.when} < ?",
                                  ((start - timedelta(days=1)).isoformat(), (end + timedelta(days=2)).isoformat())))
-        for day, row in heapq.merge(*parts, key=lambda part: part[1]["id"]):
-            if day is not None and first <= day <= last:
+        given = None
+        for day, row in heapq.merge(*parts, key=lambda part: _place(moved, part[1])):
+            if day is not None and first <= day <= last and _place(moved, row) != given:
+                given = _place(moved, row)          # a month put back in part is in both places
                 yield moved.live, row
 
 
-def rows_that_left(name: str, run_id: str, when: str | None, *, data_dir: Path = DATA_DIR) -> list[dict]:
-    """The rows of one run that are in the bucket and not in the table any more,
-    by id. `when` is a time of the run as a row keeps it: that day and the days
-    on either side are searched, and with none every month. Raises when the
-    bucket is needed and does not answer: no row is never said for not known."""
+def with_rows_that_left(name: str, run_id: str, rows: list[dict], *, data_dir: Path = DATA_DIR) -> list[dict]:
+    """All rows of one run, in the order written: `rows`, which the caller has
+    just read from the table, and those in the bucket. A run's id can be used
+    again weeks later, so the index names the runs of each month and no day is
+    asked for. Raises when the bucket is needed and does not answer: no row is
+    never said for not known."""
     moved = store(name)
-    day = _day(moved, {moved.when: when})
-    days = ("", "~") if day is None else tuple(
-        (date.fromisoformat(day) + timedelta(days=n)).isoformat() for n in (-1, 1))
+    entries = [entry for entry in _index(data_dir) if entry["store"] == name and run_id in entry["run_ids"]]
     with closing(_open_db()) as conn:
-        left = _left(conn, moved, *days, data_dir)
+        left = _left(conn, moved, entries)
+    found = {_place(moved, row): row for row in rows}
     with tempfile.TemporaryDirectory(prefix="stockagent-history-") as td:
-        rows = [_row(line) for path in _fetch_all(name, left, data_dir, Path(td)).values()
-                for _, line in _lines_in(path)]
-    return sorted((row for row in rows if row.get("run_id") == run_id), key=lambda row: row["id"])
+        for path in _fetch_all(name, left, data_dir, Path(td)).values():
+            for _, line in _lines_in(path):
+                row = _row(line)
+                if row.get("run_id") == run_id:
+                    found.setdefault(_place(moved, row), row)
+    return [found[place] for place in sorted(found)]
 
 
 def history(name: str, start: date, end: date, *, data_dir: Path = DATA_DIR) -> Iterator[tuple[str, dict]]:

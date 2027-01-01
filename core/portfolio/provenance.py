@@ -81,25 +81,22 @@ def _advice_of(trade: dict, advice: list[dict]) -> dict | None:
 _SEARCH = ("ts", "provider", "outcome", "retry_cause")
 
 
-def _searches(conn: sqlite3.Connection, run_id: str, run_at: str | None) -> list[dict] | None:
+def _searches(conn: sqlite3.Connection, run_id: str) -> list[dict] | None:
     """The searches logged under `run_id`, oldest first; those whose month has
     left the table come from the bucket (DATA-3). None when it does not answer:
     that is not known, and not "no search"."""
     from services.data.offsite import OffsiteError
-    from services.data.stores.history import HistoryError, rows_that_left
-    found = {r["id"]: r for r in map(dict, conn.execute(
-        f"SELECT id, {', '.join(_SEARCH)} FROM request_attempts "
-        "WHERE run_id = ? AND kind = 'search' ORDER BY id", (run_id,)))}
+    from services.data.stores.history import HistoryError, with_rows_that_left
+    rows = [dict(r) for r in conn.execute(
+        f"SELECT id, kind, {', '.join(_SEARCH)} FROM request_attempts WHERE run_id = ? AND kind = 'search'",
+        (run_id,))]
     try:
-        when = run_at or next((row["ts"] for row in found.values()), None)
-        for row in rows_that_left("request_attempts", run_id, when):
-            if row["kind"] == "search":
-                found.setdefault(row["id"], row)
+        rows = with_rows_that_left("request_attempts", run_id, rows)
     except (HistoryError, OffsiteError, OSError) as exc:
         logger.warning("[provenance] run %s: its older searches are in the bucket, unread (non-fatal): %s",
                        run_id, exc)
         return None
-    return [{key: found[n].get(key) for key in _SEARCH} for n in sorted(found)]
+    return [{key: row.get(key) for key in _SEARCH} for row in rows if row["kind"] == "search"]
 
 
 def _model_calls(conn: sqlite3.Connection, run_id: str) -> list[dict]:
@@ -150,7 +147,7 @@ def walk_back(trade: dict, advice: Iterable[dict], analyses: Callable[[str], lis
             with closing(sqlite3.connect(uri, uri=True)) as conn:
                 conn.row_factory = sqlite3.Row
                 for run in runs:
-                    run["searches"] = _searches(conn, run["run_id"], (run["analysis"] or {}).get("run_at"))
+                    run["searches"] = _searches(conn, run["run_id"])
                     run["model_calls"] = _model_calls(conn, run["run_id"])
         except sqlite3.Error as exc:
             logger.warning("[provenance] call logs unread (non-fatal): %s", exc)

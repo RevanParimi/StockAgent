@@ -627,6 +627,7 @@ def test_a_silent_bucket_is_never_told_as_no_requests(table, monkeypatch, capsys
         assert said.out == "" and "bucket" in said.err
         assert walk(run)["runs"][0]["searches"] is None
     assert walk("run-11-25")["runs"][0]["model_calls"] == []    # that table was read
+    assert run_cost.main(["never-run"]) == run_cost.NO_ROWS     # the index names each month's runs
     assert run_cost.main(["run-01-03"]) == run_cost.OK          # its days need no bucket
     assert len(walk("run-01-03")["runs"][0]["searches"]) == 1
 
@@ -693,6 +694,95 @@ def test_a_new_table_whose_ids_start_again_hides_no_month_of_the_bucket(table):
         send(table, at(APRIL), f"new-{n}")
     assert rows("request_attempts", end=date(2026, 12, 31)) == old and len(old) == 86
     assert run_cost.run_report(TELEMETRY, "run-11-25") == cost
+
+
+def test_a_run_asked_about_again_weeks_later_keeps_its_whole_cost(table):
+    """The reason judge (core/audit/reasons.py) asks about a dive 30 sessions later, under the dive's run id."""
+    season(table)
+    send(table, at(date(2027, 2, 3)), "run-12-20", kind="model", provider="openrouter", model="vendor/judge")
+    morning(date(2027, 2, 10))
+    cost, steps = run_cost.run_report(TELEMETRY, "run-12-20"), walk("run-12-20")
+    assert cost["kinds"]["model"]["requests"] == 2 and len(steps["runs"][0]["searches"]) == 1
+    for day, left in ((APRIL, 11 + 1), (date(2027, 6, 1), 0)):  # December leaves, then January and February
+        done = night(day)
+        assert not done["faults"] and not done["waiting"]
+        assert held(table) == left
+        assert run_cost.run_report(TELEMETRY, "run-12-20") == cost and walk("run-12-20") == steps
+
+
+def test_a_part_of_a_month_put_back_is_never_read_as_the_whole(table, monkeypatch):
+    """An older telemetry.db is put back after December has left. It ends inside December, and the ids of the rows
+    that left are given again."""
+    season(table)
+    old, runs = rows("request_attempts", end=date(2026, 12, 31)), ("run-12-05", "run-12-20", "run-12-31")
+    searches_of = {run: run_cost.run_report(TELEMETRY, run)["kinds"]["search"]["requests"] for run in runs}
+    table.execute("CREATE TABLE older AS SELECT * FROM request_attempts WHERE id <= 50")
+    assert night(APRIL)["left"] == [NOV, DEC]
+    table.execute("DELETE FROM request_attempts")
+    table.execute("INSERT INTO request_attempts SELECT * FROM older")
+    table.execute("UPDATE sqlite_sequence SET seq = 50 WHERE name = 'request_attempts'")
+    for _ in range(40):
+        send(table, at(APRIL), "run-12-20")
+    assert rows("request_attempts", end=date(2026, 12, 31)) == old and len(old) == 86
+    searches_of["run-12-20"] += 40
+    assert {run: run_cost.run_report(TELEMETRY, run)["kinds"]["search"]["requests"] for run in runs} == searches_of
+    assert {run: len(walk(run)["runs"][0]["searches"]) for run in runs} == searches_of
+    done = night(APRIL + timedelta(days=1))
+    assert {NOV, DEC} == done["faults"].keys() | set(done["left"]) and "changed" in done["faults"][DEC]
+    monkeypatch.setattr(offsite.DirStore, "get",
+                        lambda *a: (_ for _ in ()).throw(offsite.OffsiteError("no answer")))
+    with pytest.raises(offsite.OffsiteError):
+        rows("request_attempts", end=date(2026, 12, 31))
+
+
+def test_a_day_of_the_table_is_the_indian_one(table):
+    """00:00 to 05:29 in India is still the day before in UTC, as the rows keep it."""
+    season(table)
+    send(table, "2026-12-31T23:59:59+00:00", "05:29")
+    for _ in range(2):
+        for day, runs in ((date(2026, 12, 31), ["run-12-31", "run-12-31", "midnight"]),
+                          (date(2027, 1, 1), ["midnight", "run-01-01", "run-01-01", "05:29"])):
+            assert [row["run_id"] for _, row in rows("request_attempts", day, day)] == runs
+        night(APRIL)
+    assert held(table, "2026-12") == 2
+
+
+def test_a_month_that_leaves_just_before_the_table_is_read_is_not_lost(table, monkeypatch):
+    before = season(table)
+    night(APRIL, confirmed=False)
+    real = history._fetch_all
+
+    def slow(*args):                                            # every month was still in the table
+        monkeypatch.setattr(history, "_fetch_all", real)
+        assert args[1] == [] and night(APRIL + timedelta(days=1))["left"] == [NOV, DEC]
+        return real(*args)
+
+    monkeypatch.setattr(history, "_fetch_all", slow)
+    assert rows("request_attempts") == before
+    assert held(table) == 11
+
+
+def test_rows_of_two_months_written_in_turns_each_go_with_their_own(table):
+    """Two processes at midnight: a row of December lies between two of November."""
+    for day, hour in ((date(2026, 11, 30), 23), (date(2026, 12, 1), 0), (date(2026, 11, 30), 23)):
+        send(table, at(day, hour), f"{day}")
+    morning(date(2026, 12, 3))
+    before = rows("request_attempts")
+    assert night(date(2027, 3, 1))["left"] == [NOV] and held(table) == 1
+    assert night(APRIL)["left"] == [DEC] and held(table) == 0
+    assert rows("request_attempts") == before and len(before) == 3
+
+
+def test_a_table_made_again_with_its_columns_in_another_order_is_the_same(table):
+    before = season(table)
+    night(APRIL, confirmed=False)
+    names = [column["name"] for column in table.execute("PRAGMA table_info(request_attempts)")]
+    table.execute(f"CREATE TABLE turned AS SELECT {', '.join(reversed(names))} FROM request_attempts ORDER BY id")
+    table.execute("DROP TABLE request_attempts")
+    table.execute("ALTER TABLE turned RENAME TO request_attempts")
+    done = night(APRIL + timedelta(days=1))
+    assert done["left"] == [NOV, DEC] and not done["faults"] and held(table) == 11
+    assert rows("request_attempts") == before
 
 
 # -- what the owner is told -------------------------------------------------------------------------------

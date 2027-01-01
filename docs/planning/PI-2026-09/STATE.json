@@ -8,9 +8,9 @@
     "report": "docs/audit/2026-09-10-repository-production-review.md",
     "production_modified": false
   },
-  "active_task": "EXAM-1",
-  "next_task": "EXAM-1",
-  "next_phase": "DATA-4 first if its suite on 0a9dd0a5 has ended (suite result; Opus): a pass is merged, steps in its resume file. Else EXAM-1 (light): its run ended 31 Dec 10:03, 143 of 143; resume file. PAPER-3 when its run ends. A P0 goes before all.",
+  "active_task": "DATA-4",
+  "next_task": "DATA-4",
+  "next_phase": "DATA-4 (Opus): its suite passed on 0a9dd0a5 (1 Jan 07:45): merge it, steps in its resume file. Do not change main's code before that merge; after it, OPS-009 (two dates in config/expiries.yaml) goes in the same push. Else EXAM-1 (light) once exam/mine/out/sit.jsonl.done is there: resume file. PAPER-3 when its run ends. A P0 goes before all.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {"id": "FIX-098-W1", "story": "FIX-098", "due_ist": "after the first Saturday discovery run on a deploy carrying FIX-098; first look Sun 3 Jan 2027, deadline Sun 17 Jan 2027", "status": "pending", "check": "Read-only (testing guide 02-Y). (1) today.text of every row since the deploy in data/logs/reported_financials.jsonl: a \"Same quarter a year earlier\" line, no \"nan\", and no \"EBITDA Margin\" beside a line that is EBIT. (2) Three companies of that Saturday against their own published quarter: Revenue YoY within 1 point or \"not available\", a margin called EBITDA within 3 points. (3) Every buyback note since the deploy (section_provenance in data_health.jsonl: company_news reason, second_search.buyback_check): the raw row in search_shadow.jsonl shows what went; none of it is the company's own fact, and no analysis that read \"[left out]\" counts it as a risk. No \"the news is read unchecked\" warning. No note at all by the deadline: close (3) on the tests. Fail: a FIX card, or B-416 promoted if its wording is seen.", "trigger": "The first continue from Sun 3 Jan 2027.", "record_in": "docs/planning/PI-2026-09/evidence/FIX-098-implementation.md (Production) and STATE/HANDOFF"},
@@ -2421,6 +2421,27 @@
       "blocked_reason": null
     },
     {
+      "id": "OPS-009",
+      "title": "Record the new end dates of Claude sign-ins a (31 Jan 2027) and b (28 Jan 2027) in config/expiries.yaml",
+      "sprint": "routed",
+      "points": 1,
+      "priority": "P3",
+      "scope": "planned",
+      "status": "todo",
+      "origin": "The owner's inbox, 1 Jan 2027: both sign-ins were renewed that day; config/expiries.yaml still says 2027-01-04 (a) and 2027-01-07 (b). Apply only after DATA-4 is merged, so its suite run stays good.",
+      "depends_on": [],
+      "lane": "light",
+      "review_lane": "light: two dates in a settings file the watchdog warns from",
+      "implementation_receipt": null,
+      "review_receipt": null,
+      "reviewed_revision": null,
+      "production_verification": {
+        "status": "not_started",
+        "evidence": "The deploy carries the new date."
+      },
+      "blocked_reason": null
+    },
+    {
       "id": "EXAM-1",
       "title": "The model exam: finish and freeze the questions",
       "story": "docs/planning/PI-2026-09/stories/EXAM-1.md",
@@ -2436,11 +2457,11 @@
       ],
       "waits_for_run": {
         "done_file": "/home/coder/project/exam/mine/out/sit.jsonl.done",
-        "look_at": "2026-12-31 13:00"
+        "look_at": "2027-01-01 21:00"
       },
       "lane": "light",
       "review_lane": "light: a private folder and harness tooling (no app code, no buy, sell, size, grade, ledger or access change)",
-      "implementation_receipt": "docs/planning/PI-2026-09/evidence/EXAM-1-resume.md",
+      "implementation_receipt": "docs/planning/PI-2026-09/evidence/EXAM-1.md",
       "review_receipt": null,
       "reviewed_revision": null,
       "production_verification": {
@@ -7545,6 +7566,27 @@
       "blocked_reason": null
     },
     {
+      "id": "HARNESS-39",
+      "title": "A renewed Claude sign-in cannot land on the wrong account: autopilot.sh login a|b",
+      "sprint": "routed",
+      "points": 2,
+      "priority": "P2",
+      "scope": "planned",
+      "status": "todo",
+      "origin": "The owner's inbox, 1 Jan 2027 07:30 (\"I think you did something to account b\"). Traced: a chat ran claude auth login straight into ~/.claude-b while the browser was signed in as account a, so b's folder became a and the app refused b's chats. Do: autopilot.sh login a|b signs in in an empty side folder, compares the account with the one the folder had, puts it in place only when they match, else keeps the old one and says which account came. A test with both cases. The sign-in entries of config/expiries.yaml point at it.",
+      "depends_on": [],
+      "lane": "light",
+      "review_lane": "light: harness tooling (agent-harness), no app code",
+      "implementation_receipt": null,
+      "review_receipt": null,
+      "reviewed_revision": null,
+      "production_verification": {
+        "status": "not_applicable",
+        "evidence": "Box tooling; nothing deploys."
+      },
+      "blocked_reason": null
+    },
+    {
       "id": "PR-025",
       "title": "Two runs must agree",
       "story": "docs/planning/PI-2026-09/stories/PR-025.md",
@@ -9064,6 +9106,7 @@
     {"date": "2026-12-31", "event": "CI-1 built and Opus-checked (autopilot 1231-0857-p3, Sonnet 5.6): on story/CI-1 219646c4, proven, pushed to ci-trial/first; its full suite has not run (the paper's main run holds the box lock), so it stays in_progress. FIX-098's suite passed on 7a80a019: review_required."},
     {"date": "2026-12-31", "event": "FIX-098's fresh review (autopilot 1231-0934-p4, Opus 5.6): changes requested on 7a80a019. On production's own search records the buyback filter also removes the company's own news (EMCURE, GULFOILLUB, METROPOLIS, SHARDAMOTR) and calls it another company's. PAPER-3 unblocked: amendment 3 filed, main run going."},
     {"date": "2026-12-31", "event": "DATA-4's fresh review (autopilot 1231-1221-p18, Opus 5.6), by reading only, since main's push held the box: no critical, high or medium finding; accepted at 68f11900 if its full suite (queued 12:22 IST) passes and two runs agree. One low finding: B-418."},
-    {"date": "2027-01-01", "event": "DATA-4 (autopilot 0101-0704-p1, Opus 5.6): main merged into story/DATA-4 (0a9dd0a5, one conflict in pipeline.py, both sides kept); proven; both owed runs passed (29 Dec reviewed by old and new code: same verdicts, sizes and prices; the day reviewed twice: no trade booked twice, 72 of 72 trades lead to their analysis). Full suite running there since 07:20. Not merged."}
+    {"date": "2027-01-01", "event": "DATA-4 (autopilot 0101-0704-p1, Opus 5.6): main merged into story/DATA-4 (0a9dd0a5, one conflict in pipeline.py, both sides kept); proven; both owed runs passed (29 Dec reviewed by old and new code: same verdicts, sizes and prices; the day reviewed twice: no trade booked twice, 72 of 72 trades lead to their analysis). Full suite running there since 07:20. Not merged."},
+    {"date": "2027-01-01", "event": "EXAM-1 (autopilot 0101-0722-p2, Sonnet 5.6, checked by Opus 5.6): the sitting runs on each change's own clock; the check's findings fixed with tests (exam 35fadb3, private); all 143 sit again. Accepted nothing. Inbox: the two sign-in dates are OPS-009, the wrong-account sign-in HARNESS-39."}
   ]
 }

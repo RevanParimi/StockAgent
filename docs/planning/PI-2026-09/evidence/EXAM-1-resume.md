@@ -2,22 +2,20 @@
 
 Accepted without a fresh-session review (light).
 
-## State (31 Dec 08:35; **exam code NOT committed**, base `2ecbf2f`)
+## State (1 Jan 08:00; exam `35fadb3`, all committed but `mine/out/sit.jsonl`)
 
-- Logic 102, 715 ready, 98 exam tests pass; Opus checked twice, all fixed with tests.
-- `mine/sit.py` (right and empty answer of coding and bug fixing) **still runs**: 73 of 143 at 08:30 (tmux `-L exam`, session `sit`,
-  rows `mine/out/sit.jsonl`, log `~/work/exam/sit.log`). Slow because it waits for other sessions' guarded tests, not broken.
-- **Two bad rows, one cause:** FIX-025 (right answer 0) and FIX-029 (held 593 of 595) both miss
-  `test_no_entry_of_its_own_on_a_dark_day_holds_the_add` and `..._and_no_regime_recorded_...` in `test_analysis_time_fix024.py` of that
-  time: its `_next_day_signals` builds on `date.today()`. FIX-044 mended it later, so main is not affected.
+- Both Opus reads done, findings fixed, 103 tests pass; detail: [EXAM-1.md](EXAM-1.md).
+- All 143 sit again since 07:54, each on its change's clock: tmux `-L exam` session `sit`, rows `mine/out/sit.jsonl`
+  (`.done` when over), log `~/work/exam/sit.log`. Yesterday's rows: `~/work/exam/sit-31dec.jsonl`.
+  It waits while a suite or a paper review holds the suite lock, so by day it may crawl until evening.
 
 ## Next
 
-1. **Those two:** read why the day matters (31 Dec is a month's last day), then either drop such tests from `must_pass` and `held` or
-   fix the copy's clock: a mark must not depend on the day of the sitting. Look for other questions with `date.today()` tests.
-2. **Opus check of the second round's fixes, still owed** (`sit.py` `untouched`, `to_sit`, `row_of`; `by_hand.py`
-   `same_question`, `_words`; `logic.py` merge; `made_calls.py`), then commit the exam folder.
-3. Read the run: `python3 mine/selfcheck.py`; no row with `error`; FIX-079, 084, 083, 034, PR-007 hold at least 788, 110,
-   50, 56, 107 (079: 788, 034: 56 so far). After a change to `sit.py` that alters a mark, run its ids again (`sit.py CLONE OUT ID`).
-4. Decide: diagnosis, planning and gap marks need EXAM-2's two judges. Proposal: close EXAM-1 on the other five and record that.
-5. Fingerprints. Optional: more real review faults (9), keys for 8 older changes, `facts` close to a specification.
+1. In `exam`: `python3 mine/selfcheck.py` (coding and bug fixing run, 0 failed). Every row right 1, empty 0, no `error`.
+2. Compare each question's `held` with yesterday's: a test that disappeared is one the clock broke. FIX-079, 084, 083,
+   034, PR-007 hold at least 788, 110, 50, 56, 107.
+3. After adding an id to `REAL_CLOCK` or `NOT_HELD`, sit it again by name (the row's digest does not cover them).
+4. Commit `mine/out/sit.jsonl`. Decide: diagnosis, planning and gap marks need EXAM-2's two judges; proposal: close
+   EXAM-1 on the other five and record that.
+5. Fingerprints; the card's "After"; delete this file when done. Optional: 9 more real review faults, keys for 8 older
+   changes, `facts` near a specification.

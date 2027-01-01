@@ -1,5 +1,11 @@
 # HANDOFF archive - PI-2026-09
 
+Moved out of HANDOFF's "Now" on 1 Jan 2027 (size limit):
+
+- **Your inbox, 28 Dec:** [FIX-098](stories/FIX-098.md) (three buy facts),
+  [OPS-008](stories/OPS-008.md) (the eyes checks are Claude's), [PAPER-5](stories/PAPER-5.md) (the blind scorer).
+- [OPS-008](evidence/OPS-008.md) done 30 Dec. Money fixes 075 to 095 are live: entries in the archive.
+
 Older handoff entries, moved word for word from [HANDOFF.md](HANDOFF.md): nothing in them was
 rewritten or dropped, so what they say was true on their date and may not be now. Read this file
 only when a card points here (AGENTS.md, "Continuing the active PI", step 1).

@@ -8,9 +8,9 @@
     "report": "docs/audit/2026-09-10-repository-production-review.md",
     "production_modified": false
   },
-  "active_task": "LEARN-1",
-  "next_task": "LEARN-1",
-  "next_phase": "LEARN-1 (light, STATE's order; OPS-009 done 1 Jan). A phase after 17:15 today first reads SA-029-W2 (its timer's file) and CLEAN-003-W1 (rows in pending_production_checks). EXAM-1 (light) once exam/mine/out/sit.jsonl.done is there: its resume file. PAPER-3 when its run ends. A P0 goes before all.",
+  "active_task": "DATA-2",
+  "next_task": "DATA-2",
+  "next_phase": "DATA-2 (light with a fresh review). LEARN-1 is parked for the owner's word (its resume file; branch story/LEARN-1). A phase after 17:15 today first reads SA-029-W2 (its timer's file) and CLEAN-003-W1 (rows in pending_production_checks). EXAM-1 (light) once exam/mine/out/sit.jsonl.done is there: its resume file. PAPER-3 when its run ends. A P0 goes before all.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {"id": "OPS-009-W1", "story": "OPS-009", "due_ist": "after the deploy carrying OPS-009; first look Mon 4 Jan 2027, deadline Fri 8 Jan 2027", "status": "pending", "check": "Read-only, railway ssh from StockAgent. First: the live deploy contains the OPS-009 commit; if not, wait. Pass: (1) the container's config/expiries.yaml has main's dates for claude_signin_a and claude_signin_b (31 and 28 Jan 2027 unless renewed again); (2) after a 06:30 run on that deploy, data/watchdog_state.json entries.nothing_lapses_soon names neither sign-in: last_state satisfied, or pending or unknown for another item or OpenRouter's key only. Fail: a FIX card.", "trigger": "The first continue from Mon 4 Jan 2027.", "record_in": "docs/planning/PI-2026-09/evidence/OPS-009.md (Production) and STATE/HANDOFF"},
@@ -7373,20 +7373,20 @@
       "points": 5,
       "priority": "P1",
       "scope": "planned",
-      "status": "todo",
+      "status": "blocked",
       "origin": "The owner, 29 Dec 2026, in a manual chat; evidence/LEARNING-2026-12-29.md.",
       "depends_on": [
         "DATA-4"
       ],
       "review_lane": "light: a record and a report; no buy, sell, size or grade reads it",
-      "implementation_receipt": null,
+      "implementation_receipt": "docs/planning/PI-2026-09/evidence/LEARN-1-implementation.md",
       "review_receipt": null,
       "reviewed_revision": null,
       "production_verification": {
         "status": "not_started",
         "evidence": null
       },
-      "blocked_reason": null
+      "blocked_reason": "Parked 1 Jan by the three-tries guard: one of the story's 17 new tests failed three times, each a fault in the test itself; the third cause is read and not yet applied. The work is on story/LEARN-1, not on main. May the next phase finish it? Recommended: yes. Receipt: evidence/LEARN-1-implementation.md."
     },
     {
       "id": "FIX-101",
@@ -8114,6 +8114,7 @@
     }
   ],
   "history": [
+    {"date": "2027-01-01", "event": "LEARN-1 parked (autopilot 0101-0837-p5, Sonnet 5.6): the three-tries guard, one new test failed three times on its own set-up; 16 of 17 pass; unfinished work on story/LEARN-1 (32095397), Opus check, proof and suite owed. Five inbox lines filed: HARNESS-40, 41, 42, PR-049 and an addition to HARNESS-23. Next DATA-2."},
     {"date": "2027-01-01", "event": "OPS-009 done (autopilot 0101-0806-p4, Sonnet 5.6, light): config/expiries.yaml has sign-in a to 31 Jan 2027 and b to 28 Jan 2027; watch OPS-009-W1. Next LEARN-1."},
     {"date": "2026-12-31", "event": "DATA-4 (autopilot 1231-1153-p17, Opus 5.6): proven. Each of its 67 product parts put back alone: 52 noticed by a test, 4 are comments or doubled schema lines, 11 were seven behaviours without a test; four tests cover them (68f11900, tests only). Still in progress: full suite, then the fresh review."},
     {"date": "2026-12-31", "event": "DATA-4 (autopilot 1231-1130-p15, Opus 5.6): handed over at the context budget, still in progress. Its whole diff and tests read once, no fault found; the offline replay of one real review day (29 Dec) through old and new code is written, not run. No test run yet."},

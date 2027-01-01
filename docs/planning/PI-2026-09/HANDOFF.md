@@ -17,19 +17,19 @@
   nor [FIX-097](evidence/FIX-097.md) (true reasons; `FIX-097-W1`, 8 Jan; B-425 to 427).
 - **[PR-021](evidence/PR-021-review.md) and [FIX-102](evidence/FIX-102.md) live since 31 Dec:** each company's reported results are
   kept with the date they became public, beside the analysis; no analysis reads them. `PR-021-W1` keeps its dates.
-- `pytest` here exits 1 with all passed: a local file ([076](evidence/FIX-076.md), "Session 6"). Money fixes 075 to 095 are live: entries in the archive.
+- `pytest` here exits 1 with all passed: a local file ([076](evidence/FIX-076.md), "Session 6").
 - **[HARNESS-38](evidence/HARNESS-38.md) live 1 Jan, with a push runner:** waiting commits go out by themselves; ask nobody. `HARNESS-38-W1`, 31 Jan.
 - **[EXAM-1](stories/EXAM-1.md) waits on a re-sit** (1 Jan; all 143, tmux `-L exam`): read it then ([resume](evidence/EXAM-1-resume.md)).
-  Then [EXAM-2](stories/EXAM-2.md). [OPS-009](evidence/OPS-009.md) done 1 Jan, not live (`OPS-009-W1`, 4 Jan). **Next: LEARN-1.**
+  Then [EXAM-2](stories/EXAM-2.md). [OPS-009](evidence/OPS-009.md) done 1 Jan, not live (`OPS-009-W1`, 4 Jan). **Next: DATA-2.**
+- **[LEARN-1](evidence/LEARN-1-implementation.md) parked, waits for your word:** a new test failed three times (the test's own
+  set-up); work on `story/LEARN-1`, not on main. Filed 1 Jan: HARNESS-40, 41, 42, PR-049 (Ateve), and a Haiku test in HARNESS-23.
 - **[CI-1](evidence/CI-1-implementation.md) done 31 Dec:** GitHub's tests in 275 s, trialled beside the box suite for ten pushes; `CI-1-W1`, 8 Jan.
-  [OPS-008](evidence/OPS-008.md) done 30 Dec.
 - **[FIX-098](evidence/FIX-098-review.md) done 31 Dec, live** (merged `2e865194`): growth is a year's growth, only EBITDA is called EBITDA, and
   a buyback in the news is checked against NSE's list and a size limit. `FIX-098-W1`, 3 Jan. B-416.
 - **Evening triage, 31 Dec** (6 causes, no P0, all marked): thesis reviews cut at 300 tokens, FIX-099 not being live
   (`65f0ef44`, `67415124`, notice `a8913f1d`) ─► FIX-099; NSE 404 on result documents (`72dc623b`) ─► B-422; noise
   `94c27760` (no NSE history row for KBUILD, the bhavcopy gave the close; can recur) and `3e81572b` (its notice).
-- **Your inbox, 28 Dec:** [FIX-098](stories/FIX-098.md) (three buy facts),
-  [OPS-008](stories/OPS-008.md) (the eyes checks are Claude's), [PAPER-5](stories/PAPER-5.md) (the blind scorer).
+- **[PAPER-5](stories/PAPER-5.md)** (the blind scorer) is still queued from 28 Dec.
 - **New tasks, 29 Dec** (yours; [research](evidence/DATA-RESEARCH-2026-12-29.md)): **[DATA-4](evidence/DATA-4-review.md) done 1 Jan, not live** (a trade
   names its advice, its analysis and the code; `DATA-4-W1`, 4 to 22 Jan; B-418). Then [LEARN-1](evidence/LEARNING-2026-12-29.md),
   DATA-2, DATA-3, HARNESS-37, in STATE after FIX-099. **[DATA-1](evidence/DATA-1.md) done 31 Dec:** the off-site copy restored, 7 of 7 databases readable; `DATA-1-W1`, 8 Jan.

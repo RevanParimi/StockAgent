@@ -55,3 +55,42 @@ B-429 (rows missing from a day that reads closed) is about tables and the consol
 skipped, 1 xfailed; 59 passed in the second part). Main had no code change since, so it merged as `1c32daa7` with no code difference from
 the reviewed commit. Items 1 to 3 done; 4 and 5 stand. `DATA-2-W1` also reads `<name>*.jsonl`. The `FIX-044-W1` probe now reads every
 dropped file of a folder in name order (on a two-file example it finds the step backward across the two files).
+
+# Step 2, fresh review (2 Jan 2027)
+
+**Verdict: changes requested at `7f3988ce`.** One medium finding: the card's first "Done when" (every reader answers the same before and
+after) is not met for `run_cost.py`. Nothing is lost, doubled or removed early; the archive itself held in every check.
+
+**Who:** autopilot `0102-0403-p12`, Opus 5.6, fresh: it built none of DATA-3. **Reviewed:** `git diff main...story/DATA-3-step2`, 26 files, sha256
+`d7c6e784…bf99b`. Its full suite passed on that commit (13,543 passed, 5 skipped, 1 xfailed; 59 in the second part).
+
+## Findings
+
+| # | Severity | Where | What | To do |
+|---|---|---|---|---|
+| 1 | **medium** | `history.py` `rows_that_left`; `run_cost.py` `_rows_of` | Only one day either side of one time of the run is searched. But a run's id is used again weeks later: the reason judge (LEARN-1, `core/audit/reasons.py:603`) asks about a BUY dive 30 sessions after it, and about a holding after its sale, under the id of the first analysis (`calls_about`). Example: a dive of 20 Dec, judged on 3 Feb. On 1 Apr December leaves; the table still has the judge's row, so only 2 to 4 Feb is searched, and the command prints one request instead of the whole run, exit 0, no warning. Once both months have left, the judge's row is the one missing. Shown by two tests and on the production copy: of 91 runs, the 39 given such a call were the only ones that differed (16 after December left, all 39 after January) | fix, test first |
+| 2 | low | `history.py` `_in_table` | The first id alone says "this month is in the table". If a `telemetry.db` older than 90 days is put back that ends inside a month that had left, `history()` gives half the month and no error (51 of 86 rows in the test). The 06:30 check does name the month each day, and the bucket holds every row | fix with 1: part of a month in the table is never passed off as the whole |
+| 3 | low (tests) | `test_history_data3.py`, `test_metrics_bridge_data2.py` | Five guards can be taken out and no test notices: the day before the window in `_table_history` (a row from 00:00 to 05:29 IST), its `BEGIN` (a month that leaves between `_in_table` and the read), the month in `_closed_months`' `known` (two processes' rows interleave at a month's end), `sort_keys`, and `date(...)` in `_table`'s SQL (`2026-13-40`). The code is right in all five | a test for each |
+
+**A way to fix 1** (the builder decides): keep the month's run ids in its manifest and search the objects that name the run. Then no day is needed, a run
+with no summary costs no more than another, and callers pass no time. No table object exists in production yet, so nothing has to be migrated.
+Searching from the run's start to the newest object also gives the right answer, with more downloads each month.
+
+## What was checked, and the result
+
+| Check | How | Result |
+|---|---|---|
+| No row lost, doubled or changed; none leaves early; a month goes whole | own random model: 6 runs of 150 nights, 2,958 rows (late by 95 to 200 days, unreadable times, three time zones, odd text and numbers), faults and kills in the upload, the check and the index write, a second writer during the compare. The bucket was opened with the key and `pyarrow`, not the product's reader | held every night; 149 objects left |
+| `history()` over random days; every row of a run with no day given | same model | equal to the rows written, every time |
+| Production's copy of 31 Dec, own script, times moved on 4 days, nights of 1 Apr, 2 May, 1 Jun | rows, whole months only, `history()`, `run_cost` of 65 runs, SQLite's integrity check | no difference; with a later call added: finding 1 and nothing else |
+| Do the tests hold the guards? | 26 guards of the diff taken out one at a time | 20 noticed, 5 not (finding 3), 1 makes no difference for the UTC times the app writes |
+| Who reads the table | search of `core`, `services`, `src`, `scripts`, STATE, the runbooks | the daily count, `run_cost.py`, `walk_back`; the one product caller of `walk_back` (a watch) passes no telemetry, so no bucket is read there |
+| `walk_back` | reading | right today: it starts from the analysis's own time, and the later calls are no searches. It shares the function of finding 1 |
+| B-429 (a), the allowlist, the documents, B-431 | reading; the three tests fail without the start row | right |
+| Personal rows | the copy: 0 of 3,609 runs' stock names is anything but a symbol | no account, no typed text |
+| Tests | the story's files and their neighbours: 61, 46 and 95 passed | pass |
+
+Not exercised: the write lock's time (the builder measured 0.4 s), and the real bucket.
+
+**The next review** reads the whole diff again. The scripts used here are on the box, `autopilot/runs/DATA-3-step2/review/` (`test_zz_review_data3s2.py`
+shows finding 1, `test_zz_partial_data3s2.py` finding 2; they run from `tests/unit/ops/`).

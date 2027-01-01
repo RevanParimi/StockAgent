@@ -5,7 +5,7 @@ Status lives in [STATE.json](../STATE.json). Origin: The owner's inbox, 1 Jan 20
 
 | Task | What it does | Before | It helped if | After |
 |---|---|---|---|---|
-| HARNESS-41 (planned) | AGENTS.md step 5 asks the resume file for ruled-out ideas and their evidence, and what an accepted review leaves alone | 0 ruled-out ideas found by a word search of 67 resume files; no repeated idea proven (cheap prevention) | wording, its test and the check's message agree; the 2 KB limit stays | not built yet |
+| HARNESS-41 (planned) | AGENTS.md step 5 asks the resume file for ruled-out ideas and their evidence, and what an accepted review leaves alone | 0 ruled-out ideas found by a word search of 67 resume files; no repeated idea proven (cheap prevention) | wording, its test and the check's message agree; the 2 KB limit stays | done 2 Jan: rule, test and message agree; limit 2,048 bytes, unchanged |
 
 ## What to build
 

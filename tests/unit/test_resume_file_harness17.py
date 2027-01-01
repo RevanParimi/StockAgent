@@ -165,3 +165,17 @@ def test_agents_md_holds_the_whole_resume_rule():
                   "read the uncommitted diff before adding to it", "self-reviews the whole story diff",
                   "leaves the builder's file alone", "only when it ends with changes requested"):
         assert words in text, words
+
+
+def test_the_resume_file_keeps_what_was_ruled_out_and_what_to_leave_alone(tmp_path):
+    """HARNESS-41: the rule and the check's message ask for the same things; the size stays 2 KB."""
+    rule = " ".join((ROOT / "AGENTS.md").read_text(encoding="utf-8").split())
+    for words in ("what was ruled out and the evidence against it",
+                  "after changes requested, also which findings to fix and which accepted parts to leave alone",
+                  "the next review still reads the whole diff"):
+        assert words in rule, words
+    message = check.problems(make_root(tmp_path, {"X-1": "changes_requested"}))[0]
+    for words in ("what was ruled out and the evidence against it",
+                  "after changes requested, which findings to fix and which accepted parts to leave alone"):
+        assert words in message, words
+    assert check.LIMIT_BYTES == 2048

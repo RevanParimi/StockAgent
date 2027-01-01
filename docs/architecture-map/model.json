@@ -235,6 +235,32 @@
   },
   {
    "imports": [
+    "core/audit/benchmark.py",
+    "core/audit/ideas.py",
+    "core/audit/size_yard.py",
+    "core/audit/store.py",
+    "core/config/prompts/shared/reason_judge.py",
+    "core/config/settings/__init__.py",
+    "core/discovery/candidates.py",
+    "core/discovery/dive_record.py",
+    "core/events/store.py",
+    "core/intelligence/rl/nse_calendar.py",
+    "core/portfolio/cases.py",
+    "core/portfolio/exit_shadow.py",
+    "core/portfolio/parking.py",
+    "core/portfolio/store.py",
+    "services/clients/llm_client.py",
+    "services/data/financials/store.py",
+    "services/data/stores/score_store.py",
+    "src/backend/shared/config/settings/loader.py",
+    "src/backend/shared/pipeline/versions.py"
+   ],
+   "lines": 481,
+   "owner": "M11.1",
+   "path": "core/audit/reasons.py"
+  },
+  {
+   "imports": [
     "core/audit/attribution.py",
     "core/audit/evidence.py",
     "core/audit/idea_lanes.py",
@@ -370,6 +396,12 @@
    "lines": 60,
    "owner": "M4.4",
    "path": "core/config/prompts/shared/question_researcher.py"
+  },
+  {
+   "imports": [],
+   "lines": 31,
+   "owner": "M11.1",
+   "path": "core/config/prompts/shared/reason_judge.py"
   },
   {
    "imports": [
@@ -3951,6 +3983,7 @@
   {
    "imports": [
     "core/audit/outcomes.py",
+    "core/audit/reasons.py",
     "core/audit/report.py",
     "core/audit/store.py",
     "core/audit/thresholds.py",
@@ -4012,7 +4045,7 @@
     "src/backend/shared/config/settings/loader.py",
     "src/backend/shared/pipeline/no_analysis.py"
    ],
-   "lines": 2279,
+   "lines": 2290,
    "owner": "M1.2",
    "path": "services/scheduler/python/scheduler.py"
   },
@@ -11109,7 +11142,8 @@
       "core/audit/idea_lanes.py::grade_idea_lanes",
       "core/audit/size_yard.py::grade_size",
       "core/audit/report.py::build_report",
-      "core/audit/thresholds.py::evaluate_breaches"
+      "core/audit/thresholds.py::evaluate_breaches",
+      "core/audit/reasons.py::judge_due"
      ],
      "config": [
       "audit.enabled",
@@ -11117,11 +11151,15 @@
       "audit.idea_horizons_td",
       "audit.min_n",
       "audit.size_yard_enabled",
-      "audit.size_yard_dir"
+      "audit.size_yard_dir",
+      "audit.reasons_enabled",
+      "audit.reasons_max_per_night",
+      "audit.reasons_mail"
      ],
      "files": [
       "core/audit/*.py",
-      "src/backend/shared/schemas/audit.py"
+      "src/backend/shared/schemas/audit.py",
+      "core/config/prompts/shared/reason_judge.py"
      ],
      "id": "M11.1",
      "logic": [
@@ -11198,6 +11236,11 @@
          "children": [],
          "text": "breach rules ─► owner alerts",
          "then": true
+        },
+        {
+         "children": [],
+         "text": "then the written reasons of each stock sale and each BUY dive at 30\nsessions: the result split into market, size group and stock by code; one\nmodel call per sale or idea reads the reasons and the facts published\nsince, never the price: held, failed or cannot tell (no dated fact =\ncannot tell); one row each, once. Nothing buys, sells or sizes on it",
+         "then": true
         }
        ],
        "text": "grade_due(today)      safe to re-run: one grade per (call, horizon)"
@@ -11215,11 +11258,13 @@
       "core/audit/metrics.py",
       "core/audit/outcomes.py",
       "core/audit/price_basis.py",
+      "core/audit/reasons.py",
       "core/audit/report.py",
       "core/audit/rules.py",
       "core/audit/size_yard.py",
       "core/audit/store.py",
       "core/audit/thresholds.py",
+      "core/config/prompts/shared/reason_judge.py",
       "src/backend/shared/schemas/audit.py"
      ],
      "summary": "core/audit/, 23:45"
@@ -11261,6 +11306,16 @@
          "children": [],
          "text": "one email to the owner",
          "then": true
+        },
+        {
+         "children": [
+          {
+           "children": [],
+           "text": "on ─► the counts of reasons held and failed by kind, and at most 3 tests\nto try, are in the same mail"
+          }
+         ],
+         "kind": "decision",
+         "text": "audit.reasons_mail (off until a second reading of 20 rows agrees on 16)"
         }
        ],
        "text": "1st of the month 02:00 ─► the auditor's money section for the record to date"
@@ -12834,7 +12889,7 @@
   ]
  },
  "stamp": {
-  "commit": "68f11900faf6f6f859726db376e358a7d9369f83",
+  "commit": "30385209044899df42fdddc7ebb1046ad226636e",
   "uncommitted_code": true
  },
  "stores": [
@@ -13656,6 +13711,24 @@
    "default_source": "config.yaml",
    "env": null,
    "key": "audit.min_n"
+  },
+  {
+   "default": true,
+   "default_source": "config.yaml",
+   "env": null,
+   "key": "audit.reasons_enabled"
+  },
+  {
+   "default": false,
+   "default_source": "config.yaml",
+   "env": null,
+   "key": "audit.reasons_mail"
+  },
+  {
+   "default": 20,
+   "default_source": "config.yaml",
+   "env": null,
+   "key": "audit.reasons_max_per_night"
   },
   {
    "default": "data/market_cache/size_yard",

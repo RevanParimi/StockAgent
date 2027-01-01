@@ -1377,6 +1377,14 @@ audit:
   # companies its size (core/audit/size_yard.py); NSE's lists and closes cached here.
   size_yard_enabled: true
   size_yard_dir: data/market_cache/size_yard
+  # LEARN-1: after the grading, each stock sale and each BUY dive at 30 sessions
+  # has its written reasons judged against what happened since, one model call
+  # each, never told the price (core/audit/reasons.py). A record only.
+  reasons_enabled: true
+  reasons_max_per_night: 20    # oldest first; the rest wait for the next night
+  # The counts in the monthly audit mail. Off until a second, blind reading of
+  # 20 judged rows agrees on 16 or more (watch LEARN-1-W1).
+  reasons_mail: false
 
 # Universe demand model (BP1) — the nightly recompute (Atlas C4) turns held/watch
 # refcounts into demand tiers. A watch-only ticker earns a DAILY slot only once its

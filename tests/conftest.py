@@ -168,6 +168,15 @@ def _no_case_writes(monkeypatch):
 
 
 @pytest.fixture(autouse=True)
+def _no_reason_judging(monkeypatch):
+    """LEARN-1: the nightly audit job judges written reasons with a model call.
+    Off here, so a test of that job stays offline; the judge's own tests switch
+    it on with their stubs (tests/unit/test_reasons_learn1.py)."""
+    from core.audit import reasons
+    monkeypatch.setattr(reasons, "enabled", lambda: False)
+
+
+@pytest.fixture(autouse=True)
 def _isolated_instrument_registry(monkeypatch):
     """SA-008: the suite reads an empty instrument registry unless a test
     points INSTRUMENT_REGISTRY_PATH at its own or at the shipped

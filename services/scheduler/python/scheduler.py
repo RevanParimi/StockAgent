@@ -45,6 +45,7 @@ from pathlib import Path
 from backend.shared.config.settings.loader import cfg
 from backend.shared.pipeline.no_analysis import AnalysisUnavailable
 from core.audit.outcomes import grade_due
+from core.audit.reasons import judge_due, mail_section as reasons_mail_section
 from core.audit.report import build_report as build_audit_report
 from core.audit.report import render_section as render_audit_section
 from core.audit.thresholds import emit_breaches, evaluate_breaches, readings
@@ -1715,6 +1716,15 @@ class AutomobileScheduler:
         except Exception as exc:
             breach_error = exc
             logger.warning("[Scheduler] audit breach check failed: %s", exc, exc_info=True)
+        # LEARN-1: then the written reasons of each sale and BUY dive are
+        # judged. A record only: it changes neither the grades nor this
+        # job's result.
+        try:
+            judged = judge_due(_d.today())
+            logger.info("[Scheduler] reasons judged: %s", judged)
+        except Exception as exc:
+            logger.warning("[Scheduler] reason judging failed (non-fatal): %s", exc,
+                           exc_info=True)
         _job_banner("Audit — nightly grading", done=True)
 
         status = by_count(expected, produced)
@@ -1903,6 +1913,7 @@ class AutomobileScheduler:
             # never cost us the Learning Evidence email.
             try:
                 body += render_audit_section(build_audit_report())
+                body += reasons_mail_section()
             except Exception as audit_exc:
                 logger.warning("[Scheduler] audit section failed (non-fatal): %s",
                                audit_exc)
@@ -1950,7 +1961,7 @@ class AutomobileScheduler:
             report = build_audit_report()
             sent = send_email(
                 subject=f"[StockAgent] Monthly audit, record to date {today}: {report['verdict']}",
-                body=render_audit_section(report),
+                body=render_audit_section(report) + reasons_mail_section(),
             )
         except Exception as exc:
             logger.warning("[Scheduler] Monthly audit of %s failed: %s", today, exc, exc_info=True)

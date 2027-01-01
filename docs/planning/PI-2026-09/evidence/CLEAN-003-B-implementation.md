@@ -104,3 +104,7 @@ ninth is the `adapt` case, which holds on both).
 
 **Not shown:** nothing was run in production. The no-change claim is tested with the dossier and re-forecasts switched off; for those
 it rests on reading the code. Watch `CLEAN-003-W1`.
+
+## Production
+
+`CLEAN-003-W1` Passed, read 1 Jan 2027 23:41 IST (autopilot 0101-2337-p1): 53 observation files, newest review_date 23 Dec, 0 rows dated 25 Dec or later; scorecard_monthly 1 Jan ok with audit_emails 1; monthly_scorecard_written satisfied, never notified. Probe and output: `analysis_data/clean003/w1_*` (not in git).

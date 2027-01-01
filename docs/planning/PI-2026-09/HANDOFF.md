@@ -1,19 +1,18 @@
-# Current handoff - 2027-01-01 (423c71d live; DATA-3 waits for its suite)
+# Current handoff - 2027-01-01 (b9ac9f0 live; DATA-3 step 1 merged, its push waits)
 
 ## Now
 
-- **Live: `423c71d`** (pushed 1 Jan 13:34; deploy SUCCESS, `/health` 200, CI green): now also FIX-097, 099, 104, SA-028 step 1,
-  DATA-2, DATA-4, OPS-009. FIX-083 to 096 are live since 28 Dec; of them only 088 and 096 are seen working.
-- **Watches:** **read today after 17:15:** `SA-029-W2` (its timer runs; STATE row) and `CLEAN-003-W1`.
+- **Live: `b9ac9f0`** (pushed 1 Jan 20:52; deploy SUCCESS, CI green): the code of the 13:34 push (FIX-097, 099, 104,
+  SA-028 step 1, DATA-2, DATA-4, OPS-009) and records. FIX-083 to 096: of them only 088 and 096 are seen working.
+- **Push pending (window from 00:10, 2 Jan):** DATA-3 step 1, merged `1c32daa7`; the runner pushes it.
+- **Watches:** `CLEAN-003-W1` and `SA-029-W2` **passed** (1 Jan). Railway's health check may now be set (B-433, in a push window).
 - **Evening triage, 1 Jan** (12 causes, no P0, all marked). 39/40: a holding bought 31 Dec, no forecast row before
   4 Jan (`e3d9ebe1ab`, `fef17efa`, `09505e44`, `2fe503bc`) ─► [FIX-105](stories/FIX-105.md); again on 4 Jan. The 31 Dec
   holiday fallback (`135497ee`, `8f0c47af`, new-kinds `16d3e4e4`, `572efbc8`) ─► FIX-104, its 2027 list is live.
   Left-out dimensions, all `no_data` (`dbde51d3` ─► B-298). Noise: search budget fine (`b2bf27fa`), no options for
   stocks off NSE's F&O list (`5a57c432`), one NSE timeout with a fallback (`1d5d10ec`).
 - **SA-041 is live:** `. ~/.ops_env; python scripts/ops/fetch_status.py` reads status.
-- **CLEAN-003 step B's light half done** (25 Dec 01:15; [receipt](evidence/CLEAN-003-B-implementation.md)): the daily weight
-  proposal and the monthly forecast scorecard are off (`rl.learning_diagnostics_enabled: false`); the 1st's mail is the money
-  audit alone. Live. The story is blocked on PR-048. Watch `CLEAN-003-W1` (1 Jan).
+- **CLEAN-003 step B's light half** is live ([receipt](evidence/CLEAN-003-B-implementation.md)); the story is blocked on PR-048.
 - **PAPER-3's main run is going** on account b since 31 Dec 09:28 (amendment 3 is filed; 316 reviews; ends 11 Jan): start no second one ([resume](evidence/PAPER-3-resume.md)). Paused to 14:50 on 1 Jan for the push.
 - **Live since 1 Jan, not yet seen working:** [FIX-104](evidence/FIX-104.md) (`FIX-104-W1`, 4 Jan), [FIX-099](evidence/FIX-099.md)
   (`-W1`, 8 Jan), [SA-028](evidence/SA-028.md) step 1 (`-W1`, 8 Jan; B-421), [FIX-097](evidence/FIX-097.md) (`-W1`, 8 Jan; B-425 to 427).
@@ -25,14 +24,15 @@
   Then [EXAM-2](stories/EXAM-2.md). [OPS-009](evidence/OPS-009.md) done and live (`OPS-009-W1`, 4 Jan).
 - **[DATA-2](evidence/DATA-2-review.md) live** (`DATA-2-W1`, 4 Jan); B-429, 430.
 - **[HARNESS-37](evidence/HARNESS-37.md) part 1 passed** (1 Jan): 31 of 31 cards exact; part 2 from 18 Jan.
-- **[LEARN-1](evidence/LEARN-1-implementation.md) parked, waits for your word:** a new test failed three times (the test's own
-  set-up); work on `story/LEARN-1`, not on main. Filed 1 Jan: HARNESS-40, 41, 42, PR-049 (Ateve), and a Haiku test in HARNESS-23.
+- **[LEARN-1](evidence/LEARN-1-resume.md): you said yes** (1 Jan) to one more try; next after EXAM-1, on `story/LEARN-1`.
+  Filed 1 Jan: HARNESS-40, 41, 42, PR-049 (Ateve), and a Haiku test in HARNESS-23.
 - **[FIX-098](evidence/FIX-098-review.md) done 31 Dec, live** (merged `2e865194`): growth is a year's growth, only EBITDA is called EBITDA, and
   a buyback in the news is checked against NSE's list and a size limit. `FIX-098-W1`, 3 Jan. B-416.
 - **[PAPER-5](stories/PAPER-5.md)** (the blind scorer) is still queued from 28 Dec.
 - **New tasks, 29 Dec** (yours; [research](evidence/DATA-RESEARCH-2026-12-29.md)): **[DATA-4](evidence/DATA-4-review.md) live** (a trade
   names its advice, its analysis and the code; `DATA-4-W1`, 4 to 22 Jan; B-418). Then [LEARN-1](evidence/LEARNING-2026-12-29.md).
-  **[DATA-3](evidence/DATA-3-implementation.md) step 1, `story/DATA-3` `74b0f9c2`:** review passed; merge once its suite does ([steps](evidence/DATA-3-review.md)).
+  **[DATA-3](evidence/DATA-3-review.md) step 1 accepted** (`DATA-3-W1`, 4 Jan; B-431, 432); [step 2](evidence/DATA-3-implementation.md)
+  is its own phase and starts with B-429.
   **[DATA-1](evidence/DATA-1.md) done 31 Dec:** the off-site copy restored, 7 of 7 databases readable; `DATA-1-W1`, 8 Jan.
 - **PR-025 step 1 is in** (light; `8ae47ad9`; [receipt](evidence/PR-025-implementation.md)): for 14 days discovery asks up to 20
   analyses twice and records both; nothing acts on it. Live. Watch `PR-025-W1` (3 Jan).

@@ -50,3 +50,8 @@ B-429 (rows missing from a day that reads closed) is about tables and the consol
    `FIX-098-W1` and `PR-021-W1` read `<name>*.jsonl`.
 4. Step 2 (telemetry's large tables, `score_history_archive`, the learning's dated files) stays open as its own phase, with a fresh review.
 5. The owner may now delete the copy of production's data: `! rm -r ~/work/data3` (HANDOFF).
+
+**Accepted, 1 Jan 2027** (autopilot `0101-2337-p1`, Sonnet 5.6, records only): the full suite on `74b0f9c2` passed (13,399 passed, 5
+skipped, 1 xfailed; 59 passed in the second part). Main had no code change since, so it merged as `1c32daa7` with no code difference from
+the reviewed commit. Items 1 to 3 done; 4 and 5 stand. `DATA-2-W1` also reads `<name>*.jsonl`. The `FIX-044-W1` probe now reads every
+dropped file of a folder in name order (on a two-file example it finds the step backward across the two files).

@@ -1,6 +1,6 @@
 # LEARN-1 resume (1 Jan 2027)
 
-Branch `story/LEARN-1`, commit `32095397` (local). Detail: [receipt](LEARN-1-implementation.md). Blocked until the owner answers.
+Branch `story/LEARN-1`, commit `32095397` (local). Detail: [receipt](LEARN-1-implementation.md). The owner said yes on 1 Jan ('Go ahead'): finish it. Merge main into the branch first (DATA-3 is on main now).
 
 **Next step, in order**
 1. `tests/unit/test_reasons_learn1.py`, the dive test: add `"lane": "dive"` to the `SizeGradeStore(...).append` row (diagnosed, not run).

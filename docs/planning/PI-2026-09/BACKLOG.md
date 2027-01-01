@@ -982,3 +982,8 @@ fails for good (a refused row) also holds back that store's later months (`histo
 object and never gives it back gets one more copy each night. (c) The daily figures read the volume only, so the days of a month that has left
 cannot be counted again after a lost `metrics.db` or for a new measure. **Trigger:** the same `archive` fault two weeks running, or a figure
 wanted for days older than 90.
+
+**B-433 · ops · 1 Jan 2027 (`SA-029-W2` passed): Railway's health check is still off.** `/ready` answered 301 times out of 301 with 200 through the
+whole 16:30 review window, the slowest 0.50 s, so the M12 runbook's settings may be set (Healthcheck Path `/ready`, timeout 300 s, draining 30 s, replicas stay 1).
+**Do:** set them in Railway's service settings inside a push window, then see that the next deploy goes live and record it (rollback: empty the path).
+**Trigger:** the next phase that runs inside a push window.

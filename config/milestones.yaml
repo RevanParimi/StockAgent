@@ -586,18 +586,6 @@ watches:
     action: "STATE pending_production_checks, row PR-044-R1, has the check and the pass rule."
 
 
-  - id: SA-029-W2
-    story: SA-029
-    title: "/ready answers 200 and fast through a whole 16:30 review, before Railway's health check may be switched on"
-    check: manual_confirmation
-    needs: read
-    since: 2026-12-23
-    due: 2026-12-28
-    deadline: 2027-01-08
-    action: "STATE pending_production_checks, row SA-029-W2, has the check and the pass rule."
-
-
-
   - id: PR-028-R1
     story: PR-028
     title: "8 weeks of the loss limit's record, then the owner decides whether to switch it on"
@@ -619,16 +607,6 @@ watches:
     action: "STATE pending_production_checks, row PR-027-R1, has the check and the pass rule."
 
 
-
-  - id: CLEAN-003-W1
-    story: CLEAN-003
-    title: "The learner's switched-off parts in production: no new weight proposal, and the 1 January job mails the audit alone"
-    check: manual_confirmation
-    needs: read
-    since: 2026-12-25
-    due: 2027-01-01
-    deadline: 2027-01-08
-    action: "STATE pending_production_checks, row CLEAN-003-W1, has the check and the pass rule."
 
   - id: FIX-073-W1
     story: FIX-073
@@ -789,6 +767,16 @@ watches:
     due: 2027-01-08
     deadline: 2027-01-15
     action: "STATE pending_production_checks, row FIX-101-W1, has the check and the pass rule."
+
+  - id: DATA-3-W1
+    story: DATA-3
+    title: "Closed months reach the bucket every night, with no fault and no store in no class"
+    check: manual_confirmation
+    needs: read
+    since: 2027-01-01
+    due: 2027-01-04
+    deadline: 2027-01-11
+    action: "STATE pending_production_checks, row DATA-3-W1, has the check and the pass rule."
 
   - id: DATA-2-W1
     story: DATA-2

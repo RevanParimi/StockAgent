@@ -101,3 +101,16 @@ the learning's dated files as whole months, each only after its readers of old r
 
 Checked: the glob for a store directly in `logs/` works. A live file with no dated row is never rolled, so it stays on the volume. A month's
 file is named after the month before the night it was closed; the days it really holds are in its index entry.
+
+## Step 2: where it starts (1 Jan 2027, after step 1 was merged as 1c32daa7)
+
+**Step 2, its own phase and fresh review (decision path):** the large tables of `telemetry.db` (`request_attempts` about 12 MB a
+month), `score_history_archive`, and the learning's dated files as whole months, each only after its readers of old rows are listed.
+A row that names an account needs the random number per account (card, "Personal rows").
+
+**Read:** [the card](../stories/DATA-3.md), "Design" above, `services/data/stores/history.py`.
+
+**Next step, in order**
+1. `DATA-3-W1` (from 4 Jan): if due, read it first; a fault in step 1 goes before step 2.
+2. B-429 (a) tables and (b) console: write the checker's three tests first. Both before any table or console row is removed.
+3. Design step 2 into the build sheet, then build on `story/DATA-3-step2`. Take B-431 (the backup's documents) with it.

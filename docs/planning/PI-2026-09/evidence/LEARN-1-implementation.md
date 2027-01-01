@@ -76,3 +76,29 @@ Should-fix done: 10 (mail guard), 12 (NSE code for results), 13 (no other analys
 order, it passed. Map check, broad-except guard and KT docs check passed.
 
 **Owed:** `proof main..HEAD`, a new Opus check (the fixes are unchecked), the full suite, the watch `LEARN-1-W1`.
+
+## Session 3, 2 Jan 2027 (autopilot `0102-0012-p4`, Sonnet 5.6): two more checks, fixed; handed over
+
+Status: **in progress, not accepted.** Branch `story/LEARN-1`: `main` merged in, `7a1b6c07`, `b42f902b` (local).
+
+**Opus check 2** (`checker`, xhigh) of the branch with `9fe9c41b`'s fixes: 2 must-fix, 5 should-fix, 4 minor, 4 weak tests; light
+lane holds. Fixed in `7a1b6c07`: the newest-12 cut dropped the quarter's results (now 20: results, then high, then newest);
+prices still reached the judge and real facts were dropped or mangled; three subjects that always raise ended every night (a
+failed one now goes last, `reason_judge_tries.jsonl`); an analysis moved to the score archive gave a row with no reasons
+(`ScoreStore.get_all_records`); a failed blind gate could not be read again (`--after`). 26 new tests seen failing first.
+
+**Opus check 3** (`checker`, xhigh) of `7a1b6c07`: "accept after one small must-fix" (a plural "share prices fell" passed) and 5
+should-fix. All fixed in `b42f902b`, with 12 tests seen failing first. **`b42f902b` is not yet checked.**
+
+**Replayed** on the local copy of production events (998 medium or high, insiders left out): 93 dropped before `b42f902b`, 102
+after; the added ones read are price or broker-opinion sentences.
+
+**On `b42f902b`:** `proof main..HEAD`: "LEARN-1: fails without the change (1 error), passes with it (103 passed)". LEARN-1's two
+test files with `test_job_runs_sa036.py`: 219 passed. Broad-except and deletions guards passed; map and Atlas rebuilt.
+**The full suite has not run on this code**: both runs this session were stopped by me to fix findings ("FAIL, exit 5" for
+`c96fc97` and `7a1b6c0` are those stops, not tests).
+
+**Decisions taken:** the filter stays a pattern, its limits filed as B-436; a price clause is cut at semicolons only; B-413 and
+B-417 (their trigger names "LEARN-1's phase") not taken: they concern lessons and the thesis reviewer, which this story
+does not change.
+

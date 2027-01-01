@@ -2,9 +2,8 @@
 
 ## Now
 
-- **Live: `b9ac9f0`** (pushed 1 Jan 20:52; deploy SUCCESS, CI green): the code of the 13:34 push (FIX-097, 099, 104,
+- **Live: `7cffa62`** (pushed 2 Jan about 00:30; deploy SUCCESS): DATA-3 step 1; before it `b9ac9f0`, the code of the 13:34 push (FIX-097, 099, 104,
   SA-028 step 1, DATA-2, DATA-4, OPS-009) and records. FIX-083 to 096: of them only 088 and 096 are seen working.
-- **Push pending (window from 00:10, 2 Jan):** DATA-3 step 1, merged `1c32daa7`; the runner pushes it.
 - **Watches:** `CLEAN-003-W1` and `SA-029-W2` **passed** (1 Jan). Railway's health check may now be set (B-433, in a push window).
 - **Evening triage, 1 Jan** (12 causes, no P0, all marked). 39/40: a holding bought 31 Dec, no forecast row before
   4 Jan (`e3d9ebe1ab`, `fef17efa`, `09505e44`, `2fe503bc`) ─► [FIX-105](stories/FIX-105.md); again on 4 Jan. The 31 Dec
@@ -23,7 +22,7 @@
 - **[EXAM-1](evidence/EXAM-1.md) done 1 Jan**; [EXAM-2](stories/EXAM-2.md) is ready. [OPS-009](evidence/OPS-009.md) done and live (`OPS-009-W1`, 4 Jan).
 - **[DATA-2](evidence/DATA-2-review.md) live** (`DATA-2-W1`, 4 Jan); B-429, 430.
 - **[HARNESS-37](evidence/HARNESS-37.md) part 1 passed** (1 Jan): 31 of 31 cards exact; part 2 from 18 Jan.
-- **[LEARN-1](evidence/LEARN-1-resume.md)** built and its check's findings fixed (`9fe9c41b`, branch); suite and re-check owed.
+- **[LEARN-1](evidence/LEARN-1-resume.md)**: two more checks fixed (`b42f902b`, branch); full suite and re-check of that commit owed.
   Filed 1 Jan: HARNESS-40, 41, 42, PR-049 (Ateve), and a Haiku test in HARNESS-23.
 - **[FIX-098](evidence/FIX-098-review.md) done 31 Dec, live** (merged `2e865194`): growth is a year's growth, only EBITDA is called EBITDA, and
   a buyback in the news is checked against NSE's list and a size limit. `FIX-098-W1`, 3 Jan. B-416.

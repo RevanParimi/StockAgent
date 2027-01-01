@@ -8,9 +8,9 @@
     "report": "docs/audit/2026-09-10-repository-production-review.md",
     "production_modified": false
   },
-  "active_task": "HARNESS-37",
-  "next_task": "HARNESS-37",
-  "next_phase": "HARNESS-37 next. DATA-2 is review_required on story/DATA-2 (1ac0513a), its suite running in the clean copy: no test, proof or packet until it ends. Then `autopilot.sh suite result 1ac0513a` must exit 0, and a fresh-session review before the merge. After 17:15 on 1 Jan first read SA-029-W2 and CLEAN-003-W1. LEARN-1 is parked for the owner. EXAM-1 once exam/mine/out/sit.jsonl.done is there. PAPER-3 when its run ends. A P0 goes before all.",
+  "active_task": "DATA-2",
+  "next_task": "DATA-2",
+  "next_phase": "DATA-2's fresh review next: its suite passed on 1ac0513a (1 Jan 10:34; `autopilot.sh suite result 1ac0513a` exits 0); remove its waits_for_run. After 17:15 on 1 Jan first read SA-029-W2 and CLEAN-003-W1. Then HARNESS-39. LEARN-1 is parked for the owner. EXAM-1 once exam/mine/out/sit.jsonl.done is there. PAPER-3 when its run ends. HARNESS-37 part 2 from 18 Jan. A P0 goes before all.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {"id": "OPS-009-W1", "story": "OPS-009", "due_ist": "after the deploy carrying OPS-009; first look Mon 4 Jan 2027, deadline Fri 8 Jan 2027", "status": "pending", "check": "Read-only, railway ssh from StockAgent. First: the live deploy contains the OPS-009 commit; if not, wait. Pass: (1) the container's config/expiries.yaml has main's dates for claude_signin_a and claude_signin_b (31 and 28 Jan 2027 unless renewed again); (2) after a 06:30 run on that deploy, data/watchdog_state.json entries.nothing_lapses_soon names neither sign-in: last_state satisfied, or pending or unknown for another item or OpenRouter's key only. Fail: a FIX card.", "trigger": "The first continue from Mon 4 Jan 2027.", "record_in": "docs/planning/PI-2026-09/evidence/OPS-009.md (Production) and STATE/HANDOFF"},
@@ -7528,18 +7528,19 @@
       "points": 3,
       "priority": "P2",
       "scope": "planned",
-      "status": "todo",
+      "status": "in_progress",
       "origin": "The owner, 29 Dec 2026, in a manual chat; devops-product/docs/DATA-LAYER.md.",
       "depends_on": [],
       "review_lane": "light: a trial and documents, no product code",
-      "implementation_receipt": null,
+      "implementation_receipt": "docs/planning/PI-2026-09/evidence/HARNESS-37.md",
       "review_receipt": null,
       "reviewed_revision": null,
       "production_verification": {
-        "status": "not_started",
-        "evidence": null
+        "status": "not_applicable",
+        "evidence": "A trial and documents; nothing deploys."
       },
-      "blocked_reason": null
+      "blocked_reason": null,
+      "waits_for_run": {"done_file": "/home/coder/project/autopilot/runs/HARNESS-37-part2.done", "look_at": "2027-01-18 09:00"}
     },
     {
       "id": "HARNESS-39",

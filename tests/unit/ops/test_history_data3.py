@@ -157,6 +157,31 @@ def test_a_file_with_only_this_months_rows_is_not_rolled():
     assert list(files()) == ["search_shadow.jsonl"]
 
 
+def test_a_late_row_never_closes_a_month_over_the_file_that_holds_it(monkeypatch):
+    """The first row after the roll is dated last month, and the bucket is silent: a second
+    rename would write over the month's only other copy."""
+    searches(START, 41)
+    night(date(2027, 1, 2))
+    held = files()
+    searches(date(2026, 12, 31), 1)
+    with monkeypatch.context() as quiet:
+        quiet.setattr(offsite.DirStore, "put", lambda *a: (_ for _ in ()).throw(offsite.OffsiteError("no answer")))
+        assert night(date(2027, 1, 3))["rolled"] == []
+    assert files() == {**held, "search_shadow.jsonl": LIVE.read_bytes()}
+    assert len(rows()) == 42
+
+
+def test_a_late_row_never_takes_the_name_of_a_month_in_the_bucket(monkeypatch):
+    """A file of that name on the volume would hide the bucket's rows from the reader."""
+    archived()
+    LIVE.unlink()
+    monkeypatch.setattr(settings, "HISTORY_VOLUME_DAYS", 30)
+    assert night(date(2027, 1, 30))["left"] and files() == {}
+    searches(date(2026, 12, 31), 1)
+    assert night(date(2027, 1, 31))["rolled"] == []
+    assert len(rows()) == 42
+
+
 VERSIONS = Path("data/archive/predictions")
 
 

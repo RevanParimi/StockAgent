@@ -205,7 +205,8 @@ complete; its full suite runs in the clean copy on `7f3988ce`. Sessions that bui
 |---|---|---|---|---|
 | DATA-3, step 2 (built, for review) | whole months of `request_attempts` older than 90 days go to the bucket | about 20 MB a month, kept with no cap | the table stops growing after its 4th month; every reader answers the same on the copy | every answer the same on the copy; not live, first month leaves 1 Apr 2027 |
 
-**The replay, on production's copy of 31 Dec** (a folder as the bucket; counts and hashes only). No difference in any part:
+**The replay, on production's copy of 31 Dec** (a folder as the bucket; counts and hashes only; scripts on the box: `autopilot/runs/DATA-3-step2/`,
+`part2.py plain|straddle|figures`, `timing.py <seconds between writes>`; they make their copies beside themselves and delete them). No difference in any part:
 - **As it is:** 35,055 rows, all December. Nights of 31 Mar, 1 Apr (no day counted; backup not confirmed; all in order), 1, 2 and 3 May. Before and
   after: the whole history, three days of it, `run_cost` for 522 runs (390 with rows, 20 with no summary), 410 walks back (370 reach an analysis,
   1,239 searches). Nothing left before 1 Apr, or while a day was uncounted or the backup unconfirmed.

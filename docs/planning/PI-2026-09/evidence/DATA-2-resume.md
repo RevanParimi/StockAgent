@@ -1,14 +1,12 @@
-# DATA-2 resume (phase 7 of 0101-0854-p7, 1 Jan 09:25, Sonnet; handed over at the context budget)
+# DATA-2 resume (1 Jan 10:10, phase 8 of autopilot 0101-0921, Sonnet; review_required)
 
-**Done:** committed `71aaa784` on `story/DATA-2` (base `3a65e2ab`): code, tests, docs, map, Atlas; guards OK; proof
-`proven DATA-2`, 24 tests; production probe read-only: all 18 existing stores understood 100%. Opus `checker` (xhigh)
-ran: **changes needed**. The full suite was stopped before it ended: **not passed**.
+**Done:** on `story/DATA-2` (base `3a65e2ab`, head `1ac0513a`), nothing uncommitted. All fixes committed, proof
+`proven DATA-2` (48 tests), guards OK, Opus check: no changes needed.
 
-**Next, in order:** 1. `git switch story/DATA-2`. 2. Fix the 7 findings in
-[DATA-2-implementation.md](DATA-2-implementation.md), each test first. 3. Map and Atlas build, guards, commit
-(`DATA-2: ...`). 4. `autopilot.sh proof main..story/DATA-2`. 5. Packet (`bench_packet.py 3a65e2ab <card> <out>`) and a
-new Opus check. 6. `autopilot.sh suite start` (while PAPER-3 runs: touch `paper/experiment/reviews.pause`, retry until
-it starts, delete the file). 7. Status `review_required`: a fresh-session review before any merge.
+**Next, in order:** 1. The suite runs in the clean copy: `autopilot.sh suite result 1ac0513a` must exit 0. A failure:
+fix on the branch, test first, new proof, Opus check and suite. Check that `page_timing`'s waiting rows do not leak
+between tests. 2. A fresh-session review (`REVIEW.md`) of `git diff 3a65e2ab 1ac0513a`. 3. Accepted: merge to main,
+watch `DATA-2-W1` (7 days of figures against raw SQL counts in production) in STATE and `config/milestones.yaml`.
 
-**Watch at acceptance:** 7 days of figures against raw SQL counts in production.
-**Uncommitted:** nothing. **Failing tests:** none known.
+**Known and left:** BACKLOG B-429 (before DATA-3 removes anything), B-430. Detail: [DATA-2-implementation.md](DATA-2-implementation.md).
+**Failing tests:** none known.

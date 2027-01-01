@@ -8,9 +8,9 @@
     "report": "docs/audit/2026-09-10-repository-production-review.md",
     "production_modified": false
   },
-  "active_task": "DATA-2",
-  "next_task": "DATA-2",
-  "next_phase": "DATA-2: committed on story/DATA-2 (71aaa784), nothing uncommitted. The Opus check says changes needed (7 findings) and the full suite was stopped: fix them on the branch, each test first, then proof, a new Opus check and the suite. Read evidence/DATA-2-resume.md first. LEARN-1 is parked for the owner's word. After 17:15 on 1 Jan first read SA-029-W2 and CLEAN-003-W1. EXAM-1 once exam/mine/out/sit.jsonl.done is there. PAPER-3 when its run ends. A P0 goes before all.",
+  "active_task": "HARNESS-37",
+  "next_task": "HARNESS-37",
+  "next_phase": "HARNESS-37 next. DATA-2 is review_required on story/DATA-2 (1ac0513a), its suite running in the clean copy: no test, proof or packet until it ends. Then `autopilot.sh suite result 1ac0513a` must exit 0, and a fresh-session review before the merge. After 17:15 on 1 Jan first read SA-029-W2 and CLEAN-003-W1. LEARN-1 is parked for the owner. EXAM-1 once exam/mine/out/sit.jsonl.done is there. PAPER-3 when its run ends. A P0 goes before all.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {"id": "OPS-009-W1", "story": "OPS-009", "due_ist": "after the deploy carrying OPS-009; first look Mon 4 Jan 2027, deadline Fri 8 Jan 2027", "status": "pending", "check": "Read-only, railway ssh from StockAgent. First: the live deploy contains the OPS-009 commit; if not, wait. Pass: (1) the container's config/expiries.yaml has main's dates for claude_signin_a and claude_signin_b (31 and 28 Jan 2027 unless renewed again); (2) after a 06:30 run on that deploy, data/watchdog_state.json entries.nothing_lapses_soon names neither sign-in: last_state satisfied, or pending or unknown for another item or OpenRouter's key only. Fail: a FIX card.", "trigger": "The first continue from Mon 4 Jan 2027.", "record_in": "docs/planning/PI-2026-09/evidence/OPS-009.md (Production) and STATE/HANDOFF"},
@@ -7480,20 +7480,21 @@
       "points": 5,
       "priority": "P2",
       "scope": "planned",
-      "status": "in_progress",
+      "status": "review_required",
       "origin": "The owner, 29 Dec 2026, in a manual chat; evidence/DATA-RESEARCH-2026-12-29.md.",
       "depends_on": [
         "DATA-1"
       ],
       "review_lane": "light with a fresh review: later removals rest on it",
-      "implementation_receipt": null,
+      "implementation_receipt": "docs/planning/PI-2026-09/evidence/DATA-2-implementation.md",
       "review_receipt": null,
       "reviewed_revision": null,
       "production_verification": {
         "status": "not_started",
         "evidence": null
       },
-      "blocked_reason": null
+      "blocked_reason": null,
+      "waits_for_run": {"done_file": "/home/coder/project/autopilot/runs/suite/1ac0513aa221db6af704fe3417744ad2d7485ded.done", "look_at": "2027-01-01 11:52"}
     },
     {
       "id": "DATA-3",
@@ -8114,6 +8115,7 @@
     }
   ],
   "history": [
+    {"date": "2027-01-01", "event": "DATA-2 review_required (autopilot 0101-0921-p8, Sonnet 5.6): the first Opus check's seven findings and four of the second's fixed, each test first; proof proven (48 tests); the third pass of the Opus check: no changes needed. Full suite on 1ac0513a running in the clean copy. B-429, B-430. Next HARNESS-37."},
     {"date": "2027-01-01", "event": "LEARN-1 parked (autopilot 0101-0837-p5, Sonnet 5.6): the three-tries guard, one new test failed three times on its own set-up; 16 of 17 pass; unfinished work on story/LEARN-1 (32095397), Opus check, proof and suite owed. Five inbox lines filed: HARNESS-40, 41, 42, PR-049 and an addition to HARNESS-23. Next DATA-2."},
     {"date": "2027-01-01", "event": "OPS-009 done (autopilot 0101-0806-p4, Sonnet 5.6, light): config/expiries.yaml has sign-in a to 31 Jan 2027 and b to 28 Jan 2027; watch OPS-009-W1. Next LEARN-1."},
     {"date": "2026-12-31", "event": "DATA-4 (autopilot 1231-1153-p17, Opus 5.6): proven. Each of its 67 product parts put back alone: 52 noticed by a test, 4 are comments or doubled schema lines, 11 were seven behaviours without a test; four tests cover them (68f11900, tests only). Still in progress: full suite, then the fresh review."},

@@ -33,3 +33,18 @@ under 3 minutes (09:15:57 to 09:18:38) to start the suite.
 
 **Tests it asks for:** a second night over a telemetry table with a 01:00 IST row, and one for the console; the write is
 off the request thread; `WRONG_GRADES` is filtered; the route template through an included router.
+
+## Phase 8 (1 Jan, autopilot 0101-0921-p8, Sonnet): the findings fixed
+
+- **`15c488c5`, the seven above.** 14 new tests seen failing first, 43 passed after. Result days stay open 450 days; a row
+  with no date counts against every day it may belong to; page times also go out on a timer; "closed, known and fully
+  understood" said in the store, the check, DELETIONS.md and DATA-3's card; each card's run checked; NaN, NSE holiday and
+  recorder faults handled. 1,356 related tests and Atlas logic 65/65 passed. Proof: proven. Its suite was stopped for the fixes below.
+- **Second Opus check (`15c488c5`, reading only): changes needed**, one medium, five low.
+- **`1ac0513a`** fixes F1 (a low day is named 30 days, not for ever; subjects say the kind of fault, so a failure is told at
+  once), F2 (a table row with no readable time is read), F5 (a message line with another day's date is no record) and F6
+  (empty sources named). Five tests seen failing first, 48 passed. Proof `proven DATA-2`; guards OK; Atlas logic 65/65.
+- **Third pass (the same checker, the delta only): no changes needed**, assuming the suite passes. Left: D1, D2, F3, F4
+  (BACKLOG B-429, B-430).
+- **Full suite:** started 10:07 on `1ac0513a` in the clean copy; **no result yet**.
+- **Box:** the paper's run was paused for tests about 09:25-09:56 and 10:05-10:07.

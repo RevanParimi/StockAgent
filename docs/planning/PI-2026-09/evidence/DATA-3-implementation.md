@@ -225,3 +225,38 @@ further fault. The suite's result is not in yet.
 
 **Limits for the reviewer to weigh:** `rows_that_left` opens the database the settings name, while `walk_back` takes a path (no product code passes
 one). The time was measured on this box, not on production's disk.
+
+## Step 2, phase 4: the review's findings are fixed (2 Jan 2027)
+
+Autopilot `0102-0415-p13`, Opus 5.6. `story/DATA-3-step2`: main merged as `615ef2d5` (only the two generated map files clashed; made again),
+the fix is **`77639b8c`**. Its full suite was started in the clean copy and is not in yet. Diff for the review: `git diff main...story/DATA-3-step2`,
+26 files, sha256 `a86e0785…d64b518`. Sessions that built step 2: p8, p9, p10 and this one.
+
+| Task | What it does | Before | It helped if | After |
+|---|---|---|---|---|
+| DATA-3, step 2 fixes (built, for review) | finds all of a run's old rows, whenever they were written | 39 of 91 sampled runs differ once a later call is added | 0 differ | 0 of 91 differ on the copy; not live |
+
+**What changed**
+1. **Finding 1.** The index entry of a table's month also holds `run_ids`, the runs with rows in it. `rows_that_left` became `with_rows_that_left(name,
+   run_id, rows)`: the caller gives what it read from the table and gets the whole run back, from every month that names it. No time of the run is
+   asked for, so the callers pass none. A run that no month names needs no bucket. No object of a table exists in production, so nothing is migrated.
+2. **Finding 2.** `_held` counts an object's rows in the table; only all of them means "read it there". Chosen over raising: after an older
+   `telemetry.db` is put back every reader is right at once. A row is known by id and time, because such a table gives the ids of the lost rows
+   again. The night still refuses that month and the 06:30 check names it daily; its rows are removed by hand (M12's failure table).
+3. **Finding 3.** Five tests, one a guard. The unreadable times of B-429 (a) gained `2026-13-40` and `2027-13-40`.
+
+**Seen failing first:** the two findings' tests and one new line (a run that never was, with a silent bucket). The five guards' tests pass on the old
+code, as the review said, so each was shown by taking its guard out: 15 guards, the new code's and the review's five among them, one at a time, all
+15 noticed.
+
+**Checked**
+- On the copy of 31 Dec: `part2.py` plain, straddle and figures, and the review's `replay.py judged 4`: no difference in any.
+- The review's random model, changed only for the new function: 6 runs of 150 nights, all held.
+- 140,220 rows: counting a month still in the table takes 0.4 s, one that has left nothing. With a write every second the compare was done twice and the
+  lock held 2.3 s, as measured before; the longest write waited 2.2 s, none was lost.
+- Tests of the files touched and their neighbours: 335 passed; the map's 200; the Atlas's logic 65. Seven guards pass. `proof main..story/DATA-3-step2`: proven.
+- The Atlas's browser tests were cut off by this session's own 115 s limit with 36 passed and none failed: the suite runs them whole.
+- Self-review of the whole story diff: no further fault.
+
+**For the reviewer to weigh:** the run ids add to each month's entry (not measured; the copy holds 390 runs in 8 days). `DATA-3-W2` now compares
+four runs, one of them asked about again in a later month.

@@ -51,3 +51,21 @@ started after about 05:35 can still miss the window, as before.
   bare, outside the memory guard, for about 10 minutes (about 11:27 to 11:38 IST) beside HARNESS-29's own test run. Stopped;
   peak box anon 2,084 MB, box check clear, no file changed. Then only the 29 test files that read the records, by name:
   976 passed.
+
+## After: `HARNESS-30-W1` read 1 Jan 2027 (autopilot `0101-1305-p16`, read-only on the box): passed
+
+| | Before (15 to 23 Dec, 88 phases) | After (27 Dec 03:00 to 1 Jan 13:05 IST, 132 phases) |
+|---|---|---|
+| Waiting for a suite, a phase | 0.16 h | 0.09 h |
+| Waiting for a checker, a phase | 0.10 h | 0.02 h |
+| Both together | 0.26 h | **0.11 h**; 0.21 h over the 55 phases that ran one |
+| Pushes of documents alone | 8 of 15 | 2 of 14 (since 24 Dec) |
+
+- **How:** the baseline's own script (`devops-product/research29/r1/split.py`) on the harness log and the guard log. The guard log on
+  disk starts on 27 Dec 02:14 IST, so the phases of 24 to 26 Dec are not in the hours. A wait beside any suite, also a push's, counts as waiting for one: the "after" is an upper limit.
+- **Documents alone:** `00999d5` at 05:25 IST on 24 Dec, `32636aa` at 04:00 IST on 29 Dec. The check's wording says 04:45; HARNESS-34
+  moved that hour to 04:00 on 24 Dec, and the second push kept to it.
+- **Watching a run:** every gap of 10 minutes or more (30) and every command over 100 s that names a bench, pilot or review run was
+  looked at: none waited for such a run's result. Five phases, 25 to 27 Dec, did wait 2 to 13 minutes in a command for
+  a story's suite in its clean copy; none since.
+- **What is left:** in those 30 gaps (7 h) a phase's own tests, proof or suite ran or stood in line for the box, often behind the paper's run (until 11 Jan).

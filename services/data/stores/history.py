@@ -485,20 +485,32 @@ def _leave(moved: Moved, entry: dict, files: dict[str, Path], bucket, key: bytes
 def _leave_table(moved: Moved, entry: dict, bucket, key: bytes) -> int:
     """Remove an object's rows from the table, after the bucket's copy has been
     fetched and compared: all of them or, when one differs by now, none.
-    Returns 0: the file does not shrink."""
+    Returns 0: the file does not shrink.
+
+    Comparing takes seconds, and a writer waits 5 s at most before its row is
+    lost (log_store.py). So the rows are compared without the write lock;
+    SQLite refuses the delete if anything was written since, and then they are
+    compared once more, holding it."""
     with tempfile.TemporaryDirectory(prefix="stockagent-history-") as td:
         _check_copy(bucket, key, entry, Path(td))
     (fact,) = entry["files"]
-    with closing(_open_db("rw")) as conn:               # closed without a COMMIT, nothing has changed
-        conn.execute("BEGIN IMMEDIATE")
-        ids, digest = [], hashlib.sha256()
-        for row_id, line in _month_lines(conn, moved, entry["month"], entry["ids"]):
-            ids.append((row_id,))
-            digest.update(line)
-        if (len(ids), digest.hexdigest()) != (fact["rows"], fact["sha256"]):
-            raise HistoryError(f"{fact['file']} changed after it was archived: its rows stay in the table")
-        conn.executemany(f"DELETE FROM {moved.live} WHERE id = ?", ids)
-        conn.execute("COMMIT")
+    for begin in ("BEGIN", "BEGIN IMMEDIATE"):
+        with closing(_open_db("rw")) as conn:           # closed without a COMMIT, nothing has changed
+            conn.execute(begin)
+            ids, digest = [], hashlib.sha256()
+            for row_id, line in _month_lines(conn, moved, entry["month"], entry["ids"]):
+                ids.append((row_id,))
+                digest.update(line)
+            if (len(ids), digest.hexdigest()) != (fact["rows"], fact["sha256"]):
+                raise HistoryError(f"{fact['file']} changed after it was archived: its rows stay in the table")
+            try:
+                conn.executemany(f"DELETE FROM {moved.live} WHERE id = ?", ids)
+            except sqlite3.OperationalError:
+                if begin == "BEGIN IMMEDIATE":
+                    raise
+                continue
+            conn.execute("COMMIT")
+            break
     return 0
 
 

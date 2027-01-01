@@ -653,6 +653,35 @@ def test_a_month_that_leaves_while_the_index_is_read_is_not_lost(table, monkeypa
     assert held(table) == 11
 
 
+@pytest.mark.parametrize("month_changed", [False, True], ids=["another row", "a row of the month"])
+def test_a_writer_never_waits_for_the_comparing_and_its_row_counts(table, monkeypatch, month_changed):
+    """A writer waits 5 s at most and then loses its row (log_store.py); comparing a month takes seconds."""
+    before = season(table)
+    night(APRIL, confirmed=False)
+    writer = sqlite3.connect(TELEMETRY, timeout=0, isolation_level=None)        # cannot wait at all
+    real, seen = history._month_lines, []
+
+    def compared(conn, moved, month, ids):
+        yield from real(conn, moved, month, ids)
+        if month not in seen:
+            seen.append(month)
+            send(writer, at(APRIL), f"meanwhile-{month}")
+            if month_changed and month == "2026-12":
+                writer.execute("UPDATE request_attempts SET cost_usd = 9 WHERE id = 50")
+
+    monkeypatch.setattr(history, "_month_lines", compared)
+    done = night(APRIL + timedelta(days=1))
+    writer.close()
+    assert seen == ["2026-11", "2026-12"]
+    assert [row["run_id"] for row in table.execute("SELECT run_id FROM request_attempts ORDER BY id DESC LIMIT 2")] == [
+        "meanwhile-2026-12", "meanwhile-2026-11"]
+    if month_changed:
+        assert done["left"] == [NOV] and "changed" in done["faults"][DEC] and held(table) == 97 - 22 + 2
+    else:
+        assert done["left"] == [NOV, DEC] and not done["faults"] and held(table) == 11 + 2
+        assert rows("request_attempts")[:-2] == before
+
+
 def test_a_new_table_whose_ids_start_again_hides_no_month_of_the_bucket(table):
     season(table)
     old = rows("request_attempts", end=date(2026, 12, 31))

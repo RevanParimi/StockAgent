@@ -3925,7 +3925,7 @@
     "services/data/stores/console_archive.py",
     "services/data/stores/history.py"
    ],
-   "lines": 235,
+   "lines": 239,
    "owner": "M12.7",
    "path": "services/data/stores/metrics_cards.py"
   },
@@ -13092,7 +13092,7 @@
   ]
  },
  "stamp": {
-  "commit": "d23c0b516ebb605910b3dd08d2351c07df7978c4",
+  "commit": "73beb1c931ed2bc0189759573d44385c440d962f",
   "uncommitted_code": true
  },
  "stores": [

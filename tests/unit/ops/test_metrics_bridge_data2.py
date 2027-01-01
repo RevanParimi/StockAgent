@@ -573,6 +573,60 @@ def test_a_table_row_whose_time_cannot_be_read_holds_its_day_open():
         "read": 3, "understood": 1, "closed": False, "kind": "event"}
 
 
+# One sorts before every ISO date, the other after.
+unreadable_times = pytest.mark.parametrize("ts", ["19/01/2027 12:00", "no time"])
+
+
+def unreadable_call(ts: str) -> None:
+    put("llm_calls", ts=ts, caller="a", model="m1")
+
+
+def morning_after(day: date) -> dict:
+    return run(datetime(day.year, day.month, day.day, 6, 30, tzinfo=IST) + timedelta(days=1))
+
+
+def call_days() -> dict:
+    return {d: (v["read"], v["understood"], v["closed"]) for d, v in metrics_store.days_of("llm_calls").items()}
+
+
+@unreadable_times
+def test_an_unreadable_row_after_a_day_with_no_rows_holds_its_own_day_open(ts):
+    """B-429 (a): the row before the window's first readable one was lost, and the day read as complete."""
+    call(DAYS[0])
+    morning_after(DAYS[1])                  # DAYS[1] had no row
+    unreadable_call(ts)
+    call(DAYS[2])
+    morning_after(DAYS[2])
+    assert call_days()[DAYS[2].isoformat()] == (2, 1, False)
+
+
+@unreadable_times
+def test_an_unreadable_row_is_charged_to_every_day_it_may_belong_to_not_the_next_one_only(ts):
+    """B-429 (a): nights were missed, and the unreadable row came on the first of those days."""
+    call(DAYS[0])
+    morning_after(DAYS[1])
+    unreadable_call(ts)
+    for _ in range(30):
+        call(DAYS[3])
+    morning_after(DAYS[3])
+    assert call_days()[DAYS[2].isoformat()] == (1, 0, False)
+    assert call_days()[DAYS[3].isoformat()] == (31, 30, True)
+    assert call_days()[DAYS[0].isoformat()] == (1, 1, True)
+
+
+@unreadable_times
+def test_an_old_unreadable_row_is_not_charged_to_a_later_day_with_no_rows(ts):
+    """B-429 (a): with no readable row in the window every old one was read again, a false alarm."""
+    for _ in range(30):
+        call(DAYS[0])
+    unreadable_call(ts)
+    call(DAYS[0], hour=13)
+    for day in DAYS[:4]:
+        morning_after(day)
+    assert call_days() == {DAYS[0].isoformat(): (32, 31, True),
+                           **{d.isoformat(): (0, 0, True) for d in DAYS[1:4]}}
+
+
 def test_a_message_line_that_starts_with_another_days_date_is_no_record():
     day = DAYS[4]
     console_day(day, good_line(day), "2026-06-01 1234.5", good_line(day))

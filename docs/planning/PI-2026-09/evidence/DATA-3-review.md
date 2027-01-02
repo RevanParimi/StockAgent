@@ -94,3 +94,46 @@ Not exercised: the write lock's time (the builder measured 0.4 s), and the real 
 
 **The next review** reads the whole diff again. The scripts used here are on the box, `autopilot/runs/DATA-3-step2/review/` (`test_zz_review_data3s2.py`
 shows finding 1, `test_zz_partial_data3s2.py` finding 2; they run from `tests/unit/ops/`).
+
+# Step 2, second fresh review (2 Jan 2027)
+
+**Verdict: changes requested at `77639b8c`.** Two of the card's conditions are not met, each shown by a test: one reader of the table still
+answers differently after a month has left (finding 1), and text a user typed can reach the bucket for good (finding 2). The three findings of
+the first review are fixed. Nothing was found that loses, doubles or removes a row early.
+
+**Who:** autopilot `0102-0513-p15`, Opus 5.6, fresh: it built none of step 2. **Reviewed:** `git diff main...story/DATA-3-step2`, 26 files, sha256
+`a86e0785…d64b518` (the builder's figure, worked out again). The full suite passed on that commit (13,556 passed, 5 skipped, 1 xfailed; 59 in the
+second part); main has had no code change since.
+
+## Findings
+
+| # | Severity | Where | What | To do |
+|---|---|---|---|---|
+| 1 | low in effect, but breaks "Done when" 1 | `scripts/ops/run_cost.py` `latest_runs` | The list with no run id still reads only the table. A holding bought on the analysis of 20 Dec is sold in May, and the reason judge asks under that run's id. December has left, so the judge's row is the run's oldest one there: the list names the run first among "the runs started last", with the judge's date as its start, and the real tenth run drops out. Before the move it was not listed. And since that one run needs the bucket, a bucket that does not answer makes the whole list exit 2 with nothing printed | fix, test first |
+| 2 | **medium** (privacy; cannot be undone) | `services/data/stores/log_store.py` `log_request_attempt`, `base_orchestrator.py` `_resolve_ticker` | When the model cannot name the stock (it is down, or gives no ticker), the run's `ticker` is what the user typed, and since DATA-4 every later request of the run is stamped with it. Example, run through the real functions: "Should I sell the 200 shares of my father Ramesh Kumar" stood in capitals in the December object. The card says free text that names a person is left out; `TECHNICAL_DESIGN.md` ("Accounts") says an erased account leaves nothing in the bucket this way. Nothing deletes from the bucket. How often it happens is not measured: the first review found only symbols in 3,609 runs, on a copy from before DATA-4 | fix before January leaves (night of 1 May), test first |
+| 3 | low | `config/milestones.yaml`, `DATA-3-W2` | The watch needs four outputs kept **before** 1 April, but it is due on 2 April and the phase brief names a watch only from its due day. The "before" would be missed, and the check could not be made | an entry of its own for the outputs, due 20 March, deadline 31 March |
+| 4 | low (documents) | `LEGAL_AND_COMPLIANCE.md:97`, `ARCHITECTURE.md:198`, `TECHNICAL_DESIGN.md:164` | They still say no off-site bucket is configured; one is in use since 29 Dec (DATA-1). B-431 is marked done | correct the three |
+| 5 | low (by reading) | `run_cost.py` `main`, `offsite.py` `S3Store.get` | A download that breaks off midway raises `requests`' own error, which is an `OSError`, not an `OffsiteError`. The command then says "telemetry.db could not be read", which sends the reader to the wrong place. The exit code (2) is right and no figure is printed | name the bucket, with a test |
+| 6 | nit | `run_cost.py` `run_report` | the summary query reads `ts` and nothing uses it any more | drop it |
+
+**Ways to fix, for the builder to decide.** 1: a run that the index names in a month that has left began over 90 days ago, so it is not one of the
+last started; leave it out of the list, and no bucket is needed. 2: at the writer, keep a request's ticker only when it has a symbol's form
+(`run_cost.py` `_SYMBOL`), else NULL. Rows written between DATA-4's deploy and the fix stay: count them on production (read only, a count) and say
+what becomes of them before January leaves. Changing the line only on its way to the bucket would make `history()` answer differently.
+`llm_calls` and `run_summaries` can hold the same text; they do not move, so that is no part of this story.
+
+## What was checked, and the result
+
+| Check | How | Result |
+|---|---|---|
+| The whole diff | read: code, tests, allowlist, watch, the documents' changed words | findings above |
+| Findings 1 to 3 of the first review | read: the month's run ids, `_held`, the join by id and time, the added tests | fixed |
+| The races (a month that leaves while a reader works; a write during the compare; a kill before the commit) | by reading | right: the caller's rows are read first, the index next, the table's count last; the delete is one transaction |
+| An older `telemetry.db` put back: whole month, part of it, ids given again | by reading | right |
+| A bucket that fails | read `offsite.py`: a refused request, a wrong key and a cut object are an `OffsiteError`; a download that breaks off is not (finding 5) | always exit 2, never "no requests" |
+| Findings 1 and 2 | three scratch tests on `77639b8c`, all failing as described | confirmed |
+
+**Not run in this session** (its context budget was reached once the verdict was clear): the random model, the replay on production's copy, the
+guards taken out one at a time, `proof`. The first review and the builder ran them; the next review runs them itself and adds `latest_runs` to the
+replay, which no session has compared. Scratch tests, on the box: `autopilot/runs/DATA-3-step2/review2/test_zz_p15_*.py` (they run from
+`tests/unit/ops/`).

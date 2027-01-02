@@ -260,3 +260,108 @@ code, as the review said, so each was shown by taking its guard out: 15 guards, 
 
 **For the reviewer to weigh:** the run ids add to each month's entry (not measured; the copy holds 390 runs in 8 days). `DATA-3-W2` now compares
 four runs, one of them asked about again in a later month.
+
+## Step 2, phase 5: the second review's fixes, designed and not yet written (2 Jan 2027)
+
+Autopilot `0102-0519-p16`, Opus 5.6. Handed over at the context budget: **no code and no test is written**; `story/DATA-3-step2` is still `77639b8c`.
+Main's code has not moved since the branch last took it. Read: the whole of `history.py`, `run_cost.py`, the writers, `offsite.py`, and who reads what.
+
+| Task | What it does | Before | It helped if | After |
+|---|---|---|---|---|
+| DATA-3, step 2 fixes (planned in detail) | keeps typed text out; the list of runs stays the same | typed text can reach the bucket; the list differs | both tests pass; no difference on production's copy | not built yet |
+
+**Counted on production, 2 Jan 05:25 IST** (read only, counts; at the owner's standing word, CLAUDE.md section 9): `request_attempts` has 43,984 rows,
+3,313 with a stock and each one NSE lists; none holds typed text. No log that step 1 moves has any either. The archive is still empty.
+
+**Build sheet**
+1. **`latest_runs`.** In the index, `run_ids` becomes `{run id: the id of its first row in that month}` (`history.py:448-453`; `run_id in
+   entry["run_ids"]` works as before; no table's object exists, so nothing is migrated). A new function in `history.py` gives `{run: lowest
+   id}` over the months `_left` names. `latest_runs` reads `run_id, MIN(id)` from the table **first**, then that, takes the lower id of the two, sorts, cuts
+   at `limit`. So the order is the old one (`MIN(id)`) in every case, also with fewer than 10 recent runs or a month that is stuck, and no
+   bucket is asked for the order. `first` is the lowest `ts` of the run's rows (it was SQL's `MIN(ts)`), not `rows[0]`.
+   *Limit:* after an older `telemetry.db` is put back, ids are given twice and old runs can stand among the latest, with their own dates.
+2. **Typed text.** The symbol's form alone is not enough: one word (RAMESH) or a phone number has it. So the run's stock goes into `request_attempts`
+   only when NSE's cached listing has it (`bhavcopy.load_listing`, 2.4 ms on production, 3,741 names); with no listing, nothing. Work it out once a run, in
+   `run_context` and `set_run_ticker`, in a ContextVar of its own; `log_request_attempt` takes that, else `calls_about`'s stock (those come from the product's own
+   lists). `current_ticker` stays as it is: the error backlog groups by it. Nothing reads the column yet, and the run id finds the stock in `run_summaries`.
+   Tests of DATA-4 that expect `MARUTI` in this table then need a `listing.json` in their `db` fixture.
+   Test through the real `_resolve_ticker` with the model down, to the object in the bucket: a sentence, one word, a number; a listed symbol is kept.
+3. **`DATA-3-W3`**, due 20 March, deadline 31 March: the four outputs and the list of latest runs; and a count of rows whose stock NSE does not list, written before
+   this is live (blank them before 1 May). `DATA-3-W2` then only compares. STATE row and `milestones.yaml` together.
+4. **Documents:** the three the review names, and `tools/architecture_map/model/curated/production.yaml:28`, which says the same and feeds `TREES.md`.
+   In `TECHNICAL_DESIGN.md`, "Accounts" under "Run logs by month" says what is true of typed text once 2 is in.
+5. **A download that breaks off:** in `S3Store.get`, read through a small generator that turns any error of `iter_content` into an `OffsiteError` (scrubbed, the
+   object named); an error of writing the local file stays what it is. Test through `run_cost.main` with an `S3Store` whose answer breaks midway.
+6. `run_report`'s summary query drops `ts`.
+
+**Found beside it, a card of its own:** the same text reaches the bucket through step 1's logs, live since 2 Jan ([FIX-106](../stories/FIX-106.md)). It is not in the
+review. Kept apart because step 1 is accepted and live, and its first date is another: the night of 2 February, and a count before the night of 3 January.
+
+## Step 2, phase 6: the second review's fixes are written (2 Jan 2027)
+
+Autopilot `0102-0526-p17`, Opus 5.6. `story/DATA-3-step2`: main merged as `b118096e` (records only), the fixes are **`52258734`**. Handed over at the
+context budget. Nothing is uncommitted. Sessions that built step 2: p8, p9, p10, p13, p16 (design) and this one.
+
+| Task | What it does | Before | It helped if | After |
+|---|---|---|---|---|
+| DATA-3, step 2 fixes (code written, not finished) | keeps typed text out; the list of runs stays the same | typed text can reach the bucket; the list differs | both tests pass; no difference on production's copy | both tests pass; not yet tried on the copy |
+
+**Written:** the sheet's 1, 2, 5 and 6, test first. 12 cases were seen failing for the faults named; after the fixes, 367 tests of the files touched
+and their neighbours pass. The broad-except and deletions guards pass.
+
+**Where it differs from the sheet, and why**
+1. **Typed text is stopped where the row is written** (`log_store._listed_ticker`), not in `run_context` and `set_run_ticker`. The sheet took
+   `calls_about`'s stocks for the product's own. They are not: `search_shadow._job` and `financials/shadow._job` pass the run's stock, and
+   `search_shadow.submit_shadow` checks no form, so a whole typed sentence came in that way. Now no caller can pass one.
+2. **The list is read again only when its file changes** (`bhavcopy.is_listed`, a stat for each request), not once a run. An unreadable list is
+   warned of once, and no stock is kept until it can be read.
+3. A run's typed text is never replaced by the stock of a `calls_about` around it: the field is then empty.
+4. The start time in the list of runs is the lowest `ts` of the run's rows; `run_report`'s `first` is unchanged (its first row's).
+
+**Left, in order:** the sheet's 3 (`DATA-3-W3`) and 4 (documents, `production.yaml`; also "Run logs by month": the index names each run's first row,
+and a request's stock is kept only when NSE lists it, while step 1's logs can hold typed text until FIX-106), the map and the Atlas, `latest_runs`
+in the replay on the copy, the guards taken out one at a time (the new ones: the list check, the index's first ids, `_body`), a self-review of the
+whole story diff, `proof main..story/DATA-3-step2`, the suite. None of these was begun.
+
+## Step 2, phase 7: documents, the watch of March, the replay (2 Jan 2027)
+
+Autopilot `0102-0533-p18`, Opus 5.6. `story/DATA-3-step2`: **`9386aa47`** (documents, watch, map, Atlas; no product code). Handed over at the context
+budget. Nothing is uncommitted. Sessions that built step 2: p8, p9, p10, p13, p16 (design), p17 and this one.
+
+| Task | What it does | Before | It helped if | After |
+|---|---|---|---|---|
+| DATA-3, step 2 fixes (not finished) | keeps typed text out; the list of runs stays the same | typed text can reach the bucket; the list differs | both tests pass; no difference on production's copy | both tests pass; no difference on the copy; three tests, `proof` and the suite owed |
+
+**Written:** `DATA-3-W3` (due 20 March: four runs' outputs kept with their hashes, and a count of rows whose stock NSE does not list); `DATA-3-W2` now only
+compares, and looks at the list of runs too. The three documents the review names say the bucket is in use; so do `START_HERE.md` and
+`production.yaml`, which said the same. "Run logs by month" and the legal page say what is true of typed text, FIX-106's gap included.
+
+**The replay on production's copy of 31 Dec**, now with `latest_runs`, which no session had compared (the ten, and all 390 runs): no difference in `part2`
+plain, straddle and figures, nor in the review's `judged 4`. Before anything left, the list equals the query main has today. In the last three parts each
+month was fetched and unpacked once by the product's code and then reused, to save time; plain fetched it for every run.
+
+**Guards taken out one at a time:** 26 (p13's 14 that still exist, and 12 of the code of `52258734`). 23 noticed. **Three are not**, all in the order of
+the list of runs: the index keeping a run's last row instead of its first, and the last or the first month winning instead of the lowest id. The code is right in
+all three (by reading); each needs a test, described in the resume file. Scripts, on the box: `autopilot/runs/DATA-3-step2/` `part2_p18.py`,
+`part2_once.py`, `replay_once.py`, `mutate_plugin_p18.py`, `mut_p18.sh`.
+
+**Checks:** CI's eight guards pass on the branch. The whole product diff was read once more: no further fault. Not run: `proof`, the suite, the Atlas's tests.
+
+## Step 2, phase 8: the list's order is held by tests, proven, the suite runs (2 Jan 2027)
+
+Autopilot `0102-0545-p19`, Opus 5.6. `story/DATA-3-step2`: **`996ea8c7`** (tests only; no product code). Nothing is uncommitted. Sessions that built
+step 2: p8, p9, p10, p13, p16 (design), p17, p18 and this one. **Not accepted:** the suite's verdict and a new fresh review are owed.
+
+| Task | What it does | Before | It helped if | After |
+|---|---|---|---|---|
+| DATA-3, step 2, last part (built) | tests the order of the list of runs, then `proof` and the full suite | 3 of 26 guards can go unnoticed | 0 of 26; suite passes | 0 of 26; the suite is running |
+
+**Written:** `test_a_run_whose_months_have_all_left_is_still_listed_by_its_first_row`, three cases: a run that writes again in its month, one asked about again
+in January, and two processes at midnight. Each passes on the code as it is, and fails with its own guard taken out (`mut_p18.sh new_runs_last_row
+new_left_last_month new_left_first_month`: 1 failed in each). The other 23 were noticed in phase 7; no product code has changed since.
+
+**Checks:** `autopilot.sh proof main..story/DATA-3-step2`: proven (fails without the change, 178 passed with it). Seven of CI's guards pass on the branch
+(broad except, KT documents, map, watches, deletions, handoff size, resume files); the lock guard was not run, no requirement changed. The whole story diff was read
+once more, product code, tests, documents and the map's curated files: no fault found. The diff `main...996ea8c7` has sha256 `3762b7d5ad1d...`.
+
+**The suite** of `996ea8c7` was started in the clean copy at 05:50 IST: `autopilot.sh suite result 996ea8c7`.

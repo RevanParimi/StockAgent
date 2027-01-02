@@ -1,7 +1,7 @@
 # PR-026: replay the fixed rules on past years (build sheet, 2 Jan 2027)
 
-Lane: **decision path** (its answers will change rules; fresh-session review). Status: **in progress: script and tests on `story/PR-026`, not run on real prices yet**.
-Sessions: autopilot 0102-1218-p9 (the design, base `34e3676c`) 0102-1224-p10 (the fetch started, the live code read) and 0102-1229-p11 (the script and its tests), all Opus 5.6. This sheet becomes the receipt when the code is built.
+Lane: **decision path** (its answers will change rules; fresh-session review). Status: **in progress: scripts and tests on `story/PR-026`; set beside the live book, the weights question not run yet**.
+Sessions: autopilot 0102-1218-p9 (the design, base `34e3676c`) 0102-1224-p10 (the fetch started, the live code read) 0102-1229-p11 (the script and its tests) and 0102-1247-p12 (real screens, the live comparison), all Opus 5.6. This sheet becomes the receipt when the code is built.
 
 ## What was measured before designing
 
@@ -146,6 +146,33 @@ not run). Parts 1 to 8 of the build sheet are built but for `--ideas recorded`. 
 
 Not checked yet: the script's figures against a real week's stored screen (`data/discovery/screens`), a good first look at real data before the whole run.
 
+## Session 4, 2 Jan (autopilot 0102-1247-p12): real screens and the live book
+
+**Against the 26 stored weekly screens** (production's copy, `older/deals.json`): on the five screens since 1 Dec the ranks of momentum, delivery, volume and the
+52-week high are the live ones to four decimals, for all 60 candidates, and the universe has the same size. Before December they differ by up to 0.12, probably because the live screen's own
+code and listing have changed since. Bulk deals match on 4 and 24 Dec; on 11 and 18 Dec 3 and 4 stocks differ by more than 0.1 (1 Dec not traced), probably deals NSE added after the live read.
+Of the best 60, 43 to 49 are live's. Of the 47 others on 11, 18 and 24 Dec, 42 were turned down by the checks that are dark here (surveillance, pledges, float).
+
+**Two rules were not as live has them, now they are** (tests failed first): a holding keeps its idea's invalidation price only inside `cases.purchase_window` (above the
+stop, at or under 1.5 ATR below the buy); an idea made before a sale does not buy the stock back (`shelf.resale_wait`). Also: ideas over 30 days old are dropped, so a long
+run does not follow every stock it ever liked, and a day's filtered rows are kept between reads. About 12 s a month on a quiet box, 35 s on a busy one.
+
+**`scripts/rule_replay_live.py`** (7 tests), first run, 13 Nov to 31 Dec 2026, 32 sessions. Idle cash in the index from 1 Dec, as live; NIFTYBEES +0.5%.
+
+| Book | Return | From live | In stocks | New positions | Of live's 29 | Same day |
+|---|---|---|---|---|---|---|
+| live | -2.95% | | 72.7% | 29, and 2 by switch | | |
+| its own trades, at the next open | -3.38% | -0.43 | 69.8% | 31 | 29 | 29 |
+| the rules, its top-ups and switches given | -0.21% | +2.74 | 64.7% | 35 | 13 | 4 |
+| the rules alone | +0.13% | +3.07 | 59.6% | 35 | 13 | 4 |
+
+- The starting book is worth what the record says (0.000% apart) and every ledger row's share count was met, so the accounts are right.
+- Row 2 is the fill a session later; two top-ups and one exit of 31 Dec fill after the last day.
+- **Not explained yet:** rows 3 and 4 buy other stocks than live did, from the same dives. Until that is known, "lands near the live book" is **not met**.
+- 76 ideas had no recorded band and got the live one from their day's close. 32 sessions say nothing about which book is better.
+
+`industries.csv` is in the `older` folder (751 companies).
+
 ## Owed
 
-Session 3's list above, then a fresh review.
+The resume file's list, then a fresh review.

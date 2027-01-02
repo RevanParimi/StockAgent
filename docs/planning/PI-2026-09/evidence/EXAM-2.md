@@ -165,3 +165,10 @@ question of the same fix needs it, and it is one question, the same for every mo
 
 The coding question's right answer passes all 13, so Haiku's 0 is its own miss. Two test-running jobs at once changed no
 mark. The 12 were marked before the last `solve.py` edit, which only the peek search reads (a dry run makes no call).
+
+## 2 January 2027 (autopilot 0102-1054-p5, Sonnet 5.6): the full dry run started
+
+Lane: light. No code changed. `freeze.py --check`: all as frozen. Command, from the exam folder, in tmux `-L exam`,
+session `dry`: `sitting.py dry dry-empty empty --jobs 2`, then `sitting.py dry dry-right right --jobs 2 --read-jobs 2`,
+then `date > sittings/dry.done`. Seen after one minute: 715 questions planned, 18 marked, 0 lost, anon 975 MB, 112
+processes. Its jobs only test the suite lock and wait while it is held, so it does not hold up a push.

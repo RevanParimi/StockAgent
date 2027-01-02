@@ -14,14 +14,14 @@
   stocks off NSE's F&O list (`5a57c432`), one NSE timeout with a fallback (`1d5d10ec`).
 - **SA-041 is live:** `. ~/.ops_env; python scripts/ops/fetch_status.py` reads status.
 - **CLEAN-003 step B's light half** is live ([receipt](evidence/CLEAN-003-B-implementation.md)); the story is blocked on PR-048.
-- **PAPER-3's main run is going** on account b since 31 Dec 09:28 (amendment 3 is filed; 316 reviews; ends 11 Jan): start no second one ([resume](evidence/PAPER-3-resume.md)).
+- **PAPER-3's main run stopped** 2 Jan 10:29 on a usage limit: 29 reviews done, ends 11 Jan; PAPER-3 goes first (`paper/experiment/reviews.done`; [resume](evidence/PAPER-3-resume.md) is older).
 - **Live since 1 Jan, not yet seen working:** [FIX-104](evidence/FIX-104.md) (`FIX-104-W1`, 4 Jan), [FIX-099](evidence/FIX-099.md)
   (`-W1`, 8 Jan), [SA-028](evidence/SA-028.md) step 1 (`-W1`, 8 Jan; B-421), [FIX-097](evidence/FIX-097.md) (`-W1`, 8 Jan; B-425 to 427).
 - **[PR-021](evidence/PR-021-review.md) and [FIX-102](evidence/FIX-102.md) live since 31 Dec:** each company's reported results are
   kept with the date they became public, beside the analysis; no analysis reads them. `PR-021-W1` keeps its dates.
 - `pytest` here exits 1 with all passed: a local file ([076](evidence/FIX-076.md), "Session 6").
 - **[HARNESS-38](evidence/HARNESS-38.md) live 1 Jan, with a push runner:** waiting commits go out by themselves; ask nobody. `HARNESS-38-W1`, 31 Jan.
-- **[EXAM-1](evidence/EXAM-1.md) done 1 Jan**; [EXAM-2](evidence/EXAM-2-resume.md): checked; dry run next. [OPS-009](evidence/OPS-009.md) done and live (`OPS-009-W1`, 4 Jan).
+- **[EXAM-1](evidence/EXAM-1.md) done 1 Jan**; [EXAM-2](evidence/EXAM-2-resume.md): dry run going since 2 Jan 10:55. [OPS-009](evidence/OPS-009.md) done and live (`OPS-009-W1`, 4 Jan).
 - **[DATA-2](evidence/DATA-2-review.md) live** (`DATA-2-W1`, 4 Jan); B-429, 430.
 - **[HARNESS-37](evidence/HARNESS-37.md) part 1 passed** (1 Jan): 31 of 31 cards exact; part 2 from 18 Jan.
 - **[LEARN-1](evidence/LEARN-1-implementation.md) done 2 Jan** (light): each sale's and BUY dive's reasons judged by the

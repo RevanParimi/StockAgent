@@ -1040,3 +1040,12 @@ of FIX-094's file that way). A story parked after three tries is `blocked`, whic
 **Seen** (measured on the box): while other rows are written without pause, `history.py` `_leave_table` compares the month under
 the lock: 2.15 s for 140,000 rows. A writer waits 5 s, then its row is lost.
 **Trigger:** `DATA-3-W2` finds "database is locked" that night, or `request_attempts` grows past 250,000 rows a month.
+
+## B-442 — the phase brief does not say that a waited run has ended (filed 2 Jan 2027, autopilot 0102-1054-p5)
+
+**Seen:** PAPER-3's `reviews.done` was written at 10:29 IST, 25 minutes before the phase. The brief listed PAPER-3
+first under "in flight, resume first" but did not say why, and `next_phase`, written before the run ended, named EXAM-2.
+The phase followed `next_phase`, so a stopped paper run waited one more phase.
+**Would do:** the brief writes "its run ended: this goes first, before `next_phase`" beside such a story (a test first).
+**Trigger:** the next change to `scripts/docs/phase_brief.py`, or it happens again.
+

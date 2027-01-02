@@ -28,7 +28,7 @@
   23:45 audit job; its mail is off until `LEARN-1-W1` (from 3 Jan). [HARNESS-41](evidence/HARNESS-41.md) done 2 Jan (B-440).
 - **[PR-049](evidence/PR-049.md) done 2 Jan** (light): the search shadow also asks Ateve; recorded, read by nothing; goes with
   the next push. `PR-049-W1` from 5 Jan, `W2` from 18 Jan.
-- **[PR-026](evidence/PR-026-resume.md) next:** designed, older prices fetched since 12:26, no code; resume file.
+- **[PR-026](evidence/PR-026-resume.md) next:** script and tests on `story/PR-026`, not run yet; resume file.
 - **[PAPER-5](stories/PAPER-5.md)** (the blind scorer) is still queued from 28 Dec.
 - **New tasks, 29 Dec** (yours; [research](evidence/DATA-RESEARCH-2026-12-29.md)): **[DATA-4](evidence/DATA-4-review.md) live** (a trade
   names its advice, its analysis and the code; `DATA-4-W1`, 4 to 22 Jan; B-418). Then [LEARN-1](evidence/LEARNING-2026-12-29.md).

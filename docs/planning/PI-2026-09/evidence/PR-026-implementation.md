@@ -1,7 +1,7 @@
 # PR-026: replay the fixed rules on past years (build sheet, 2 Jan 2027)
 
-Lane: **decision path** (its answers will change rules; fresh-session review). Status: **in progress, designed, no code written yet**.
-Sessions: autopilot 0102-1218-p9 (the design, base `34e3676c`) and 0102-1224-p10 (the fetch started, the live code read), both Opus 5.6. This sheet becomes the receipt when the code is built.
+Lane: **decision path** (its answers will change rules; fresh-session review). Status: **in progress: script and tests on `story/PR-026`, not run on real prices yet**.
+Sessions: autopilot 0102-1218-p9 (the design, base `34e3676c`) 0102-1224-p10 (the fetch started, the live code read) and 0102-1229-p11 (the script and its tests), all Opus 5.6. This sheet becomes the receipt when the code is built.
 
 ## What was measured before designing
 
@@ -119,6 +119,33 @@ Read whole: screen, price view, signals, universe, guards, sizing, parking, `Hol
 - Regime: 31 of the 32 digests from 16 Nov have `deployment.regime`; 23 Nov has none, though positions opened that day.
 - Not replayed either: the shelf's 6 ideas a sector and 45 in all. Of the ledger since 16 Nov, ADD is 28 rows: the largest known gap to explain.
 
+## Session 3, 2 Jan (autopilot 0102-1229-p11): the script and its tests
+
+Branch `story/PR-026`, commit `25982475`: `scripts/rule_replay.py` and `tests/unit/test_rule_replay.py`, 44 passed (run alone, 2 minutes; the full suite has
+not run). Parts 1 to 8 of the build sheet are built but for `--ideas recorded`. No figure of the question has been seen: the script has only run on made-up prices.
+
+**Choices made while building**
+- The clock has two steps a day: at the open only that session's opens are readable, so a fill cannot see its own day's close.
+- Orders are planned on a copy of the book at the close, as live's `_deploy_idle_cash` does, so each buy sees the caps the one before it left. An order for a stock
+  with no trade next session is dropped and counted; the rules decide again that day.
+- A bonus or split between the order and its fill changes the number of shares ordered, not the money.
+- The 30-session result is the close of the 30th session after the screen, bought at the first one's open. A stock with no open that day is left out, counted.
+- Tied scores share their average rank, so a tie across rank 45 leaves those stocks out of both versions alike.
+- A company outside NSE's industry list is a sector of its own. NIFTYBEES is never an idea.
+- Versions given by file get figures and no verdict: the pass rule was written for the weights question alone.
+
+**Owed by the builder, in order**
+1. `industries.csv` (columns Symbol, Industry) in the `older` folder: NSE's `ind_niftytotalmarket_list.csv`, from niftyindices.com's IndexConstituent folder. Without it the sector cap never binds.
+2. Speed: `walk` filters 45 day files twice a session. Two tests take 47 s and 34 s; time a real month before the whole run.
+3. The live comparison, tests first. The start book is built from `transactions.jsonl` rows before 16 Nov (`Holding.add_lot`, `sell`, NSE's ratios between rows,
+   checked against `holding_qty_after` and `cash_after`); `Book` already takes `portfolio`, `levels_held`, `peaks` and `flows` (the deposit). Ideas are the BUY rows of
+   `dives.jsonl`, each readable from the first close after its `logged_at`; a later dive that is no BUY removes the idea; the dive's own sector and conviction; dives
+   from 30 days before the start too. Peaks by `advisor.peak_close_since`. Set against `value_history.jsonl` by chained daily return, the deposit taken out.
+   Print percentages and counts only. Live since 16 Nov: 29 DEPLOY, 28 ADD, 2 SWITCH buys, 9 exits, one sale by hand: ADD and the hand sale are not replayed.
+4. The run, the documents (KT section 13, testing guide, PRODUCT_MAP), map and Atlas, proof, self-review of the whole diff, the suite in the clean copy.
+
+Not checked yet: the script's figures against a real week's stored screen (`data/discovery/screens`), a good first look at real data before the whole run.
+
 ## Owed
 
-All of it but the fetch's start: the tests, the script, the run, the live comparison, KT section 13, the testing guide, the map, proof, suite, then a fresh review.
+Session 3's list above, then a fresh review.

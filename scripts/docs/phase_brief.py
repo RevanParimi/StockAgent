@@ -39,6 +39,9 @@ _spec.loader.exec_module(handoff_size)
 _spec = importlib.util.spec_from_file_location("check_resume", ROOT / "scripts/ci/check_resume.py")
 resume_check = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(resume_check)
+_spec = importlib.util.spec_from_file_location("check_reviewed_code", ROOT / "scripts/ci/check_reviewed_code.py")
+reviewed_check = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(reviewed_check)
 _spec = importlib.util.spec_from_file_location("push_window", ROOT / "scripts/ci/push_window.py")
 push_window = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(push_window)
@@ -223,6 +226,24 @@ def resume_part(root: Path, task: dict) -> str:
             "first and opens the files it names; a fresh review reads the diff and code itself")
 
 
+def review_part(root: Path, today: date) -> str:
+    """What check_reviewed_code.py finds (HARNESS-42): the one place a session sees it while it only
+    reports. Empty when it finds nothing."""
+    try:
+        faults = reviewed_check.problems(root)
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
+        faults = [f"cannot be checked: {exc!r}"]
+    if not faults:
+        return ""
+    blocks = reviewed_check.BLOCKS_FROM
+    mode = "it holds the push" if today >= blocks else f"reports until {blocks}"
+    # The stories are named in the first line, so a cut of the long lines never hides which they are.
+    named = ", ".join(line.split(":")[0].split(" is ")[0] for line in faults)
+    head = clip(f"== reviewed code ({mode}): {len(faults)}: {named}", 200)
+    return clip_lines("\n".join([head, "python scripts/ci/check_reviewed_code.py says more", *faults]), 450,
+                      "… run the check for the rest")
+
+
 # --- watches --------------------------------------------------------------------------------------
 
 def watch_part(watches: list, today: date) -> str:
@@ -365,6 +386,9 @@ def build(root: Path, autopilot: Path, now: datetime, story_id: str | None = Non
             unreadable = True
         else:
             parts.append("== story: none in flight or ready")
+        reviewed = review_part(root, now.astimezone(IST).date())
+        if reviewed:
+            parts.append(reviewed)
     except (OSError, ValueError, AttributeError, TypeError) as exc:
         parts.append(f"== STATE.json: UNREADABLE: {clip(str(exc), 200)}")
         unreadable = True

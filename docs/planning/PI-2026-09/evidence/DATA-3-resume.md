@@ -8,7 +8,8 @@ What was done and checked: [the receipt](DATA-3-implementation.md), "Step 2", ph
    If main's code moved (`git diff --name-only 996ea8c7...main`, documents left out), merge main and run the suite on that commit.
 2. A **fresh review** of `git diff main...story/DATA-3-step2` by a session that built none of step 2 and reviewed none of it: not p8, p9, p10,
    p12, p13, p15, p16, p17, p18 or p19 of 2 Jan. It reads the diff itself.
-3. Accepted: merge, records, `DATA-3-W3` (20 Mar) and `DATA-3-W2` (2 Apr) stay open. `~/work/data3` is needed until then.
+3. Accepted: merge with `git merge --no-ff`; the row's `reviewed_revision` and `merged_revision` take one hash each, nothing else
+   (HARNESS-42's check). Records, `DATA-3-W3` (20 Mar) and `DATA-3-W2` (2 Apr) stay open. `~/work/data3` is needed until then.
 
 ## If changes are requested, leave alone (checked twice)
 `_leave_table`, `_closed_months`, `_held`, `_table_history`, `with_rows_that_left`, `_searches`, B-429 (a), the watches W2 and W3.

@@ -48,7 +48,10 @@ Write `evidence/SA-NNN-review.md` with:
 - Findings table with severity/location/evidence/disposition, including “none found” when justified.
 - Commands, environment and results; what was not exercised.
 - Acceptance checklist verdict and remaining production/future-cohort verification.
-- Final accepted/changes-requested decision and exact follow-up state.
+- Final accepted/changes-requested decision and exact follow-up state. The last commit the review
+  read (its own added tests and any merge of main included) goes in the row's `reviewed_revision`, that hash
+  and nothing else; after the `git merge --no-ff` into main, that merge goes in `merged_revision`
+  (AGENTS.md step 4; `scripts/ci/check_reviewed_code.py` compares the code of the two).
 
 ## Production and evidence gate
 

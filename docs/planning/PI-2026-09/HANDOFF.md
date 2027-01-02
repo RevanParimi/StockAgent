@@ -3,7 +3,7 @@
 ## Now
 
 - **Not live: `e9f14e5`** (pushed 2 Jan 08:41, LEARN-1 in it): CI red on one link, now fixed, so Railway skipped it. The 15:00
-  window's push must be live before 23:45. Prevention: [HARNESS-43](stories/HARNESS-43.md).
+  window's push must be live before 23:45. [HARNESS-43](evidence/HARNESS-43.md) done: the gate now checks the links.
 - **Live: `7cffa62`** (pushed 2 Jan about 00:30; deploy SUCCESS, CI green): DATA-3 step 1; before it `b9ac9f0`, the code of the 13:34 push (FIX-097, 099, 104,
   SA-028 step 1, DATA-2, DATA-4, OPS-009) and records. FIX-083 to 096: of them only 088 and 096 are seen working.
 - **Watches:** `CLEAN-003-W1` and `SA-029-W2` **passed** (1 Jan). Railway's health check may now be set (B-433, in a push window).

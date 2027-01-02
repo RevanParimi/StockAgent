@@ -8,9 +8,9 @@
     "report": "docs/audit/2026-09-10-repository-production-review.md",
     "production_modified": false
   },
-  "active_task": "HARNESS-43",
-  "next_task": "HARNESS-43",
-  "next_phase": "HARNESS-43 next, then PR-049, PR-026. EXAM-2's dry run is going (its resume, Next; look 17:00). PAPER-3 waits on paper/experiment/reviews.done (keeper in tmux -L q1; look 5 Jan). Main is pushed by the runner at 15:00; LEARN-1 must be live before 23:45, DATA-3 step 2 goes with it. LEARN-1-W1 from 3 Jan. HARNESS-37 part 2 from 18 Jan. A P0 goes before all.",
+  "active_task": "PR-049",
+  "next_task": "PR-049",
+  "next_phase": "PR-049 next, then PR-026. EXAM-2's dry run is going (its resume, Next; look 17:00). PAPER-3 waits on paper/experiment/reviews.done (keeper in tmux -L q1; look 5 Jan). Main is pushed by the runner at 15:00; LEARN-1 must be live before 23:45, DATA-3 step 2 goes with it. LEARN-1-W1 from 3 Jan. HARNESS-37 part 2 from 18 Jan. A P0 goes before all.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {"id": "LEARN-1-W1", "story": "LEARN-1", "due_ist": "after the 23:45 audit job on a deploy carrying f0305943; first look Sun 3 Jan 2027, deadline Mon 11 Jan 2027", "status": "pending", "check": "Read only on production: reason_judgements.jsonl (the owner's portfolio folder) has rows, reason_judge_tries.jsonl and the log show no judge failing every night. With 20 or more rows that have a held or failed reason: `python -B scripts/reasons_check.py sheet` (there, or on a copy with --folder), a fresh subagent given only the sheet writes the answers, `score` them. Pass: 16 of 20 agree; then set audit.reasons_mail true (light) and record. Fail: the mail stays off; a FIX card for the judge, then read again with --after.", "trigger": "The first continue from Sun 3 Jan 2027.", "record_in": "docs/planning/PI-2026-09/evidence/LEARN-1-implementation.md (a 'Production' section) and STATE/HANDOFF"},
@@ -7625,12 +7625,12 @@
       "points": 1,
       "priority": "P1",
       "scope": "planned",
-      "status": "todo",
+      "status": "done",
       "origin": "The push of 2 Jan 2027 08:41: CI red on a broken link, the deployment skipped. Filed by autopilot 0102-0841-p1.",
       "depends_on": [],
       "lane": "light",
       "review_lane": "light: harness tooling, no app code",
-      "implementation_receipt": null,
+      "implementation_receipt": "docs/planning/PI-2026-09/evidence/HARNESS-43.md",
       "review_receipt": null,
       "reviewed_revision": null,
       "production_verification": {
@@ -9267,6 +9267,7 @@
     {"date": "2027-01-02", "event": "EXAM-2 (autopilot 0102-0900-p2, Sonnet 5.6, light): the parked test fixed; second Opus check asks for 7 changes, 6 fixed (173 tests pass, uncommitted on story/EXAM-2, not re-checked); finding 4 (fixed fault lists) left. Judges' test failed on it: no sitting yet."},
     {"date": "2027-01-02", "event": "EXAM-2 (autopilot 0102-0953-p4, Sonnet 5.6, light): finding 4 in (keys/faults.json), third Opus check's findings fixed and accepted; judges' test 68 of 68, 187 tests, exam master 613579b; trial runs passed (1 and 2 jobs, same marks). Left: the full dry run. Handed over at the context budget."},
     {"date": "2027-01-02", "event": "EXAM-2 (autopilot 0102-1054-p5, Sonnet 5.6, light): the full dry run started 10:55 IST (715 questions, empty then right answers); waits_for_run, look 17:00. Seen at the same time: PAPER-3's run had ended at 10:29 and should have gone first; it stopped on a usage limit (24 tries in 20 hours), 29 reviews done. PAPER-3 next; B-442."},
-    {"date": "2027-01-02", "event": "PAPER-3 (autopilot 0102-1059-p6, Sonnet 5.6, light): the keeper had given up after 24 usage-limit stops, 23 free; it now waits them out (514 tests, Opus check accepts); running again since 11:11 IST, 29 of 316 reviews; waits_for_run, look 5 Jan. B-443 filed."}
+    {"date": "2027-01-02", "event": "PAPER-3 (autopilot 0102-1059-p6, Sonnet 5.6, light): the keeper had given up after 24 usage-limit stops, 23 free; it now waits them out (514 tests, Opus check accepts); running again since 11:11 IST, 29 of 316 reviews; waits_for_run, look 5 Jan. B-443 filed."},
+    {"date": "2027-01-02", "event": "HARNESS-43 (autopilot 0102-1114-p7, Sonnet 5.6, light): done. The push gate now runs check_kt_docs, check_watches and the map check before the suite (agent-harness f185889); on e9f14e5 it holds and names the broken link. Harness suite 1,926 tests green, Opus check accepts. B-444, B-445 filed."}
   ]
 }

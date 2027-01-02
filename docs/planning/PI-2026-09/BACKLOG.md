@@ -1057,3 +1057,21 @@ The phase followed `next_phase`, so a stopped paper run waited one more phase.
 daytime push window; 23:10 to 06:20 no review starts, so the night window stays free. Not seen yet.
 **Would do:** the keeper waits, as on its pause file, while `pushing next` says a push waits (a test first).
 **Trigger:** a push misses a daytime window because a review held the box, before 11 Jan (the keeper ends then).
+
+## B-444 — a push held before the suite waits, and is reported, like a failed suite (filed 2 Jan 2027, HARNESS-43's Opus check)
+
+**Read in the code (`autopilot.sh`, `push_look` and the runner's result line), older than HARNESS-43, which makes it easier
+to meet:** the gate's one-second checks exit 1 like a red suite. A repair that changes only documents (a broken link, a
+stale map) is not counted as a repair, so the next try waits 2.5 h and can miss its window; and the log and
+`SESSION_LOG.md` say "the full suite failed" though none ran (the reason is in `autopilot/last_suite.log`).
+**Would do:** an exit code of its own for "held before the suite": say so, and let any new commit retry (a test first).
+**Trigger:** the gate holds a push on one of its document checks, or a window is lost this way.
+
+## B-445 — the push checker judges a push against the folder the shell ended in (filed 2 Jan 2027, HARNESS-43)
+
+**Seen 2 Jan 11:32 IST:** after a good push of `agent-harness` (remote at `f185889`) the hook said "no change: origin/main
+is at e9f14e5, not at 3343d9a", which is StockAgent's. **Cause, replayed:** the line ended with `cd` into StockAgent, the
+hook after a call gets that end folder as `cwd` (`effect_check.py`, `hook`), and the push, with no `cd` before it in the
+recorded command, was read there. With the start folder the replay says "confirmed". It recurs with any such line.
+**Would do:** keep the `cwd` of the hook before the call and judge the line from it (a test first).
+**Trigger:** the next change to `effect_check.py`, or a second false alert.

@@ -35,7 +35,8 @@ def bar(close, open_=None, high=None, low=None, volume=1_000_000, delivery=50.0)
 
 
 def write_store(folder, days, bars, series=None):
-    """`bars`: {symbol: [bar or None for each day]}, one parquet file a day."""
+    """`bars`: {symbol: [bar or None for each day]}, one parquet file a day. A share more is
+    traded each day, as no two real sessions are alike."""
     folder.mkdir(parents=True, exist_ok=True)
     last = {}
     for i, day in enumerate(days):
@@ -44,6 +45,7 @@ def write_store(folder, days, bars, series=None):
             b = each[i]
             if b is None:
                 continue
+            b = {**b, "volume": b["volume"] + i}
             rows.append({"symbol": sym, "series": (series or {}).get(sym, "EQ"), "date": day,
                          "prev_close": last.get(sym, b["close"]), **b,
                          "traded_value_cr": b["volume"] * b["close"] / 1e7,
@@ -126,6 +128,37 @@ def test_at_the_open_only_the_open_is_known(tmp_path):
     assert hist.day(days[2])["close"].iloc[0] == 130
     with pytest.raises(rr.LookAhead):
         hist.to_open(days[2])
+
+
+def holiday_file(folder, day, like):
+    """What NSE's archive gives for a holiday: the session before it, under the day asked for."""
+    pd.read_parquet(folder / f"{like}.parquet").assign(date=day).to_parquet(
+        folder / f"{day}.parquet", index=False)
+
+
+def test_a_holiday_s_file_is_no_session(tmp_path):
+    """Two holidays in a row, and one whose session before it lies in the other folder. A day on
+    which one stock of two stood still is a session."""
+    days = weekdays(9)
+    bars = {"AAA": [bar(100)] * 9, "BBB": [bar(50)] * 9}
+    older = write_store(tmp_path / "older", days[:5], {s: b[:5] for s, b in bars.items()})
+    for day in days[3:5]:
+        holiday_file(older, day, days[2])
+    newer = write_store(tmp_path / "newer", days[5:], {s: b[5:] for s, b in bars.items()})
+    pd.read_parquet(older / f"{days[2]}.parquet").assign(date=days[5]).iloc[::-1].to_parquet(
+        newer / f"{days[5]}.parquet", index=False)                    # in another order
+    still = pd.read_parquet(newer / f"{days[7]}.parquet")
+    still.loc[still["symbol"] == "AAA", "volume"] = pd.read_parquet(
+        newer / f"{days[6]}.parquet").set_index("symbol").loc["AAA", "volume"]
+    still.to_parquet(newer / f"{days[7]}.parquet", index=False)
+    hist = rr.History([newer, older], action_list())
+    assert hist.holidays == days[3:6]
+    assert hist.sessions == [*days[:3], *days[6:]]
+    assert hist.sessions_after(days[2], days[6]) == 1
+    with pytest.raises(ValueError):
+        hist.to_close(days[4])
+    hist.to_close(days[6])
+    assert sorted(set(hist.frame(2)["date"])) == [days[2], days[6]]
 
 
 def _wavy(n, k):
@@ -523,14 +556,17 @@ def test_the_report_runs_writes_nothing_and_says_what_it_is(tmp_path, capsys):
     days = weekdays(300, date(2025, 1, 1))
     bars = {f"S{k}": [bar(c, volume=900_000 + 1000 * k) for c in _wavy(300, k)] for k in range(8)}
     bars["NIFTYBEES"] = [bar(200 + i * 0.1) for i in range(300)]
-    write_store(tmp_path / "data" / "market_cache" / "bhavcopy", days, bars)
+    holiday_file(write_store(tmp_path / "data" / "market_cache" / "bhavcopy", days, bars),
+                 days[260], days[259])
     before = sorted((p, p.stat().st_mtime_ns) for p in tmp_path.rglob("*"))
     assert rr.main(["--root", str(tmp_path)]) == 0
     text = capsys.readouterr().out
     assert "rules only; the analysis is not replayed" in text
     assert rr.TOO_FEW in text and days[-1] in text
+    assert "1 holiday file left out" in text
     assert rr.main(["--root", str(tmp_path), "--json"]) == 0
     report = json.loads(capsys.readouterr().out)
     assert report["label"] == "rules only; the analysis is not replayed"
     assert report["verdict"] == rr.TOO_FEW and len(report["versions"]) == 2
+    assert report["holiday_files"] == 1
     assert sorted((p, p.stat().st_mtime_ns) for p in tmp_path.rglob("*")) == before

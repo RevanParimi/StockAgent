@@ -59,6 +59,7 @@ for _p in (str(_REPO), str(_REPO / "src")):
         sys.path.insert(0, _p)
 
 import pandas as pd  # noqa: E402
+import pyarrow.parquet as pq  # noqa: E402
 
 from backend.shared.schemas.portfolio import AppliedCorpAction, Holding, Portfolio  # noqa: E402
 from core.config import settings  # noqa: E402
@@ -118,10 +119,31 @@ class LookAhead(RuntimeError):
 # ---------------------------------------------------------------------------
 # History behind a clock
 # ---------------------------------------------------------------------------
+def holiday_files(files: dict[str, Path]) -> list[str]:
+    """The days whose file is the session before it again: NSE's archive answers a holiday so,
+    and the fetcher stores the answer under the day asked for. No two real sessions have every
+    stock's close and volume alike. The row counts are compared first, to open few files."""
+    def rows(day: str) -> int:
+        try:
+            return pq.read_metadata(files[day]).num_rows
+        except (OSError, ValueError):
+            return 0                           # unreadable: `_load` counts it
+
+    def traded(day: str) -> pd.DataFrame:
+        names = ["symbol", "close", "volume"]
+        return pd.read_parquet(files[day], columns=names).sort_values(names, ignore_index=True)
+
+    days = sorted(files)
+    count = {d: rows(d) for d in days}
+    return [b for a, b in zip(days, days[1:])
+            if count[b] and count[a] == count[b] and traded(a).equals(traded(b))]
+
+
 class History:
     """The stored sessions, NSE's actions and the deal reports, readable up to the clock.
     `folders`: price-file folders, the first one that has a day wins. `deals`:
-    {"<first>:<last day>": {"deals": [...], "kinds": {...}}} (NSE's report a month)."""
+    {"<first>:<last day>": {"deals": [...], "kinds": {...}}} (NSE's report a month). A holiday's
+    file is no session: it is left out and named in `holidays`."""
 
     def __init__(self, folders, actions: ActionList | None, deals: dict | None = None,
                  keep: int = SCREEN_SESSIONS + 5):
@@ -129,6 +151,9 @@ class History:
         for folder in folders:
             for p in sorted(Path(folder).glob("????-??-??.parquet")):
                 self._files.setdefault(p.stem, p)
+        self.holidays = holiday_files(self._files)
+        for day in self.holidays:
+            del self._files[day]
         self.sessions: list[str] = sorted(self._files)
         self._keep = keep
         self._days: dict[str, pd.DataFrame] = {}
@@ -1146,6 +1171,9 @@ def render(r: dict) -> str:
                    f"left out {v['left_out']}; {v['counts']}")
     out.append(f"  signals dark, in weeks: {r['dark_weeks']}; companies no listing knows, kept: at "
                f"most {r['unknown_kept']} a week")
+    n = r["holiday_files"]
+    out.append(f"  {n} holiday file{'' if n == 1 else 's'} left out: the session before, stored again; "
+               f"files that could not be read: {len(r['unreadable_days'])}")
     return "\n".join([*out, "", "Limits", *(f"  - {x}" for x in r["limits"])])
 
 
@@ -1209,6 +1237,7 @@ def main(argv: list[str] | None = None) -> int:
                    for picks in run.picks]
         report = build_report(run, results, registered=not given)
         report["unreadable_days"] = hist.unreadable
+        report["holiday_files"] = len(hist.holidays)
         print(json.dumps(report, indent=1) if args.json else render(report))
         return 0
     finally:

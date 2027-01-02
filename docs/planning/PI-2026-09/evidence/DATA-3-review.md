@@ -137,3 +137,45 @@ what becomes of them before January leaves. Changing the line only on its way to
 guards taken out one at a time, `proof`. The first review and the builder ran them; the next review runs them itself and adds `latest_runs` to the
 replay, which no session has compared. Scratch tests, on the box: `autopilot/runs/DATA-3-step2/review2/test_zz_p15_*.py` (they run from
 `tests/unit/ops/`).
+
+# Step 2, third fresh review (2 Jan 2027)
+
+**Verdict: accepted at `8881dd38`, provided its full suite passes** (started 2 Jan 08:55 in the clean copy). No critical, high or medium
+finding. Until that pass the story stays `review_required` and unmerged.
+
+**Who:** autopilot `0102-0841-p1`, Opus 5.6, fresh: it built none of DATA-3 and reviewed none of it before. **Reviewed:** `git diff
+main...story/DATA-3-step2` after main was merged in, 32 files, sha256 `441f63d4…20ea0096`. Only the map, the Atlas and STATE differ from
+`996ea8c7` in what the merge touched: the product code is the same. This review changed no file of the story.
+
+## What was checked, and the result
+
+| Check | How | Result |
+|---|---|---|
+| Every reader answers as before | random model; the expected answers come from **main's own** `run_cost.py` and `provenance._calls` on a shadow table that never loses a row. 4 runs, 1,520 nights, 8,000 rows: late rows, old run ids used again, three time zones, odd text, refused and cut transfers, kills after the upload, after the index write and during the removal, a write during the compare, an older `telemetry.db` put back (4 times), a silent bucket | equal each time: `history()`, a run's cost, the latest 10 runs and the whole list, searches and model calls |
+| Nothing leaves early or is lost | same model, after the nights | held |
+| Production's copy of 31 Dec | own script, two time shifts, nights of 1 Apr, 2 May and 1 Aug, 40 later calls under old ids; **all 390 runs**, the list, the history, the day figures, 50 walks | no difference |
+| The write lock | 140,220 rows of one month, a second process writing through `log_request_attempt` | a write every 20 ms: 299 of 299 kept, longest wait 2.15 s (limit 5 s); every 2 s: 5 of 5, 0.63 s |
+| B-429 (a) | 3,373 random tables, the windowed read against a full read | no difference; with rows written days late, an unreadable row is charged to more days in 2% of tables, never to fewer (finding 1) |
+| Typed text | reading, the test through the real functions; the copy: 1,998 of the last 2,000 runs' stock names are on NSE's list, so real stocks keep their name | right |
+| Do the tests hold the guards? | 18 guards taken out one at a time, those of the last fixes among them | 18 noticed |
+| `proof`, six guards | on the branch | proven; pass |
+
+Not exercised: the real bucket and production's disk (`DATA-3-W1`, `W3`, `W2`).
+Scripts, on the box: `autopilot/runs/DATA-3-step2/review3/`.
+
+## Findings
+
+| # | Severity | Where | What | Done |
+|---|---|---|---|---|
+| 1 | low, older than this story | `metrics_cards.py` `_table` | a readable row written days late is outside the window, so an unreadable row before it is charged on to the next readable one. It can hold a day open for nothing; it never lets a day close wrongly | none needed |
+| 2 | low | `history.py` `_leave_table` | while others write without pause the rows are compared under the lock: 2.15 s for 140,000 rows here. At about 2.3 times as many a month a writer could reach its 5 s and lose a row | B-441 |
+
+## To accept (the next phase; it may be any session, the review is done)
+
+1. Take `waits_for_run` out of DATA-3's row. `autopilot.sh suite result 8881dd38`: only exit 0 is a pass.
+2. `git diff --name-only 8881dd38...main -- ':(exclude,glob)docs/**' ':(exclude,glob)*.md'` must list nothing; else merge main in and run the
+   suite on that commit first.
+3. `git merge --no-ff story/DATA-3-step2`. The row: `reviewed_revision` `8881dd38eaaefa1807c275a18d256216c68cf055`, `merged_revision` that merge, nothing else in either.
+4. The story is done (both steps): archive its entry, delete the resume file, make links to it plain text, and run
+   `scripts/docs/check_kt_docs.py` before the commit: the push gate does not (HARNESS-43). The three watches stay open.
+5. Then the owner may delete the copy: `! rm -r ~/work/data3`.

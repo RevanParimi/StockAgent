@@ -1,7 +1,9 @@
-# Current handoff - 2027-01-02 (7cffa62 live, CI green; LEARN-1 merged, its push waits)
+# Current handoff - 2027-01-02 (7cffa62 live; e9f14e5 pushed, CI red, not deployed)
 
 ## Now
 
+- **Not live: `e9f14e5`** (pushed 2 Jan 08:41, LEARN-1 in it): CI red on one link, now fixed, so Railway skipped it. The 15:00
+  window's push must be live before 23:45. Prevention: [HARNESS-43](stories/HARNESS-43.md).
 - **Live: `7cffa62`** (pushed 2 Jan about 00:30; deploy SUCCESS, CI green): DATA-3 step 1; before it `b9ac9f0`, the code of the 13:34 push (FIX-097, 099, 104,
   SA-028 step 1, DATA-2, DATA-4, OPS-009) and records. FIX-083 to 096: of them only 088 and 096 are seen working.
 - **Watches:** `CLEAN-003-W1` and `SA-029-W2` **passed** (1 Jan). Railway's health check may now be set (B-433, in a push window).
@@ -12,14 +14,14 @@
   stocks off NSE's F&O list (`5a57c432`), one NSE timeout with a fallback (`1d5d10ec`).
 - **SA-041 is live:** `. ~/.ops_env; python scripts/ops/fetch_status.py` reads status.
 - **CLEAN-003 step B's light half** is live ([receipt](evidence/CLEAN-003-B-implementation.md)); the story is blocked on PR-048.
-- **PAPER-3's main run is going** on account b since 31 Dec 09:28 (amendment 3 is filed; 316 reviews; ends 11 Jan): start no second one ([resume](evidence/PAPER-3-resume.md)). Paused to 14:50 on 1 Jan for the push.
+- **PAPER-3's main run is going** on account b since 31 Dec 09:28 (amendment 3 is filed; 316 reviews; ends 11 Jan): start no second one ([resume](evidence/PAPER-3-resume.md)).
 - **Live since 1 Jan, not yet seen working:** [FIX-104](evidence/FIX-104.md) (`FIX-104-W1`, 4 Jan), [FIX-099](evidence/FIX-099.md)
   (`-W1`, 8 Jan), [SA-028](evidence/SA-028.md) step 1 (`-W1`, 8 Jan; B-421), [FIX-097](evidence/FIX-097.md) (`-W1`, 8 Jan; B-425 to 427).
 - **[PR-021](evidence/PR-021-review.md) and [FIX-102](evidence/FIX-102.md) live since 31 Dec:** each company's reported results are
   kept with the date they became public, beside the analysis; no analysis reads them. `PR-021-W1` keeps its dates.
 - `pytest` here exits 1 with all passed: a local file ([076](evidence/FIX-076.md), "Session 6").
 - **[HARNESS-38](evidence/HARNESS-38.md) live 1 Jan, with a push runner:** waiting commits go out by themselves; ask nobody. `HARNESS-38-W1`, 31 Jan.
-- **[EXAM-1](evidence/EXAM-1.md) done 1 Jan**; [EXAM-2](evidence/EXAM-2-resume.md): **blocked**, on exam branch `story/EXAM-2`. [OPS-009](evidence/OPS-009.md) done and live (`OPS-009-W1`, 4 Jan).
+- **[EXAM-1](evidence/EXAM-1.md) done 1 Jan**; [EXAM-2](evidence/EXAM-2-resume.md): **next**, your yes of 2 Jan. [OPS-009](evidence/OPS-009.md) done and live (`OPS-009-W1`, 4 Jan).
 - **[DATA-2](evidence/DATA-2-review.md) live** (`DATA-2-W1`, 4 Jan); B-429, 430.
 - **[HARNESS-37](evidence/HARNESS-37.md) part 1 passed** (1 Jan): 31 of 31 cards exact; part 2 from 18 Jan.
 - **[LEARN-1](evidence/LEARN-1-implementation.md) done 2 Jan** (light): each sale's and BUY dive's reasons judged by the
@@ -29,8 +31,8 @@
 - **[PAPER-5](stories/PAPER-5.md)** (the blind scorer) is still queued from 28 Dec.
 - **New tasks, 29 Dec** (yours; [research](evidence/DATA-RESEARCH-2026-12-29.md)): **[DATA-4](evidence/DATA-4-review.md) live** (a trade
   names its advice, its analysis and the code; `DATA-4-W1`, 4 to 22 Jan; B-418). Then [LEARN-1](evidence/LEARNING-2026-12-29.md).
-  **[DATA-3](evidence/DATA-3-review.md) step 1 accepted** (`DATA-3-W1`, 4 Jan; B-431, 432); **step 2** on `story/DATA-3-step2` (`996ea8c7`):
-  proven, suite passed; merge main in (HARNESS-42), then a **new fresh review** on Opus ([resume](evidence/DATA-3-resume.md)).
+  **[DATA-3](evidence/DATA-3-review.md) step 1 accepted** (`DATA-3-W1`, 4 Jan; B-431, 432); **step 2: review accepted**
+  (`8881dd38`); merge once its suite has passed (the review's last section).
   **[FIX-106](stories/FIX-106.md):** typed text, step 1's logs; counted 2 Jan, none: nothing to do before 3 Jan's night.
   **[HARNESS-42](evidence/HARNESS-42.md) done:** merge story branches `--no-ff`; a decision-path row records both commits; `HARNESS-42-W1`.
   **[DATA-1](evidence/DATA-1.md) done 31 Dec:** the off-site copy restored, 7 of 7 databases readable; `DATA-1-W1`, 8 Jan.
@@ -59,7 +61,7 @@
 
 - **Optional, silence keeps them:** five exam papers cannot reach 100 questions from the history (bug fixing 82,
   coding 61, diagnosis 78, finding gaps 84, test writing 55); they grow as stories are accepted.
-- **Not yet:** DATA-3's copy of production data (`~/work/data3`) is used again by step 2; after its review, `! rm -r ~/work/data3` (no session may).
+- **Not yet:** DATA-3's copy of production data (`~/work/data3`) goes once step 2 is merged: `! rm -r ~/work/data3` (no session may).
 - **Two builders at once (HARNESS-36):** the plan is in `devops-product/docs/PARALLEL-STAGE1-OWNER.md`; nothing to
   say until the paper's main run is over.
 - **Optional, silence keeps today:** **"raise standing faults"** (B-194: a fault still happening is

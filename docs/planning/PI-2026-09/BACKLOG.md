@@ -1036,3 +1036,9 @@ source, so a review that ends with changes requested can drop what the builder r
 of FIX-094's file that way). A story parked after three tries is `blocked`, which the rule does not name.
 **Do:** "(carried over from the file it replaces)" in AGENTS.md step 5; say whether `blocked` keeps a file.
 **Trigger:** a phase repeats an idea that an earlier file had ruled out.
+
+## B-441 — a month's removal can hold the write lock for some seconds (filed 2 Jan 2027, DATA-3's third review)
+
+**Seen** (measured on the box): while other rows are written without pause, `history.py` `_leave_table` compares the month under
+the lock: 2.15 s for 140,000 rows. A writer waits 5 s, then its row is lost.
+**Trigger:** `DATA-3-W2` finds "database is locked" that night, or `request_attempts` grows past 250,000 rows a month.

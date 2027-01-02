@@ -2,7 +2,7 @@
 
 ## HARNESS-42, moved from Now on acceptance, 2 Jan 2027
 
-  **[HARNESS-42](evidence/HARNESS-42-resume.md)** half done on `story/HARNESS-42`: suite, second Opus check and merge owed.
+  **HARNESS-42** (evidence/HARNESS-42-resume.md, since deleted) half done on `story/HARNESS-42`: suite, second Opus check and merge owed.
 
 ## Finished entry, moved from Now to make room, 2 Jan 2027 (HARNESS-41)
 

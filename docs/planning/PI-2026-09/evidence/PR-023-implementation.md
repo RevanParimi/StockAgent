@@ -1,9 +1,10 @@
-# PR-023 — accounting red flags (receipt; measured, step 1 of 3 written and not run yet)
+# PR-023 — accounting red flags (receipt; measured, steps 1 and 2 of 3 built)
 
 Lane: **decision path** (the card: it grades ideas, and a flag may later stop a buy). Report only, by the owner's promotion of 25 Dec 2026.
 Autopilot 0102-1350-p15 (Opus 5.6, 2 Jan 2027) read the store, measured three of the five rules and wrote this sheet, then reached its context
 budget. Autopilot 0102-1355-p16 (Opus 5.6, 2 Jan 2027) measured the other two rules and wrote step 1 with its tests on `story/PR-023`, then reached its own.
-**No test of it has run** (PR-026's suite held the box both times).
+Autopilot 0102-1456-p20 (Opus 5.6, 2 Jan 2027) ran step 1's tests, checked it on the saved filings and built step 2. Step 3 is not begun; no full
+suite has run on the story yet.
 
 ## Measured, 2 Jan 2027, about 13:50 IST
 
@@ -52,7 +53,9 @@ taken line by line from the filings, not through the product's reader.
 3. **A rule answers one of four:** raised, clear, not checked (and why), exempt (and why). "Not checked" never reads as "clear".
 4. **Dated by construction:** the figures come from `as_known_on(rows, moment)` only; each answer names its periods and the latest filing time it used.
 
-**Step 1, the data (`services/data/financials`): written, `story/PR-023` `2ac403d0`, never run.** Where it differs from the plan below, and why:
+**Step 1, the data (`services/data/financials`): `story/PR-023` `2ac403d0`.** Its tests passed on their first run (275 with LEARN-1's). The product's own
+reader over the 191 saved filings (`analysis_data/pr023/m4.py`) gives the counts measured line by line: rule 3 raises 11 and 7, the opinion 96 and 85, loans
+of TVSMOTOR 53.6% of its assets. Where it differs from the plan below, and why:
 - Three figures, of a year only (`YEAR_FIELDS`): `profit_before_exceptionals`, `loans_given`, `total_assets` (the loans need something to be a share of). A
   quarter's row keeps its figures, so LEARN-1's judge, which already reads quarters from the store, reads what it did before.
 - The auditor is asked for by its own function (`auditor.py`: `read_auditor`, `auditor_left`), not by `fill`: one request a dive in step 2, none for every
@@ -61,7 +64,7 @@ taken line by line from the filings, not through the product's reader.
 - B-409: of two columns that say the same days, the one whose length that is stands, even blank. It holds for a year as for a quarter.
 - `PR-021-W1` will see about 8 more documents asked for a company, once.
 
-**Owed on step 1:** the tests (four files, see the resume file), the map (`auditor.py` is new) and its logic test, the proof. The plan it was written from:
+The plan it was written from:
 - `filings.py`: a figure `profit_before_tax` (`ProfitBeforeTax`; look at the one before exceptional items too, and say which and why), the opinion line as its
   own row key `opinion` ("unmodified", "qualified" or absent; it is no number), and `loans_given` (current and non-current loans) if it tells TVSMOTOR from
   the rest in the saved filings. **B-409 first:** within one document the quarter's own column wins (its trigger is "before anything reads the store").
@@ -80,6 +83,30 @@ taken line by line from the filings, not through the product's reader.
   append one row to `{DISCOVERY_DATA_DIR}/red_flags.jsonl` (`dive_ref`, rules version, moment, the five answers), and put the raised ones on the shelf idea
   (`ShelfIdea.red_flags`, a new field, default empty). It needs a time limit, and a failure costs only the row.
 - Switch: `discovery.red_flags` (off is the rollback).
+
+**Step 2 as built, `b30bf987`** (`core/discovery/red_flags.py`, 65 tests). Where it differs from the plan above, and why:
+- **Six rules, not five:** the auditor's resignation and the qualified opinion answer apart, so that one not read does not hide the other.
+- **Rule 2's least size is 45 days of sales:** of the six raised only MEDANTA (34 days) goes; the next is SOLARINDS at 69.
+- **Rule 1 with low cash and the loans unknown is "not checked":** it could be a group that lends.
+- **Old or unread figures are "not checked":** a newest year over 500 days old, or a newer year NSE lists and nobody has read.
+- A rule of several conditions is clear as soon as one is known to fail, and raised only when all are known to hold.
+- The shelf's field is `accounting_flags` (with `accounting_flags_on`, the day): `red_flags` already means something else on the IPO and results pages.
+- Past `discovery.red_flags_max_minutes` (5) NSE is asked no more and the figures held are checked, so every dive has its row. The run stays inside the 150
+  minutes the push window allows for it (113 measured, 20, 10 and 5 more).
+
+**On production's figures** (`analysis_data/pr023/m5.py`, 86 companies, as known on 2 Jan 2027, the two March filings read by the new reader):
+
+| Rule | Raised | Clear | Not checked | Exempt |
+|---|---|---|---|---|
+| `cash_behind_profit` | 10 (the 11 measured, less TVSMOTOR) | 63 | 6 | 7 |
+| `receivables_ahead_of_sales` | 5 (the 6 measured, less MEDANTA) | 70 | 5 | 6 |
+| `other_income_share` | 11 | 65 | 4 | 6 |
+| `debt_up_cash_negative` | 0 | 76 | 4 | 6 |
+| `qualified_opinion` | 0 | 81 | 5 | 0 |
+
+**Tests of 2 Jan, on `b30bf987` or the same code:** the story's own 65 and 275; 5,174 in the 115 files that name discovery, the shelf or the push window;
+1,373 in the map, settings and document files; guards clean (`check_github_ci` is red for `e9f14e5`, known). `autopilot.sh proof main..HEAD`: "proven PR-023:
+fails without the change, passes with it (226 passed)", 0 not proven.
 
 **Step 3, shown and graded**
 - Brief: `_enrich_discovery_adds` takes the idea's raised flags as one plain line with its figures. Case: `InvestmentCase` gets the idea's flags copied by

@@ -1,21 +1,20 @@
-# PR-023: resume (2 Jan 2027, autopilot 0102-1355-p16)
+# PR-023: resume (2 Jan 2027, autopilot 0102-1456-p20)
 
-**State:** in progress. All five rules measured. Step 1 of 3 (the data) and its tests are committed on `story/PR-023` (`2ac403d0`) and **have never run**.
-Nothing uncommitted. Figures, choices and the sheet: [the receipt](PR-023-implementation.md), "Build sheet".
+**State:** in progress. Steps 1 and 2 of 3 are built, tested and proven on `story/PR-023` (`b30bf987`; main of 2 Jan merged in). Nothing uncommitted.
+Figures, choices and the sheet: [the receipt](PR-023-implementation.md), "Build sheet", "Step 2 as built" and step 3.
 
-**Next step, in order**
-1. No suite on the box (`autopilot.sh suite status`)? `git switch story/PR-023`, merge main, then run these four, by name: `tests/unit/` +
-   `test_reported_financials_pr021.py`, `test_reported_financials_store_pr021.py`, `test_reported_financials_shadow_pr021.py`,
-   `test_red_flag_auditor_pr023.py`; then `test_reasons_learn1.py` (it reads the store). Put right what fails; a test that is wrong is changed, and said.
-2. Read the 191 filings in `analysis_data/pr023/docs` through `parse_filing`: rule 3's counts must be those of `m2.py` (11 raised in March 2026).
-3. `python tools/architecture_map/model/generate.py` (`auditor.py` is new); commit.
-4. Step 2 of the sheet, tests first (`core/discovery/red_flags.py`), then step 3.
+**Next step: step 3, shown and graded**, tests first, on the branch (merge main first):
+1. Brief: `_enrich_discovery_adds` tells an added idea's `accounting_flags` as one plain line.
+2. Case: `InvestmentCase` gets the idea's lines copied by code; its model is not told. The panel in `portfolio.jsx` shows them (`npm run ui:screens` before and after).
+3. Audit: `red_flag_table` beside `challenge_table` (`core/audit/ideas.py:677-760`, `core/audit/report.py:110`), joined by `dive_ref` from `red_flags.load()`.
+4. Documents: KT 8, testing guide, CODEBASE (settings and files), M2, M3, M6, M11, the watch (STATE and `milestones.yaml`), map and Atlas.
+5. Self-review of the whole story diff, the full suite in the clean copy, then `review_required`.
 
-**Read before step 2:** `services/data/financials/auditor.py` (whole); `store.py` `_merge`, `is_owed`, `add_document`; `core/discovery/__init__.py:340-347`
-(where the challenge runs: the model); `core/audit/ideas.py:677-760` (the model for the grades).
+**Each new reader of a flag** goes into the list in `test_only_the_record_and_the_shelf_name_the_flags`, on purpose: it is the guard that no prompt or buy reads one.
 
-**Decided:** thresholds 60%, 15 points, 30%; rule 3 on profit before exceptional items; exempt from rule 1 when loans given are a third of total assets or
-more; rule 4 over two years added up; the dive's prompt stays as it is; "not checked" never reads as "clear".
+**Decided:** six rules (the auditor's two halves are two); rule 2 needs 45 days of sales; a shelf field named `accounting_flags`, since `red_flags` is the
+IPO pages' and the results lines'; the dive's prompt stays as it is; every dive is checked, not only the shelved ones, or the grades have nothing to compare.
 
-**Ruled out:** the auditor inside `fill` (a request for every analysis, and PR-021-W1 is measuring it); the opinion of a quarter's filing; profit after
-exceptional items; reading flags from `reported_financials.jsonl`.
+**Ruled out:** settings for the thresholds (a grade must say which rules it grades); reading flags from `reported_financials.jsonl`; the auditor inside `fill`.
+
+**Know:** a change to the curated map needs the Atlas built again; its build stops until `atlas.yaml`'s count of lines for the part is right.

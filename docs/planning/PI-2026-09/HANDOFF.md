@@ -29,8 +29,8 @@
   the next push. `PR-049-W1` from 5 Jan, `W2` from 18 Jan.
 - **[PR-026](evidence/PR-026-review.md) accepted 2 Jan**, merged: no gain shown, the weights stay. Before its next question:
   [FIX-107](stories/FIX-107.md), renamed companies' splits.
-- **[PR-023](evidence/PR-023-implementation.md) in progress** (accounting red flags, report only): all five rules measured; step 1
-  of 3 on `story/PR-023`, its tests not run yet. Next: [its resume file](evidence/PR-023-resume.md).
+- **[PR-023](evidence/PR-023-implementation.md) in progress** (accounting red flags, report only): steps 1 and 2 of 3 built and
+  proven on `story/PR-023`. Next, step 3: [its resume file](evidence/PR-023-resume.md).
 - **[PAPER-5](stories/PAPER-5.md)** (the blind scorer) is still queued from 28 Dec.
 - **New tasks, 29 Dec** (yours; [research](evidence/DATA-RESEARCH-2026-12-29.md)): **[DATA-4](evidence/DATA-4-review.md) live** (a trade
   names its advice, its analysis and the code; `DATA-4-W1`, 4 to 22 Jan; B-418). Then [LEARN-1](evidence/LEARNING-2026-12-29.md).

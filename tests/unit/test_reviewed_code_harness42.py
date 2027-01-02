@@ -151,6 +151,60 @@ def test_a_real_change_to_the_service_worker_is_named(repo):
 
 # --- the records ----------------------------------------------------------------------------------
 
+def test_a_squash_of_exactly_the_reviewed_change_passes_although_main_moved(repo):
+    # FIX-099 and FIX-104 reached main as one commit each, not as `--no-ff` merges.
+    reviewed = repo.branch({"app.py": "a = 10\nb = 2\nc = 3\n", "new.py": "y = 1\n",
+                            SW: SW_BASE.replace("const VERSION = 'v1';", "// v2: branch\nconst VERSION = 'v2';")})
+    repo.commit("Y-2: beside it", {"other.py": "x = 2\n",
+                                   SW: SW_BASE.replace("const VERSION = 'v1';", "// v2: main\nconst VERSION = 'v2';")})
+    merged = repo.merge({SW: SW_BASE.replace(
+        "const VERSION = 'v1';", "// v2: main\n// v3: branch\nconst VERSION = 'v3';")}, squash=True)
+    _records(repo, [_row(reviewed=reviewed, merged=merged)])
+    assert check.problems(repo.root) == []
+
+
+def test_a_squash_with_a_repair_in_it_is_named(repo):
+    reviewed = repo.branch({"app.py": "a = 10\nb = 2\nc = 3\n"})
+    merged = repo.merge({"other.py": "x = 9\n"}, squash=True)
+    _records(repo, [_row(reviewed=reviewed, merged=merged)])
+    assert "other.py" in check.problems(repo.root)[0]
+
+
+def test_a_rebase_of_several_commits_is_not_a_squash_although_nothing_differs_at_its_end(repo):
+    # A repair in an earlier one of the rebased commits sits in the last one's parent, where no comparison sees it.
+    repo.git("switch", "-qc", "story/X-1")
+    repo.commit("X-1: one", {"app.py": "a = 10\nb = 2\nc = 3\n"})
+    reviewed = repo.commit("X-1: two", {"new.py": "y = 1\n"})
+    repo.git("switch", "-q", "main")
+    repo.commit("X-1: one, rebased and repaired", {"app.py": "a = 10\nb = 2\nc = 3\nd = 4\n"})
+    last = repo.commit("X-1: two, rebased", {"new.py": "y = 1\n"})
+    _records(repo, [_row(reviewed=reviewed, merged=last)])
+    assert "git merge --no-ff" in check.problems(repo.root)[0]
+
+
+def test_a_later_commit_with_no_code_is_not_the_merge_of_a_reviewed_commit_already_on_main(repo):
+    reviewed = repo.commit("X-1: on main", {"app.py": "a = 10\nb = 2\nc = 3\n"})
+    repo.commit("X-1: repaired", {"app.py": "a = 11\nb = 2\nc = 3\n"})
+    later = repo.commit("X-1: records", {"docs/notes.md": "two\n"})
+    _records(repo, [_row(reviewed=reviewed, merged=later)])
+    assert check.problems(repo.root)
+
+
+def test_a_commit_reviewed_on_main_passes_where_there_is_no_local_main(repo):
+    reviewed = repo.commit("X-1: on main", {"app.py": "a = 10\nb = 2\nc = 3\n"})
+    repo.git("switch", "-q", "--detach")
+    repo.git("branch", "-qD", "main")
+    _records(repo, [_row(reviewed=reviewed, merged=reviewed)])
+    assert check.problems(repo.root) == []
+
+
+def test_a_clean_result_says_how_many_merges_it_compared(repo, capsys):
+    reviewed = repo.branch({"app.py": "a = 10\nb = 2\nc = 3\n"})
+    _records(repo, [_row(reviewed=reviewed, merged=repo.merge())])
+    assert check.main(repo.root, BEFORE) == 0
+    assert "OK: 1 merge(s) compared" in capsys.readouterr().out
+
+
 def test_a_story_with_both_commits_and_an_unchanged_merge_has_no_fault(repo):
     reviewed = repo.branch({"app.py": "a = 10\nb = 2\nc = 3\n"})
     merged = repo.merge()

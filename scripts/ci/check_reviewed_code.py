@@ -14,13 +14,21 @@ branch, a repair or a conflict settled while merging): it needs a new review.
   - Stories that went in through one merge are compared once, at the reviewed commit that holds the
     others.
   - A story with no merge in this repository records `"merged_revision": "none: <why>"`.
+  - A squash counts when it is exactly the reviewed change: nothing differs, and the lines it adds and
+    removes are the branch's (FIX-099, FIX-104). A rebase of several commits does not: a repair in an
+    earlier one would sit unseen in the last one's parent.
 
 Not code: docs/, any .md, config/milestones.yaml (the watches), and in the service worker its VERSION
-line and comments (a version number). Light stories are not compared.
+line and comments (a version number). Light stories are not compared, nor a row whose lane field begins
+with "light".
 
 It fails too when a done story on the decision path, or with no lane recorded, says nothing about its
 merge. Those accepted before 2 Jan 2027 are listed in reviewed_code_baseline.txt. Only the stories' last
 recorded pair is compared.
+
+Not seen: a repair made on main after the reviewed commit itself was fast-forwarded there and recorded
+in both fields; and, in stories merged together, a repair made after a lower story's review and inside
+the top story's reviewed commit.
 
 It only reports until BLOCKS_FROM, then fails. Watch HARNESS-42-W1 reads it before that date: a false
 alarm is put right here and the date moved two weeks on. Only git and the standard library are needed.
@@ -93,6 +101,34 @@ def unreviewed(root: Path, reviewed: str, merged: str) -> list[str]:
     return changed
 
 
+def _edits(root: Path, base: str, rev: str) -> dict[str, list[str]]:
+    """Per code file, what `base..rev` does to it: the lines it adds and removes, and a file that is new,
+    gone, binary or re-moded. Context and line numbers are left out, so it reads the same over a main
+    that moved."""
+    names = _git(root, "diff", "--name-only", "--no-renames", "-z", base, rev)[1].split("\0")
+    out: dict[str, list[str]] = {}
+    for name in (one for one in names if one and is_code(one)):
+        text = _git(root, "diff", "--no-renames", "--no-ext-diff", "--no-textconv", "--no-color",
+                    "--full-index", "-U0", base, rev, "--", f":(literal){name}")[1]
+        head, _, body = text.partition("\n@@")
+        kept = [line for line in head.splitlines()
+                if line.startswith(("new file", "deleted file", "old mode", "new mode"))
+                or (line.startswith("index ") and "\nBinary files " in text)]
+        lines = [line for line in body.splitlines() if line.startswith(("+", "-"))]
+        if name == SERVICE_WORKER:
+            lines = [line for line in lines if not _NOT_THE_CODE.match(line[1:])]
+        if kept or lines:
+            out[name] = kept + lines
+    return out
+
+
+def _squash_of(root: Path, merged: str, parent: str, reviewed: str) -> bool:
+    """Whether the one-parent commit `merged` does exactly what the branch up to `reviewed` did."""
+    base = _git(root, "merge-base", parent, reviewed)[1].strip()
+    # A reviewed commit already on main has no branch left to be a squash of.
+    return base != reviewed and _edits(root, parent, merged) == _edits(root, base, reviewed)
+
+
 def _lanes(task: dict) -> list[str]:
     return [str(task.get(key) or "").strip().lower() for key in ("lane", "review_lane")]
 
@@ -128,6 +164,8 @@ def _merge_fault(root: Path, merged: str, reviewed: list[str]) -> str | None:
         return (f"code changed after the accepted review {tip[:8]}, in the merge {merged[:8]}: "
                 f"{', '.join(changed[:6])}{more}. It needs a new review; one that reads {merged[:8]} itself "
                 "records it in both fields")
+    if len(parents) == 1 and _squash_of(root, merged, parents[0], tip):
+        return None
     if len(parents) < 2 or not _is_ancestor(root, tip, parents[1]):
         return (f"merged_revision {merged[:8]} is not a `git merge --no-ff` of the reviewed commit "
                 f"{tip[:8]}: record that merge")
@@ -137,6 +175,11 @@ def _merge_fault(root: Path, merged: str, reviewed: list[str]) -> str | None:
 def problems(root: Path = ROOT) -> list[str]:
     """One line per fault, beginning with its story ids; empty when every record agrees with the history.
     Changes nothing a person sees (merge-tree writes objects only)."""
+    return compare(root)[0]
+
+
+def compare(root: Path) -> tuple[list[str], int]:
+    """The faults, and how many recorded merges were looked at."""
     state = json.loads((root / PI / "STATE.json").read_bytes().decode("utf-8"))
     baseline = None
     merges: dict[str, list[tuple[str, str]]] = {}
@@ -176,7 +219,7 @@ def problems(root: Path = ROOT) -> list[str]:
             fault = f"cannot compare: {exc}"
         if fault:
             out.append(f"{', '.join(story for story, _ in pairs)}: {fault}")
-    return out
+    return out, len(merges)
 
 
 def today_ist() -> date:
@@ -186,14 +229,15 @@ def today_ist() -> date:
 def main(root: Path = ROOT, today: date | None = None) -> int:
     blocking = (today or today_ist()) >= BLOCKS_FROM
     word = "FAIL" if blocking else "REPORT"
+    compared = 0
     try:
-        faults = problems(root)
+        faults, compared = compare(root)
     except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
         faults = [f"the records cannot be read: {exc!r}"]
     for line in faults:
         print(f"{word}: {line}")
     if not faults:
-        print("OK: every recorded merge holds the code its review accepted.")
+        print(f"OK: {compared} merge(s) compared, each holding the code its review accepted.")
         return 0
     if blocking:
         return 1

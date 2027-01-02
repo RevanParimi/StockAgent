@@ -322,3 +322,27 @@ and their neighbours pass. The broad-except and deletions guards pass.
 and a request's stock is kept only when NSE lists it, while step 1's logs can hold typed text until FIX-106), the map and the Atlas, `latest_runs`
 in the replay on the copy, the guards taken out one at a time (the new ones: the list check, the index's first ids, `_body`), a self-review of the
 whole story diff, `proof main..story/DATA-3-step2`, the suite. None of these was begun.
+
+## Step 2, phase 7: documents, the watch of March, the replay (2 Jan 2027)
+
+Autopilot `0102-0533-p18`, Opus 5.6. `story/DATA-3-step2`: **`9386aa47`** (documents, watch, map, Atlas; no product code). Handed over at the context
+budget. Nothing is uncommitted. Sessions that built step 2: p8, p9, p10, p13, p16 (design), p17 and this one.
+
+| Task | What it does | Before | It helped if | After |
+|---|---|---|---|---|
+| DATA-3, step 2 fixes (not finished) | keeps typed text out; the list of runs stays the same | typed text can reach the bucket; the list differs | both tests pass; no difference on production's copy | both tests pass; no difference on the copy; three tests, `proof` and the suite owed |
+
+**Written:** `DATA-3-W3` (due 20 March: four runs' outputs kept with their hashes, and a count of rows whose stock NSE does not list); `DATA-3-W2` now only
+compares, and looks at the list of runs too. The three documents the review names say the bucket is in use; so do `START_HERE.md` and
+`production.yaml`, which said the same. "Run logs by month" and the legal page say what is true of typed text, FIX-106's gap included.
+
+**The replay on production's copy of 31 Dec**, now with `latest_runs`, which no session had compared (the ten, and all 390 runs): no difference in `part2`
+plain, straddle and figures, nor in the review's `judged 4`. Before anything left, the list equals the query main has today. In the last three parts each
+month was fetched and unpacked once by the product's code and then reused, to save time; plain fetched it for every run.
+
+**Guards taken out one at a time:** 26 (p13's 14 that still exist, and 12 of the code of `52258734`). 23 noticed. **Three are not**, all in the order of
+the list of runs: the index keeping a run's last row instead of its first, and the last or the first month winning instead of the lowest id. The code is right in
+all three (by reading); each needs a test, described in the resume file. Scripts, on the box: `autopilot/runs/DATA-3-step2/` `part2_p18.py`,
+`part2_once.py`, `replay_once.py`, `mutate_plugin_p18.py`, `mut_p18.sh`.
+
+**Checks:** CI's eight guards pass on the branch. The whole product diff was read once more: no further fault. Not run: `proof`, the suite, the Atlas's tests.

@@ -1,23 +1,21 @@
-# DATA-3 resume (2 Jan 2027, autopilot 0102-0526-p17: step 2's fixes are written; documents, watch, map, replay and suite left)
+# DATA-3 resume (2 Jan 2027, autopilot 0102-0533-p18: step 2 is written, documented and replayed; three tests, proof and the suite are left)
 
-Lane: decision path, Opus. Branch **`story/DATA-3-step2`**, tip `52258734`, main merged in; nothing uncommitted. Its map tests fail until step 2 below.
-**Read** [the receipt](DATA-3-implementation.md), "Step 2, phase 6" (what is done, where it differs) and "phase 5", points 3 and 4.
+Lane: decision path, Opus. Branch **`story/DATA-3-step2`**, tip `9386aa47`; nothing uncommitted. Main's code has not moved since.
+**Read** [the receipt](DATA-3-implementation.md), "Step 2, phase 7". The code is right as far as is known: no product change is owed.
 
-## Files
-Done: `log_store.py` `_listed_ticker`; `bhavcopy.py` `is_listed`; `history.py` `runs_that_left`, `_archive_table`; `run_cost.py` `latest_runs`,
-`_report`; `offsite.py` `_body`; tests in `test_history_data3.py:705-820`, `test_provenance_data4.py`.
-To change: `config/milestones.yaml:791`, STATE `DATA-3-W2`; `LEGAL_AND_COMPLIANCE.md:97`, `ARCHITECTURE.md:198`, `TECHNICAL_DESIGN.md:164`, `6742-6765`
-("Run logs by month", "Accounts"); `curated/production.yaml`, last entry.
+## Next
+1. Three tests in `test_history_data3.py`, beside `test_the_latest_runs_stay_the_same...` (`:714`). Each compares `latest_runs(TELEMETRY, limit=100)`
+   before and after the months have left:
+   - `new_runs_last_row`: in December run X writes, run Y writes, X writes again; X still began first.
+   - `new_left_last_month`: a run of December asked about again in January; **both** months have left.
+   - `new_left_first_month`: two processes at midnight: X's row of January, then Y's row, then X's row of December; both months have left.
+   Then `autopilot/runs/DATA-3-step2/mut_p18.sh new_runs_last_row new_left_last_month new_left_first_month`, from the repository's root: all three noticed.
+2. Self-review of the whole diff, `proof main..story/DATA-3-step2`, commit, then the suite in the clean copy (`waits_for_run`).
+3. A fresh review of the whole diff by a session other than p8, p9, p10, p13, p15, p16, p17, p18 and the finisher. `~/work/data3` is needed until then.
 
 ## Leave alone
-`_leave_table`, `_closed_months`, `_held`, `_table_history`, `with_rows_that_left`, `_searches`, B-429 (a), and the four fixes in `52258734`.
+`_leave_table`, `_closed_months`, `_held`, `_table_history`, `with_rows_that_left`, `_searches`, B-429 (a), the fixes in `52258734`, the watches W2 and W3.
 
 ## Ruled out
 A symbol's form alone; the check in `run_context` (the shadows pass typed text through `calls_about`); leaving out runs the index names; blanking
 text on its way to the bucket.
-
-## Next
-1. `DATA-3-W3` and the documents. 2. `generate.py`, the Atlas, guards.
-3. `latest_runs` in the replays (`autopilot/runs/DATA-3-step2/part2.py` plain, straddle; `review/replay.py judged 4`): no difference.
-4. Self-review of the whole diff, `proof main..story/DATA-3-step2`, the suite in the clean copy.
-5. A fresh review of the whole diff by a session other than p8, p9, p10, p13, p15, p16, p17 and the finisher. `~/work/data3` is needed until then.

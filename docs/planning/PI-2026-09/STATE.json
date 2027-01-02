@@ -10,7 +10,7 @@
   },
   "active_task": "PR-026",
   "next_task": "PR-026",
-  "next_phase": "PR-026 next (decision path). EXAM-2's dry run is going (its resume, Next; look 17:00). PAPER-3 waits on paper/experiment/reviews.done (keeper in tmux -L q1; look 5 Jan). Main is pushed by the runner at 15:00; LEARN-1 must be live before 23:45, DATA-3 step 2 and PR-049 go with it. LEARN-1-W1 from 3 Jan. PR-049-W1 from 5 Jan. HARNESS-37 part 2 from 18 Jan. A P0 goes before all.",
+  "next_phase": "PR-026: designed, no code; build it from its resume file (decision path). EXAM-2's dry run is going (its resume, Next; look 17:00). PAPER-3 waits on paper/experiment/reviews.done (keeper in tmux -L q1; look 5 Jan). Main is pushed by the runner at 15:00; LEARN-1 must be live before 23:45, DATA-3 step 2 and PR-049 go with it. LEARN-1-W1 from 3 Jan. PR-049-W1 from 5 Jan. HARNESS-37 part 2 from 18 Jan. A P0 goes before all.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {"id": "PR-049-W1", "story": "PR-049", "due_ist": "after the analyses of Mon 4 Jan 2027 on a deploy carrying PR-049; first look Tue 5 Jan 2027, deadline Tue 12 Jan 2027", "status": "pending", "check": "Read only on production: data/logs/search_shadow.jsonl, the rows since the deploy, each `ateve` entry's status, reason, seconds, http_status, results and how many have a strong date. Pass, over at least 5 rows: Ateve answered (ok or empty) 9 of 10 it was called for, no 'ATEVE_API_KEY is not set', Exa's entries answer as before. Fail: a FIX card; the variable first.", "trigger": "The first continue from Tue 5 Jan 2027.", "record_in": "docs/planning/PI-2026-09/evidence/PR-049.md (Production) and STATE/HANDOFF"},
@@ -7737,14 +7737,14 @@
       "priority": "P2",
       "scope": "planned",
       "scope_note": "Promoted ahead of PR-014-R2 (11 Jan 2027): a read-only replay that changes no rule, so that it is ready when R2 asks which rule to change. Changing a rule from its answers waits for R2. 25 Dec 2026, about 12:00 IST, the owner in a manual chat: 'If i was the one told to pause, check if they can be used now as we are out of tasks for account a', 'do not ask me to review ... you need to review'. Before: Paused until its start condition is met and the owner promotes it (edge roadmap, stage 4). Starts when: PR-019 names a rule worth changing, or PR-014-R2 has been read.",
-      "status": "todo",
+      "status": "in_progress",
       "origin": "owner decision 2026-11-15 (session stockagent-main-c5 [7eec65]): every gap on the edge roadmap becomes a card (docs/planning/PI-2026-09/EDGE-ROADMAP.md)",
       "depends_on": [
         "PR-016"
       ],
       "review_lane": "decision path: fresh-session review (AGENTS.md step 4)",
       "sequencing_note": "Edge roadmap, stage 4.",
-      "implementation_receipt": null,
+      "implementation_receipt": "docs/planning/PI-2026-09/evidence/PR-026-implementation.md",
       "review_receipt": null,
       "reviewed_revision": null,
       "production_verification": {
@@ -8172,6 +8172,7 @@
     }
   ],
   "history": [
+    {"date": "2027-01-02", "event": "PR-026 begun (autopilot 0102-1218-p9, Opus 5.6): designed, no code. The card's deciding third is the same weeks the momentum idea came from (screens from 10 Jul 2026), so the weeks before decide, with older years from NSE's archive; pass rule written before any run. Build sheet and resume file written. Handed over at the context budget."},
     {"date": "2027-01-02", "event": "DATA-3 done (autopilot 0102-0951-p3, Sonnet 5.6): the suite passed on the accepted 8881dd38 (13606 and 59 passed); step 2 merged as bfc0b511, code identical to the reviewed commit. Production reads DATA-3-W1 to W3 are still to come."},
     {"date": "2027-01-02", "event": "DATA-3 step 2: the third fresh review (autopilot 0102-0841-p1, Opus 5.6) accepts 8881dd38, main merged in, provided its suite passes (running in the clean copy). No finding above low; B-441. EXAM-2 unblocked at the owner's yes of 2 Jan."},
     {"date": "2027-01-02", "event": "The push of e9f14e5 (08:41) is not live: CI red on one broken link in HANDOFF-archive.md, so Railway skipped the deployment; live stays 7cffa62 and LEARN-1 waits. Link fixed; HARNESS-43 filed so the push gate runs that check."},

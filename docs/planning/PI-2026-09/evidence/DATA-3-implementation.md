@@ -346,3 +346,22 @@ all three (by reading); each needs a test, described in the resume file. Scripts
 `part2_once.py`, `replay_once.py`, `mutate_plugin_p18.py`, `mut_p18.sh`.
 
 **Checks:** CI's eight guards pass on the branch. The whole product diff was read once more: no further fault. Not run: `proof`, the suite, the Atlas's tests.
+
+## Step 2, phase 8: the list's order is held by tests, proven, the suite runs (2 Jan 2027)
+
+Autopilot `0102-0545-p19`, Opus 5.6. `story/DATA-3-step2`: **`996ea8c7`** (tests only; no product code). Nothing is uncommitted. Sessions that built
+step 2: p8, p9, p10, p13, p16 (design), p17, p18 and this one. **Not accepted:** the suite's verdict and a new fresh review are owed.
+
+| Task | What it does | Before | It helped if | After |
+|---|---|---|---|---|
+| DATA-3, step 2, last part (built) | tests the order of the list of runs, then `proof` and the full suite | 3 of 26 guards can go unnoticed | 0 of 26; suite passes | 0 of 26; the suite is running |
+
+**Written:** `test_a_run_whose_months_have_all_left_is_still_listed_by_its_first_row`, three cases: a run that writes again in its month, one asked about again
+in January, and two processes at midnight. Each passes on the code as it is, and fails with its own guard taken out (`mut_p18.sh new_runs_last_row
+new_left_last_month new_left_first_month`: 1 failed in each). The other 23 were noticed in phase 7; no product code has changed since.
+
+**Checks:** `autopilot.sh proof main..story/DATA-3-step2`: proven (fails without the change, 178 passed with it). Seven of CI's guards pass on the branch
+(broad except, KT documents, map, watches, deletions, handoff size, resume files); the lock guard was not run, no requirement changed. The whole story diff was read
+once more, product code, tests, documents and the map's curated files: no fault found. The diff `main...996ea8c7` has sha256 `3762b7d5ad1d...`.
+
+**The suite** of `996ea8c7` was started in the clean copy at 05:50 IST: `autopilot.sh suite result 996ea8c7`.

@@ -8,9 +8,9 @@
     "report": "docs/audit/2026-09-10-repository-production-review.md",
     "production_modified": false
   },
-  "active_task": "DATA-3",
-  "next_task": "DATA-3",
-  "next_phase": "DATA-3 step 2, on Opus: written, documented and replayed (9386aa47 on story/DATA-3-step2); left are three tests, proof and the suite (evidence/DATA-3-resume.md), then a new fresh review. FIX-106's count on production before Sun 3 Jan 23:30, whoever runs then. Then HARNESS-42 (light; its resume file), PR-049, PR-026. EXAM-2 is blocked on the owner. B-433 in a push window. LEARN-1-W1 from 3 Jan. PAPER-3 when its run ends. HARNESS-37 part 2 from 18 Jan. A P0 goes before all.",
+  "active_task": "HARNESS-42",
+  "next_task": "HARNESS-42",
+  "next_phase": "HARNESS-42 (light; its resume file) while DATA-3's suite runs: no test, proof or packet until it ends. DATA-3 step 2 is built and proven (996ea8c7 on story/DATA-3-step2); when its suite is in, a fresh review on Opus by a session that built none of it (evidence/DATA-3-resume.md, Next). FIX-106's count on production before Sun 3 Jan 23:30, whoever runs then. Then PR-049, PR-026. EXAM-2 is blocked on the owner. B-433 in a push window. LEARN-1-W1 from 3 Jan. PAPER-3 when its run ends. HARNESS-37 part 2 from 18 Jan. A P0 goes before all.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {"id": "LEARN-1-W1", "story": "LEARN-1", "due_ist": "after the 23:45 audit job on a deploy carrying f0305943; first look Sun 3 Jan 2027, deadline Mon 11 Jan 2027", "status": "pending", "check": "Read only on production: reason_judgements.jsonl (the owner's portfolio folder) has rows, reason_judge_tries.jsonl and the log show no judge failing every night. With 20 or more rows that have a held or failed reason: `python -B scripts/reasons_check.py sheet` (there, or on a copy with --folder), a fresh subagent given only the sheet writes the answers, `score` them. Pass: 16 of 20 agree; then set audit.reasons_mail true (light) and record. Fail: the mail stays off; a FIX card for the judge, then read again with --after.", "trigger": "The first continue from Sun 3 Jan 2027.", "record_in": "docs/planning/PI-2026-09/evidence/LEARN-1-implementation.md (a 'Production' section) and STATE/HANDOFF"},
@@ -7488,7 +7488,8 @@
       "points": 5,
       "priority": "P2",
       "scope": "planned",
-      "status": "in_progress",
+      "status": "review_required",
+      "waits_for_run": {"done_file": "/home/coder/project/autopilot/runs/suite/996ea8c76f1a0845ed59ab382e181d7f860cca85.done", "look_at": "2027-01-02 07:35"},
       "origin": "The owner, 29 Dec 2026, in a manual chat; evidence/DATA-RESEARCH-2026-12-29.md.",
       "depends_on": [
         "DATA-1",
@@ -7503,7 +7504,7 @@
         "evidence": "step 1: DATA-3-W1 from Mon 4 Jan 2027"
       },
       "blocked_reason": null,
-      "scope_note": "1 Jan 2027: step 1 (the run logs and the older versions of the learning's files) is accepted and merged. Left is step 2 (the large tables of telemetry.db, score_history_archive, the learning's dated files), its own phase and fresh review. 2 Jan: measured, only request_attempts moves; B-429 (a) is fixed on story/DATA-3-step2 (b2a73d6d), (b) stays in BACKLOG since no console row is removed. B-431 goes with it. Built (7f3988ce), suite passed; the fresh review of 2 Jan asks for changes: run_cost.py misses rows of a run whose id is used again weeks later. Fixed the same day (77639b8c), suite passed; the second fresh review asks for changes: run_cost.py's list of latest runs differs, and typed text can reach the bucket. evidence/DATA-3-resume.md."
+      "scope_note": "1 Jan 2027: step 1 (the run logs and the older versions of the learning's files) is accepted and merged. Left is step 2 (the large tables of telemetry.db, score_history_archive, the learning's dated files), its own phase and fresh review. 2 Jan: measured, only request_attempts moves; B-429 (a) is fixed on story/DATA-3-step2 (b2a73d6d), (b) stays in BACKLOG since no console row is removed. B-431 goes with it. Built (7f3988ce), suite passed; the fresh review of 2 Jan asks for changes: run_cost.py misses rows of a run whose id is used again weeks later. Fixed the same day (77639b8c), suite passed; the second fresh review asks for changes: run_cost.py's list of latest runs differs, and typed text can reach the bucket. Both fixed and proven (996ea8c7); its suite runs, then a new fresh review. evidence/DATA-3-resume.md."
     },
     {
       "id": "HARNESS-37",
@@ -8146,6 +8147,7 @@
     }
   ],
   "history": [
+    {"date": "2027-01-02", "event": "DATA-3 step 2 built and proven (autopilot 0102-0545-p19, Opus 5.6), 996ea8c7 on story/DATA-3-step2: three test cases hold the order of the list of runs, so all 26 guards are noticed when taken out; proof and seven guards pass; its suite runs in the clean copy, then a new fresh review."},
     {"date": "2027-01-02", "event": "DATA-3 step 2: documents, the watch DATA-3-W3, map and Atlas (autopilot 0102-0533-p18, Opus 5.6), 9386aa47 on story/DATA-3-step2; the replay on production's copy, the list of runs included, shows no difference; 23 of 26 guards are noticed when taken out, three in the list's order need a test. Owed: those, proof, suite. Handed over at the context budget."},
     {"date": "2027-01-02", "event": "DATA-3 step 2: the second review's fixes written, test first (autopilot 0102-0526-p17, Opus 5.6), 52258734 on story/DATA-3-step2: a request keeps its stock only when NSE lists it, checked where the row is written (the shadows passed typed text too); the list of latest runs stays the same. 367 tests pass. Owed: DATA-3-W3, documents, map, replay, proof, suite. Handed over at the context budget."},
     {"date": "2027-01-02", "event": "DATA-3 step 2: the second review's fixes designed, none written (autopilot 0102-0519-p16, Opus 5.6); counted on production: no typed text in request_attempts or any moved log. Filed FIX-106: step 1's logs can take typed text to the bucket, needed before the night of 2 Feb. Handed over at the context budget."},

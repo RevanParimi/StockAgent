@@ -1,5 +1,12 @@
 # HANDOFF archive - PI-2026-09
 
+## From 'Now', left on 2 Jan 2027 (autopilot 0102-1350-p15)
+
+- **Promoted 25 Dec** (yours): PR-025, 024, 021, 026, 023, 022, SA-028, after the money fixes; each only records or
+  measures.
+- Evening triage, 1 Jan: Noise: search budget fine (`b2bf27fa`), no options for
+  stocks off NSE's F&O list (`5a57c432`), one NSE timeout with a fallback (`1d5d10ec`).
+
 ## From 'Now', left on 2 Jan 2027 (autopilot 0102-1315-p14)
 
 - **Watches:** `CLEAN-003-W1` and `SA-029-W2` **passed** (1 Jan).

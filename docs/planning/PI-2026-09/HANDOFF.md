@@ -10,8 +10,7 @@
 - **Evening triage, 1 Jan** (12 causes, no P0, all marked). 39/40: a holding bought 31 Dec, no forecast row before
   4 Jan (`e3d9ebe1ab`, `fef17efa`, `09505e44`, `2fe503bc`) ─► [FIX-105](stories/FIX-105.md); again on 4 Jan. The 31 Dec
   holiday fallback (`135497ee`, `8f0c47af`, new-kinds `16d3e4e4`, `572efbc8`) ─► FIX-104, its 2027 list is live.
-  Left-out dimensions, all `no_data` (`dbde51d3` ─► B-298). Noise: search budget fine (`b2bf27fa`), no options for
-  stocks off NSE's F&O list (`5a57c432`), one NSE timeout with a fallback (`1d5d10ec`).
+  Left-out dimensions, all `no_data` (`dbde51d3` ─► B-298). Noise: `b2bf27fa`, `5a57c432`, `1d5d10ec`.
 - **SA-041 is live:** `. ~/.ops_env; python scripts/ops/fetch_status.py` reads status.
 - **CLEAN-003 step B's light half** is live ([receipt](evidence/CLEAN-003-B-implementation.md)); the story is blocked on PR-048.
 - **PAPER-3's reviews run again** (2 Jan 11:11, [cause and fix](evidence/PAPER-3.md)): 29 of 316, now at a usage limit; ends 11 Jan; waits on `reviews.done`, look 5 Jan.
@@ -30,18 +29,18 @@
   the next push. `PR-049-W1` from 5 Jan, `W2` from 18 Jan.
 - **[PR-026](evidence/PR-026-implementation.md) built, review next** (`story/PR-026`; suite running from 13:48): more momentum
   shows no gain over 282 weeks, the weights stay.
+- **[PR-023](evidence/PR-023-implementation.md) in progress** (accounting red flags, report only): three of five rules measured on 86
+  companies, the design written, nothing built. Next: [its resume file](evidence/PR-023-resume.md).
 - **[PAPER-5](stories/PAPER-5.md)** (the blind scorer) is still queued from 28 Dec.
 - **New tasks, 29 Dec** (yours; [research](evidence/DATA-RESEARCH-2026-12-29.md)): **[DATA-4](evidence/DATA-4-review.md) live** (a trade
   names its advice, its analysis and the code; `DATA-4-W1`, 4 to 22 Jan; B-418). Then [LEARN-1](evidence/LEARNING-2026-12-29.md).
   **[DATA-3](evidence/DATA-3-review.md) done 2 Jan**, both steps (B-431, 432, 441): old request logs go to the bucket; goes
   out with the next push. `DATA-3-W1` from 4 Jan; `W2`, `W3` later.
-  **[FIX-106](stories/FIX-106.md):** typed text, step 1's logs; counted 2 Jan, none: nothing to do before 3 Jan's night.
+  **[FIX-106](stories/FIX-106.md):** typed text, step 1's logs; counted 2 Jan, none: next on 3 Jan's night.
   **[HARNESS-42](evidence/HARNESS-42.md) done:** merge story branches `--no-ff`; a decision-path row records both commits; `HARNESS-42-W1`.
   **[DATA-1](evidence/DATA-1.md) done 31 Dec:** the off-site copy restored, 7 of 7 databases readable; `DATA-1-W1`, 8 Jan.
 - **PR-025 step 1 is in** (light; `8ae47ad9`; [receipt](evidence/PR-025-implementation.md)): for 14 days discovery asks up to 20
   analyses twice and records both; nothing acts on it. Live. Watch `PR-025-W1` (3 Jan).
-- **Promoted 25 Dec** (yours): PR-025, 024, 021, 026, 023, 022, SA-028, after the money fixes; each only records or
-  measures.
 - **PR-028 accepted** (a loss limit for the whole book, **off**; watches `PR-028-W1` 27 Dec, `PR-028-R1` 8 weeks; before you
   switch it on: a stopped book's idle cash still goes into the index fund).
 - **PAPER-2 done** (23 Dec, [receipt](evidence/PAPER-2.md)); **amendment 2 is on OSF** (yours, approved 23 Dec 12:03 IST), so

@@ -71,7 +71,8 @@ M11 Measurement: grades what was said; changes nothing bought, sold or sized
 │   ├── report ................ build_report: monthly email section, GET /audit/summary
 │   └── breaches .............. four rules to the owner (two can fire)
 ├── 11.2 Monthly audit ........ 1st, 02:00: the audit, mailed (scorecard + learning evidence: off)
-│   └── by hand ............... scripts/missed_risers.py, screen_cut.py, attribution.py
+│   └── by hand ............... scripts/missed_risers.py, screen_cut.py, attribution.py,
+│                               rule_replay.py (the fixed rules over past years)
 ├── 11.3 Weekly results ....... built by M5.7, sent by M9.2; reads 11.1's grades
 └── 11.4 Shadows .............. a second answer recorded beside the live one; only the verdict shadow
                                 is read by a decision (the shelf's buy door, PR-047)
@@ -286,7 +287,7 @@ what the trims drop is archived.
 | Weekly results; conviction check, shadow shelves and what the refusals cost on the first Sunday | Sunday 18:00 (M9) | the weekly review's |
 | Shadows | with each analysis, review and Saturday discovery run | section 6 |
 | `POST /audit/backfill` (owner, one at a time); `python -m core.audit.cli` | by hand | none |
-| `scripts/missed_risers.py`, `screen_cut.py`, `attribution.py`, `reasons_check.py` | by hand, read only | none |
+| `scripts/missed_risers.py`, `screen_cut.py`, `attribution.py`, `reasons_check.py`, `rule_replay.py`, `rule_replay_live.py` | by hand, read only | none |
 
 Late grades are made whenever the auditor next runs: 1,270 rows were written more than 7 days after
 their horizon (up to 122 days). The largest night was 23 Nov, 1,219 rows, the idea lanes' first

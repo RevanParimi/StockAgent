@@ -254,6 +254,9 @@ StockAgent-main/
 │   │                              #  that rose (and the ones that fell) over the last 60 sessions
 │   ├── screen_cut.py              # Read-only report: does the weekly screen's cut choose? Each
 │   │                              #  stored screen's candidates against the rest, graded forward
+│   ├── rule_replay.py             # Read-only report: the fixed rules replayed over past years, two
+│   │                              #  versions side by side, nothing later than the day read
+│   ├── rule_replay_live.py        # Read-only report: that replay set beside the live book
 │   ├── ci/check_broad_except.py   # CI guard: no new unlogged broad except; the
 │   │                              #  grandfathered handlers are in broad_except_baseline.txt
 │   ├── ci/check_deletions.py      # CI guard: no new delete of a file or table without a

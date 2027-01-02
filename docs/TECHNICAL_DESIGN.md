@@ -7279,6 +7279,43 @@ stubs it. A Windows-only retry in
 [core/utils/atomic_io.py](../core/utils/atomic_io.py) absorbs the transient
 `PermissionError` of a rename on Windows; Linux renames never retry.
 
+### Replaying the fixed rules over past years
+
+`scripts/rule_replay.py` (a read-only report run by hand) answers "would this rule have done
+better?" from stored history instead of months of live trades. The weekly screen, the entry band,
+the sizing and its caps, the stops, the index sleeve and the charges are fixed rules, so it calls
+the live functions for each and copies none. The AI's verdict is not replayed: a model asked today
+about March 2025 knows what happened next. The screen's best stocks stand in for its ideas, and
+every result says "rules only; the analysis is not replayed".
+
+- **Nothing later is read.** `History` holds the daily price files behind a clock that only moves
+  forward, in two steps a day: at the open only that session's opens are known, at the close the
+  whole day. A read of a later session, corporate action or deal raises `LookAhead`. Every decision
+  is made on a session's close and filled at the next session's open.
+- **The history is as it was.** A stock delisted since is in it on the days it traded, and one that
+  stops trading on the way ends at its last close. Splits and bonuses are converted by the price
+  view (section 8) as of the day being replayed. NSE's archive answers a holiday with the session
+  before it; such a file is left out and counted.
+- **Two versions side by side.** A version is a small JSON file (`RuleSet`: signal weights, band
+  width, stop multiple, new positions a day, holdings, sector cap, ideas a week); what it leaves out
+  is the live rule, and an unknown key is refused. Without a file it asks the question it was built
+  for: the live signal weights against more on momentum. Its pass rule was written before any run
+  and sits in the script as constants: only weeks whose 30-session result ended before 10 Jul 2026
+  count, because the idea came from the screens after that. Versions given by file get figures and
+  no verdict.
+- **What it cannot show:** TRIM, ADD, SWITCH and the filing exits (they read forecasts and news),
+  insider buying, surveillance, pledges and free float (no history), and dividends. The output
+  lists them.
+
+`scripts/rule_replay_live.py` is the check on the replay itself. It starts from the live book as the
+ledger left it on a day, offers what the live shelf held each day, and sets three replays beside the
+live book: its own trades, the rules with live's top-ups and switches given, and the rules alone. It
+prints percentages and counts, never a stock or an amount. Example: if the first of the three is 0.4
+points from live, that is the price of filling a session later, and the rest of a gap is rules.
+
+Older history than the store holds comes from a folder (`--older`) of files fetched from NSE for the
+purpose; the script itself asks the network for nothing and writes nothing.
+
 ### The build box's test guard
 
 The build box has little memory and shares it with the editor and other

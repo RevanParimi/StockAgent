@@ -262,7 +262,7 @@ asked:
     at: M11.2
     q: Which reports are run by hand?
     passages:
-      - {text: "Three that only read: the risers that were missed, whether the screen's cut chooses well, and which stage of the pipeline adds or loses against the Nifty and companies of the same size.", source: "scripts/missed_risers.py::build_report · scripts/screen_cut.py::build_report · scripts/attribution.py::build_report"}
+      - {text: "Four that only read: the risers that were missed, whether the screen's cut chooses well, which stage of the pipeline adds or loses against the Nifty and companies of the same size, and what the fixed rules, without the analysis, would have done over past years.", source: "scripts/missed_risers.py::build_report · scripts/screen_cut.py::build_report · scripts/attribution.py::build_report · scripts/rule_replay.py::build_report"}
   - id: m113-contents
     at: M11.3
     q: What measurement is in the Sunday results?

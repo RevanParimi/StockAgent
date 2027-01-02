@@ -521,6 +521,7 @@ def answers() -> dict:
             "days": metrics_store.days_of("request_attempts"),
             "figures": metrics_store.query("request_attempts.cost_usd", 47, today=date(2027, 1, 6)),
             "costs": {run: run_cost.run_report(TELEMETRY, run) for run in RUNS},
+            "latest": run_cost.latest_runs(TELEMETRY),
             "walks": {run: walk(run) for run in RUNS}}
 
 
@@ -708,6 +709,106 @@ def test_a_run_asked_about_again_weeks_later_keeps_its_whole_cost(table):
         assert not done["faults"] and not done["waiting"]
         assert held(table) == left
         assert run_cost.run_report(TELEMETRY, "run-12-20") == cost and walk("run-12-20") == steps
+
+
+def test_the_latest_runs_stay_the_same_when_an_old_run_is_asked_about_again(table, monkeypatch, capsys):
+    """A holding bought on the analysis of 20 Dec is sold in May, and the reason judge asks under that run's id: in
+    the table its oldest row is then May's. It is still no run of May."""
+    season(table)
+    for n in range(12):
+        send(table, at(date(2027, 5, 1) + timedelta(days=n)), f"may-{n}")
+    send(table, at(date(2027, 5, 1)), "may-11")                 # written after a row it began before
+    send(table, at(date(2027, 5, 20)), "run-12-20", kind="model", provider="openrouter", model="vendor/judge")
+    morning(date(2027, 5, 21))
+    before = run_cost.latest_runs(TELEMETRY)
+    assert [(run["run_id"], run["requests"]) for run in before] == [
+        ("may-11", 2), *((f"may-{n}", 1) for n in range(10, 1, -1))]
+    assert before[0]["first"] == at(date(2027, 5, 1))
+    everyone = run_cost.latest_runs(TELEMETRY, limit=100)
+    assert night(date(2027, 5, 21), confirmed=False)["left"] == [] and run_cost.latest_runs(TELEMETRY) == before
+    assert night(date(2027, 5, 22))["left"][:2] == [NOV, DEC] and held(table) == 14
+    assert run_cost.latest_runs(TELEMETRY, limit=100) == everyone and len(everyone) == 47 + 2 + 12
+    monkeypatch.setattr(offsite.DirStore, "get",
+                        lambda *a: (_ for _ in ()).throw(offsite.OffsiteError("no answer")))
+    assert run_cost.latest_runs(TELEMETRY) == before            # none of the ten needs the bucket
+    assert run_cost.main([]) == run_cost.OK and "run-12-20" not in capsys.readouterr().out
+
+
+class _ModelDown:
+    class chat:
+        class completions:
+            @staticmethod
+            def create(**_):
+                raise TimeoutError("provider down")
+
+
+@pytest.mark.parametrize("typed, kept", [
+    ("Should I sell the 200 shares of my father Ramesh Kumar", None), ("Ramesh", None), ("98480 22338", None),
+    ("9848022338", None), ("maruti", "MARUTI")])
+@pytest.mark.parametrize("listing", [True, False], ids=["", "no listing"])
+def test_what_a_user_typed_never_reaches_the_bucket(table, bucket, monkeypatch, tmp_path, typed, kept, listing):
+    """With the model down a run's stock is what the user typed (`_resolve_ticker`), and each of its requests names it."""
+    import pyarrow.parquet as pq
+
+    from backend.shared.pipeline.base_orchestrator import BaseSectorOrchestrator
+    from services.data.fetchers import search_shadow
+    if listing:
+        write(Path(settings.DISCOVERY_DATA_DIR) / "listing.json",
+              {"as_of": "2026-12-28", "securities": {"MARUTI": {"series": "EQ", "isin": "INE585B01010"}}})
+    chat = type("Chat", (BaseSectorOrchestrator,), {"SECTOR_NAME": "generic", "_llm": _ModelDown,
+                                                    "_managed_tickers": lambda self: set(),
+                                                    "_tracked_tickers": lambda self: set()})
+    monkeypatch.setattr(log_store, "_conn", None)
+    monkeypatch.setattr(log_store, "_now", lambda: at(date(2026, 12, 29)))
+
+    def search(**_):
+        log_store.log_request_attempt(kind="search", provider="serper", outcome="ok")
+
+    monkeypatch.setattr(search_shadow, "record_shadow", search)
+    with log_store.run_context("typed"):
+        stock = object.__new__(chat)._resolve_ticker(typed, "typed").ticker
+        log_store.set_run_ticker(stock)
+        assert log_store.current_ticker.get() == stock == typed.upper()         # the error log groups by it
+        search()
+    with log_store.run_context("again", stock):                                 # a second run of the same inputs
+        search()
+    search_shadow._job({"run_id": "typed", "ticker": stock})                    # its own thread: no run is open
+    log_store._conn.close()
+    season(table)
+    done = night(APRIL)
+    assert done["left"] == [NOV, DEC] and not done["faults"]
+    lines = []
+    for path in bucket.glob("*.parquet.enc"):
+        offsite.decrypt_file(path, tmp_path / "plain", b"k" * 32)
+        lines += pq.read_table(tmp_path / "plain").column("line").to_pylist()
+    found = [row.get("ticker") for row in map(json.loads, lines) if row.get("run_id") in ("typed", "again")]
+    assert found == [kept if listing else None] * 3
+    assert kept or not [line for line in lines if typed.upper().encode() in line.upper()]
+
+
+def test_a_download_that_breaks_off_names_the_bucket(table, monkeypatch, capsys, tmp_path):
+    from requests.exceptions import ChunkedEncodingError
+    season(table)
+    night(APRIL)
+
+    class Broken:
+        status_code = 200
+
+        def iter_content(self, size):
+            yield b"half of it"
+            raise ChunkedEncodingError("Connection broken: secret-of-the-bucket")
+
+    store = offsite.S3Store(offsite.OffsiteConfig(
+        target="s3", s3_endpoint="https://s3.example.test", s3_bucket="bk", s3_access_key_id="AKIDTEST",
+        s3_secret_access_key="secret-of-the-bucket"), http=type("Http", (), {"request": lambda *a, **k: Broken()}))
+    monkeypatch.setattr(offsite, "make_store", lambda *a, **k: store)
+    assert run_cost.main(["run-11-25"]) == run_cost.UNREADABLE
+    said = capsys.readouterr()
+    assert said.out == "" and f"GET {NOV}.enc: ChunkedEncodingError" in said.err and "bucket" in said.err
+    assert "telemetry.db could not be read" not in said.err and "secret-of-the-bucket" not in said.err
+    assert walk("run-11-25")["runs"][0]["searches"] is None
+    with pytest.raises(FileNotFoundError):                      # the volume's own fault is not the bucket's
+        store.get("a", tmp_path / "no such folder" / "a")
 
 
 def test_a_part_of_a_month_put_back_is_never_read_as_the_whole(table, monkeypatch):

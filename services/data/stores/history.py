@@ -444,13 +444,14 @@ def _archive_table(moved: Moved, before: date, bucket, key: bytes, data_dir: Pat
     with closing(_open_db()) as conn, tempfile.TemporaryDirectory(prefix="stockagent-history-") as td:
         for month, ids in sorted(_closed_months(conn, moved, before, _index(data_dir)).items()):
             path = Path(td) / f"{moved.live}.{month}.jsonl"
-            runs = set()
+            runs: dict[str, int] = {}               # each run's first row, and so its place in the order of runs
             with open(path, "wb") as out:
-                for _, line in _month_lines(conn, moved, month, ids):
+                for row_id, line in _month_lines(conn, moved, month, ids):
                     out.write(line)
-                    runs.add(_row(line).get("run_id"))
+                    if (run_id := _row(line).get("run_id")) is not None:
+                        runs.setdefault(run_id, row_id)
             yield _archive_month(moved, month, {path.name: path}, bucket, key, data_dir, now,
-                                 {"ids": ids, "run_ids": sorted(runs - {None})})
+                                 {"ids": ids, "run_ids": runs})
 
 
 # -- leaving the volume ------------------------------------------------------------------------
@@ -666,6 +667,21 @@ def with_rows_that_left(name: str, run_id: str, rows: list[dict], *, data_dir: P
                 if row.get("run_id") == run_id:
                     found.setdefault(_place(moved, row), row)
     return [found[place] for place in sorted(found)]
+
+
+def runs_that_left(name: str, *, data_dir: Path = DATA_DIR) -> dict[str, int]:
+    """{run id: the id of its first row} of the runs with rows in a month that
+    has left the table, from the index alone. Read the table first: a month
+    that leaves in between is then in both, and never in neither."""
+    moved = store(name)
+    entries = [entry for entry in _index(data_dir) if entry["store"] == name]
+    with closing(_open_db()) as conn:
+        left = _left(conn, moved, entries)
+    first: dict[str, int] = {}
+    for entry in left:
+        for run_id, row_id in entry["run_ids"].items():
+            first[run_id] = min(row_id, first.get(run_id, row_id))
+    return first
 
 
 def history(name: str, start: date, end: date, *, data_dir: Path = DATA_DIR) -> Iterator[tuple[str, dict]]:

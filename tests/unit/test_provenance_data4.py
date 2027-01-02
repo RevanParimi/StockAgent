@@ -10,6 +10,7 @@ import json
 import sqlite3
 from contextlib import closing
 from datetime import date, datetime, timedelta, timezone
+from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
@@ -41,9 +42,18 @@ RUN_AT = "2026-07-10T05:00:00"              # Friday 10:30 IST, before D's revie
 NEW = ("advice_id", "source_run_ids", "versions", "made_at", "basis", "source_run_id")
 
 
+def _list_on_nse(*symbols):
+    path = Path(settings.DISCOVERY_DATA_DIR) / "listing.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps({"as_of": "2026-07-09", "securities": {
+        symbol: {"series": "EQ", "isin": "INE"} for symbol in symbols}}))
+    return path
+
+
 @pytest.fixture
 def db(tmp_path, monkeypatch):
-    """A telemetry database of this test's own."""
+    """A telemetry database of this test's own, and NSE's list of the stocks used here."""
+    _list_on_nse("MARUTI", "TCS", "INFY", "COFORGE", "P1")
     path = tmp_path / "telemetry.db"
     monkeypatch.setattr(log_store.settings, "TELEMETRY_DB_PATH", str(path), raising=False)
     monkeypatch.setattr(log_store, "_conn", None)
@@ -373,6 +383,33 @@ def test_what_a_call_is_about_ends_with_a_raise_and_never_marks_the_error_log(db
             raise RuntimeError("planted")
     _one_of_each()
     assert _stamps(db) == [[(None, None)], [(None, None)]]
+
+
+def test_a_request_names_only_a_stock_nse_lists_by_its_latest_list(db, monkeypatch, caplog):
+    """DATA-3: that table goes to the bucket for good, and a run that could not name its stock has the user's words
+    there. The list is read again when it changes, not for each request."""
+    from services.data.fetchers import bhavcopy
+    read, load = [], bhavcopy.load_listing
+    monkeypatch.setattr(bhavcopy, "load_listing", lambda: read.append(1) or load())
+
+    def named(ticker, run=True):
+        with log_store.run_context("run-1", ticker) if run else log_store.calls_about(ticker):
+            _one_of_each()
+        assert _rows(db, "llm_calls")[-1]["ticker"] == ticker           # that table stays on the volume
+        return _rows(db, "request_attempts")[-1]["ticker"]
+    assert [named(t) for t in ("TCS", "RAMESH", "MARUTI")] == ["TCS", None, "MARUTI"]
+    assert (named("TCS", run=False), named("RAMESH", run=False)) == ("TCS", None)
+    with log_store.calls_about("TCS"):                                  # another stock never stands in
+        assert named("RAMESH") is None
+    assert len(read) == 1
+    path = _list_on_nse("MARUTI", "NEWCO")
+    assert [named(t) for t in ("NEWCO", "TCS")] == ["NEWCO", None] and len(read) == 2
+    path.write_text("{ torn")
+    with caplog.at_level("WARNING"):
+        assert [named("MARUTI") for _ in range(3)] == [None] * 3 and len(read) == 3
+    assert caplog.text.count("listing cache unreadable") == 1
+    path.unlink()
+    assert named("MARUTI") is None and len(read) == 3
 
 
 _OLD = """

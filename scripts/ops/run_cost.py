@@ -37,7 +37,7 @@ for _p in (_ROOT, _ROOT / "src"):
 
 from core.config import settings  # noqa: E402
 from services.data.offsite import OffsiteError  # noqa: E402
-from services.data.stores.history import HistoryError, with_rows_that_left  # noqa: E402
+from services.data.stores.history import HistoryError, runs_that_left, with_rows_that_left  # noqa: E402
 
 LATEST = 10
 OK, NO_ROWS, UNREADABLE = 0, 1, 2
@@ -95,11 +95,13 @@ def _rows_of(db: Path, run_id: str) -> list[dict]:
 
 def run_report(db: Path, run_id: str) -> dict | None:
     """One run's requests, grouped by kind, host and model. None: no rows."""
-    summary = _query(db, "SELECT ts, ticker, total_cost_usd FROM run_summaries "
-                         "WHERE run_id = ? ORDER BY id DESC LIMIT 1", (run_id,))
     rows = _rows_of(db, run_id)
-    if not rows:
-        return None
+    return _report(db, run_id, rows) if rows else None
+
+
+def _report(db: Path, run_id: str, rows: list[dict]) -> dict:
+    summary = _query(db, "SELECT ticker, total_cost_usd FROM run_summaries "
+                         "WHERE run_id = ? ORDER BY id DESC LIMIT 1", (run_id,))
     groups: dict[tuple, list[dict]] = {}
     for row in rows:
         groups.setdefault((row["kind"], row["provider"], row["model"]), []).append(row)
@@ -123,17 +125,21 @@ def run_report(db: Path, run_id: str) -> dict | None:
 
 
 def latest_runs(db: Path, limit: int = LATEST) -> list[dict]:
-    """The runs started last, those that ended in no analysis included."""
-    found = _query(db, "SELECT run_id, MIN(ts) AS first FROM request_attempts "
-                       "WHERE run_id IS NOT NULL GROUP BY run_id ORDER BY MIN(id) DESC LIMIT ?",
-                   (limit,))
+    """The runs started last, those that ended in no analysis included. A run
+    starts with its first row, also when that row has left the table: an old run
+    whose id is used again months later is no new one."""
+    started = {run["run_id"]: run["first"] for run in _query(
+        db, "SELECT run_id, MIN(id) AS first FROM request_attempts WHERE run_id IS NOT NULL GROUP BY run_id")}
+    for run_id, first in runs_that_left("request_attempts").items():
+        started[run_id] = min(first, started.get(run_id, first))
     out = []
-    for run in found:
-        report = run_report(db, run["run_id"])
+    for run_id in sorted(started, key=started.get, reverse=True)[:limit]:
+        rows = _rows_of(db, run_id)
+        report = _report(db, run_id, rows)
         kinds = report["kinds"].values()
         model = report["kinds"].get("model")
         out.append({
-            "run_id": run["run_id"], "first": run["first"], "ticker": report["ticker"],
+            "run_id": run_id, "first": min(row["ts"] for row in rows), "ticker": report["ticker"],
             "requests": sum(k["requests"] for k in kinds),
             "model_cost_usd": model["cost_usd"] if model else None,
             "model_cost_unknown": model["cost_unknown"] if model else 0,

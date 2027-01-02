@@ -10,6 +10,7 @@ fetch_listing(day)   -> {symbol: {"series", "isin"}} from the day's UDiFF
 refresh_listing(end) -> the latest listing on or before `end`, cached in
                         {DISCOVERY_DATA_DIR}/listing.json; the cache on failure
 load_listing()       -> the cached listing's securities | None
+is_listed(symbol)    -> whether the cached listing has it
 
 The delivery bhavcopy carries no ISIN. The UDiFF CM bhavcopy, from the same
 archive, carries one per security, and the ISIN is what tells a company's
@@ -197,6 +198,27 @@ def load_listing() -> dict[str, dict] | None:
         logger.warning("[bhavcopy] listing cache unreadable %s: %s", path, exc)
         return None
     return securities if isinstance(securities, dict) and securities else None
+
+
+_names: tuple[tuple, frozenset[str]] = ((), frozenset())
+
+
+def is_listed(symbol: str) -> bool:
+    """Whether the cached listing has `symbol`; False with no readable cache.
+    Asked for each request a run sends (log_store.py), so the file is read again
+    only when it has changed."""
+    global _names
+    path = _listing_path()
+    try:
+        file = path.stat()
+    except OSError:
+        return False
+    read = (str(path.absolute()), file.st_ino, file.st_mtime_ns, file.st_size)
+    held, names = _names
+    if held != read:
+        names = frozenset(load_listing() or ())
+        _names = (read, names)
+    return symbol in names
 
 
 def refresh_listing(end: date | None = None, tries: int = 5) -> dict:

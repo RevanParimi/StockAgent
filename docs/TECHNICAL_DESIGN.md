@@ -347,7 +347,7 @@ resolved at import, so editing a file does not imply live reconfiguration.
 | `peers.count: 5`, `peers.minimum: 3` | Valuation peers: at most 5 same-industry peers, none with fewer than 3 (section 4). `peers.cache_days: 30` and `peers.max_lookups: 25` bound the Yahoo lookups behind them. |
 | `lenses.enabled: true` | Industry lenses: on the general path, word the four web searches from the stock's industry lens (`config/lenses`) and tell the analyst the industry (section 4). Off: every query as section 4 first describes it. |
 | `provider_budget.enabled: true` | The 06:25 balance read of the OpenRouter key and of the Serper account (section 10). `provider_budget.openrouter.warn_below_usd: 2.0` and `warn_below_days: 5`, and `provider_budget.serper.warn_below_credits: 1000` and `warn_below_days: 7`, set when the owner is warned; `timeout_seconds: 10`, for each. `provider_budget.serper.enabled: false` leaves Serper out; `provider_budget.enabled: false` is the rollback of both: the job is not registered. |
-| `search_shadow.enabled: true` | The search shadow (section 4): after each analysis, its company search also goes to each engine in `search_shadow.engines` (Exa) through OpenRouter, and the results are recorded, never read. `search_shadow.weekly_budget: 200` calls a week per engine. `false` is the rollback. |
+| `search_shadow.enabled: true` | The search shadow (section 4): after each analysis, its company search also goes to each engine in `search_shadow.engines` (Exa through OpenRouter; Ateve directly, with `ATEVE_API_KEY`), and the results are recorded, never read. `search_shadow.weekly_budget: 200` calls a week per engine. `false` is the rollback. |
 | `reported_financials.enabled: true` | The dated store of reported figures (section 4): after each analysis a thread reads the company's results filings the store lacks, at most `max_documents_per_run: 40`, and records the block they would have given; no analysis reads it. `data_dir: data/financials`. `false` (env `REPORTED_FINANCIALS_ENABLED`) is the rollback. |
 | `discovery.second_search.enabled: true` | The deep dive's second search (section 4): half the dives also read Exa's excerpts, dated in the last `max_age_days` (30), and the other half (`control_share: 0.5`) read none, as the control. At most `max_items: 6` of `item_max_chars: 1000`, `max_chars: 5000` in all; `weekly_budget: 100` calls and `deadline_seconds: 40` a dive. `false` is the rollback: every dive reads the prompt it read before. `control_share: 0` lets every dive read. |
 | `discovery.max_unnamed_redives: 2` | A shelf idea still without a sector key after this many re-dives in a row is dropped with the reason (section 8); 0 = no limit. |
@@ -674,9 +674,15 @@ half the deep dives do read is the next part, "The deep dive's second search".
    beside its sections (`company_search`); the prompt text is the same.
 2. After the analyst returns, and only when it produced outputs, the
    orchestrator queues the shadow and goes on. A daemon thread sends the
-   query to each engine in `search_shadow.engines` through OpenRouter's
-   `openrouter:web_search` tool, 10 results each: Exa (about $0.0075 a
-   search). Every deep dive and every daily review of a held stock runs this
+   query to each engine in `search_shadow.engines`, 10 results each: Exa
+   (about $0.0075 a search) through OpenRouter's `openrouter:web_search`
+   tool, and Ateve by its own `POST api.ateve.ai/v1/search` (free plan, key
+   `ATEVE_API_KEY`, `date_range: month`), which OpenRouter does not reach.
+   Without that key Ateve's entry says so and no budget is spent. Ateve is on
+   trial: it is kept only if, over at least 30 decisions, it finds a material
+   item about the right company, dated in the month before, that neither
+   Serper nor Exa has, in at least 10% of them; else it is removed. Its date
+   filter is not trusted: only the date read from the page counts. Every deep dive and every daily review of a held stock runs this
    path. A dive that already read an engine's answer hands it over with its
    company search (`engines`): that engine is not called again, its pages are
    not read again, and its entry carries `read`, true when the analysis had at
@@ -687,7 +693,8 @@ half the deep dives do read is the next part, "The deep dive's second search".
    date wins over a modified one), a date in the URL, an NSE filing name's
    time (`_DDMMYYYYhhmmss_`). **Weak:** a month in the path, recorded as
    `YYYY-MM`, and the server's `Last-Modified`. A date in the engine's own
-   excerpt is kept beside as `excerpt_date`, never as the date. A refusal or
+   excerpt is kept beside as `excerpt_date`, never as the date, and so is the
+   `published_at` Ateve gives for a few results. A refusal or
    time-out leaves the page unread; a date in its URL still counts. Only
    public http(s) addresses are read, each redirect checked again.
 4. One row per analysis goes to `data/logs/search_shadow.jsonl`: run id,
@@ -6360,7 +6367,7 @@ counted where it leaves:
 | Requests | Where counted |
 |---|---|
 | Serper, Tavily, NewsAPI, mfapi, the NSE holiday list, FRED | around each `requests.get` / `requests.post` |
-| The search shadow's search through OpenRouter | the same, as `kind` `search` with the engine in `served_by` |
+| The search shadow's search, through OpenRouter or at Ateve | the same, as `kind` `search` with the engine in `served_by` |
 | Everything yfinance and nsepython send (cookie, crumb, warm-up and their own second tries included) | `request` of the `curl_cffi` session class, hooked at app startup: yfinance makes a new session for every download and `Ticker` |
 | Every client of the `nse` package, the cookie request included | its `_req` and `_download`, hooked at app startup |
 

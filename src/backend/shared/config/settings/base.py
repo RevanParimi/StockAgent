@@ -70,6 +70,7 @@ def llm_cost_usd(model: str, prompt_tokens: int, completion_tokens: int) -> floa
 # ---------------------------------------------------------------------------
 SERPER_API_KEY: str = os.getenv("SERPER_API_KEY", "")        # Google search via Serper — single paid key, all sectors
 TAVILY_API_KEY: str = os.getenv("TAVILY_API_KEY", "")        # Full-page extraction (Policy agent)
+ATEVE_API_KEY: str = os.getenv("ATEVE_API_KEY", "")          # PR-049: the search shadow's Ateve call only
 
 # Dedicated Serper key for PI Prospect GMP capture. A SECRET, so env= is
 # correct here — the carve-out in the no-env-for-toggles rule. Kept separate
@@ -254,8 +255,8 @@ NEWS_CONTEXT_RECENCY: str = cfg("data_fetch.news_context_recency", fallback="qdr
 NEWS_SEARCH_RECENCY: str = cfg("data_fetch.news_search_recency", fallback="qdr:m")
 
 # PR-043: the search shadow. After each unified analysis returns, the company
-# search's query also goes to each engine in search_shadow.engines through
-# OpenRouter, and every result list is written to data/logs/search_shadow.jsonl.
+# search's query also goes to each engine in search_shadow.engines (through
+# OpenRouter; Ateve directly, PR-049), and every result list is written to data/logs/search_shadow.jsonl.
 # The analysis reads nothing from it. `enabled: false` is the rollback; the
 # budget counts each engine's calls per week, Saturday 00:00 IST to Friday, so
 # the Saturday deep dives come first.

@@ -986,6 +986,26 @@ watches:
     deadline: 2027-01-21
     action: "STATE pending_production_checks, row CI-1-W1, has the check and the pass rule."
 
+  - id: PR-049-W1
+    story: PR-049
+    title: "Ateve answers in the search shadow beside Exa"
+    check: manual_confirmation
+    needs: read
+    since: 2027-01-02
+    due: 2027-01-05
+    deadline: 2027-01-12
+    action: "STATE pending_production_checks, row PR-049-W1, has the check and the pass rule."
+
+  - id: PR-049-W2
+    story: PR-049
+    title: "Ateve read by the rule fixed before any row: kept or removed"
+    check: manual_confirmation
+    needs: read
+    since: 2027-01-02
+    due: 2027-01-18
+    deadline: 2027-01-31
+    action: "STATE pending_production_checks, row PR-049-W2, has the check and the pass rule."
+
   - id: HARNESS-42-W1
     story: HARNESS-42
     title: "The reviewed-code check raised no false alarm in its report-only weeks, before it starts to fail on 16 Jan"

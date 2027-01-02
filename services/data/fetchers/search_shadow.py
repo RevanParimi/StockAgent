@@ -25,6 +25,13 @@ The analysis reads nothing from here, and nothing here can stop or slow it:
 every failure becomes a row (or an engine entry) with its reason, or a log
 line. No key and no page text beyond the engines' own excerpts is written.
 
+PR-049: Ateve is asked beside Exa. OpenRouter does not reach it, so it has
+one direct call (`search_ateve`, POST api.ateve.ai/v1/search, its own key
+`ATEVE_API_KEY`). Its entry has the same shape, with the result's snippet as
+the excerpt and, when Ateve gives one, its `published_at` kept under that
+name: the date is still the one read from the page. Without the key the entry
+says so and no budget is spent. No analysis reads it.
+
 PR-044: half the deep dives do read one engine's excerpts, before the analysis
 (`second_search.py`, built on this module's search and dates). Such a dive's
 answer comes with its company search (`engines`), so its row takes that entry
@@ -100,6 +107,8 @@ PAGE_MAX_BYTES = 400_000
 MAX_REDIRECTS = 3
 PAGE_WORKERS = 5
 SEARCH_TIMEOUT_SECONDS = 60
+ATEVE = "ateve"
+ATEVE_URL = "https://api.ateve.ai/v1/search"
 QUEUE_MAX = 500
 _PLACEHOLDER_KEY = "your-openrouter-api-key-here"
 _UA = {
@@ -409,6 +418,86 @@ def search_web(query: str, *, engine: dict, n: int, api_key: str, model: str,
 
 
 # ---------------------------------------------------------------------------
+# Ateve, asked directly (PR-049)
+# ---------------------------------------------------------------------------
+
+def _without(reason: str, key: str) -> str:
+    """`reason` to record: the key cut out, then at most 200 characters."""
+    return (reason.replace(key, "***") if key else reason)[:200]
+
+
+def search_ateve(query: str, *, engine: dict, n: int, api_key: str,
+                 post: Callable[..., Any] | None = None,
+                 timeout: float | None = None) -> dict[str, Any]:
+    """One search at Ateve, with the engine's `date_range` when it has one.
+    Returns `search_web`'s shape (no model, cost or tokens: its answer names
+    none). A result's excerpt is its snippet; its `published_at` is kept under
+    that name when given. Never raises; the key goes only into the request's
+    header and is cut out of any recorded reason."""
+    post = post or requests.post
+    key = (api_key or "").strip()
+    body: dict[str, Any] = {"query": query, "max_results": n}
+    if engine.get("date_range"):
+        body["date_range"] = engine["date_range"]
+    out: dict[str, Any] = {"engine": engine_label(engine), "params": dict(engine),
+                           "status": "failed", "reason": None, "model": None,
+                           "cost_usd": None, "seconds": None, "tokens": None,
+                           "http_status": None, "results": []}
+    t0 = time.monotonic()
+    try:
+        resp = request_attempts.sent(
+            "search", post, ATEVE_URL, served_by=out["engine"], json=body,
+            headers={"Authorization": f"Bearer {key}"},
+            timeout=SEARCH_TIMEOUT_SECONDS if timeout is None else timeout)
+        out["seconds"] = round(time.monotonic() - t0, 2)
+        out["http_status"] = resp.status_code
+        try:
+            data = resp.json()
+        except ValueError:
+            data = None
+        data = data if isinstance(data, dict) else {}
+        if resp.status_code != 200:
+            error = data.get("error")
+            message = error.get("message") if isinstance(error, dict) else None
+            out["reason"] = _without(f"HTTP {resp.status_code} {message or ''}".strip(), key)
+            return out
+        found = data.get("results")
+        if not isinstance(found, list):
+            out["reason"] = "HTTP 200, no answer: no list of results"
+            return out
+        seen: set[str] = set()
+        for result in found:
+            url = result.get("url") if isinstance(result, dict) else None
+            if not isinstance(url, str) or not url or url in seen:
+                continue
+            seen.add(url)
+            item = {"url": url, "title": str(result.get("title") or ""),
+                    "excerpt": str(result.get("snippet") or "")[:EXCERPT_MAX_CHARS]}
+            if result.get("published_at"):
+                item["published_at"] = str(result["published_at"])
+            out["results"].append(item)
+            if len(out["results"]) >= n:
+                break
+        out["status"] = "ok" if out["results"] else "empty"
+        out["reason"] = None if out["results"] else "no results came back"
+    except requests.Timeout:
+        out["seconds"] = round(time.monotonic() - t0, 2)
+        out["reason"] = "timeout"
+    except Exception as exc:
+        out["seconds"] = round(time.monotonic() - t0, 2)
+        out["reason"] = _without(f"{type(exc).__name__}: {exc}", key)
+        logger.warning("[search_shadow] %s call failed: %s", out["engine"], out["reason"])
+    return out
+
+
+def _search_engine(query: str, *, engine: dict, n: int, api_key: str, model: str) -> dict[str, Any]:
+    """The engine's own call: Ateve directly, every other through OpenRouter."""
+    if engine.get("engine") == ATEVE:
+        return search_ateve(query, engine=engine, n=n, api_key=settings.ATEVE_API_KEY)
+    return search_web(query, engine=engine, n=n, api_key=api_key, model=model)
+
+
+# ---------------------------------------------------------------------------
 # Budget and the row file
 # ---------------------------------------------------------------------------
 
@@ -469,7 +558,8 @@ def _append_row(row: dict[str, Any], path: Path | None = None) -> None:
     path = Path(path or SHADOW_LOG)
     line = json.dumps(row, ensure_ascii=False) + "\n"
     with _locked(path.parent):
-        with open(path, "a", encoding="utf-8") as fh:
+        # A lone surrogate in an excerpt is written as its JSON escape, not a lost row.
+        with open(path, "a", encoding="utf-8", errors="backslashreplace") as fh:
             fh.write(line)
 
 
@@ -524,12 +614,16 @@ def record_shadow(*, run_id: str, ticker: str, sector: str, company_search: dict
         if label in given:
             row["engines"].append(given[label])
             continue
+        if params["engine"] == ATEVE and not settings.ATEVE_API_KEY.strip():
+            row["engines"].append({"engine": label, "params": dict(params), "status": "failed",
+                                   "reason": "ATEVE_API_KEY is not set", "results": []})
+            continue
         allowed, budget = reserve_call(now, limit, label, budget_path)
         if not allowed:
             entry = {"engine": label, "params": dict(params), "status": "budget",
                      "reason": f"the weekly budget of {limit} calls is spent", "results": []}
         else:
-            entry = (search or search_web)(query, engine=params, n=n, api_key=_api_key(),
+            entry = (search or _search_engine)(query, engine=params, n=n, api_key=_api_key(),
                                            model=settings.SEARCH_SHADOW_MODEL)
         entry["budget"] = budget
         row["engines"].append(entry)
@@ -544,6 +638,8 @@ def record_shadow(*, run_id: str, ticker: str, sector: str, company_search: dict
         dated = dict(zip(urls, pool.map(lambda ctx, url: ctx.run(reader, url), stamped, urls)))
     for entry in row["engines"]:
         for item in entry.get("results") or []:
+            if "fetch" in item:   # dated by the dive that read it; left as it is
+                continue
             item.update(dated.get(item["url"]) or {})
             excerpt_day = parse_date_text(item.get("excerpt"))
             item["excerpt_date"] = excerpt_day.isoformat() if excerpt_day else None

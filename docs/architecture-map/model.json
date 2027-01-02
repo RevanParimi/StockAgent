@@ -3685,7 +3685,7 @@
     "services/data/stores/log_store.py",
     "src/backend/shared/config/settings/__init__.py"
    ],
-   "lines": 631,
+   "lines": 727,
    "owner": "M11.4",
    "path": "services/data/fetchers/search_shadow.py"
   },
@@ -4500,7 +4500,7 @@
    "imports": [
     "src/backend/shared/config/settings/loader.py"
    ],
-   "lines": 1341,
+   "lines": 1342,
    "owner": "M1.3",
    "path": "src/backend/shared/config/settings/base.py"
   },
@@ -6889,7 +6889,7 @@
          "children": [
           {
            "children": [],
-           "text": "company_news ........ Serper search (another engine runs beside it, record only)\nhalf the deep dives also read a second engine's dated excerpts here (M6.3)"
+           "text": "company_news ........ Serper search (other engines run beside it, record only)\nhalf the deep dives also read a second engine's dated excerpts here (M6.3)"
           },
           {
            "children": [],
@@ -11537,7 +11537,7 @@
         },
         {
          "children": [],
-         "text": "search shadow ......... another search engine beside Serper for company news\n(a deep dive that read that engine hands its answer over: no second call)"
+         "text": "search shadow ......... Exa and Ateve beside Serper for company news\n(a deep dive that read that engine hands its answer over: no second call)"
         },
         {
          "children": [],
@@ -13110,7 +13110,7 @@
   ]
  },
  "stamp": {
-  "commit": "996ea8c76f1a0845ed59ab382e181d7f860cca85",
+  "commit": "450a859331e5fc06b7104421bd51c4c04dd1189f",
   "uncommitted_code": true
  },
  "stores": [

@@ -1,5 +1,10 @@
 # HANDOFF archive - PI-2026-09
 
+## FIX-098, moved from Now to make room, 2 Jan 2027
+
+- **[FIX-098](evidence/FIX-098-review.md) done 31 Dec, live** (merged `2e865194`): growth is a year's growth, only EBITDA is called EBITDA, and
+  a buyback in the news is checked against NSE's list and a size limit. `FIX-098-W1`, 3 Jan. B-416.
+
 ## DATA-3, moved from Now on acceptance, 2 Jan 2027
 
   **[DATA-3](evidence/DATA-3-review.md) step 1 accepted** (`DATA-3-W1`, 4 Jan; B-431, 432); **step 2: review accepted**

@@ -830,5 +830,6 @@ def test_the_shipped_settings():
         "enabled": True, "engine": {"engine": "exa"}, "control_share": 0.5, "max_age_days": 30,
         "max_items": 6, "item_max_chars": 1000, "max_chars": 5000, "weekly_budget": 100,
         "deadline_seconds": 40}
-    # PR-043-W2 kept Exa: Parallel is no longer searched.
-    assert config["search_shadow"]["engines"] == [{"engine": "exa"}]
+    # PR-043-W2 kept Exa: Parallel is no longer searched. PR-049 tries Ateve beside it.
+    assert config["search_shadow"]["engines"] == [
+        {"engine": "exa"}, {"engine": "ateve", "date_range": "month"}]

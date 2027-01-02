@@ -142,8 +142,8 @@ data_fetch:
   technical_refresh_interval_min: 15
 
 # PR-043: a second search beside Serper, recorded and not read. After each
-# unified analysis returns, its company search also goes to each engine below
-# through OpenRouter (10 results), each result's date is read from its page,
+# unified analysis returns, its company search also goes to each engine below,
+# through OpenRouter unless its line says otherwise (10 results), each result's date is read from its page,
 # and one row per analysis goes to data/logs/search_shadow.jsonl. The analysis
 # reads nothing from it. PR-043-W2 kept Exa. A deep dive that already read
 # Exa's answer (discovery.second_search) gives its row that answer: no second call.
@@ -151,6 +151,9 @@ search_shadow:
   enabled: true                  # false is the rollback
   engines:                       # OpenRouter web_search parameters, one call each
     - {engine: exa}              # about $0.0075 a search; kept by PR-043-W2 (Parallel fast left on 23 Dec 2026)
+    # PR-049: asked directly with ATEVE_API_KEY, not through OpenRouter. On trial until
+    # PR-049-W2's read: kept only if it finds what Serper and Exa miss in 10% of decisions.
+    - {engine: ateve, date_range: month}
   weekly_budget: 200             # calls a week per engine, Saturday 00:00 IST to Friday
   max_results: 10
   model: ""                      # "" = llm.model_bulk; it only runs the search

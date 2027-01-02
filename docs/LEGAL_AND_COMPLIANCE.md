@@ -108,7 +108,9 @@ position-sized personal instructions.
   a personal tool; **redistributing** exchange data and scraped headlines to a paying user
   base is exactly what exchange data-licensing policies and provider ToS exist to catch.
   NSE licenses real-time/derived data commercially; Google-results wrappers restrict
-  commercial republication.
+  commercial republication. The search shadow also sends the same company search (a company's
+  name and symbol, nothing a user typed) to Exa through OpenRouter and, on trial, to Ateve
+  (PR-049, whose pages do not say how long a query is kept); what comes back is recorded, never shown.
 - **Practical sequence:** friends-scale — low risk, unchanged. Productization — budget for
   a licensed market-data feed as a real line item, and re-read Serper's commercial terms.
   Delayed EOD data (our main use) is the cheapest licensing tier; the architecture doesn't

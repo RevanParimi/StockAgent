@@ -31,8 +31,8 @@
 - **[PAPER-5](stories/PAPER-5.md)** (the blind scorer) is still queued from 28 Dec.
 - **New tasks, 29 Dec** (yours; [research](evidence/DATA-RESEARCH-2026-12-29.md)): **[DATA-4](evidence/DATA-4-review.md) live** (a trade
   names its advice, its analysis and the code; `DATA-4-W1`, 4 to 22 Jan; B-418). Then [LEARN-1](evidence/LEARNING-2026-12-29.md).
-  **[DATA-3](evidence/DATA-3-review.md) step 1 accepted** (`DATA-3-W1`, 4 Jan; B-431, 432); **step 2: review accepted**
-  (`8881dd38`); merge once its suite has passed (the review's last section).
+  **[DATA-3](evidence/DATA-3-review.md) done 2 Jan**, both steps (B-431, 432, 441): old request logs go to the bucket; goes
+  out with the next push. `DATA-3-W1` from 4 Jan; `W2`, `W3` later.
   **[FIX-106](stories/FIX-106.md):** typed text, step 1's logs; counted 2 Jan, none: nothing to do before 3 Jan's night.
   **[HARNESS-42](evidence/HARNESS-42.md) done:** merge story branches `--no-ff`; a decision-path row records both commits; `HARNESS-42-W1`.
   **[DATA-1](evidence/DATA-1.md) done 31 Dec:** the off-site copy restored, 7 of 7 databases readable; `DATA-1-W1`, 8 Jan.
@@ -61,7 +61,7 @@
 
 - **Optional, silence keeps them:** five exam papers cannot reach 100 questions from the history (bug fixing 82,
   coding 61, diagnosis 78, finding gaps 84, test writing 55); they grow as stories are accepted.
-- **Not yet:** DATA-3's copy of production data (`~/work/data3`) goes once step 2 is merged: `! rm -r ~/work/data3` (no session may).
+- **DATA-3's copy of production data may go now** (step 2 is merged): `! rm -r ~/work/data3` (no session may).
 - **Two builders at once (HARNESS-36):** the plan is in `devops-product/docs/PARALLEL-STAGE1-OWNER.md`; nothing to
   say until the paper's main run is over.
 - **Optional, silence keeps today:** **"raise standing faults"** (B-194: a fault still happening is

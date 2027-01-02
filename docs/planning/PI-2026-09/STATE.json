@@ -10,7 +10,7 @@
   },
   "active_task": "EXAM-2",
   "next_task": "EXAM-2",
-  "next_phase": "DATA-3 first (its suite passed): evidence/DATA-3-review.md, last section, To accept. Then EXAM-2: evidence/EXAM-2-resume.md, Next (finding 4 of the Opus check; no sitting before the judges' test passes again). Main must be pushed again in the 15:00 window: LEARN-1 is not live (CI was red on a link, fixed) and its 23:45 job waits for it. Then HARNESS-43, PR-049, PR-026. LEARN-1-W1 from 3 Jan. PAPER-3 when its run ends. HARNESS-37 part 2 from 18 Jan. A P0 goes before all.",
+  "next_phase": "EXAM-2: evidence/EXAM-2-resume.md, Next (finding 4 of the Opus check; no sitting before the judges' test passes again). Main is pushed by the runner in the 15:00 window: LEARN-1 is not live (CI was red on a link, fixed) and its 23:45 job waits for it; DATA-3 step 2 goes with it. Then HARNESS-43, PR-049, PR-026. LEARN-1-W1 from 3 Jan. PAPER-3 when its run ends. HARNESS-37 part 2 from 18 Jan. A P0 goes before all.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {"id": "LEARN-1-W1", "story": "LEARN-1", "due_ist": "after the 23:45 audit job on a deploy carrying f0305943; first look Sun 3 Jan 2027, deadline Mon 11 Jan 2027", "status": "pending", "check": "Read only on production: reason_judgements.jsonl (the owner's portfolio folder) has rows, reason_judge_tries.jsonl and the log show no judge failing every night. With 20 or more rows that have a held or failed reason: `python -B scripts/reasons_check.py sheet` (there, or on a copy with --folder), a fresh subagent given only the sheet writes the answers, `score` them. Pass: 16 of 20 agree; then set audit.reasons_mail true (light) and record. Fail: the mail stays off; a FIX card for the judge, then read again with --after.", "trigger": "The first continue from Sun 3 Jan 2027.", "record_in": "docs/planning/PI-2026-09/evidence/LEARN-1-implementation.md (a 'Production' section) and STATE/HANDOFF"},
@@ -7491,23 +7491,17 @@
       "points": 5,
       "priority": "P2",
       "scope": "planned",
-      "status": "review_required",
-      "waits_for_run": {"done_file": "/home/coder/project/autopilot/runs/suite/8881dd38eaaefa1807c275a18d256216c68cf055.done", "look_at": "2027-01-02 10:41"},
+      "status": "done",
       "origin": "The owner, 29 Dec 2026, in a manual chat; evidence/DATA-RESEARCH-2026-12-29.md.",
-      "depends_on": [
-        "DATA-1",
-        "DATA-2"
-      ],
+      "depends_on": ["DATA-1", "DATA-2"],
       "review_lane": "decision path: it moves records the learning reads; fresh-session review",
       "implementation_receipt": "docs/planning/PI-2026-09/evidence/DATA-3-implementation.md",
       "review_receipt": "docs/planning/PI-2026-09/evidence/DATA-3-review.md",
-      "reviewed_revision": "74b0f9c2 (step 1; full suite passed), merged as 1c32daa7, the code identical",
-      "production_verification": {
-        "status": "pending",
-        "evidence": "step 1: DATA-3-W1 from Mon 4 Jan 2027"
-      },
+      "reviewed_revision": "8881dd38eaaefa1807c275a18d256216c68cf055",
+      "merged_revision": "bfc0b511d5cccdffa3807a4fdf8fe7625b91f6ee",
+      "production_verification": {"status": "pending", "evidence": "step 1: DATA-3-W1 from Mon 4 Jan 2027; step 2: DATA-3-W2 and W3; none read yet"},
       "blocked_reason": null,
-      "scope_note": "1 Jan 2027: step 1 (the run logs and the older versions of the learning's files) is accepted and merged. Left is step 2 (the large tables of telemetry.db, score_history_archive, the learning's dated files), its own phase and fresh review. 2 Jan: measured, only request_attempts moves; B-429 (a) is fixed on story/DATA-3-step2 (b2a73d6d), (b) stays in BACKLOG since no console row is removed. B-431 goes with it. Built (7f3988ce), suite passed; the fresh review of 2 Jan asks for changes: run_cost.py misses rows of a run whose id is used again weeks later. Fixed the same day (77639b8c), suite passed; the second fresh review asks for changes: run_cost.py's list of latest runs differs, and typed text can reach the bucket. Both fixed and proven (996ea8c7). The third fresh review accepts 8881dd38 (main merged in), provided its suite passes; then merge: evidence/DATA-3-review.md, last section."
+      "archived_detail": "docs/planning/PI-2026-09/STATE-tasks-archive.json"
     },
     {
       "id": "HARNESS-37",
@@ -8172,6 +8166,7 @@
     }
   ],
   "history": [
+    {"date": "2027-01-02", "event": "DATA-3 done (autopilot 0102-0951-p3, Sonnet 5.6): the suite passed on the accepted 8881dd38 (13606 and 59 passed); step 2 merged as bfc0b511, code identical to the reviewed commit. Production reads DATA-3-W1 to W3 are still to come."},
     {"date": "2027-01-02", "event": "DATA-3 step 2: the third fresh review (autopilot 0102-0841-p1, Opus 5.6) accepts 8881dd38, main merged in, provided its suite passes (running in the clean copy). No finding above low; B-441. EXAM-2 unblocked at the owner's yes of 2 Jan."},
     {"date": "2027-01-02", "event": "The push of e9f14e5 (08:41) is not live: CI red on one broken link in HANDOFF-archive.md, so Railway skipped the deployment; live stays 7cffa62 and LEARN-1 waits. Link fixed; HARNESS-43 filed so the push gate runs that check."},
     {"date": "2027-01-02", "event": "DATA-3 step 2 built and proven (autopilot 0102-0545-p19, Opus 5.6), 996ea8c7 on story/DATA-3-step2: three test cases hold the order of the list of runs, so all 26 guards are noticed when taken out; proof and seven guards pass; its suite runs in the clean copy, then a new fresh review."},

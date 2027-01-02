@@ -1,5 +1,10 @@
 # HANDOFF archive - PI-2026-09
 
+## DATA-3, moved from Now on acceptance, 2 Jan 2027
+
+  **[DATA-3](evidence/DATA-3-review.md) step 1 accepted** (`DATA-3-W1`, 4 Jan; B-431, 432); **step 2: review accepted**
+  (`8881dd38`); merge once its suite has passed (the review's last section).
+
 ## HARNESS-42, moved from Now on acceptance, 2 Jan 2027
 
   **HARNESS-42** (evidence/HARNESS-42-resume.md, since deleted) half done on `story/HARNESS-42`: suite, second Opus check and merge owed.

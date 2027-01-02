@@ -179,3 +179,9 @@ Scripts, on the box: `autopilot/runs/DATA-3-step2/review3/`.
 4. The story is done (both steps): archive its entry, delete the resume file, make links to it plain text, and run
    `scripts/docs/check_kt_docs.py` before the commit: the push gate does not (HARNESS-43). The three watches stay open.
 5. Then the owner may delete the copy: `! rm -r ~/work/data3`.
+
+## Accepted, 2 Jan 2027 (autopilot `0102-0951-p3`, Sonnet 5.6; no new review)
+
+`autopilot.sh suite result 8881dd38`: passed (08:56 to 09:23 IST; 13606 passed, 5 skipped, 1 xfailed; then 59 passed). No code had moved on
+main since. Merged `--no-ff` as `bfc0b511`; its code is identical to `8881dd38`. Step 1 was reviewed at `74b0f9c2` and merged as `1c32daa7`.
+Production: `DATA-3-W1`, `W2`, `W3` are still to be read.

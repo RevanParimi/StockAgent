@@ -8,9 +8,9 @@
     "report": "docs/audit/2026-09-10-repository-production-review.md",
     "production_modified": false
   },
-  "active_task": "PR-023",
-  "next_task": "PR-023",
-  "next_phase": "PR-026's fresh review first once its suite has ended (about 14:35; notes in evidence/PR-026-review.md). Then PR-023 (decision path): run step 1's tests on story/PR-023, never run yet (its resume file), then step 2; no test while a suite runs. EXAM-2's dry run is going (look 17:00). PAPER-3 waits on paper/experiment/reviews.done (look 5 Jan). Main is pushed by the runner at 15:00; LEARN-1 must be live before 23:45. LEARN-1-W1 from 3 Jan. PR-049-W1 from 5 Jan. HARNESS-37 part 2 from 18 Jan. A P0 goes before all.",
+  "active_task": "PR-026",
+  "next_task": "PR-026",
+  "next_phase": "PR-026's fresh review, half done: read the diff, then do 'Not done' in evidence/PR-026-review.md, first the lead by other code with renamed companies' splits matched; then the verdict. Then PR-023: run step 1's tests (story/PR-023, its resume file), then step 2. No test while a push's suite runs (from 15:00). EXAM-2's dry run: look 17:00. PAPER-3: look 5 Jan. LEARN-1 must be live before 23:45 today; LEARN-1-W1 from 3 Jan. PR-049-W1 from 5 Jan. HARNESS-37 part 2 from 18 Jan. A P0 goes before all.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {"id": "PR-049-W1", "story": "PR-049", "due_ist": "after the analyses of Mon 4 Jan 2027 on a deploy carrying PR-049; first look Tue 5 Jan 2027, deadline Tue 12 Jan 2027", "status": "pending", "check": "Read only on production: data/logs/search_shadow.jsonl, the rows since the deploy, each `ateve` entry's status, reason, seconds, http_status, results and how many have a strong date. Pass, over at least 5 rows: Ateve answered (ok or empty) 9 of 10 it was called for, no 'ATEVE_API_KEY is not set', Exa's entries answer as before. Fail: a FIX card; the variable first.", "trigger": "The first continue from Tue 5 Jan 2027.", "record_in": "docs/planning/PI-2026-09/evidence/PR-049.md (Production) and STATE/HANDOFF"},
@@ -7738,10 +7738,6 @@
       "scope": "planned",
       "scope_note": "Promoted ahead of PR-014-R2 (11 Jan 2027): a read-only replay that changes no rule, so that it is ready when R2 asks which rule to change. Changing a rule from its answers waits for R2. 25 Dec 2026, about 12:00 IST, the owner in a manual chat: 'If i was the one told to pause, check if they can be used now as we are out of tasks for account a', 'do not ask me to review ... you need to review'. Before: Paused until its start condition is met and the owner promotes it (edge roadmap, stage 4). Starts when: PR-019 names a rule worth changing, or PR-014-R2 has been read.",
       "status": "review_required",
-      "waits_for_run": {
-        "done_file": "/home/coder/project/autopilot/runs/suite/022b34cfea1a0e0f86170d397c42345ae513b957.done",
-        "look_at": "2027-01-02 15:33"
-      },
       "origin": "owner decision 2026-11-15 (session stockagent-main-c5 [7eec65]): every gap on the edge roadmap becomes a card (docs/planning/PI-2026-09/EDGE-ROADMAP.md)",
       "depends_on": [
         "PR-016"
@@ -8176,6 +8172,7 @@
     }
   ],
   "history": [
+    {"date": "2027-01-02", "event": "PR-026 (autopilot 0102-1407-p18, Opus 5.6): fresh review half done, no verdict. Suite passed on 022b34cf, the story's 59 tests pass again. Found: splits, bonuses and demergers of companies renamed since are not converted (at least 20 and 28), eight read as real falls; by arithmetic the answer stays. The three earlier leads settled or kept as a limit. Handed over at the context budget."},
     {"date": "2027-01-02", "event": "PR-023 (autopilot 0102-1355-p16, Opus 5.6): rules 3 and 5 measured (11 of 76 companies lean on other income, 2 of 86 lost their auditor, no qualified opinion). Step 1, the data and its tests, written on story/PR-023 (2ac403d0), not run: PR-026's suite held the box. Handed over at the context budget."},
     {"date": "2027-01-02", "event": "PR-026 (autopilot 0102-1303-p13, Opus 5.6): the gap to the live book explained: the replay offered every BUY dive, live only its shelf. Now 26 of live's 29 stocks, 24 on the same day, 0.68 points apart with the top-ups given. 58 tests pass on story/PR-026 (3b0d34d8). Found before the run: 63 holiday files in the fetched prices, 2 in production (B-446). Handed over at the context budget."},
     {"date": "2027-01-02", "event": "PR-026 (autopilot 0102-1247-p12, Opus 5.6): the screen's ranks match live's on the five screens since 1 Dec; the live book's own trades replay to -0.43 points, the rules alone to +3.07 with 13 of live's 29 stocks, not explained yet. Two rules corrected, 53 tests pass. Owed: that explanation, the run, documents, proof, suite. Handed over at the context budget."},

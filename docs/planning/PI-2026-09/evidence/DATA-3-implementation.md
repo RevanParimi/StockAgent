@@ -296,3 +296,29 @@ Main's code has not moved since the branch last took it. Read: the whole of `his
 
 **Found beside it, a card of its own:** the same text reaches the bucket through step 1's logs, live since 2 Jan ([FIX-106](../stories/FIX-106.md)). It is not in the
 review. Kept apart because step 1 is accepted and live, and its first date is another: the night of 2 February, and a count before the night of 3 January.
+
+## Step 2, phase 6: the second review's fixes are written (2 Jan 2027)
+
+Autopilot `0102-0526-p17`, Opus 5.6. `story/DATA-3-step2`: main merged as `b118096e` (records only), the fixes are **`52258734`**. Handed over at the
+context budget. Nothing is uncommitted. Sessions that built step 2: p8, p9, p10, p13, p16 (design) and this one.
+
+| Task | What it does | Before | It helped if | After |
+|---|---|---|---|---|
+| DATA-3, step 2 fixes (code written, not finished) | keeps typed text out; the list of runs stays the same | typed text can reach the bucket; the list differs | both tests pass; no difference on production's copy | both tests pass; not yet tried on the copy |
+
+**Written:** the sheet's 1, 2, 5 and 6, test first. 12 cases were seen failing for the faults named; after the fixes, 367 tests of the files touched
+and their neighbours pass. The broad-except and deletions guards pass.
+
+**Where it differs from the sheet, and why**
+1. **Typed text is stopped where the row is written** (`log_store._listed_ticker`), not in `run_context` and `set_run_ticker`. The sheet took
+   `calls_about`'s stocks for the product's own. They are not: `search_shadow._job` and `financials/shadow._job` pass the run's stock, and
+   `search_shadow.submit_shadow` checks no form, so a whole typed sentence came in that way. Now no caller can pass one.
+2. **The list is read again only when its file changes** (`bhavcopy.is_listed`, a stat for each request), not once a run. An unreadable list is
+   warned of once, and no stock is kept until it can be read.
+3. A run's typed text is never replaced by the stock of a `calls_about` around it: the field is then empty.
+4. The start time in the list of runs is the lowest `ts` of the run's rows; `run_report`'s `first` is unchanged (its first row's).
+
+**Left, in order:** the sheet's 3 (`DATA-3-W3`) and 4 (documents, `production.yaml`; also "Run logs by month": the index names each run's first row,
+and a request's stock is kept only when NSE lists it, while step 1's logs can hold typed text until FIX-106), the map and the Atlas, `latest_runs`
+in the replay on the copy, the guards taken out one at a time (the new ones: the list check, the index's first ids, `_body`), a self-review of the
+whole story diff, `proof main..story/DATA-3-step2`, the suite. None of these was begun.

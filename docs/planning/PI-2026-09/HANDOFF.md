@@ -29,8 +29,8 @@
 - **[PAPER-5](stories/PAPER-5.md)** (the blind scorer) is still queued from 28 Dec.
 - **New tasks, 29 Dec** (yours; [research](evidence/DATA-RESEARCH-2026-12-29.md)): **[DATA-4](evidence/DATA-4-review.md) live** (a trade
   names its advice, its analysis and the code; `DATA-4-W1`, 4 to 22 Jan; B-418). Then [LEARN-1](evidence/LEARNING-2026-12-29.md).
-  **[DATA-3](evidence/DATA-3-review.md) step 1 accepted** (`DATA-3-W1`, 4 Jan; B-431, 432); **step 2** on `story/DATA-3-step2` (`77639b8c`):
-  the second review **asks for changes**; the fixes are designed, **not written**: next, on Opus ([resume](evidence/DATA-3-resume.md)).
+  **[DATA-3](evidence/DATA-3-review.md) step 1 accepted** (`DATA-3-W1`, 4 Jan; B-431, 432); **step 2** on `story/DATA-3-step2` (`52258734`):
+  the second review's fixes are **written**; documents, watch, map, replay, suite next, on Opus ([resume](evidence/DATA-3-resume.md)).
   **[FIX-106](stories/FIX-106.md):** typed text, step 1's logs; its count **before Sun 3 Jan 23:30**.
   **[HARNESS-42](evidence/HARNESS-42-resume.md)** half done on `story/HARNESS-42`: suite, second Opus check and merge owed.
   **[DATA-1](evidence/DATA-1.md) done 31 Dec:** the off-site copy restored, 7 of 7 databases readable; `DATA-1-W1`, 8 Jan.

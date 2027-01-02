@@ -93,9 +93,11 @@ position-sized personal instructions.
     (it becomes multi-user PII); the deletion path is gated on `ATLAS_ENABLED` for the
     `atlas.db` cascade but already erases the live `users.db`/portfolio/chat/telemetry paths.
     The nightly backup encrypts its off-site copy client-side
-    (AES-256-GCM; the key stays with the owner) and needs a private bucket with a key scoped
-    to it; none is configured yet. The archive is not emailed. One gap remains: an erased account
-    survives in off-site copies until retention removes them (30 nightly copies by default).
+    (AES-256-GCM; the key stays with the owner) and sends it to a private bucket with a key scoped
+    to it, in use since 29 December 2026. The archive is not emailed. Two gaps remain. An erased account
+    survives in off-site copies until retention removes them (7 nights, 4 weeks and 12 months: up to a year).
+    And nothing deletes the run logs' old months from that bucket: they name no account, but words a user
+    typed that no stock was found for can be in them (planned: [FIX-106](planning/PI-2026-09/stories/FIX-106.md)).
 
 ---
 

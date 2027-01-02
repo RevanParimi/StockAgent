@@ -15,7 +15,8 @@ WARNING and above only.
 Tables
 ------
 request_attempts : one row per model, search or market-data request sent,
-                   retries included (SA-025)
+                   retries included (SA-025); 90 days here, older months in
+                   the backup's bucket (history.py, DATA-3)
 llm_calls : one row per LLM call (caller, model, tokens, latency, success)
             → permanent cost/reliability analytics across model swaps. A
             failed call also stores error_class (auth / credits / rate_limit /
@@ -49,8 +50,8 @@ Design rules
   philosophy as llm_client.record_llm_call).
 - WAL mode + busy_timeout: safe under multiple uvicorn workers writing
   concurrently.
-- No retention cap: rows are tiny text; the 4.9 GB volume holds years.
-  (Add a purge job if the DB ever matters on `du` — it won't soon.)
+- No retention cap: rows are tiny text; the 4.9 GB volume holds years. Only
+  request_attempts grows fast enough to move, and it is moved, not purged.
 
 Querying (examples)
 -------------------
@@ -179,6 +180,18 @@ def _call_run() -> str | None:
 
 def _call_ticker() -> str | None:
     return current_ticker.get() or _about_ticker.get()
+
+
+def _listed_ticker() -> str | None:
+    """The call's stock, when NSE lists it; else None. A run that could not name
+    its stock has what the user typed there, and so have the shadows that measure
+    it. request_attempts goes to the backup's bucket, where nothing is deleted
+    (DATA-3), and typed text can name a person."""
+    ticker = _call_ticker()
+    if not ticker:
+        return None
+    from services.data.fetchers.bhavcopy import is_listed       # not at the top: it imports this module
+    return ticker if is_listed(ticker) else None
 
 
 _SCHEMA = """
@@ -614,8 +627,8 @@ def log_request_attempt(
 ) -> None:
     """SA-025: one request that left the process, stamped with the run in
     flight and, when `retry_cause` is not given, the cause in force
-    (`because`). DATA-4: and with its stock; outside a run, the run and the
-    stock are those of `calls_about`. Never raises."""
+    (`because`). DATA-4: and with its stock, when NSE lists it; outside a run,
+    the run and the stock are those of `calls_about`. Never raises."""
     try:
         conn = _get_conn()
         if conn is None:
@@ -627,7 +640,7 @@ def log_request_attempt(
             "status_code": status_code, "latency_ms": latency_ms,
             "streamed": 1 if streamed else 0, "input_tokens": input_tokens,
             "output_tokens": output_tokens, "cost_usd": cost_usd, "credits": credits,
-            "ticker": _call_ticker(),
+            "ticker": _listed_ticker(),
         }
         with _lock:
             _insert(conn, "request_attempts", row, optional=("ticker",))

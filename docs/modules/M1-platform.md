@@ -95,6 +95,7 @@ same volume counts 1,048,576 bytes a MB).
 | `data_health` | what one analysis received | 2,173 | none |
 | `job_runs` | one scheduled run (and each manual review session) | 31 (since 29 Nov) | none |
 | `budget_readings` | one provider balance read | 0 (the first read is due 1 Dec 06:25) | none |
+| `request_attempts` | one model, search or market-data request sent, retries included (SA-025) | none yet: about 4,400 a day since 24 Dec | 90 days; older months in the backup's bucket (M12, 1.5) |
 | `cost_by_user_day` | model calls and tokens per user and UTC day | 101 days from 22 Aug | rebuilt per day |
 | `error_issues`, `error_issues_archive`, `error_backlog_cursor` | the operations backlog (M12) | `error_issues`: 426 | 90 days, copy kept |
 

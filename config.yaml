@@ -256,7 +256,8 @@ metrics:
   page_times_enabled: true       # ROLLBACK LINE: false. How long each page's data took is not kept.
 
 # DATA-3: each night, after the 23:30 backup, the closed months of the run logs
-# (services/data/stores/history.py, MOVED) are copied to the backup's bucket and
+# and of telemetry.db's request_attempts (services/data/stores/history.py, MOVED;
+# a table's month once it is over 90 days old) are copied to the backup's bucket and
 # compared there; a month whose last row is older than `volume_days` then leaves
 # the volume. `history(store, from, to)` reads both places as one.
 history:

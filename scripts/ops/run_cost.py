@@ -6,14 +6,16 @@
 
 It reads `request_attempts` (one row for each model, search or market-data
 request that left the process) and `run_summaries` from telemetry.db, opened
-read-only. No row holds a user id, header, prompt, search text or answer.
+read-only. Rows older than about 90 days have left that table for the bucket
+(DATA-3) and are fetched from there. No row holds a user id, header, prompt,
+search text or answer.
 
 Cost and credits are only what the provider reported. A request with no figure is
 counted beside the sum as unknown, never as zero. The app's own price-list
 estimate for the run is shown apart and never added to them.
 
-Exit code: 0 printed, 1 the run has no request rows, 2 the database could not be
-read (or the arguments were wrong).
+Exit code: 0 printed, 1 the run has no request rows, 2 the database or the bucket
+could not be read (or the arguments were wrong).
 """
 from __future__ import annotations
 
@@ -34,12 +36,14 @@ for _p in (_ROOT, _ROOT / "src"):
         sys.path.insert(0, str(_p))
 
 from core.config import settings  # noqa: E402
+from services.data.offsite import OffsiteError  # noqa: E402
+from services.data.stores.history import HistoryError, runs_that_left, with_rows_that_left  # noqa: E402
 
 LATEST = 10
 OK, NO_ROWS, UNREADABLE = 0, 1, 2
 # Named, not `*`: a table without one of them is "could not be read", not a crash.
-_COLUMNS = ("ts, kind, provider, model, outcome, retry_cause, input_tokens, output_tokens, "
-            "cost_usd, credits")
+_COLUMNS = ("id", "ts", "kind", "provider", "model", "outcome", "retry_cause", "input_tokens",
+            "output_tokens", "cost_usd", "credits")
 # A run that could not name its stock stores what the user typed as the ticker.
 _SYMBOL = re.compile(r"[A-Z0-9&.\-]{1,20}")
 
@@ -81,12 +85,21 @@ def _symbol(ticker: str | None) -> str | None:
     return ticker if ticker and _SYMBOL.fullmatch(ticker) else None
 
 
+def _rows_of(db: Path, run_id: str) -> list[dict]:
+    """A run's rows, in the order written: those in the table and those whose
+    month has left it."""
+    rows = _query(db, f"SELECT {', '.join(_COLUMNS)} FROM request_attempts WHERE run_id = ?", (run_id,))
+    return [{column: row.get(column) for column in _COLUMNS}
+            for row in with_rows_that_left("request_attempts", run_id, rows)]
+
+
 def run_report(db: Path, run_id: str) -> dict | None:
     """One run's requests, grouped by kind, host and model. None: no rows."""
-    rows = _query(db, f"SELECT {_COLUMNS} FROM request_attempts WHERE run_id = ? ORDER BY id",
-                  (run_id,))
-    if not rows:
-        return None
+    rows = _rows_of(db, run_id)
+    return _report(db, run_id, rows) if rows else None
+
+
+def _report(db: Path, run_id: str, rows: list[dict]) -> dict:
     summary = _query(db, "SELECT ticker, total_cost_usd FROM run_summaries "
                          "WHERE run_id = ? ORDER BY id DESC LIMIT 1", (run_id,))
     groups: dict[tuple, list[dict]] = {}
@@ -112,17 +125,21 @@ def run_report(db: Path, run_id: str) -> dict | None:
 
 
 def latest_runs(db: Path, limit: int = LATEST) -> list[dict]:
-    """The runs started last, those that ended in no analysis included."""
-    found = _query(db, "SELECT run_id, MIN(ts) AS first FROM request_attempts "
-                       "WHERE run_id IS NOT NULL GROUP BY run_id ORDER BY MIN(id) DESC LIMIT ?",
-                   (limit,))
+    """The runs started last, those that ended in no analysis included. A run
+    starts with its first row, also when that row has left the table: an old run
+    whose id is used again months later is no new one."""
+    started = {run["run_id"]: run["first"] for run in _query(
+        db, "SELECT run_id, MIN(id) AS first FROM request_attempts WHERE run_id IS NOT NULL GROUP BY run_id")}
+    for run_id, first in runs_that_left("request_attempts").items():
+        started[run_id] = min(first, started.get(run_id, first))
     out = []
-    for run in found:
-        report = run_report(db, run["run_id"])
+    for run_id in sorted(started, key=started.get, reverse=True)[:limit]:
+        rows = _rows_of(db, run_id)
+        report = _report(db, run_id, rows)
         kinds = report["kinds"].values()
         model = report["kinds"].get("model")
         out.append({
-            "run_id": run["run_id"], "first": run["first"], "ticker": report["ticker"],
+            "run_id": run_id, "first": min(row["ts"] for row in rows), "ticker": report["ticker"],
             "requests": sum(k["requests"] for k in kinds),
             "model_cost_usd": model["cost_usd"] if model else None,
             "model_cost_unknown": model["cost_unknown"] if model else 0,
@@ -198,6 +215,9 @@ def main(argv: list[str] | None = None) -> int:
             result = run_report(db, args.run_id)
     except (OSError, sqlite3.Error) as exc:
         print(f"telemetry.db could not be read: {type(exc).__name__}", file=sys.stderr)
+        return UNREADABLE
+    except (HistoryError, OffsiteError) as exc:
+        print(f"Older rows are in the bucket, which could not be read: {exc}", file=sys.stderr)
         return UNREADABLE
     if result is None:
         print(f"No request rows for run {args.run_id}.", file=sys.stderr)

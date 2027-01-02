@@ -9,7 +9,8 @@ true by function name, so a moved line does not make it stale.
 
 - **The product's run logs are kept.** Kept with no cap: the console on the volume (LOG-1),
   `telemetry.db`'s `app_logs`, `llm_calls`, `run_summaries`, `job_runs` and `budget_readings`,
-  and the model-call files. The outbox's removed messages go to `outbox_archive` (step B), and
+  and the model-call files. `request_attempts` keeps 90 days there and its older months in the
+  backup's bucket (DATA-3). The outbox's removed messages go to `outbox_archive` (step B), and
   the sent-alerts log's cut lines to `data/archive/delivery/` (step C1; 418 lines on 30 Nov, cut
   first at 4,000).
 - **Records are archived, not deleted, from LOG-2 step B** (accepted by its fresh review on
@@ -78,6 +79,7 @@ tables and folders, so what each sees is unchanged.
 | `core/ops/error_backlog.py` `_save` | rewrites an issue row. Its counts rebuild from `app_logs`; when the triage changes (the owner's, or a recurrence that reopens it) the old row is copied first |
 | `scripts/backfill_score_history.py:186` | the owner's `remove` mode deletes only the rows that script copied, after backing up `scores.db` |
 | `services/data/stores/history.py` `_leave` (after the 23:30 backup, DATA-3) | a run log's closed month goes to the backup's bucket; it leaves the volume once its last row is older than 90 days (`history.volume_days`), every day in it is counted in `metrics.db`, tonight's backup is off-site, and the bucket's copy, fetched again, equals it byte for byte. `history()` reads both places as one |
+| `services/data/stores/history.py` `_leave_table` (the same night, DATA-3) | a month of `telemetry.db` `request_attempts`, once all its days are older than 90 days, under the same three conditions; all its rows in one transaction or none. `history()`, `scripts/ops/run_cost.py` and `provenance.walk_back` read both places |
 
 ### Disposable: these go on being deleted
 
@@ -87,7 +89,7 @@ what the product did, except where a row says what is lost.
 | What | Source | Why it may go |
 |---|---|---|
 | Local backups beyond the newest 7 | `services/data/backup.py:370`, `:379` | copies of live data (the newest that passed its drill, and the newest whole one, stay). 25 MB a night: keeping all would fill the volume in about 5 months. Older versions of files written over are kept in `data/archive/` from step C2, so they no longer go with the backups |
-| Off-site backup copies beyond 30 | `services/data/offsite.py:232`, `:356` | copies; no off-site target is set today |
+| Off-site backup copies outside the rota: 7 nights, one a week for 4 weeks, one a month for 12 | `services/data/offsite.py:232`, `:356` | copies; never the archive's own objects (`history/`) |
 | A day's plain console file | `services/data/stores/console_archive.py:223`, `:238` (`:235` a half-made gzip) | only after its gzipped copy reads back the same |
 | Daily price files older than 550 sessions | `services/data/stores/eod_store.py:111` | a cache of NSE's public daily files; the first backfill fetched about two years of past days, and `fetch_day` asks for any day. That NSE will always serve them is not verified. **Say if you want them kept anyway** (about 4 MB a month). A setting of `discovery.history_days: 0` would delete them all (BACKLOG B-96) |
 | One day's cost totals | `services/data/stores/log_store.py:605` | rebuilt in the same call from `llm_calls`, which is kept |

@@ -345,7 +345,7 @@ class S3Store:
             part = dst.with_name(dst.name + ".part")
             try:
                 with open(part, "wb") as fh:
-                    for chunk in resp.iter_content(_CHUNK):
+                    for chunk in self._body(resp, name):
                         fh.write(chunk)
                 os.replace(part, dst)
             except BaseException:
@@ -355,6 +355,14 @@ class S3Store:
             close = getattr(resp, "close", None)
             if close:
                 close()
+
+    def _body(self, resp, name: str):
+        """An answer's bytes as they come. One that breaks off is the bucket's
+        failure, as a refused request is, and not one of a file here."""
+        try:
+            yield from resp.iter_content(_CHUNK)
+        except Exception as exc:
+            raise OffsiteError(scrub(f"GET {name}: {type(exc).__name__}: {exc}", self._cfg)) from None
 
     def delete(self, name: str) -> None:
         self._check(self._request("DELETE", name), "DELETE", name, ok=(200, 204))

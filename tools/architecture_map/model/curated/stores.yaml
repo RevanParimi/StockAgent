@@ -180,7 +180,7 @@
 - id: S.telemetry
   name: Telemetry
   path: data/telemetry.db
-  holds: model calls, run summaries, warnings, data health, job runs, provider balance readings, the error backlog and each row it pruned or replaced
+  holds: model calls, 90 days of requests sent, run summaries, warnings, data health, job runs, provider balance readings, the error backlog and each row it pruned or replaced
   writers: [M1.5, M3.1, M12.3, M12.5]
   readers: [M12.2, M12.3, M12.5, M12.6]
 - id: S.metrics
@@ -192,7 +192,7 @@
 - id: S.runlogs
   name: Run logs and their months
   path: data/logs/ (search_shadow.jsonl, analysis_rich.jsonl, agent_calls.jsonl) and data/archive/history/
-  holds: "the run logs, 90 days close by; older months in the backup's bucket, and the index of them; never deleted; no user"
+  holds: "the run logs, 90 days close by; their older months, and those of telemetry.db's request_attempts, in the backup's bucket, and the index of them; never deleted; no user"
   writers: [M3.1, M12.4]
   readers: [M12.4, M12.7, ext.owner]
   code: ["services/data/stores/history.py::MOVED"]

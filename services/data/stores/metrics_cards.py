@@ -85,11 +85,15 @@ def _table(table: str, column: str, *fields: str) -> Callable:
             sql = f"SELECT {', '.join((column, *fields))} FROM {table}"
             args: tuple = ()
             if since is not None:
-                # A time that is no time would sort out of the window and its row be lost
-                # unseen: those written since the window's first row are read as well.
-                sql += (f" WHERE {column} >= ? OR (({column} IS NULL OR {column} NOT GLOB '????-??-??*')"
-                        f" AND rowid > COALESCE((SELECT MIN(rowid) FROM {table} WHERE {column} >= ?), 0))")
-                args = ((since - timedelta(days=1)).isoformat(),) * 2
+                # A row whose time cannot be read may belong to any day after the last
+                # readable row before it. So reading starts at the last readable row
+                # before the window, not at the window's own first one (B-429).
+                ok = (f"(typeof({column}) = 'text' AND date({column}) IS NOT NULL AND {column} GLOB "
+                      "'[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]*')")
+                start = (f"COALESCE((SELECT MAX(rowid) FROM {table} WHERE {ok} AND rowid < COALESCE("
+                         f"(SELECT MIN(rowid) FROM {table} WHERE {ok} AND {column} >= ?), 9223372036854775807)), 0)")
+                sql += f" WHERE ({ok} AND {column} >= ?) OR rowid = {start} OR (NOT {ok} AND rowid > {start})"
+                args = ((since - timedelta(days=1)).isoformat(),) * 3
             for row in conn.execute(sql + " ORDER BY rowid", args):
                 yield dict(row)
         finally:

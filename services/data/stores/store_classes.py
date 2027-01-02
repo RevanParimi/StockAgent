@@ -124,11 +124,11 @@ STORES: tuple[Store, ...] = (
     Store("prompt_deploy_status.json", "state", "left by the removed prompt editor; no code writes it"),
 )
 
-# The tables of telemetry.db. All stay on the volume for now: DATA-3 step 2
-# moves the large ones, once each reader of old rows reads through `history`.
+# The tables of telemetry.db. Only the fastest growing one moves (history.MOVED);
+# the others add under 2.5 MB a month each and stay.
 TABLES: dict[str, str] = {
     "llm_calls": "C",            # names an account: a random number before it may be archived
-    "request_attempts": "C",     # the largest: about 12 MB a month
+    "request_attempts": "C",     # moved by month: about 20 MB a month
     "app_logs": "C",
     "run_summaries": "C",
     "data_health": "C",

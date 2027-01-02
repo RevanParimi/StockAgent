@@ -59,7 +59,7 @@ Full list: [KT §9](TECHNICAL_DESIGN.md#9-scheduled-jobs-and-event-hooks).
 
 ## 5. Where things stand (24 Oct 2026)
 
-- **Production:** learning mode `observe`, decision gate `record`, off-site backup not yet set up (your deferred task). Source: [KT §1](TECHNICAL_DESIGN.md#production-state-at-this-edition).
+- **Production:** learning mode `observe`, decision gate `record`, an encrypted off-site backup every night (since 29 Dec). Source: [KT §1](TECHNICAL_DESIGN.md#production-state-at-this-edition).
 - **Results baseline (your probe, 11 Oct):** 2 holdings, 81% cash; portfolio −0.5% since 10 Jul vs Nifty −8.2% — ahead mostly *by accident of sitting in cash*. Sales: average win +7.5%, average loss −11.9%. Source: [product review §11](audit/2026-10-11-product-results-review.md#11-production-baseline-the-owners-probe-11-oct).
 - **Improvement programme (PI-2026-09):** 33 of 79 stories done, 1 in progress, 45 to do. In progress: **PR-009, exit on evidence instead of a price-path miss** (needs rework after its review). Coming: idle cash put to work (SA-049), an investment case per holding (PR-005), plain fact-grounded reasons (PR-007). Live status: [STATE.json](planning/PI-2026-09/STATE.json) and [HANDOFF.md](planning/PI-2026-09/HANDOFF.md).
 - **Not yet shown:** that the learning actually improves predictions. Adaptive state exists; benefit is unproven.

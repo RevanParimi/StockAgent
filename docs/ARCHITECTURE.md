@@ -195,8 +195,8 @@ by directory rename, never copying or rewriting bytes
 ## Production state
 
 Production runs the inspected code with `RL_LEARNING_MODE=observe` and the
-decision gate in `record`. No off-site backup target is configured yet. The
-dated table, with each control's evidence, is
+decision gate in `record`. An encrypted copy of each night's backup goes to a
+private bucket. The dated table, with each control's evidence, is
 [KT section 1](TECHNICAL_DESIGN.md#1-reading-the-evidence).
 
 The nightly auditor, the monthly replay (off) and the weekly results scorecard are

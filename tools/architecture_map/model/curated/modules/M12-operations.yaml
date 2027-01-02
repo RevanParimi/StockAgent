@@ -130,6 +130,8 @@ submodules:
         > a run log's closed month ─► the bucket as Parquet, fetched back and compared
         > ?! its last row over 90 days old, this backup off-site, its days counted, the bucket's
         | copy equal byte for byte ─► it leaves the volume; any doubt removes nothing
+        > a month of telemetry.db request_attempts over 90 days old ─► the same way, all its
+        | rows in one transaction or none
         > history(store, from, to) reads the volume and the bucket as one
         > the size of every store ─► telemetry.db store_sizes; the 06:30 watchdog reads
         | the pace and the day the volume is full

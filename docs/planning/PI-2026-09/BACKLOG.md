@@ -957,21 +957,19 @@ stored history first. **Trigger:** the owner's word, or the review of the loss l
 **B-428 · box · 1 Jan 2027 (seen by autopilot 0101-0806-p4): a session started from the Claude app on the code-server's Remote Control fails on Opus or Sonnet 5.6.** `taskguard/guard.log` 07:39 IST: `unrecognized_model` `claude-opus-5-6`. Both `claude remote-control` servers have run since 11 Dec on Claude Code 2.1.345 (`/proc/<pid>/exe`), whose binary holds neither 5.6 model id; 2.1.356 and later do. It recurs until those two processes are restarted; autopilot phases start the current binary and are not affected. **Do:** restart them when no session on them is working (it ends their idle sessions), and check with a new session from the app. **Trigger:** the owner's word, or the next box restart (which does it).
 
 **B-429 · data · 1 Jan 2027 (DATA-2's Opus check, D1 and F4): a day can read closed, known and fully understood with rows
-missing.** (a) Tables: after a day with no rows, rows whose time is not an ISO date can be lost or charged to a later day
-(`services/data/stores/metrics_cards.py` `_table`). Start the query from the last readable row before the window; the
-checker wrote no test into the repository, so write the three (held day, part of a day, false alarm) first. (b) Console: a
+missing.** (a) **Fixed 2 Jan 2027 with DATA-3 step 2** (`b2a73d6d`): a table's count starts at the last readable row before its window. (b) Console: a
 format that changes during a day is taken for traceback text (`_console`). Latent: production rows understood 100% on
 1 Jan. The fresh review adds: (c) the gzip sweep's unfinished `.log.gz.part` is read as text, one unreadable row;
 (d) a line logged late for a gzipped day waits in a plain file that is skipped, and the day still closes as complete;
 (e) `job_runs` is written when a job ends, so one still running at 06:30 is missing from its day.
-**Trigger:** before DATA-3 removes any table or console rows.
+**Trigger:** before any console row is removed (no step of DATA-3 does).
 
 **B-430 · data · 1 Jan 2027 (DATA-2's Opus check, D2 and F3): three limits of the daily figures.** An unreadable advice
 result is charged to a day by grading order, not its own (result files are never removed). A new low day of a source
 already named `:low` waits for the weekly repeat. A torn last line of a file that never gets another row is charged to
 each new day, so it is named beyond 30 days. **Trigger:** a wrong or repeated notice seen in production.
 
-**B-431 · documents · 1 Jan 2027 (DATA-3's fresh review, findings 2 and 5): the backup's documents are behind.** (a) Since DATA-3 a log
+**B-431 · done 2 Jan 2027 with DATA-3 step 2 · documents · 1 Jan 2027 (DATA-3's fresh review, findings 2 and 5): the backup's documents are behind.** (a) Since DATA-3 a log
 month that has left the volume has one copy, in the bucket, and it opens only with the `BACKUP_ENCRYPTION_KEY` of its night.
 `TECHNICAL_DESIGN.md` ("Owner configuration") should say: before changing the key or the bucket, copy or encrypt `history/` again. (b) The same
 chapter still says 30 nightly copies and that no bucket exists, `M12-operations.md` that `BACKUP_OFFSITE_TARGET` is unset; since DATA-1 it is 7

@@ -2308,9 +2308,11 @@
     "core/discovery/candidates.py",
     "core/intelligence/rl/nse_calendar.py",
     "core/portfolio/exit_shadow.py",
+    "services/data/offsite.py",
+    "services/data/stores/history.py",
     "services/data/stores/score_store.py"
    ],
-   "lines": 138,
+   "lines": 156,
    "owner": "M5",
    "path": "core/portfolio/provenance.py"
   },
@@ -2828,9 +2830,11 @@
   },
   {
    "imports": [
-    "core/config/settings/__init__.py"
+    "core/config/settings/__init__.py",
+    "services/data/offsite.py",
+    "services/data/stores/history.py"
    ],
-   "lines": 213,
+   "lines": 233,
    "owner": "M1.5",
    "path": "scripts/ops/run_cost.py"
   },
@@ -3509,7 +3513,7 @@
     "services/data/stores/eod_store.py",
     "services/data/stores/source_health.py"
    ],
-   "lines": 237,
+   "lines": 259,
    "owner": "M2.1",
    "path": "services/data/fetchers/bhavcopy.py"
   },
@@ -3783,7 +3787,7 @@
     "core/config/settings/__init__.py",
     "services/data/backup.py"
    ],
-   "lines": 557,
+   "lines": 565,
    "owner": "M12.4",
    "path": "services/data/offsite.py"
   },
@@ -3892,7 +3896,7 @@
     "services/data/stores/metrics_store.py",
     "services/data/stores/store_classes.py"
    ],
-   "lines": 522,
+   "lines": 739,
    "owner": "M12.4",
    "path": "services/data/stores/history.py"
   },
@@ -3908,10 +3912,11 @@
   {
    "imports": [
     "core/config/settings/__init__.py",
+    "services/data/fetchers/bhavcopy.py",
     "services/data/stores/console_archive.py",
     "services/data/stores/source_health.py"
    ],
-   "lines": 1154,
+   "lines": 1167,
    "owner": "M12.5",
    "path": "services/data/stores/log_store.py"
   },
@@ -3931,7 +3936,7 @@
     "services/data/stores/console_archive.py",
     "services/data/stores/history.py"
    ],
-   "lines": 235,
+   "lines": 239,
    "owner": "M12.7",
    "path": "services/data/stores/metrics_cards.py"
   },
@@ -11952,6 +11957,11 @@
         },
         {
          "children": [],
+         "text": "a month of telemetry.db request_attempts over 90 days old ─► the same way, all its\nrows in one transaction or none",
+         "then": true
+        },
+        {
+         "children": [],
          "text": "history(store, from, to) reads the volume and the bucket as one",
          "then": true
         },
@@ -12282,10 +12292,11 @@
    "value": "TATAMOTORS disabled in the managed list; TMPV managed as its own ticker"
   },
   {
-   "as_of": "2026-11-17",
+   "as_of": "2026-12-31",
    "name": "Off-site backup copy",
+   "note": "since 29 Dec; the copy of 30 Dec was restored on 31 Dec",
    "source": "KT section 1",
-   "value": "no target configured (the owner deferred it to the end of the PI)"
+   "value": "in use: an encrypted copy of each night's archive in a private bucket"
   }
  ],
  "reading": "How to read: `├──` is a step or a branch, `─►` means \"leads to\", and `(M5)` means \"see module\nM5\". Switch values under each part are the repository's defaults; production values are listed\nat the end and cite KT section 1 of\n[the technical design](../TECHNICAL_DESIGN.md#1-reading-the-evidence).\n",
@@ -13099,7 +13110,7 @@
   ]
  },
  "stamp": {
-  "commit": "dac8e5f17827cdc33f59f5fc28ebe633e5cfd8f5",
+  "commit": "996ea8c76f1a0845ed59ab382e181d7f860cca85",
   "uncommitted_code": true
  },
  "stores": [
@@ -13555,7 +13566,7 @@
    ]
   },
   {
-   "holds": "model calls, run summaries, warnings, data health, job runs, provider balance readings, the error backlog and each row it pruned or replaced",
+   "holds": "model calls, 90 days of requests sent, run summaries, warnings, data health, job runs, provider balance readings, the error backlog and each row it pruned or replaced",
    "id": "S.telemetry",
    "name": "Telemetry",
    "path": "data/telemetry.db",
@@ -13589,7 +13600,7 @@
    "code": [
     "services/data/stores/history.py::MOVED"
    ],
-   "holds": "the run logs, 90 days close by; older months in the backup's bucket, and the index of them; never deleted; no user",
+   "holds": "the run logs, 90 days close by; their older months, and those of telemetry.db's request_attempts, in the backup's bucket, and the index of them; never deleted; no user",
    "id": "S.runlogs",
    "name": "Run logs and their months",
    "path": "data/logs/ (search_shadow.jsonl, analysis_rich.jsonl, agent_calls.jsonl) and data/archive/history/",

@@ -166,10 +166,11 @@ def _wavy(n, k):
 
 
 def test_prices_after_a_day_change_no_decision_up_to_it(tmp_path):
-    """The same market to day 285 and another after it: every decision to day 285 is the same."""
-    days, cut = weekdays(300), 285
-    same = {f"S{k}": [bar(c, volume=900_000 + 1000 * k) for c in _wavy(300, k)] for k in range(8)}
-    same["NIFTYBEES"] = [bar(200 + i * 0.1) for i in range(300)]
+    """The same market to day 263 and another after it: every decision to day 263 is the same.
+    Screens on days 251, 256 and 261 come before the cut, and one on day 266 after it."""
+    days, cut = weekdays(269), 263
+    same = {f"S{k}": [bar(c, volume=900_000 + 1000 * k) for c in _wavy(269, k)] for k in range(8)}
+    same["NIFTYBEES"] = [bar(200 + i * 0.1) for i in range(269)]
     other = {s: [b if i <= cut else bar(b["close"] * (0.5 + 0.04 * (i % 7)))
                  for i, b in enumerate(each)] for s, each in same.items()}
     logs = []
@@ -177,6 +178,7 @@ def test_prices_after_a_day_change_no_decision_up_to_it(tmp_path):
         hist = history(write_store(tmp_path / name, days, bars))
         run = rr.replay(hist, [rr.RuleSet("live")], rr.Market())
         logs.append([t for t in run.books[0].decisions if t["day"] <= days[cut]])
+        assert len(run.weeks) == 4
     assert logs[0] == logs[1]
     assert any(d["act"] == "BUY" for d in logs[0])     # there was something to compare
 
@@ -553,9 +555,9 @@ def test_the_question_is_the_one_registered():
 # The command
 # ---------------------------------------------------------------------------
 def test_the_report_runs_writes_nothing_and_says_what_it_is(tmp_path, capsys):
-    days = weekdays(300, date(2025, 1, 1))
-    bars = {f"S{k}": [bar(c, volume=900_000 + 1000 * k) for c in _wavy(300, k)] for k in range(8)}
-    bars["NIFTYBEES"] = [bar(200 + i * 0.1) for i in range(300)]
+    days = weekdays(270, date(2025, 1, 1))             # two screens with a 10-session result
+    bars = {f"S{k}": [bar(c, volume=900_000 + 1000 * k) for c in _wavy(270, k)] for k in range(8)}
+    bars["NIFTYBEES"] = [bar(200 + i * 0.1) for i in range(270)]
     holiday_file(write_store(tmp_path / "data" / "market_cache" / "bhavcopy", days, bars),
                  days[260], days[259])
     before = sorted((p, p.stat().st_mtime_ns) for p in tmp_path.rglob("*"))
@@ -569,4 +571,5 @@ def test_the_report_runs_writes_nothing_and_says_what_it_is(tmp_path, capsys):
     assert report["label"] == "rules only; the analysis is not replayed"
     assert report["verdict"] == rr.TOO_FEW and len(report["versions"]) == 2
     assert report["holiday_files"] == 1
+    assert report["screens"] == 4 and report["later_weeks"]["weeks"] == 2
     assert sorted((p, p.stat().st_mtime_ns) for p in tmp_path.rglob("*")) == before

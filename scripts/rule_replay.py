@@ -51,6 +51,7 @@ from collections import Counter, defaultdict  # noqa: E402
 from contextlib import contextmanager  # noqa: E402
 from dataclasses import asdict, dataclass, field, fields, replace  # noqa: E402
 from datetime import date, timedelta  # noqa: E402
+from functools import lru_cache  # noqa: E402
 from pathlib import Path  # noqa: E402
 
 _REPO = Path(__file__).resolve().parents[1]
@@ -129,9 +130,11 @@ def holiday_files(files: dict[str, Path]) -> list[str]:
         except (OSError, ValueError):
             return 0                           # unreadable: `_load` counts it
 
-    def traded(day: str) -> pd.DataFrame:
+    @lru_cache(maxsize=2)                      # a day is compared with both its neighbours
+    def traded(day: str):
         names = ["symbol", "close", "volume"]
-        return pd.read_parquet(files[day], columns=names).sort_values(names, ignore_index=True)
+        with pq.ParquetFile(files[day]) as f:
+            return f.read(columns=names).sort_by([(n, "ascending") for n in names])
 
     days = sorted(files)
     count = {d: rows(d) for d in days}

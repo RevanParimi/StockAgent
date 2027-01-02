@@ -1049,3 +1049,11 @@ The phase followed `next_phase`, so a stopped paper run waited one more phase.
 **Would do:** the brief writes "its run ended: this goes first, before `next_phase`" beside such a story (a test first).
 **Trigger:** the next change to `scripts/docs/phase_brief.py`, or it happens again.
 
+
+## B-443 — the paper's review keeper does not see a push waiting for the box (filed 2 Jan 2027, PAPER-3)
+
+**Read in the code:** `paper/experiment/reviews.py keep` takes the suite lock again as soon as a review ends, and never asks
+`autopilot.sh pushing next` (a story's suite and a browser check do, HARNESS-38). Back-to-back reviews by day could hold a
+daytime push window; 23:10 to 06:20 no review starts, so the night window stays free. Not seen yet.
+**Would do:** the keeper waits, as on its pause file, while `pushing next` says a push waits (a test first).
+**Trigger:** a push misses a daytime window because a review held the box, before 11 Jan (the keeper ends then).

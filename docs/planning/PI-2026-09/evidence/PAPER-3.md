@@ -124,3 +124,20 @@ with the pilot. Read for the next step, nothing changed in `paper/`: see the res
   (48 of 236) and a new section 4 (how the controls' findings are reproduced and counted), written before any review.
   `prereg/AMENDMENT-3-PASTE.txt`, sent to the owner; **they file it on OSF**. No review has run.
 - Real files, read only: `results` and `agreement` refuse (316 reviews to come); the ledger is unchanged; nothing paid.
+
+## The keeper gave up on a usage limit, 2 Jan (autopilot `0102-1059-p6`, Sonnet 5.6, light)
+
+- **Cause** (`~/work/q/q.log`, the ledger, the reviewers' transcripts): from 1 Jan 14:55 IST the reviews' account (b) was
+  at its weekly limit ─► `keep` retried every 30 minutes ─► it counted each stop as a fault and ended at 24 (2 Jan
+  10:29), though its docstring and card section 4 say a limit is waited out. 1 of the 24 was paid ($0.78), 23 cost nothing.
+  First time for this keeper; 29 reviews done, none lost. Restarted unchanged, it would have ended the same way.
+- **Fix** (`paper/experiment/reviews.py`; no git there): a usage limit or a busy box that cost nothing never counts
+  toward `GIVE_UP`; a paid limit or any other fault still does. No other file changed; nothing registered changes.
+- **Tests first:** 9 failed on the old code (all on the new `spent` argument; the replaced test showed the give-up
+  itself); 514 pass in `tests/`. Two wrong versions (spend read once; a free wait resets the count) each fail one test.
+- **Opus check** (`checker`, xhigh; the diff, no packet without git): no fault in the code; 13 altered versions and the
+  real `main_run` with fake reviews. Fixed: tests read the real ledger; the two wrong versions passed; one resume step
+  (a long wait signals nobody). Second look: nothing wrong; left two cosmetic points (a long line, one blank line).
+- **Running again** since 2 Jan 11:11 IST (`tmux -L q1`, account b as before); first attempt: the limit, $0. Spend
+  $130.78. 287 reviews left; at the mean of 9.1 minutes, about 44 hours of running. Registered end 11 Jan.
+- Filed: B-443 (the keeper does not yield to a waiting push). Accepted nothing: the story stays in progress.

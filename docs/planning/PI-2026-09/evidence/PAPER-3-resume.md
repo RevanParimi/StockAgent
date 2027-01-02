@@ -1,16 +1,17 @@
-# PAPER-3 resume (30 Dec 2026, autopilot 1230-1946-p3: driver Opus-checked; waits for the owner to file amendment 3)
+# PAPER-3 resume (2 Jan 2027, autopilot 0102-1059-p6: the main run's reviews are running; waits on reviews.done)
 
-**Done** (in `paper/`, no git): 59 items; `key-main.sha256` = `54299384…72d3b0`; `reviews.py` (main run, `keep`, controls)
-and `score.py` (judge, `results`, `controls`/`control`) checked by Opus, its findings fixed with tests; 503 tests pass.
-`prereg/AMENDMENT-3-PASTE.txt` made. No review has run; nothing paid.
+**Done** (in `paper/`, no git): 59 items, key filed (`AMENDMENT-3-FILED`), 29 of 316 reviews. `keep` no longer gives up on a
+free usage limit or a busy box ([receipt](PAPER-3.md), last section). Running: `tmux -L q1`, account b, from `~/work/q`
+(`env -i ... CLAUDE_CONFIG_DIR=/home/coder/.claude-b`, then `run.py keep >> q.log 2>&1`).
 
-**Next, when the owner says amendment 3 is filed:**
-1. Compare the hash in the OSF text with `key-main.sha256`, then create `experiment/AMENDMENT-3-FILED`.
-2. Start `reviews.py keep` (docstring; tests: StockAgent venv, `-m pytest tests -q -p no:cacheprovider`). It holds the
-   suite lock by day: make `experiment/reviews.pause` before a suite, push, test or browser, remove it after.
-   Waiting phase: `reviews.done`, and also check the process still lives (a kill -9 or restart writes nothing).
-3. After all reviews: `score.py judge`, `second`, `agreement`; `score.py controls`, then a fresh Opus session that
-   reviewed and judged nothing reproduces each and records `control ID ...` (amendment 3 section 4); then `results`.
+**Next (on `reviews.done`, or 5 Jan 09:00):**
+1. Remove `waits_for_run` from STATE's row.
+2. No `reviews.done`: is `run.py keep` running, and when was the last `ran` line in `q.log`? Waiting on a limit is not a
+   fault (no `ran` for a day: read the newest lines). Not running: start it again as above. Set the wait again.
+3. `reviews.done`: read its line. A fault: find its cause first. All done or the end passed: `score.py judge`, `second`,
+   `agreement`; `score.py controls`, then a fresh Opus session that reviewed and judged nothing reproduces each and
+   records `control ID ...` (amendment 3 section 4); then `results`.
 
-Registered end: 11 Jan. **Do not edit:** `expt.py`, `second_check.py`, `live.py`'s prompts. **Card:** [PAPER-3.md](PAPER-3.md).
+Before a suite, push, test or browser of your own: make `experiment/reviews.pause`, remove it after. Registered end:
+11 Jan. **Do not edit:** `expt.py`, `second_check.py`, `live.py`'s prompts. **Card:** [PAPER-3.md](../stories/PAPER-3.md).
 **Failing tests:** none.

@@ -1,7 +1,7 @@
 # PR-026: replay the fixed rules on past years (build sheet, 2 Jan 2027)
 
 Lane: **decision path** (its answers will change rules; fresh-session review). Status: **in progress, designed, no code written yet**.
-Session: autopilot 0102-1218-p9 (Opus 5.6), base `34e3676c`. This sheet becomes the receipt when the code is built.
+Sessions: autopilot 0102-1218-p9 (the design, base `34e3676c`) and 0102-1224-p10 (the fetch started, the live code read), both Opus 5.6. This sheet becomes the receipt when the code is built.
 
 ## What was measured before designing
 
@@ -14,7 +14,7 @@ Session: autopilot 0102-1218-p9 (Opus 5.6), base `34e3676c`. This sheet becomes 
 | Past bulk and block deals | answer (`bulk_block._fetch_window`, March 2025: 1,400 rows, both kinds whole) |
 | Industry of each company | NSE's `ind_niftytotalmarket_list.csv` (Industry, Symbol, ISIN) answers |
 | Regime in the book's digests, which start 16 Nov | RISK_ON 21, NORMAL 7, RISK_OFF 4 |
-| Recorded dives (`dives.jsonl`, rows `dive`) | 294 since 28 Nov, each with verdict, conviction, band, invalidation, sector |
+| Recorded dives (`dives.jsonl`, rows `dive`) | 294 from 18 Jul to 26 Dec, each with verdict, conviction, sector; the band and invalidation only on the 142 from 28 Nov (101 BUY). The 152 before have none (78 BUY) |
 
 **The card's "last third decides" cannot decide this question.** The idea (more momentum) came from the screens of 10 Jul to Nov 2026
 ([why](LEARNING-2026-12-29.md)), and the last third is those same weeks. It would confirm itself. So the weeks the idea has
@@ -77,17 +77,48 @@ with costs to the paisa; a split on a held stock changes no value and fires no s
 an unknown rule key is refused; nothing is written under the root; the rule's verdicts at their edges.
 
 **Not replayable, so the live comparison must explain it:** TRIM, ADD and SWITCH (they read forecasts), news and filing exits, the analysis itself.
-Live comparison: 16 Nov 2026 to 1 Jan 2027, recorded dives and regimes, starting from the book on 16 Nov; dives before 28 Nov are not in `dives.jsonl`
-(`shelf_events.jsonl` and the ledger's buys name them).
+Live comparison: 16 Nov 2026 to 1 Jan 2027, recorded dives and regimes, starting from the book on 16 Nov; dives before 28 Nov are in `dives.jsonl`
+without a band: give them `entry_levels` at their screen's close, and count them.
 
 ## Data, all read only
 
-- Production's copy, in `/tmp/claude-1000/s/935276225903/scratchpad/prod/data` (price files, NSE's action list, listing, screens, dives,
-  deals, and the owner's paper book: never print or commit its rows). `fetch.sh` beside it makes it again if the box restarted.
-- Older history goes in a scratch folder of its own, never in `data/`: `bhavcopy.fetch_day` for each trading day from 1 Jan 2020 to 10 Oct 2024
-  (about 1,180 files, one a second, resumable), `refresh_action_list(first=date(2020, 1, 1), path=<scratch>)`, deals by month.
-  Run it from a scratch working folder: the fetchers write a source-health file under `data/` of the current one.
+- Production's copy, in `/tmp/claude-1000/s/702831449996/scratchpad/prod/data` (price files, NSE's action list, listing, screens, dives,
+  deals, and the owner's paper book: never print or commit its rows). If the box restarted, copy it again (`railway ssh`, read only).
+- Older history, started 2 Jan 12:26 by session 2, detached: `/tmp/claude-1000/s/702831449996/scratchpad/older/` (`bhavcopy/<day>.parquet` from 1 Jan 2020
+  to 10 Oct 2024, `corporate_actions.json` 2020 to 2 Jan 2027 with 16,324 rows, `listings.json`, `deals.json`, `missing.json`; `fetch.done` at the end;
+  log `../fetch_older.log`). The script is in the git-ignored `analysis_data/pr-026/fetch_older.py`: run from an empty folder named `older` in a scratchpad,
+  it skips what is there. `missing.json` should hold only NSE's holidays, about 15 a year.
+
+## Session 2, 2 Jan (autopilot 0102-1224-p10): the live code read, no code written
+
+Read whole: screen, price view, signals, universe, guards, sizing, parking, `Holding`; in part: `entry_levels`, costs, `decide`, `_deploy_idle_cash`, deployment, the fetchers. What the builder needs of it:
+
+**Changes to the parts above**
+- **Kinds of old symbols (part 2).** Today's listing first, then the newest month in `listings.json` that has the symbol, else kept and counted as unknown. Why: a
+  liquid fund that has left the listing has almost no volatility, so it would top the momentum rank and decide for B.
+- **A stock that stops trading inside the 10 or 30 sessions** ends at its last close, counted. Left out, the delisted would vanish and only survivors count.
+  A change no ratio converts (`basis` differs) has no return: left out, counted.
+- **The peak (part 5)** is not converted at a split: live gives it up and starts again on the ex-date (`advisor.trail_window_start`, FIX-038). Do as live does.
+- **Dividends** are counted for no stock, while NIFTYBEES keeps its own inside its price. It hurts A and B alike against the index: say so in the output.
+- **The returns are a second pass** with a `History` of their own: they read later days on purpose, and the clock of the decisions never moves back.
+
+**Live code, as it is**
+- `from core.config import settings` gives the module `core/config/settings/__init__.py`, a star import of `backend/shared/config/settings/base.py`. The rules read the first,
+  so the context manager sets the names there: `DISCOVERY_SIGNAL_WEIGHTS`, `ADVISOR_STOP_ATR_MULT`, `ADVISOR_MAX_SECTOR_PCT`, `AUTOPILOT_DEPLOY_MAX_NEW_PER_DAY`.
+  The band's 0.97 and 1.02 are written in `entry_levels`, so a width is rescaled from the close.
+- `decide(signals, holding, "balanced", exit_rule="evidence", evidence=ExitEvidence(sessions_held=n, invalidation_level=x))` with `AdvisorSignals` defaults sells only on
+  `stop_breach`, `trailing_stop_breach` and `case_broken`; TRIM and ADD cannot fire. Loss: `Holding.unrealised_pnl_pct(close)`.
+- `advisor.atr_pct` wants columns `High`, `Low`, `Close`; `deep_dive._atr_pct` wants the store's own names.
+- The live day: sells by symbol; then new positions, conviction down and symbol up, asking `stop_reason` before each; each buy sized by `size_buy(..., spare=<parked units' net>)`,
+  index units sold first; last, units toward `parking.target(...)`, pure. `deployment.breadth("primary")` holds the owner's book's settings.
+- `floors_out` refuses a symbol the listing does not know: pass `listing=None` and check the kind apart.
+- `sort_values` in the live blend is not stable on ties: the test against `run_screen` compares composites, and order only where they differ.
+- `deals.json`: `"<first>:<last day>"` to `{"deals": [...], "kinds": {...}}`. Block deals of a month with a single day's rows are "not whole"; take the 29 days to the run day, put
+  them in the view's basis (`deals_in_basis`), and light the signal for A and B alike where the bulk rows are whole.
+- `read_view` reads the whole action list each time: time one week before running 300, and pass it only the rows inside the window.
+- Regime: 31 of the 32 digests from 16 Nov have `deployment.regime`; 23 Nov has none, though positions opened that day.
+- Not replayed either: the shelf's 6 ideas a sector and 45 in all. Of the ledger since 16 Nov, ADD is 28 rows: the largest known gap to explain.
 
 ## Owed
 
-All of it: the fetch, the tests, the script, the run, the live comparison, KT section 13, the testing guide, the map, proof, suite, then a fresh review.
+All of it but the fetch's start: the tests, the script, the run, the live comparison, KT section 13, the testing guide, the map, proof, suite, then a fresh review.

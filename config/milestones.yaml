@@ -788,6 +788,16 @@ watches:
     deadline: 2027-01-11
     action: "STATE pending_production_checks, row DATA-3-W1, has the check and the pass rule."
 
+  - id: DATA-3-W3
+    story: DATA-3
+    title: "Before the first month leaves: the answers to compare with are kept, and no typed text is in the table"
+    check: manual_confirmation
+    needs: read
+    since: 2027-03-20
+    due: 2027-03-20
+    deadline: 2027-03-31
+    action: "STATE pending_production_checks, row DATA-3-W3, has the check and the pass rule."
+
   - id: DATA-3-W2
     story: DATA-3
     title: "December's request rows left telemetry.db and every old run still reads the same"

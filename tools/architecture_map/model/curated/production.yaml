@@ -25,6 +25,7 @@
   source: KT section 1
   as_of: 2026-10-01
 - name: Off-site backup copy
-  value: no target configured (the owner deferred it to the end of the PI)
+  value: "in use: an encrypted copy of each night's archive in a private bucket"
   source: KT section 1
-  as_of: 2026-11-17
+  as_of: 2026-12-31
+  note: since 29 Dec; the copy of 30 Dec was restored on 31 Dec

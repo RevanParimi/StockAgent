@@ -2828,7 +2828,7 @@
     "services/data/offsite.py",
     "services/data/stores/history.py"
    ],
-   "lines": 227,
+   "lines": 233,
    "owner": "M1.5",
    "path": "scripts/ops/run_cost.py"
   },
@@ -3507,7 +3507,7 @@
     "services/data/stores/eod_store.py",
     "services/data/stores/source_health.py"
    ],
-   "lines": 237,
+   "lines": 259,
    "owner": "M2.1",
    "path": "services/data/fetchers/bhavcopy.py"
   },
@@ -3781,7 +3781,7 @@
     "core/config/settings/__init__.py",
     "services/data/backup.py"
    ],
-   "lines": 557,
+   "lines": 565,
    "owner": "M12.4",
    "path": "services/data/offsite.py"
   },
@@ -3890,7 +3890,7 @@
     "services/data/stores/metrics_store.py",
     "services/data/stores/store_classes.py"
    ],
-   "lines": 723,
+   "lines": 739,
    "owner": "M12.4",
    "path": "services/data/stores/history.py"
   },
@@ -3906,10 +3906,11 @@
   {
    "imports": [
     "core/config/settings/__init__.py",
+    "services/data/fetchers/bhavcopy.py",
     "services/data/stores/console_archive.py",
     "services/data/stores/source_health.py"
    ],
-   "lines": 1155,
+   "lines": 1167,
    "owner": "M12.5",
    "path": "services/data/stores/log_store.py"
   },
@@ -12285,10 +12286,11 @@
    "value": "TATAMOTORS disabled in the managed list; TMPV managed as its own ticker"
   },
   {
-   "as_of": "2026-11-17",
+   "as_of": "2026-12-31",
    "name": "Off-site backup copy",
+   "note": "since 29 Dec; the copy of 30 Dec was restored on 31 Dec",
    "source": "KT section 1",
-   "value": "no target configured (the owner deferred it to the end of the PI)"
+   "value": "in use: an encrypted copy of each night's archive in a private bucket"
   }
  ],
  "reading": "How to read: `├──` is a step or a branch, `─►` means \"leads to\", and `(M5)` means \"see module\nM5\". Switch values under each part are the repository's defaults; production values are listed\nat the end and cite KT section 1 of\n[the technical design](../TECHNICAL_DESIGN.md#1-reading-the-evidence).\n",
@@ -13101,8 +13103,8 @@
   ]
  },
  "stamp": {
-  "commit": "615ef2d5f681416a889c1e73d8a859bd8285a83e",
-  "uncommitted_code": true
+  "commit": "522587347c5da29540ffee9c215bbc44f4ace498",
+  "uncommitted_code": false
  },
  "stores": [
   {

@@ -161,7 +161,7 @@ operational control.
 | Chat brief scope | Chat's brief tool reads only the caller's portfolio. The owner gets the owner's brief; a member account with no holdings is told there is no brief yet and sees none of the owner's. | Verified 2026-10-11, the owner's check with a member account |
 | Score history | Nothing wrote it from 21 Apr 2026 (`ce1eeb5`) to 15 Oct, while 1,082 analyses with a verdict were logged in `run_summaries`. On 2026-10-16 at 08:24 IST the owner ran the backfill: 1,082 rows, 83 stocks, runs 26 Aug to 15 Oct, each marked as copied and removable, with a backup next to `scores.db`. No live row existed then. Rows written by live analyses await the probe after the 16 Oct 16:30 review. | Owner's backfill run, 2026-10-16 (counts only); read-only probe, 2026-10-15 ([PR-001 review](planning/PI-2026-09/evidence/PR-001-review.md)) |
 | Delivery | Outbound SMTP has worked since a plan upgrade on 2026-09-21. The outbox records transport acceptance; user receipt is not observable. Whether `RESEND_API_KEY` is set was not inspected. | Section 10 |
-| Backups | The nightly archive and restore drill run. No off-site target is configured, because the owner deferred it to the end of the PI, so the watchdog sends a weekly reminder. Since the 17 Nov 2026 deploy the archive is not emailed, so no copy exists outside the volume; the first night on that code is 17 Nov (not yet read). The 16 Nov archive was 19.5 MB. | Watchdog mail, 2026-10-07; the owner's read-only probe and the deploy, 2026-11-17 |
+| Backups | The nightly archive and restore drill run. Since 29 Dec 2026 an encrypted copy of each night's archive also goes to a private bucket outside the volume. On 31 Dec the newest copy (30 Dec, 63 MB) was fetched and decrypted, and all 7 databases in it were readable. The archive has not been emailed since the 17 Nov 2026 deploy. | The restore from the bucket, 2026-12-31 ([DATA-1](planning/PI-2026-09/evidence/DATA-1.md)); the deploy, 2026-11-17 |
 | Watchdog milestones | The milestones that lapsed in August and September were judged and retired on 2026-10-06. The next morning's run sent no LAPSED notice. | Watchdog mail, 2026-10-07 |
 | CI | Three GitHub Actions jobs run on every push. The first run, on 2026-09-28, passed. | Section 13 |
 
@@ -392,7 +392,7 @@ evidence.
 | SQLite log, user and Atlas stores | Telemetry, sessions and relational indexes/outbox. Secondary tables may lag primary records. `chat_sessions.db`'s `chat_turns_archive` and `atlas.db`'s `outbox_archive` and `ticker_verdicts_archive` keep the rows retention removes (section 10). |
 | `telemetry.db`: `app_logs`; `error_issues`, `error_backlog_cursor`, `error_issues_archive` | Every WARNING+ log record, with its run id and ticker when logged inside an analysis run, kept with no cap; and the operations backlog built from it (section 10). The backlog keeps message templates, never raw text, and prunes itself, copying each pruned or re-triaged row into `error_issues_archive` first; it never changes `app_logs`. |
 | `telemetry.db`: `job_runs` | One row per scheduled job run, and per session a daily review run by hand reviewed (no `scheduled_for`, a `manual:` note), kept with no cap: when it was due, started and finished, its status, its expected and produced counts, its error class, and Railway's deploy id and commit (section 9). |
-| `telemetry.db`: `request_attempts` | One row per model, search or market-data request that left the process, retries included (SA-025, section 10); 90 days here and the older months in the backup's bucket (DATA-3, "Run logs by month" in section 10): the time, the kind, the host called, the model, the upstream or engine that served it, the run id and the stock (DATA-4), the retry number and why it was made again, the outcome, HTTP status, latency, whether streamed, and the tokens, cost and credits the provider reported (NULL when it did not say). No user id, header, prompt, search text or answer. |
+| `telemetry.db`: `request_attempts` | One row per model, search or market-data request that left the process, retries included (SA-025, section 10); 90 days here and the older months in the backup's bucket (DATA-3, "Run logs by month" in section 10): the time, the kind, the host called, the model, the upstream or engine that served it, the run id and the stock, when NSE lists it (DATA-4), the retry number and why it was made again, the outcome, HTTP status, latency, whether streamed, and the tokens, cost and credits the provider reported (NULL when it did not say). No user id, header, prompt, search text or answer. |
 | `telemetry.db`: `budget_readings` | One row per provider balance read (SA-035, section 10), kept with no cap: the provider (`openrouter`, `serper`), the time, `ok` or `dark`, what is left (USD for OpenRouter, credits for Serper) and, for OpenRouter, the limit, the UTC day's, week's, month's and all-time usage and the reset period; and a dark read's error class. A dark read, or an OpenRouter key with no limit, has no remaining (NULL), never 0. No key is stored. |
 | `telemetry.db`: `page_times` | One row per request for a page's data (DATA-2), kept with no cap: the time, the route as written in the code (never the path), the method, the status and how long the answer took to start. No account or stock. |
 | `data/metrics.db`: `metrics`, `days`, `runs` | The daily figures the morning bridge counts from the logs (DATA-2, section 10): one row a day per store, measure and set of labels, kept with no cap. `scripts/ops/metrics.py` and the 06:30 check read it; no reader of a live decision does. |
@@ -6410,7 +6410,8 @@ trade (transactions.jsonl)      basis, advice_id, source_run_id
   ([versions.py](../src/backend/shared/pipeline/versions.py)). A part that cannot be read is "". No member
   route sends it.
 - **A call outside a run** (a review's feedback, a narration, a case) names its stock and no run
-  (`log_store.calls_about`); a call about several stocks or none names neither. A measurement's
+  (`log_store.calls_about`); a call about several stocks or none names neither. A request's row names
+  a stock only when NSE's list has it ("Run logs by month" below says why). A measurement's
   calls (a shadow's, the bare judge's, the challenge's) keep their run's id and are marked `measure:`
   in `retry_cause`. `scripts/ops/run_cost.py` lists that cause but still counts them in the run's cost.
 - **Not known stays not known.** A row from before has none of these fields and is never filled in. Its
@@ -6743,10 +6744,11 @@ before the write lock is taken, because a writer waits 5 seconds at most and
 then loses its row: 140,220 rows held the lock for 0.4 s. The
 other tables stay: none adds more than 2.5 MB a month.
 
-A month's index entry also names the runs with rows in it. A run's id is used
-again weeks later: the reason judge asks about a dive of 20 December in
-February, under that dive's id. So every month that names the run is read, and
-no other is fetched. If an older `telemetry.db` is put back that ends inside a
+A month's index entry also names the runs with rows in it, and each run's first
+row. A run's id is used again weeks later: the reason judge asks about a dive of
+20 December in February, under that dive's id. So every month that names the run
+is read, and no other is fetched; and in the list of the latest runs that dive
+stays a run of December, which needs no answer from the bucket. If an older `telemetry.db` is put back that ends inside a
 month that had left, the readers take the missing rows from the bucket and give
 each row once. That month no longer equals its copy, so its rows stay in the
 table and the check below names it every morning until they are removed by hand.
@@ -6760,8 +6762,13 @@ table and the check below names it every morning until they are removed by hand.
   2026-09-01 --to 2026-09-30` prints analyses as plain text, made from
   `analysis_rich` on request; the separate plain-text log is written no more.
 - **Accounts.** No log that names an account is moved, and a row with an
-  account's field is refused, so an erased account leaves nothing in the bucket
-  through this path.
+  account's field is refused. When no stock can be found for what a user typed,
+  the run's stock is the text itself, and that can name a person. So a row of
+  `request_attempts` keeps its stock only when NSE's cached list has it
+  (`log_store._listed_ticker`); for example, "RAMESH" is left empty, and the run
+  id still finds the run. **Planned:** the same for the run logs, which keep the
+  text as typed ([FIX-106](planning/PI-2026-09/stories/FIX-106.md)). Nothing
+  deletes from the bucket.
 - **Classes.** `services/data/stores/store_classes.py` names every store under
   `data/`, its class and the least it is kept: decisions 5 years (SEBI's
   Research Analysts Regulations 2014, regulation 25(2)), learning inputs 3,

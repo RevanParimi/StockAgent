@@ -1,5 +1,9 @@
 # HANDOFF archive - PI-2026-09
 
+## HARNESS-42, moved from Now on acceptance, 2 Jan 2027
+
+  **[HARNESS-42](evidence/HARNESS-42-resume.md)** half done on `story/HARNESS-42`: suite, second Opus check and merge owed.
+
 ## Finished entry, moved from Now to make room, 2 Jan 2027 (HARNESS-41)
 
 - **HARNESS-25 done, switched off** (24 Dec, light; [receipt](evidence/HARNESS-25.md)): a script answers `autopilot status`

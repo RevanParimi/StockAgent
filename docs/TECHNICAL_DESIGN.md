@@ -7306,9 +7306,11 @@ its jobs side by side on Linux with Python 3.11 and no secrets, on a push to
   (`scripts/ci/check_watches.py`), the deletions guard
   (`scripts/ci/check_deletions.py`: a new delete of a file or table fails
   until it is listed with its reason; `docs/modules/DELETIONS.md` is the
-  inventory, and says what the guard cannot see) and the handoff-size guard
+  inventory, and says what the guard cannot see), the handoff-size guard
   (`scripts/ci/check_handoff_size.py`: the planning handoff's current section
-  stays within 8 KB);
+  stays within 8 KB) and the reviewed-code guard
+  (`scripts/ci/check_reviewed_code.py`: a decision-path story's merge on main
+  holds the code its fresh review accepted; it only reports until 16 Jan 2027);
 - the browser suites in Chromium (`npm run test:frontend`): chat rendering, the
   member screens, no invented figures, the Atlas and every main screen. Each of
   five groups (`screens`, `member`, `figures`, `atlas`, `ui`) is a job of its

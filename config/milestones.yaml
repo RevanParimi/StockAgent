@@ -985,3 +985,13 @@ watches:
     due: 2027-01-08
     deadline: 2027-01-21
     action: "STATE pending_production_checks, row CI-1-W1, has the check and the pass rule."
+
+  - id: HARNESS-42-W1
+    story: HARNESS-42
+    title: "The reviewed-code check raised no false alarm in its report-only weeks, before it starts to fail on 16 Jan"
+    check: manual_confirmation
+    needs: read
+    since: 2027-01-02
+    due: 2027-01-13
+    deadline: 2027-01-15
+    action: "STATE pending_production_checks, row HARNESS-42-W1, has the check and the pass rule."

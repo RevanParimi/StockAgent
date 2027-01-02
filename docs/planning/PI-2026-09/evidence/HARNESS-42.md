@@ -1,42 +1,51 @@
-# HARNESS-42 — receipt (in progress, not accepted)
+# HARNESS-42 — receipt (done, 2 Jan 2027; light lane, accepted without a fresh-session review)
 
-Autopilot 0102-0432-p14, 2 Jan 2027, Sonnet 5.6, **light** lane (harness tooling and planning checks).
-Base `fa551bc2`. Code: `story/HARNESS-42` (`d2292602`, `ec449abb`); agent-harness `aac74aa` (pushed).
+Lane: **light** (harness tooling and planning checks, no app code; nothing deploys differently). Built by autopilot
+`0102-0432-p14`, finished by `0102-0551-p20`, both Sonnet 5.6. Code: `story/HARNESS-42`, last commit `9a927a6d`, merged
+`--no-ff` as `1ffcdcf2`; main before it `527ede3a`; `git diff 527ede3a 1ffcdcf2 | sha256sum` begins `85a9ad4e857a74fd`.
+agent-harness `aac74aa` (pushed).
 
 ## Built
 
 - `scripts/ci/check_reviewed_code.py`: repeats the merge of the reviewed commit and names code files that differ;
-  reports until 15 Jan, fails from 16 Jan 2027. In CI, the phase brief and the push gate. Baseline: 139 rows.
-- AGENTS.md step 4 and REVIEW.md: `git merge --no-ff`, `reviewed_revision` and `merged_revision`, one hash each.
+  reports until 15 Jan, fails from 16 Jan 2027. In CI, the phase brief and the push gate. `reviewed_code_baseline.txt`
+  holds the stories accepted before 2 Jan.
+- AGENTS.md step 4 and REVIEW.md: `git merge --no-ff` (every story branch), `reviewed_revision` and `merged_revision`.
 - agent-harness: the review packet shows the card's acceptance as first written against now.
+- Watch `HARNESS-42-W1` (13 to 15 Jan): no false alarm, and no record edited only to quiet it.
 
-"Done when", on the real history: it names FIX-097 (`scripts/reword_reasons.py` and its test) and passes
-FIX-099 and FIX-104.
+Changed files: `.github/workflows/ci.yml`, `AGENTS.md`, `CODEBASE.md`, `config/milestones.yaml`, `docs/TECHNICAL_DESIGN.md`,
+the architecture map (3), `REVIEW.md`, `STATE.json`, the script, its baseline, `scripts/docs/phase_brief.py`,
+`tests/unit/test_reviewed_code_harness42.py`.
 
-## Opus check (first diff): changes requested; dispositions
+## Checks (Opus 5.6, agent `checker`)
 
-| # | Finding | Now |
-|---|---|---|
-| 1 high | a repair made in the merge could never be cleared | fixed: a review of the merge records it in both fields |
-| 2 high | stacked stories all named but the top one | fixed: one comparison a merge, at the commit holding the rest |
-| 3 | a field with several hashes took the first | fixed: one hash and nothing else |
-| 4 | no way to record a story with no merge | fixed: `"none: <why>"` |
-| 5 | it blocks by date alone | **open**: add watch `HARNESS-42-W1` (due 13, deadline 15 Jan) |
-| 6, 7 | no lane passed silently; light rows compared | fixed |
-| 8 | the brief could cut the story ids | fixed |
+First diff (p14): changes requested, 8 findings; 7 fixed with tests (a repair made in the merge could never be cleared;
+stacked stories all named but the top; a field with several hashes took the first; no way to record a story with no
+merge; no lane passed silently; light rows compared; the brief cut story ids). The eighth, blocking by date alone, is the
+watch.
 
-The harness side had no finding. Its tests fail without the change and pass with it. Fixing 3 found one more fault
-of my own (a refused field left a blank second fault), fixed.
+Whole diff (p20): changes requested.
 
-## Replay of past merges (60 that name both commits)
+| Finding | Disposition |
+|---|---|
+| FIX-099 and FIX-104, one commit each on main, were refused although identical | fixed: a squash passes when nothing differs and it adds and removes the branch's own lines; a rebase of several commits does not |
+| The watch could pass after a silenced false alarm, and named too few true faults | fixed in its check text; the check prints how many merges it compared |
+| A fast-forward takes main's commits off its first-parent line | AGENTS.md asks `--no-ff` of every story branch |
+| CLEAN-003's lane began "light", so its step C would be skipped | its row now begins "decision path" |
+| Two limits unstated | in the docstring |
 
-52 clean, 8 named: FIX-070, PR-028, FIX-063, SA-041 (a test file), DATA-4, PR-021 (main merged in), FIX-042,
-FIX-059 (a comment fixed while merging). Each is a change after the commit its row names; the new definition of
-`reviewed_revision` (the last commit the review read) covers the reviewer's own commits. FIX-042 and FIX-059 were
-read here; the other six are the Opus check's reading.
+Second look at the fix: **accept**. Left, low (to weigh at the watch's read): an unchanged squash of a story stacked on
+another is refused, and the way out is a review that reads the landed commit; a repair committed straight to main as its own
+commit is not seen (PR-028, `1fd7515e`); `_edits` has no test of a binary or re-moded file (read only).
+
+## Done when, on the real history
+
+Names FIX-097 (`d33a5e53`: `scripts/reword_reasons.py` and its test); passes FIX-099 (`39278063`) and FIX-104 (`28a5707a`).
+Of 60 past merges naming both commits, 52 were clean and 8 named, each a change after the commit its row names (p14).
 
 ## Run
 
-New and sibling tests 80 passed (after the fixes). Harness: 181 passed, 6 skipped, and 79 passed. A full StockAgent
-suite was stopped when the check asked for changes. **Owed:** the watch, `proof main..story/HARNESS-42`, a new Opus
-check of the StockAgent diff, the full suite, the merge.
+`proof main..story/HARNESS-42`: 1 change, 0 not proven (34 tests). `guarded_suite.py` on `9a927a6d`: PASS (13,556 passed,
+5 skipped, 1 xfailed; browser 59 passed). `check_reviewed_code.py` (0 merges compared), `check_watches.py`,
+`check_resume.py`, `check_handoff_size.py`: OK on the merge. Harness side: 181 passed, 6 skipped, and 79 passed (p14).

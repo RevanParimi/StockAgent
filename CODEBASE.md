@@ -267,6 +267,8 @@ StockAgent-main/
 │   ├── ci/check_github_ci.py      # What GitHub's CI says about a pushed commit (no token)
 │   ├── ci/check_handoff_size.py   # CI guard: HANDOFF.md's current section stays within 8 KB
 │   ├── ci/check_resume.py         # CI guard: a story in flight has its resume file (≤ 2 KB); a done one has none
+│   ├── ci/check_reviewed_code.py  # CI guard: a merged decision-path story holds the code its review
+│   │                              #  accepted; reports until 16 Jan 2027, then fails
 │   ├── ci/check_lock.py           # CI guard: requirements.lock agrees with requirements.txt, and
 │   │                              #  the image, CI and setup_dev.sh install through it
 │   ├── docs/phase_brief.py        # One call under 6 KB for the start of a planning phase: box

@@ -29,10 +29,10 @@
 - **[PAPER-5](stories/PAPER-5.md)** (the blind scorer) is still queued from 28 Dec.
 - **New tasks, 29 Dec** (yours; [research](evidence/DATA-RESEARCH-2026-12-29.md)): **[DATA-4](evidence/DATA-4-review.md) live** (a trade
   names its advice, its analysis and the code; `DATA-4-W1`, 4 to 22 Jan; B-418). Then [LEARN-1](evidence/LEARNING-2026-12-29.md).
-  **[DATA-3](evidence/DATA-3-review.md) step 1 accepted** (`DATA-3-W1`, 4 Jan; B-431, 432); **step 2** on `story/DATA-3-step2` (`77639b8c`):
-  the second review **asks for changes**; the fixes are designed, **not written**: next, on Opus ([resume](evidence/DATA-3-resume.md)).
-  **[FIX-106](stories/FIX-106.md):** typed text, step 1's logs; its count **before Sun 3 Jan 23:30**.
-  **[HARNESS-42](evidence/HARNESS-42-resume.md)** half done on `story/HARNESS-42`: suite, second Opus check and merge owed.
+  **[DATA-3](evidence/DATA-3-review.md) step 1 accepted** (`DATA-3-W1`, 4 Jan; B-431, 432); **step 2** on `story/DATA-3-step2` (`996ea8c7`):
+  proven, suite passed; merge main in (HARNESS-42), then a **new fresh review** on Opus ([resume](evidence/DATA-3-resume.md)).
+  **[FIX-106](stories/FIX-106.md):** typed text, step 1's logs; counted 2 Jan, none: nothing to do before 3 Jan's night.
+  **[HARNESS-42](evidence/HARNESS-42.md) done:** merge story branches `--no-ff`; a decision-path row records both commits; `HARNESS-42-W1`.
   **[DATA-1](evidence/DATA-1.md) done 31 Dec:** the off-site copy restored, 7 of 7 databases readable; `DATA-1-W1`, 8 Jan.
 - **PR-025 step 1 is in** (light; `8ae47ad9`; [receipt](evidence/PR-025-implementation.md)): for 14 days discovery asks up to 20
   analyses twice and records both; nothing acts on it. Live. Watch `PR-025-W1` (3 Jan).

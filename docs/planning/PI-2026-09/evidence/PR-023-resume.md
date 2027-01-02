@@ -1,19 +1,21 @@
-# PR-023: resume (2 Jan 2027, autopilot 0102-1350-p15)
+# PR-023: resume (2 Jan 2027, autopilot 0102-1355-p16)
 
-**State:** in progress. Measured and designed; **no product code, no branch, nothing uncommitted.** The design, the figures and the tests to write are in
-[the receipt](PR-023-implementation.md), "Build sheet": follow it, do not measure rules 1, 2 and 4 again.
+**State:** in progress. All five rules measured. Step 1 of 3 (the data) and its tests are committed on `story/PR-023` (`2ac403d0`) and **have never run**.
+Nothing uncommitted. Figures, choices and the sheet: [the receipt](PR-023-implementation.md), "Build sheet".
 
 **Next step, in order**
-1. `analysis_data/pr023/fetch.done` there? Else run `fetch.py` beside it again (disk only). Then read from `docs/`: how many of the 79 rule 3 and rule 5
-   raise, and whether loans given tell TVSMOTOR from the rest. Parsing waits until no suite runs (the memory guard counts the whole box).
-2. Make `story/PR-023` from main. Step 1 of the sheet, tests first, B-409 before the rest. Then steps 2 and 3.
+1. No suite on the box (`autopilot.sh suite status`)? `git switch story/PR-023`, merge main, then run these four, by name: `tests/unit/` +
+   `test_reported_financials_pr021.py`, `test_reported_financials_store_pr021.py`, `test_reported_financials_shadow_pr021.py`,
+   `test_red_flag_auditor_pr023.py`; then `test_reasons_learn1.py` (it reads the store). Put right what fails; a test that is wrong is changed, and said.
+2. Read the 191 filings in `analysis_data/pr023/docs` through `parse_filing`: rule 3's counts must be those of `m2.py` (11 raised in March 2026).
+3. `python tools/architecture_map/model/generate.py` (`auditor.py` is new); commit.
+4. Step 2 of the sheet, tests first (`core/discovery/red_flags.py`), then step 3.
 
-**Read before coding:** `services/data/financials/filings.py:64` (FIELDS) and `:290-392` (figures, `parse_filing`); `store.py:111-138`
-(`as_known_on`), `:199-211` (`add_document`); `shadow.py:129-142` (`to_read`), `:202-224` (`fill`); `core/discovery/__init__.py:340-347` (where the challenge
-runs: the model for step 2); `core/audit/ideas.py:677-760` (the model for the grades).
+**Read before step 2:** `services/data/financials/auditor.py` (whole); `store.py` `_merge`, `is_owed`, `add_document`; `core/discovery/__init__.py:340-347`
+(where the challenge runs: the model); `core/audit/ideas.py:677-760` (the model for the grades).
 
-**Decided:** the dive's prompt stays as it is (the promotion note: no flag lowers a conviction); thresholds 60% and 15 points stay; rule 4 is over two years
-added up; four answers a rule, "not checked" never reads as "clear".
+**Decided:** thresholds 60%, 15 points, 30%; rule 3 on profit before exceptional items; exempt from rule 1 when loans given are a third of total assets or
+more; rule 4 over two years added up; the dive's prompt stays as it is; "not checked" never reads as "clear".
 
-**Ruled out:** reading flags from `reported_financials.jsonl` (a measuring log nothing in the product reads); working profit before tax out from the stored
-figures (not possible from them); the company-event store for auditors (it holds only followed stocks, since Oct 2026).
+**Ruled out:** the auditor inside `fill` (a request for every analysis, and PR-021-W1 is measuring it); the opinion of a quarter's filing; profit after
+exceptional items; reading flags from `reported_financials.jsonl`.

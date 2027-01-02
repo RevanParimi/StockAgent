@@ -2926,6 +2926,47 @@
   {
    "imports": [
     "core/config/settings/__init__.py",
+    "core/discovery/deep_dive.py",
+    "core/discovery/price_view.py",
+    "core/discovery/shelf.py",
+    "core/discovery/signals.py",
+    "core/discovery/universe.py",
+    "core/portfolio/advisor.py",
+    "core/portfolio/cases.py",
+    "core/portfolio/corp_actions.py",
+    "core/portfolio/costs.py",
+    "core/portfolio/deployment.py",
+    "core/portfolio/parking.py",
+    "core/portfolio/sizing.py",
+    "scripts/missed_risers.py",
+    "services/data/fetchers/corporate_action_list.py",
+    "src/backend/shared/schemas/portfolio.py"
+   ],
+   "lines": 1251,
+   "owner": "M11.2",
+   "path": "scripts/rule_replay.py"
+  },
+  {
+   "imports": [
+    "core/config/settings/__init__.py",
+    "core/discovery/deep_dive.py",
+    "core/discovery/price_view.py",
+    "core/discovery/shelf.py",
+    "core/intelligence/rl/nse_calendar.py",
+    "core/portfolio/advisor.py",
+    "core/portfolio/parking.py",
+    "core/portfolio/sizing.py",
+    "scripts/rule_replay.py",
+    "src/backend/shared/pipeline/decision_gate.py",
+    "src/backend/shared/schemas/portfolio.py"
+   ],
+   "lines": 363,
+   "owner": "M11.2",
+   "path": "scripts/rule_replay_live.py"
+  },
+  {
+   "imports": [
+    "core/config/settings/__init__.py",
     "core/discovery/price_view.py",
     "core/discovery/shelf.py",
     "core/discovery/universe.py",
@@ -11392,7 +11433,9 @@
       "src/backend/shared/schemas/scorecard.py",
       "scripts/missed_risers.py",
       "scripts/screen_cut.py",
-      "scripts/attribution.py"
+      "scripts/attribution.py",
+      "scripts/rule_replay.py",
+      "scripts/rule_replay_live.py"
      ],
      "id": "M11.2",
      "logic": [
@@ -11447,6 +11490,8 @@
       "core/intelligence/rl/eval/synthetic.py",
       "scripts/attribution.py",
       "scripts/missed_risers.py",
+      "scripts/rule_replay.py",
+      "scripts/rule_replay_live.py",
       "scripts/screen_cut.py",
       "src/backend/shared/schemas/scorecard.py"
      ],
@@ -13110,8 +13155,8 @@
   ]
  },
  "stamp": {
-  "commit": "450a859331e5fc06b7104421bd51c4c04dd1189f",
-  "uncommitted_code": true
+  "commit": "50be2525c6f44e671871a88732170563cc95f01c",
+  "uncommitted_code": false
  },
  "stores": [
   {

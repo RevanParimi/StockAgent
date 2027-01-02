@@ -60,6 +60,8 @@ submodules:
       - scripts/missed_risers.py
       - scripts/screen_cut.py
       - scripts/attribution.py
+      - scripts/rule_replay.py
+      - scripts/rule_replay_live.py
     code: ["core/intelligence/rl/eval/scorecard.py::build_scorecard"]
     config: [rl.scorecard_enabled, rl.learning_diagnostics_enabled]
     logic: |

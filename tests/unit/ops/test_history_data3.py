@@ -461,6 +461,7 @@ def test_a_log_whose_months_have_all_left_is_quiet_not_missing():
 TELEMETRY = Path("data/telemetry.db")
 NOV, DEC, DEC2, DEC3 = (f"stockagent-history-request_attempts-2026-{part}.parquet"
                         for part in ("11", "12", "12-2", "12-3"))
+JAN = "stockagent-history-request_attempts-2027-01.parquet"
 RUNS = ("run-11-25", "run-12-31", "midnight", "no-summary", "run-01-03")
 APRIL = date(2027, 4, 1)            # the first night all of December is older than 90 days
 
@@ -732,6 +733,25 @@ def test_the_latest_runs_stay_the_same_when_an_old_run_is_asked_about_again(tabl
                         lambda *a: (_ for _ in ()).throw(offsite.OffsiteError("no answer")))
     assert run_cost.latest_runs(TELEMETRY) == before            # none of the ten needs the bucket
     assert run_cost.main([]) == run_cost.OK and "run-12-20" not in capsys.readouterr().out
+
+
+MIDNIGHT = "2026-12-31T18:29:59+00:00", "2026-12-31T18:30:01+00:00"            # December and January, in India
+
+
+@pytest.mark.parametrize("written", [
+    [("first", at(date(2026, 12, 30))), ("second", at(date(2026, 12, 30), 13)), ("first", at(date(2026, 12, 30), 14))],
+    [("first", at(date(2026, 12, 30))), ("second", at(date(2026, 12, 30), 13)), ("first", at(date(2027, 1, 10)))],
+    [("first", MIDNIGHT[1]), ("second", MIDNIGHT[1]), ("first", MIDNIGHT[0])],
+], ids=["it writes again in its month", "it is asked about again in January", "two processes write at midnight"])
+def test_a_run_whose_months_have_all_left_is_still_listed_by_its_first_row(table, written):
+    season(table)
+    for run_id, when in written:
+        send(table, when, run_id)
+    morning(date(2027, 5, 21))
+    before = run_cost.latest_runs(TELEMETRY, limit=100)
+    assert [run["run_id"] for run in before[:2]] == ["second", "first"]                 # the one begun last comes first
+    assert night(date(2027, 5, 22))["left"] == [NOV, DEC, JAN] and held(table) == 0
+    assert run_cost.latest_runs(TELEMETRY, limit=100) == before
 
 
 class _ModelDown:

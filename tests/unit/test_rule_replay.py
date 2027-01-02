@@ -256,17 +256,43 @@ def test_the_invalidation_price_waits_ten_sessions(tmp_path, no_parking):
     assert (book.trades[1]["day"], book.trades[1]["why"]) == (days[36], "case_broken")
 
 
+def test_an_invalidation_price_inside_the_noise_is_not_kept(tmp_path, no_parking):
+    """Live keeps the idea's price only between the stop and 1.5 ATR under the buy
+    (`cases.purchase_window`): bought at 100 with an ATR of 2%, that is 88 to 97. So 98 never
+    sells at 97.5, and 96.9 does at 96.5."""
+    days = weekdays(45)
+    eod = write_store(tmp_path / "eod", days, {"AAA": [bar(100)] * 27 + [bar(97.5)] * 9
+                                               + [bar(96.5)] * 9})
+    book = run_book(history(eod), days, {days[23]: [idea(day=days[23], level=98.0)]})
+    assert [t["side"] for t in book.trades] == ["BUY"] and book.level["AAA"] == 0
+    book = run_book(history(eod), days, {days[23]: [idea(day=days[23], level=96.9)]})
+    assert (book.trades[1]["day"], book.trades[1]["why"]) == (days[37], "case_broken")
+
+
+def test_an_idea_from_before_the_sale_does_not_buy_the_stock_back(tmp_path, no_parking):
+    """Live waits for an analysis made after the sale (`shelf.resale_wait`)."""
+    days = weekdays(45)
+    prices = [bar(100)] * 26 + [bar(87)] * 3 + [bar(100)] * 16
+    eod = write_store(tmp_path / "eod", days, {"AAA": prices})
+    first, again, after = (idea(day=days[i]) for i in (23, 25, 30))
+    book = run_book(history(eod), days, {days[23]: [first], days[25]: [again]})
+    assert [t["side"] for t in book.trades] == ["BUY", "SELL"]
+    book = run_book(history(eod), days, {days[23]: [first], days[30]: [after]})
+    assert [(t["side"], t["day"]) for t in book.trades] == [
+        ("BUY", days[25]), ("SELL", days[27]), ("BUY", days[32])]
+
+
 def test_a_split_on_a_held_stock_changes_no_value_and_fires_no_stop(tmp_path, no_parking):
     days = weekdays(40)
     hist = history(write_store(tmp_path / "eod", days, {
         "AAA": [bar(500, high=505, low=495)] * 32 + [bar(100, high=101, low=99)] * 8}),
         [split_row("AAA", days[32])])
-    book = run_book(hist, days, {days[23]: [idea(close=500, level=400.0, day=days[23])]})
+    book = run_book(hist, days, {days[23]: [idea(close=500, level=460.0, day=days[23])]})
     assert [t["side"] for t in book.trades] == ["BUY"]
     held = book.portfolio.holdings[0]
     assert (held.adj_qty, held.adj_avg_price) == (64 * 5, 100)
     assert book.equity[days[31]] == book.equity[days[32]] == book.equity[days[-1]]
-    assert book.peak["AAA"] == 100 and book.level["AAA"] == 80
+    assert book.peak["AAA"] == 100 and book.level["AAA"] == 92
 
 
 def test_a_split_between_the_order_and_its_fill_buys_the_same_money(tmp_path, no_parking):
@@ -332,7 +358,8 @@ def test_an_old_idea_is_not_bought(tmp_path, no_parking):
     days = weekdays(60)
     prices = [bar(100)] * 24 + [bar(110)] * 25 + [bar(100)] * 11     # back in its band too late
     hist = history(write_store(tmp_path / "eod", days, {"AAA": prices}))
-    assert run_book(hist, days, {days[23]: [idea(day=days[23])]}).trades == []
+    book = run_book(hist, days, {days[23]: [idea(day=days[23])]})
+    assert book.trades == [] and book.ideas == {}            # nor followed any longer
 
 
 def test_the_peak_is_the_live_advisor_s(tmp_path, no_parking):

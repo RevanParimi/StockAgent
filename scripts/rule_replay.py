@@ -68,6 +68,7 @@ from core.discovery.shelf import saturday_after  # noqa: E402
 from core.discovery.signals import compute_signals  # noqa: E402
 from core.discovery.universe import COMPANY, UNKNOWN, build_universe, instrument_kind  # noqa: E402
 from core.portfolio import advisor, costs, deployment, parking, sizing  # noqa: E402
+from core.portfolio.cases import purchase_window  # noqa: E402
 from core.portfolio.corp_actions import _row_ex_date  # noqa: E402
 from scripts.missed_risers import action_list_path, floors_out  # noqa: E402
 from services.data.fetchers.corporate_action_list import ActionList, load_action_list  # noqa: E402
@@ -131,6 +132,7 @@ class History:
         self.sessions: list[str] = sorted(self._files)
         self._keep = keep
         self._days: dict[str, pd.DataFrame] = {}
+        self._parts: dict[str, tuple[frozenset, pd.DataFrame]] = {}   # the stocks last asked for
         self._clock = ("", 0)                     # (session, 0 at its open, 1 after its close)
         self._list = actions
         dated = [(_row_ex_date(r), i, r) for i, r in enumerate(actions.rows)] if actions else []
@@ -152,6 +154,7 @@ class History:
         first = max(0, self.index(day) - self._keep)
         for old in [d for d in self._days if d < self.sessions[first]]:
             del self._days[old]
+            self._parts.pop(old, None)
 
     def to_open(self, day: str) -> None:
         self._move(day, 0)
@@ -213,13 +216,24 @@ class History:
         if not day:
             raise LookAhead("prices asked for before the clock started")
         last = self.index(day)
-        names = None if symbols is None else list(symbols)
+        names = None if symbols is None else frozenset(symbols)
         out = []
         for d in self.sessions[max(0, last + 1 - sessions):last + 1]:
-            df = self._opens(d) if (d == day and phase == 0) else self.day(d)
-            out.append(df if names is None else df[df["symbol"].isin(names)])
+            if d == day and phase == 0:
+                df = self._opens(d)
+                out.append(df if names is None else df[df["symbol"].isin(names)])
+            else:
+                out.append(self.day(d) if names is None else self._part(d, names))
         full = [f for f in out if len(f)]
         return pd.concat(full, ignore_index=True) if full else out[-1].copy()
+
+    def _part(self, day: str, names: frozenset) -> pd.DataFrame:
+        """A whole day's rows of `names`; a walk asks for the same ones session after session."""
+        df = self.day(day)
+        kept = self._parts.get(day)
+        if kept is None or kept[0] != names:
+            kept = self._parts[day] = (names, df[df["symbol"].isin(names)])
+        return kept[1]
 
     def actions(self, first: str) -> ActionList | None:
         """NSE's list with the ex-dates from `first` to the clock's day."""
@@ -436,6 +450,17 @@ class Idea:
     made_on: str
 
 
+@dataclass(frozen=True)
+class Order:
+    """A trade somebody else decided on a day's close (`rule_replay_live`: the live ledger's)."""
+    side: str
+    symbol: str
+    qty: float = 0.0
+    sector: str = ""
+    why: str = ""
+    only_if_held: bool = False         # a top-up
+
+
 def _quote(price: float | None) -> parking.Quote | None:
     return None if not price else parking.Quote(parking.PARK_SYMBOL, float(price), "", "")
 
@@ -448,12 +473,15 @@ def _last_rows(near: price_view.PriceView, day: str) -> dict[str, float]:
 
 
 class Book:
-    """One made-up portfolio under one version of the rules."""
+    """One made-up portfolio under one version of the rules. `portfolio` is a book to go on
+    from, as it stood at the close of `since`; `orders` are traded beside the rules' own, or
+    instead of them (`own` False); the index sleeve starts on `parks_from`."""
 
     def __init__(self, rules: RuleSet, *, capital: float = 10_000_000.0,
                  regimes: dict | None = None, portfolio: Portfolio | None = None,
                  levels_held: dict | None = None, peaks: dict | None = None,
-                 flows: dict | None = None):
+                 flows: dict | None = None, since: str = "", orders: dict | None = None,
+                 own: bool = True, parks_from: str = ""):
         self.rules = rules
         self.portfolio = portfolio or Portfolio(user_id=USER, cash_deployable=capital,
                                                 capital_in=capital, autopilot=True)
@@ -461,24 +489,28 @@ class Book:
         self.level: dict[str, float] = dict(levels_held or {})
         self.peak: dict[str, float] = dict(peaks or {})
         self.flows = flows or {}               # day: rupees put in before that day's decisions
+        self.orders: dict[str, list[Order]] = orders or {}
+        self._ordered = {o.symbol for each in self.orders.values() for o in each}
+        self.own, self.parks_from = own, parks_from
         self.ideas: dict[str, Idea] = {}
         self.asked: dict[str, str] = {}        # symbol: the day it was last made an idea
         self.marks: dict[str, float] = {}
         self.equity: dict[str, float] = {}
         self.held: dict[str, int] = {}         # day: stocks held
+        self.invested: dict[str, float] = {}   # day: the share of the book in them
         self.trades: list[dict] = []
         self.decisions: list[dict] = []
         self.counts: Counter = Counter()
         self._sells: list[tuple[str, str]] = []
         self._buys: list[tuple[Idea, float]] = []
         self._regime: str | None = None
-        self._last = ""
+        self._last = since
         self._broke: set[str] = set()
 
     # -- what it follows
     def symbols(self) -> set[str]:
         return ({h.symbol for h in self.portfolio.holdings} | set(self.ideas)
-                | {i.symbol for i, _ in self._buys} | {parking.PARK_SYMBOL})
+                | {i.symbol for i, _ in self._buys} | {parking.PARK_SYMBOL} | self._ordered)
 
     def _holding(self, symbol: str, pf: Portfolio | None = None) -> Holding | None:
         pf = pf or self.portfolio
@@ -561,23 +593,58 @@ class Book:
             self._note(day, symbol, "SELL", qty, price, fee, why)
             self.peak.pop(symbol, None)
             self.level.pop(symbol, None)
+            self.forget(symbol)                # live waits for an analysis made after the sale
 
-    def _buy(self, pf: Portfolio, idea: Idea, qty: float, price: float, day: str) -> None:
+    def _buy(self, pf: Portfolio, idea: Idea, qty: float, price: float, day: str,
+             level: float = 0.0) -> None:
         fee = costs.trade_costs("BUY", round(qty * price, 2)).total
         pf.cash_deployable = round(pf.cash_deployable - qty * price - fee, 2)
-        pf.holdings = [*pf.holdings, Holding(
-            symbol=idea.symbol, sector=idea.sector, qty=qty, avg_buy_price=price,
-            adj_avg_price=price, adj_qty=qty, buy_date=day)]
+        bought = Holding(symbol=idea.symbol, sector=idea.sector, qty=qty, avg_buy_price=price,
+                         adj_avg_price=price, adj_qty=qty, buy_date=day)
+        held = next((h for h in pf.holdings if h.symbol == idea.symbol), None)
+        if held is not None:
+            held.add_lot(bought)
+        else:
+            pf.holdings = [*pf.holdings, bought]
         if pf is self.portfolio:
-            self._note(day, idea.symbol, "BUY", qty, price, fee, "idea")
-            self.level[idea.symbol] = idea.invalidation_level
-            self.forget(idea.symbol)
+            self._note(day, idea.symbol, "BUY", qty, price, fee,
+                       "idea" if held is None else "top-up")
+            if held is None:
+                self.level[idea.symbol] = level
+                self.forget(idea.symbol)
 
     def _fund(self, pf: Portfolio, quote, symbol: str, spend: float, day: str) -> None:
         row = parking.fund(pf, quote, spend=spend, floor=settings.AUTOPILOT_MIN_CASH_FLOOR,
                            for_symbol=symbol, kind="deploy", day=day, existing_ids=set())
         if row is not None and pf is self.portfolio:
             self._note(day, row.symbol, row.side, row.qty, row.price, row.costs.total, "index")
+
+    def _plan_buy(self, plan: Portfolio, idea: Idea, qty: float, price: float, day: str,
+                  quote) -> None:
+        value = round(qty * price, 2)
+        self._fund(plan, quote, idea.symbol, value + costs.buy_charge(value), day)
+        self._buy(plan, idea, qty, price, day)
+        self._buys.append((idea, qty))
+        self.decisions.append({"day": day, "act": "BUY", "symbol": idea.symbol, "qty": qty,
+                               "at": price})
+
+    @staticmethod
+    def _stop(near: price_view.PriceView, symbol: str, before: str = "9999") -> tuple[float, float]:
+        """(ATR %, stop %) on the sessions before `before`."""
+        rows = near.current
+        rows = rows[(rows["symbol"] == symbol) & (rows["date"] < before)].rename(
+            columns={"high": "High", "low": "Low", "close": "Close"})
+        atr = advisor.atr_pct(rows, settings.ADVISOR_ATR_PERIOD)
+        return atr, advisor.compute_stop_pct(atr, "mid", "balanced")
+
+    def _kept_level(self, near, idea: Idea, price: float, day: str) -> float:
+        """The idea's invalidation price where live keeps it (`cases.invalidation_from`): above
+        the stop, which covers the rest, and no nearer the buy than an ordinary day's move."""
+        atr, stop = self._stop(near, idea.symbol, day)
+        if not atr > 0:
+            return 0.0
+        low, noise = purchase_window(price, atr, stop)
+        return idea.invalidation_level if low < idea.invalidation_level <= noise else 0.0
 
     # -- a session
     def open(self, day: str, near: price_view.PriceView) -> None:
@@ -603,10 +670,10 @@ class Book:
             if got < qty:
                 self.counts["buys cut to the cash held"] += 1
             if got >= 1:
-                self._buy(pf, idea, got, price, day)
+                self._buy(pf, idea, got, price, day, self._kept_level(near, idea, price, day))
         if self._last:
             rows, _ = parking.rebalance(
-                pf, {**self.marks, **opens}, quote, on=parking.switched_on(USER),
+                pf, {**self.marks, **opens}, quote, on=parking.switched_on(USER) and day >= self.parks_from,
                 regime=self._regime, shares=deployment.breadth(USER).shares, floor=floor, day=day,
                 existing_ids=set(), surveillance=lambda: "")
             for r in rows:
@@ -625,16 +692,18 @@ class Book:
                 self.peak[h.symbol] = max(self.peak.get(h.symbol, 0.0), round(closes[h.symbol], 4))
         self.equity[day] = sizing.total_equity(pf, self.marks)
         self.held[day] = len(pf.holdings)
+        self.invested[day] = sizing.holdings_value(pf, self.marks) / self.equity[day]
         self._regime = self.regimes.get(day)
         if self._regime is None:
             self.counts["days of an assumed NORMAL regime"] += 1
             self._regime = "NORMAL"
         self._exits(day, near, closes, hist)
+        self.ideas = {s: i for s, i in self.ideas.items()       # too old to buy: not followed on
+                      if _days(i.made_on, day) <= settings.DISCOVERY_REDIVE_AFTER_DAYS}
         self._entries(day, closes)
         self._last = day
 
     def _exits(self, day, near, closes, hist) -> None:
-        current = near.current
         for h in sorted(self.portfolio.holdings, key=lambda x: x.symbol):
             symbol = h.symbol
             if symbol not in closes:
@@ -644,13 +713,12 @@ class Book:
                     self._sell(self.portfolio, symbol, self.marks.get(symbol, h.adj_avg_price),
                                day, "no longer traded")
                 continue
-            rows = current[current["symbol"] == symbol].rename(
-                columns={"high": "High", "low": "Low", "close": "Close"})
-            stop = advisor.compute_stop_pct(
-                advisor.atr_pct(rows, settings.ADVISOR_ATR_PERIOD), "mid", "balanced")
+            if not self.own:
+                continue
             said = advisor.decide(
                 advisor.AdvisorSignals(
-                    symbol=symbol, sector=h.sector, close=closes[symbol], atr_stop_pct=stop,
+                    symbol=symbol, sector=h.sector, close=closes[symbol],
+                    atr_stop_pct=self._stop(near, symbol)[1],
                     unrealised_pnl_pct=h.unrealised_pnl_pct(closes[symbol]),
                     holding_age_days=_days(h.buy_date, day), regime_label=self._regime,
                     peak_close_since_entry=self.peak.get(symbol)),
@@ -662,6 +730,13 @@ class Book:
                 why = "+".join(said.triggers)
                 self._sells.append((symbol, why))
                 self.decisions.append({"day": day, "act": "SELL", "symbol": symbol, "why": why})
+        for o in self.orders.get(day, ()):
+            if o.side == "SELL" and o.symbol not in {s for s, _ in self._sells}:
+                if o.symbol in closes and any(
+                        h.symbol == o.symbol for h in self.portfolio.holdings):
+                    self._sells.append((o.symbol, o.why))
+                else:
+                    self.counts["orders left out: the book does not hold the stock"] += 1
 
     def _entries(self, day, closes) -> None:
         """`autopilot._deploy_idle_cash` on a copy of the book, as if the day's sales and buys
@@ -674,6 +749,19 @@ class Book:
         b = deployment.breadth(USER)
         quote = _quote(closes.get(parking.PARK_SYMBOL))
         marks = dict(self.marks)
+        for o in self.orders.get(day, ()):
+            if o.side != "BUY":
+                continue
+            if o.only_if_held and not any(h.symbol == o.symbol for h in plan.holdings):
+                self.counts["orders left out: the book does not hold the stock"] += 1
+            elif o.symbol not in closes:
+                self.counts["orders left out: no price that day"] += 1
+            else:
+                self._plan_buy(plan, Idea(o.symbol, o.sector, 0.0, 0.0, math.inf, 0.0, day),
+                               o.qty, closes[o.symbol], day, quote)
+        if not self.own:
+            return
+        given = len(self._buys)
         equity = sizing.total_equity(plan, marks)
         wanted = b.position_inr(equity)
         target = deployment.target(self._regime, equity, b, floor)
@@ -681,24 +769,18 @@ class Book:
             if deployment.stop_reason(
                     target, b, equity=sizing.total_equity(plan, marks),
                     invested=sizing.holdings_value(plan, marks), holdings=len(plan.holdings),
-                    opened=len(self._buys), max_new=int(settings.AUTOPILOT_DEPLOY_MAX_NEW_PER_DAY)):
+                    opened=len(self._buys) - given, max_new=int(settings.AUTOPILOT_DEPLOY_MAX_NEW_PER_DAY)):
                 break
             price = closes.get(idea.symbol)
-            if (price is None or idea.symbol in leaving or self._holding(idea.symbol) is not None
-                    or _days(idea.made_on, day) > settings.DISCOVERY_REDIVE_AFTER_DAYS
+            if (price is None or idea.symbol in leaving
+                    or any(h.symbol == idea.symbol for h in plan.holdings)
                     or not sizing.entry_check(price, idea)[0]):
                 continue
             size = sizing.size_buy(
                 plan, marks, symbol=idea.symbol, sector=idea.sector, price=price, wanted=wanted,
                 floor_cash=floor, charge=costs.buy_charge, spare=parking.sellable(plan, quote))
-            if size.qty < 1:
-                continue
-            value = round(size.qty * price, 2)
-            self._fund(plan, quote, idea.symbol, value + costs.buy_charge(value), day)
-            self._buy(plan, idea, size.qty, price, day)
-            self._buys.append((idea, size.qty))
-            self.decisions.append({"day": day, "act": "BUY", "symbol": idea.symbol,
-                                   "qty": size.qty, "at": price})
+            if size.qty >= 1:
+                self._plan_buy(plan, idea, size.qty, price, day, quote)
 
 
 class IndexOnce:

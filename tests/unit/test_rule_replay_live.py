@@ -63,19 +63,66 @@ def dive(symbol, day, verdict="BUY", band=(97.0, 102.0), level=90.0, conviction=
             "invalidation_level": level} if band else row
 
 
-def test_a_dive_is_an_idea_from_the_next_close_until_one_that_is_no_buy(tmp_path, no_parking):  # noqa: F811
-    """Dived after day 23's close, so bought on day 24's; the second is turned down by a later
-    dive, the third has no band and gets the live one from the close, the fourth is no BUY."""
-    days = weekdays(32)
-    syms = ("AAA", "BBB", "CCC", "DDD")
-    hist = history(write_store(tmp_path / "eod", days, {s: [bar(100)] * 32 for s in syms}))
-    dives = live.by_session([dive("AAA", days[23]), dive("BBB", days[22], band=(1.0, 2.0)),
-                             dive("BBB", days[23], "NEUTRAL"), dive("CCC", days[23], band=None),
-                             dive("DDD", days[23], "NEUTRAL")], hist)
+def shelf(day, *events):
+    """The shelf's log of one day: ("AAA", "added"), ..."""
+    return [{"ts": f"{day}T08:00:00.{n:06d}+00:00", "event": what, "symbol": symbol, "detail": ""}
+            for n, (symbol, what) in enumerate(events)]
+
+
+def test_the_ideas_are_what_the_shelf_held(tmp_path, no_parking):  # noqa: F811
+    """Shelved after day 23's close, so bought on day 24's. BBB is taken off the next day it is
+    looked at, CCC has no band on record and gets the live one from the close, DDD's analysis
+    kept no verdict, EEE was rated a BUY and never shelved, FFF waits for its second dive's band."""
+    days = weekdays(36)
+    syms = ("AAA", "BBB", "CCC", "DDD", "EEE", "FFF")
+    hist = history(write_store(tmp_path / "eod", days, {s: [bar(100)] * 36 for s in syms}))
+    away = (1.0, 2.0)
+    dives = [dive("AAA", days[23]), dive("BBB", days[22], band=away), dive("CCC", days[23], band=None),
+             dive("DDD", days[23], ""), dive("EEE", days[23]), dive("FFF", days[22], band=away),
+             dive("FFF", days[27]), dive("BBB", days[27])]
+    events = [*shelf(days[27], ("FFF", "redived")),
+              *shelf(days[22], ("BBB", "added"), ("FFF", "added")),
+              *shelf(days[23], ("BBB", "dropped"), ("AAA", "added"), ("CCC", "added"),
+                     ("DDD", "added"))]
+    told = live.by_session(dives, events, hist)
     book = rr.Book(rr.RuleSet("live"), capital=1_000_000.0)
-    rr.walk(hist, days, [book], lambda day: live.learn(book, dives.get(day, []), hist))
-    assert [(t["symbol"], t["day"]) for t in book.trades] == [("AAA", days[25]), ("CCC", days[25])]
+    rr.walk(hist, days, [book], lambda day: live.learn(book, told.get(day, []), hist))
+    assert [(t["symbol"], t["day"]) for t in book.trades] == [
+        ("AAA", days[25]), ("CCC", days[25]), ("FFF", days[29])]
     assert book.counts["ideas without a recorded band"] == 1
+
+
+def test_a_shelf_event_counts_on_its_indian_day(tmp_path):
+    """20:00 UTC is half past one the next morning in India: the next session's close is over
+    before the idea can be bought on it, so it is one of the day after."""
+    days = weekdays(6)
+    hist = history(write_store(tmp_path / "eod", days, {"AAA": [bar(100)] * 6}))
+    late = [{"ts": f"{days[2]}T20:00:00+00:00", "event": "added", "symbol": "AAA"}]
+    told = live.by_session([dive("AAA", days[3])], late, hist)
+    assert [(s, d["dive_date"]) for s, d in told[days[3]]] == [("AAA", days[3])]
+
+
+def test_an_idea_shelved_without_its_dive_on_record_is_counted(tmp_path, no_parking):  # noqa: F811
+    days = weekdays(27)
+    hist = history(write_store(tmp_path / "eod", days, {"AAA": [bar(100)] * 27}))
+    told = live.by_session([], shelf(days[23], ("AAA", "added")), hist)
+    book = rr.Book(rr.RuleSet("live"))
+    rr.walk(hist, days, [book], lambda day: live.learn(book, told.get(day, []), hist))
+    assert not book.trades and book.counts["ideas left out: no dive of their day on record"] == 1
+
+
+def test_what_live_turned_down_for_things_no_price_file_holds():
+    """Surveillance is said in the list of ideas, which a day that opens nothing leaves empty: the
+    last list still speaks. A missing sector is said every day, so each day speaks for itself.
+    The band, a held stock and an old dive are this script's own to find."""
+    digests = {
+        "d1": {"ideas": [{"symbol": "AAA", "outcome": "surveillance"},
+                         {"symbol": "BBB", "outcome": "band"}, {"symbol": "CCC", "outcome": "held"}]},
+        "d3": {"ideas": [], "not_offered": [{"symbol": "DDD", "kind": "sector_unnamed"},
+                                            {"symbol": "EEE", "kind": "stale"}]},
+        "d4": {"ideas": [{"symbol": "AAA", "outcome": "waiting"}], "not_offered": []}}
+    assert live.turned_down(digests, ["d0", "d1", "d2", "d3", "d4"]) == {
+        "d0": set(), "d1": {"AAA"}, "d2": {"AAA"}, "d3": {"AAA", "DDD"}, "d4": set()}
 
 
 def test_orders_from_the_ledger_are_followed(tmp_path, no_parking):  # noqa: F811
@@ -100,17 +147,21 @@ def test_orders_from_the_ledger_are_followed(tmp_path, no_parking):  # noqa: F81
 
 @pytest.fixture
 def root(tmp_path):
-    """A live book that held AAA, was paid in nine times its money, opened BBB on its dive and
-    topped AAA up, all at flat prices, so only the charges differ."""
+    """A live book that held AAA, was paid in nine times its money, opened BBB from its shelf and
+    topped AAA up, all at flat prices, so only the charges differ. CCC was dived and never
+    shelved; DDD was shelved and is under NSE's surveillance."""
     days = weekdays(60)
     write_store(tmp_path / "data" / "market_cache" / "bhavcopy", days, {
-        "AAA": [bar(100)] * 60, "BBB": [bar(100)] * 60, "NIFTYBEES": [bar(200)] * 60})
+        "NIFTYBEES": [bar(200)] * 60, **{s: [bar(100)] * 60 for s in ("AAA", "BBB", "CCC", "DDD")}})
     data = tmp_path / "data"
     (data / "discovery").mkdir()
     (data / "discovery" / "corporate_actions.json").write_text(json.dumps({
         "rows": [], "from": "2019-01-01", "to": "2030-01-01",
         "fetched_on": "2030-01-01"}))
-    (data / "discovery" / "dives.jsonl").write_text(json.dumps(dive("BBB", days[41])) + "\n")
+    (data / "discovery" / "dives.jsonl").write_text("".join(
+        json.dumps(dive(s, days[41])) + "\n" for s in ("BBB", "CCC", "DDD")))
+    (data / "discovery" / "shelf_events.jsonl").write_text("".join(
+        json.dumps(e) + "\n" for e in shelf(days[41], ("BBB", "added"), ("DDD", "added"))))
     book = data / "portfolio" / "primary"
     book.mkdir(parents=True)
     rows = [txn(days[5], "AAA", "BUY", 30, 100, 30, 97_000, source="seed"),
@@ -122,6 +173,10 @@ def root(tmp_path):
                "market_value": 3_000.0 if i < 42 else 35_000.0 if i < 45 else 64_000.0}
               for i, d in enumerate(days)]
     (book / "value_history.jsonl").write_text("".join(json.dumps(v) + "\n" for v in values))
+    (book / "digests").mkdir()
+    (book / "digests" / f"{days[42]}.json").write_text(json.dumps({"deployment": {
+        "regime": "NORMAL", "ideas": [{"symbol": "BBB", "outcome": "bought"},
+                                      {"symbol": "DDD", "outcome": "surveillance"}]}}))
     (book / "portfolio.json").write_text(json.dumps({"holdings": [
         {"symbol": "AAA", "sector": "steel"}]}))
     return tmp_path, days

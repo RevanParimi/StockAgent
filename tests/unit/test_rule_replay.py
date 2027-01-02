@@ -354,6 +354,33 @@ def test_no_more_than_the_day_s_limit_and_the_sector_s_cap(tmp_path, no_parking)
     assert worth <= 70_000 and len(book.trades) == 3
 
 
+def test_a_stock_turned_down_that_day_is_bought_when_it_is_let_through(tmp_path, no_parking):
+    days = weekdays(30)
+    hist = history(write_store(tmp_path / "eod", days, {"AAA": [bar(100)] * 30,
+                                                        "BBB": [bar(100)] * 30}))
+    book = run_book(hist, days, {days[22]: [idea(s, day=days[22]) for s in ("AAA", "BBB")]},
+                    barred={days[23]: {"AAA"}, days[24]: {"AAA"}})
+    assert {t["symbol"]: t["day"] for t in book.trades} == {"BBB": days[24], "AAA": days[26]}
+
+
+def test_earlier_rules_hold_until_their_last_day(tmp_path, no_parking):
+    """One new position a day, each a twelfth of 80%, until day 25; then the live five a day,
+    each a twenty-fifth. 66,666 rupees and 32,000 a position at 100 rupees a share."""
+    days = weekdays(30)
+    syms = [f"S{k}" for k in range(6)]
+    hist = history(write_store(tmp_path / "eod", days, {s: [bar(100)] * 30 for s in syms}))
+    before = rr.RuleSet("before", max_new_per_day=1, target_holdings=12, max_holdings=15)
+    book = run_book(hist, days, {days[22]: [idea(s, day=days[22], sector=s) for s in syms]},
+                    earlier=((days[25], before),))
+    bought = [(t["day"], round(t["value"], -3)) for t in book.trades]
+    assert bought[:2] == [(days[24], 67_000), (days[25], 67_000)]
+    assert [d for d, _ in bought[2:]] == [days[26]] * 4
+    assert all(v == 32_000 for _, v in bought[2:])
+    held = run_book(history(tmp_path / "eod"), days, {days[22]: [idea(s, day=days[22], sector=s) for s in syms]},
+                    rules=rr.RuleSet("two at most", max_holdings=2))
+    assert len(held.trades) == 2
+
+
 def test_an_old_idea_is_not_bought(tmp_path, no_parking):
     days = weekdays(60)
     prices = [bar(100)] * 24 + [bar(110)] * 25 + [bar(100)] * 11     # back in its band too late

@@ -2,14 +2,20 @@
 
 `rule_replay` is worth reading only if, given what the live book was given, it lands near
 it. This read-only report, run by hand, starts from the live book as its ledger left it
-before `--from`, pays in what the owner paid in, offers the deep dives on record as ideas,
-and walks the same sessions three times:
+before `--from`, pays in what the owner paid in, offers as ideas what the live shelf held
+each day, and walks the same sessions three times:
 
 1. **its own trades**: every trade of the live ledger, filled at the next session's open.
    What is left between it and the live book is the fill and the replay's own accounts.
 2. **the rules, with what they cannot replay given**: the top-ups and switches, which read
    forecasts, and the owner's own sales come from the ledger; the rest is decided here.
 3. **the rules alone.**
+
+**What it is told, and from where.** The shelf's own log says which ideas were on it: what a
+dive rated a BUY is not one, since the shelf turns away a full sector and a weaker idea. The
+settings of the day count (`EARLIER`). A stock live turned down for something no price file
+holds (`UNREAD`: NSE's surveillance, no named sector) is turned down here too, from the day's
+digest. The band, the sizes, the limits and the exits are worked out here.
 
 Returns are chained day by day without the money paid in. It prints percentages and counts,
 never a stock or an amount: this is the owner's book. Nothing is written, no network, no
@@ -29,7 +35,7 @@ import json  # noqa: E402
 import logging  # noqa: E402
 from bisect import bisect_right  # noqa: E402
 from collections import Counter, defaultdict  # noqa: E402
-from datetime import date, timedelta  # noqa: E402
+from datetime import date, datetime, timedelta  # noqa: E402
 from pathlib import Path  # noqa: E402
 
 _REPO = Path(__file__).resolve().parents[1]
@@ -46,6 +52,7 @@ from core.config import settings  # noqa: E402
 from core.discovery import price_view  # noqa: E402
 from core.discovery.deep_dive import entry_levels  # noqa: E402
 from core.discovery.shelf import BUY_VERDICTS, plain_verdict  # noqa: E402
+from core.intelligence.rl.nse_calendar import IST  # noqa: E402
 from core.portfolio import advisor, parking, sizing  # noqa: E402
 from scripts import rule_replay as rr  # noqa: E402
 
@@ -54,6 +61,12 @@ NAMES = ("its own trades, at the next open",
          "the rules, with its top-ups, switches and hand sales given", "the rules alone")
 GIVEN = ("ADD", "SWITCH", "")           # "": the owner's own
 INDEX = ("PARK", "UNPARK")
+# PR-036 went live on the morning of 18 Nov 2026: 5 new positions a day, a twenty-fifth each, at most 30.
+EARLIER = (("2026-11-18", rr.RuleSet("before PR-036", max_new_per_day=2, target_holdings=12,
+                                     max_holdings=15)),)
+# Live's reasons to turn an idea down that no price file can show (`autopilot._deploy_check`'s
+# outcomes and `candidates.REFUSAL_KINDS`).
+UNREAD = ("surveillance", "gate", "verdict", "other_company", "sector_unnamed")
 
 
 def _jsonl(path: Path) -> list[dict]:
@@ -126,25 +139,47 @@ def _session_of(day: str, hist: rr.History) -> str:
     return hist.sessions[i - 1] if i else ""
 
 
-def by_session(dives: list[dict], hist: rr.History) -> dict[str, list[dict]]:
-    """The deep dives by the session whose close came before them. A dive keeps its day and
-    counts as made at that day's close (`shelf.decision_time`), so the next session's close is
-    the first to buy on."""
+def by_session(dives: list[dict], events: list[dict], hist: rr.History
+               ) -> dict[str, list[tuple[str, dict | None]]]:
+    """What happened on the live shelf, by the session whose close came before it: a stock and
+    its deep dive of that day when it was put on or dived again, None when it was taken off. A
+    dive keeps its day and counts as made at that day's close (`shelf.decision_time`), so the
+    next session's close is the first to buy on."""
+    made = {(r["symbol"], r["dive_date"]): r for r in dives if r.get("row") == "dive"}
     out = defaultdict(list)
-    for r in sorted((r for r in dives if r.get("row") == "dive"), key=lambda r: r["dive_date"]):
-        out[_session_of(r["dive_date"], hist)].append(r)
+    for e in sorted(events, key=lambda e: e["ts"]):
+        symbol, day = e["symbol"], datetime.fromisoformat(e["ts"]).astimezone(IST).date().isoformat()
+        out[_session_of(day, hist)].append((symbol, None if e["event"] == "dropped" else made.get(
+            (symbol, day), {"symbol": symbol, "dive_date": day, "missing": True})))
     return dict(out)
 
 
-def learn(book: rr.Book, dives: list[dict], hist: rr.History) -> None:
-    """Each dive in turn: a BUY is an idea, anything else ends the one before it. A dive from
-    before 28 Nov was recorded without its band: it gets the live one from the session's close."""
-    bare = {r["symbol"] for r in dives if not r.get("entry_low")}
+def turned_down(digests: dict[str, dict], sessions: list[str]) -> dict[str, set[str]]:
+    """The stocks live turned down for a reason in `UNREAD`, by session. `digests`: each
+    review's deployment record. A day on which nothing could open lists no idea, and the last
+    list still holds; what was not even offered is said every day since it is kept (PR-019)."""
+    asked, left_off, out = set(), set(), {}
+    for day in sessions:
+        said = digests.get(day) or {}
+        if said.get("ideas"):
+            asked = {i["symbol"] for i in said["ideas"] if i["outcome"] in UNREAD}
+        if "not_offered" in said:
+            left_off = {i["symbol"] for i in said["not_offered"] if i["kind"] in UNREAD}
+        out[day] = asked | left_off
+    return out
+
+
+def learn(book: rr.Book, told: list[tuple[str, dict | None]], hist: rr.History) -> None:
+    """Each event of the shelf in turn: a stock put on it is an idea, one taken off is none. A
+    dive from before 28 Nov was recorded without its band: it gets the live one from the
+    session's close."""
+    bare = {symbol for symbol, r in told if r and not r.get("entry_low")}
     f = hist.frame(rr.NEAR_SESSIONS, bare)
     view = price_view.read_view(f, hist.actions(str(f["date"].min()))) if len(f) else None
-    for r in dives:
-        symbol = r["symbol"]
-        if (plain_verdict(r.get("verdict")) not in BUY_VERDICTS
+    for symbol, r in told:
+        if r and r.get("missing"):
+            book.counts["ideas left out: no dive of their day on record"] += 1
+        if (not r or plain_verdict(r.get("verdict")) not in BUY_VERDICTS
                 or not decision_gate.is_actionable(r.get("data_gate"))):
             book.forget(symbol)
             continue
@@ -199,6 +234,7 @@ def compare(root: Path, older: Path | None, start: str = START) -> dict:
     rows = [TransactionRecord(**r) for r in _jsonl(folder / "transactions.jsonl")]
     values = {r["date"]: r for r in _jsonl(folder / "value_history.jsonl")}
     dives = _jsonl(root / settings.DISCOVERY_DATA_DIR / "dives.jsonl")
+    events = _jsonl(root / settings.DISCOVERY_DATA_DIR / "shelf_events.jsonl")
     sectors = {r["symbol"]: r["sector"] for r in dives if r.get("sector")}
     sectors |= {h["symbol"]: h["sector"] for h in rr._json(folder / "portfolio.json")
                 .get("holdings", ()) if h.get("sector")}
@@ -217,20 +253,23 @@ def compare(root: Path, older: Path | None, start: str = START) -> dict:
     hist.to_close(before)
     pf, peaks = start_book(rows, hist, sectors)
     given = [r for r in since if r.verdict in GIVEN]
+    barred = turned_down({d: rr._json(folder / "digests" / f"{d}.json").get("deployment") or {}
+                          for d in days}, days)
     books = []
     for orders, own in ((since, False), (given, True), ([], True)):
         books.append(rr.Book(rr.RuleSet("live"), portfolio=pf.model_copy(deep=True), since=before,
                              regimes=market.regimes, peaks=peaks, flows=flows, own=own,
-                             orders=orders_of(orders, hist, sectors), parks_from=parks))
+                             orders=orders_of(orders, hist, sectors), parks_from=parks,
+                             earlier=EARLIER, barred=barred))
     view = hist.day(before)
     closes = dict(zip(view["symbol"], view["close"].astype(float)))
-    told = by_session(dives, hist)
+    told = by_session(dives, events, hist)
     oldest = (date.fromisoformat(start)
               - timedelta(days=settings.DISCOVERY_REDIVE_AFTER_DAYS)).isoformat()
     sold = {r.symbol: r.date[:10] for r in rows
             if r.side == "SELL" and r.holding_qty_after < 1e-9 and r.date[:10] <= before}
-    first = [r for d in sorted(told) if oldest <= d <= before for r in told[d]
-             if r["dive_date"] > sold.get(r["symbol"], "")]
+    first = [(s, r) for d in sorted(told) if oldest <= d <= before for s, r in told[d]
+             if r is None or r["dive_date"] > sold.get(s, "")]
     for b in books:
         b.equity[before] = sizing.total_equity(b.portfolio, closes)
         b.marks = dict(closes)

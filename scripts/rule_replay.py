@@ -270,6 +270,8 @@ class RuleSet:
     band_above_pct: float | None = None
     stop_atr_mult: float | None = None
     max_new_per_day: int | None = None
+    target_holdings: int | None = None      # a new position asks for the NORMAL share over this
+    max_holdings: int | None = None
     max_sector_pct: float | None = None
     ideas_per_week: int = 7                 # the shelf's new ideas a week (PR-035's read)
 
@@ -307,7 +309,8 @@ def read_rules(path: Path) -> RuleSet:
             if sum(value.values()) <= 0:
                 raise ValueError(f"{path}: weights that add up to nothing")
         elif key != "name":
-            _number(key, value, whole=key in ("max_new_per_day", "ideas_per_week"))
+            _number(key, value, whole=key in ("max_new_per_day", "ideas_per_week",
+                                              "target_holdings", "max_holdings"))
     return RuleSet(**raw)
 
 
@@ -316,7 +319,9 @@ def in_force(rules: RuleSet):
     """The live modules read this version's values inside, and their own again after."""
     given = {"DISCOVERY_SIGNAL_WEIGHTS": rules.weights, "ADVISOR_STOP_ATR_MULT": rules.stop_atr_mult,
              "ADVISOR_MAX_SECTOR_PCT": rules.max_sector_pct,
-             "AUTOPILOT_DEPLOY_MAX_NEW_PER_DAY": rules.max_new_per_day}
+             "AUTOPILOT_DEPLOY_MAX_NEW_PER_DAY": rules.max_new_per_day,
+             "PORTFOLIO_TARGET_HOLDINGS": rules.target_holdings,
+             "PORTFOLIO_MAX_HOLDINGS": rules.max_holdings}
     given = {k: v for k, v in given.items() if v is not None}
     before = {k: getattr(settings, k) for k in given}
     try:
@@ -475,14 +480,18 @@ def _last_rows(near: price_view.PriceView, day: str) -> dict[str, float]:
 class Book:
     """One made-up portfolio under one version of the rules. `portfolio` is a book to go on
     from, as it stood at the close of `since`; `orders` are traded beside the rules' own, or
-    instead of them (`own` False); the index sleeve starts on `parks_from`."""
+    instead of them (`own` False); the index sleeve starts on `parks_from`. `earlier`: the
+    rules in force before a day, ((day, rules), ...), the first day later than today counts.
+    `barred`: the stocks no idea may open that day, for what the price files do not hold."""
 
     def __init__(self, rules: RuleSet, *, capital: float = 10_000_000.0,
                  regimes: dict | None = None, portfolio: Portfolio | None = None,
                  levels_held: dict | None = None, peaks: dict | None = None,
                  flows: dict | None = None, since: str = "", orders: dict | None = None,
-                 own: bool = True, parks_from: str = ""):
-        self.rules = rules
+                 own: bool = True, parks_from: str = "",
+                 earlier: tuple[tuple[str, RuleSet], ...] = (), barred: dict | None = None):
+        self.rules, self._earlier = rules, sorted(earlier, key=lambda x: x[0])
+        self.barred = barred or {}
         self.portfolio = portfolio or Portfolio(user_id=USER, cash_deployable=capital,
                                                 capital_in=capital, autopilot=True)
         self.regimes = regimes or {}
@@ -506,6 +515,9 @@ class Book:
         self._regime: str | None = None
         self._last = since
         self._broke: set[str] = set()
+
+    def rules_on(self, day: str) -> RuleSet:
+        return next((r for until, r in self._earlier if day < until), self.rules)
 
     # -- what it follows
     def symbols(self) -> set[str]:
@@ -773,6 +785,7 @@ class Book:
                 break
             price = closes.get(idea.symbol)
             if (price is None or idea.symbol in leaving
+                    or idea.symbol in self.barred.get(day, ())
                     or any(h.symbol == idea.symbol for h in plan.holdings)
                     or not sizing.entry_check(price, idea)[0]):
                 continue
@@ -790,6 +803,9 @@ class IndexOnce:
         self.cash, self.units, self.price, self._last = capital, 0.0, 0.0, ""
         self.rules = RuleSet("NIFTYBEES, bought once")
         self.equity: dict[str, float] = {}
+
+    def rules_on(self, day: str) -> RuleSet:
+        return self.rules
 
     def symbols(self) -> set[str]:
         return {parking.PARK_SYMBOL}
@@ -826,12 +842,12 @@ def walk(hist: History, days, books, after_close=lambda day: None) -> None:
         hist.to_open(day)
         view = near(names)
         for b in books:
-            with in_force(b.rules):
+            with in_force(b.rules_on(day)):
                 b.open(day, view)
         hist.to_close(day)
         view = near(names)
         for b in books:
-            with in_force(b.rules):
+            with in_force(b.rules_on(day)):
                 b.close(day, view, hist)
         after_close(day)
 

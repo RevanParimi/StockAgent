@@ -1,7 +1,7 @@
 # PR-026: replay the fixed rules on past years (build sheet, 2 Jan 2027)
 
-Lane: **decision path** (its answers will change rules; fresh-session review). Status: **in progress: scripts and tests on `story/PR-026`; set beside the live book, the weights question not run yet**.
-Sessions: autopilot 0102-1218-p9 (the design, base `34e3676c`) 0102-1224-p10 (the fetch started, the live code read) 0102-1229-p11 (the script and its tests) and 0102-1247-p12 (real screens, the live comparison), all Opus 5.6. This sheet becomes the receipt when the code is built.
+Lane: **decision path** (its answers will change rules; fresh-session review). Status: **in progress: scripts and tests on `story/PR-026`; the gap to the live book explained, the weights question not run yet**.
+Sessions: autopilot 0102-1218-p9 (the design, base `34e3676c`) 0102-1224-p10 (the fetch started, the live code read) 0102-1229-p11 (the script and its tests) 0102-1247-p12 (real screens, the live comparison) and 0102-1303-p13 (the gap explained), all Opus 5.6. This sheet becomes the receipt when the code is built.
 
 ## What was measured before designing
 
@@ -168,10 +168,36 @@ run does not follow every stock it ever liked, and a day's filtered rows are kep
 
 - The starting book is worth what the record says (0.000% apart) and every ledger row's share count was met, so the accounts are right.
 - Row 2 is the fill a session later; two top-ups and one exit of 31 Dec fill after the last day.
-- **Not explained yet:** rows 3 and 4 buy other stocks than live did, from the same dives. Until that is known, "lands near the live book" is **not met**.
+- Rows 3 and 4 buy other stocks than live did, from the same dives: explained and corrected in session 5.
 - 76 ideas had no recorded band and got the live one from their day's close. 32 sessions say nothing about which book is better.
 
 `industries.csv` is in the `older` folder (751 companies).
+
+## Session 5, 2 Jan (autopilot 0102-1303-p13): why the rules bought other stocks, and holidays in the price files
+
+Commit `3b0d34d8`, 58 tests pass (48 and 10; the full suite has not run). **Cause:** the replay offered every dive rated BUY. Live buys only from its
+shelf, which turns away a full sector and a weaker idea (3 a sector and 20 in all until 18 Nov, then 6 and 45). All 29 of live's new positions were on it.
+Three inputs are now read from the record, each with a test that failed first; none was chosen by its result:
+
+- the ideas come from the shelf's own log (`shelf_events.jsonl`), each with its dive of that day;
+- 16 and 17 Nov run under the settings of those days (2 new a day, a twelfth each, at most 15: PR-036 came on the morning of 18 Nov);
+- a stock live turned down for what no price file holds (surveillance, no named sector) is turned down here, from the day's digest.
+
+| Book | Return | From live | Widest on a day | In stocks | New positions | Of live's 29 | Same day |
+|---|---|---|---|---|---|---|---|
+| live | -2.95% | | | 72.7% | 29, and 2 by switch | | |
+| its own trades, at the next open | -3.38% | -0.43 | 0.46 | 69.8% | 31 | 29 | 29 |
+| the rules, its top-ups and switches given | -2.27% | +0.68 | 0.72 | 68.4% | 30 | 26 | 24 |
+| the rules alone | -0.99% | +1.96 | 1.96 | 65.4% | 34 | 27 | 23 |
+
+**Each position that still differs** (row 3): one bought on 16 Nov has a dive on record without its verdict (its row was rebuilt from the shelf's log), so it is
+no idea here, and two others come a day early in its place. Two bought on 27 Nov were not on live's list that day; why was not kept before 14 Dec (PR-019), and
+PR-047's rule began about then. They fill the 30 places, so live's two of 30 Nov find none. Row 4 is without live's 28 top-ups, which read forecasts.
+"Lands near the live book" is **met for row 3**; row 4's 1.96 points were not split further. A shelf drop on a weekday counts from the next close.
+
+**Holidays in the price files, found before the run.** NSE's archive answers a holiday with the session before it, and `bhavcopy.fetch_day` writes the day asked
+for on it. 63 of the 1,250 older files are such copies (symbol, close and volume all equal), and 2 of production's 550 (20 Nov and 25 Dec 2024, [B-446](../BACKLOG.md)).
+Each would be a session that never was. 1,250 less 63 is 1,187, about what was expected. **They must be left out before the question is run.**
 
 ## Owed
 

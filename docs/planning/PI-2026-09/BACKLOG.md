@@ -1075,3 +1075,11 @@ hook after a call gets that end folder as `cwd` (`effect_check.py`, `hook`), and
 recorded command, was read there. With the start folder the replay says "confirmed". It recurs with any such line.
 **Would do:** keep the `cwd` of the hook before the call and judge the line from it (a test first).
 **Trigger:** the next change to `effect_check.py`, or a second false alert.
+
+## B-446 — an NSE holiday can be stored as a session with the day before's prices (filed 2 Jan 2027, PR-026)
+
+`bhavcopy.fetch_day` writes the day it asked for on the rows and never reads the file's own date (`DATE1`). Asked for a holiday, NSE's archive
+answers with the session before it. `sync_recent` asks only for days the holiday list calls sessions, so it happens when that list misses one: production
+holds 20 Nov 2024 (an election holiday) and 25 Dec 2024 as copies of the day before, 2 of 550 files. Both are older than the 252 sessions the signals read, so
+no screen is touched today. The next unplanned holiday would be stored the same way and count as one flat session in the signals and the stops.
+**Recommended:** light; `fetch_day` returns None when the file's date is not the day asked for, with a test on a holiday's file, and the two copies are removed.

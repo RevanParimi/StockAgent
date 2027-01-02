@@ -1,7 +1,11 @@
-# PR-026: replay the fixed rules on past years (build sheet, 2 Jan 2027)
+# PR-026: replay the fixed rules on past years (receipt and build sheet, 2 Jan 2027)
 
-Lane: **decision path** (its answers will change rules; fresh-session review). Status: **in progress: scripts and tests on `story/PR-026`; the gap to the live book explained, the weights question not run yet**.
-Sessions: autopilot 0102-1218-p9 (the design, base `34e3676c`) 0102-1224-p10 (the fetch started, the live code read) 0102-1229-p11 (the script and its tests) 0102-1247-p12 (real screens, the live comparison) and 0102-1303-p13 (the gap explained), all Opus 5.6. This sheet becomes the receipt when the code is built.
+Lane: **decision path** (its answers will change rules; fresh-session review). Status: **review required: built on `story/PR-026` (`022b34cf`), the weights question answered: no gain shown, the weights stay**.
+Sessions: autopilot 0102-1218-p9 (the design, base `34e3676c`) 0102-1224-p10 (the fetch started, the live code read) 0102-1229-p11 (the script and its tests) 0102-1247-p12 (real screens, the live comparison) 0102-1303-p13 (the gap explained) and 0102-1315-p14 (holidays, the run, documents), all Opus 5.6.
+
+| Task | What it does | Before | It helped if | After |
+|---|---|---|---|---|
+| PR-026 (built, review next) | replays the fixed rules over past years, without the AI's verdicts | a rule change waits months for live trades; the live weights were never tested on the whole market | the live rules' replay since 16 Nov lands near the live book, and the weights question gets one of its written answers | 0.68 points from the live book over 32 sessions with its top-ups and switches given (1.96 without); the question's answer over 282 weeks: no gain shown, the weights stay |
 
 ## What was measured before designing
 
@@ -197,8 +201,58 @@ PR-047's rule began about then. They fill the 30 places, so live's two of 30 Nov
 
 **Holidays in the price files, found before the run.** NSE's archive answers a holiday with the session before it, and `bhavcopy.fetch_day` writes the day asked
 for on it. 63 of the 1,250 older files are such copies (symbol, close and volume all equal), and 2 of production's 550 (20 Nov and 25 Dec 2024, [B-446](../BACKLOG.md)).
-Each would be a session that never was. 1,250 less 63 is 1,187, about what was expected. **They must be left out before the question is run.**
+Each would be a session that never was. 1,250 less 63 is 1,187, about what was expected. **They must be left out before the question is run.** Done in session 6.
+
+## Session 6, 2 Jan (autopilot 0102-1315-p14): holidays left out, and the question's answer
+
+**Holidays.** `holiday_files` leaves out a day whose stocks, closes and volumes are all the session's before it, and the report counts them: 65 of 1,800
+files, 1,735 sessions left, 245 to 252 a year (8 Aug 2022 is the one real session NSE's archive would not give). The test failed first. The live comparison's
+figures are the same to the last digit, as they should be: both of production's copies are from 2024.
+
+**The run** (once, 26 minutes, on `a8895ef8`; 31 Dec 2020 to 1 Jan 2027, 314 weekly screens of 1,215 to 2,190 companies). Output kept in the git-ignored
+`analysis_data/pr-026/question-2027-01-02.json`.
+
+**Verdict by the rule written before the run: no gain shown, the weights stay.**
+
+| The rule asked of B (more on momentum), on 282 clean weeks | Needed | Found | |
+|---|---|---|---|
+| mean lead over A at 30 sessions | +0.5 points or more | +0.32 | not met |
+| its t value (Newey-West, 6 lags) | 2 or more | 1.47 | not met |
+| mean lead at 10 sessions | above 0 | +0.02 | met |
+| years ahead | two thirds | 4 of 6 (2021 +0.80, 2022 -0.07, 2023 +0.59, 2024 +0.52, 2025 -0.55, 2026 +1.04) | met |
+| B's book less A's at the end | above 0 | -6.2 points | not met |
+| B's worst fall deeper than A's by | 5 points at most | 7.0 | not met |
+
+| Book, 31 Dec 2020 to 9 Jul 2026 | Return | A year | Worst fall | Buys | Turnover a year | Costs |
+|---|---|---|---|---|---|---|
+| A, the live weights | +231.4% | +24.2% | -25.4% | 533 | 3.0 | 4.3% |
+| B, more on momentum | +225.1% | +23.8% | -32.4% | 577 | 3.3 | 4.6% |
+| NIFTYBEES, bought once | +70.6% | +10.2% | -16.1% | | | |
+
+- **The weeks the idea came from would have said yes.** The 29 later weeks, shown and never counted, have B ahead by +1.29 points at 30 sessions, t 2.41.
+  The card's first plan, "the last third decides", would have confirmed the idea with the weeks it was born in.
+- **The distance to NIFTYBEES is not a finding.** The rules buy smaller companies, equally weighted, filled at the open whatever the size, and no
+  size-matched index stands beside them. Only A against B was asked. Nor does it say what the live book, with its analysis, would have made.
+- Insider buying was dark in every week and bulk deals in one. 1,452 days had no recorded regime and ran as NORMAL. Of some 14,000 picks a version at 30
+  sessions, 36 (A) and 42 (B) stopped trading on the way and count at their last close; 26 and 35 were left out.
+- Nothing goes to PR-014-R2 (11 Jan): B did not pass. No weight, setting or live module was changed.
+
+**Checked by another road:** for the screens of 11 Mar 2022 and 4 Aug 2023, a separate script blended the ranks, cut at 45 and worked the returns out from the
+raw files. Same 45 stocks in all four cases; 180 returns at each horizon agree but for two stocks with a split, whose raw prices fall 80.7% and 67.4% and
+which the replay converts.
+
+**After the run** only the holiday check changed (`50be2525`: each file is opened once; 4.2 s became 1.0 s, the same 65 files and 1,735 sessions), and two slow tests
+took 30 fewer sessions each (65 and 53 s became 17 and 15 s, with four screens still, and the look-ahead test still has a screen on each side of its cut).
+
+**Tests and guards on `022b34cf`:** 59 of the story's own pass (in two parts, 84 and 103 s). `proof main..HEAD`: proven, they fail without the change. All nine
+of CI's document and code guards pass. Full suite: started 13:48 in the clean copy; its result is read by the next session (`autopilot.sh suite result`).
+
+**Self-review of the whole diff (2,498 lines):** no finding left open. It changes no live module: two scripts, two test files, the living documents and the map.
+
+**Changed files:** `scripts/rule_replay.py`, `scripts/rule_replay_live.py`, `tests/unit/test_rule_replay.py`, `tests/unit/test_rule_replay_live.py`; KT section 13,
+PRODUCT_MAP, CODEBASE, testing guide 06-AE, M11 (page, map module, Atlas), `model.json`, `TREES.md`, `atlas.html`. Base `da3ebc2d`, diff digest
+`fffe21be73877b30` (`git diff main...story/PR-026 | sha256sum`).
 
 ## Owed
 
-The resume file's list, then a fresh review.
+The suite's result on `022b34cf`, then a fresh review by a session that did not build it.

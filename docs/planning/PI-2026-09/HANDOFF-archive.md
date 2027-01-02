@@ -1,5 +1,9 @@
 # HANDOFF archive - PI-2026-09
 
+## From 'Now', left on 2 Jan 2027 (autopilot 0102-1315-p14)
+
+- **Watches:** `CLEAN-003-W1` and `SA-029-W2` **passed** (1 Jan).
+
 ## FIX-098, moved from Now to make room, 2 Jan 2027
 
 - **[FIX-098](evidence/FIX-098-review.md) done 31 Dec, live** (merged `2e865194`): growth is a year's growth, only EBITDA is called EBITDA, and

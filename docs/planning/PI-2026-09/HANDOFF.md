@@ -6,7 +6,7 @@
   window's push must be live before 23:45. [HARNESS-43](evidence/HARNESS-43.md) done: the gate now checks the links.
 - **Live: `7cffa62`** (pushed 2 Jan about 00:30; deploy SUCCESS, CI green): DATA-3 step 1; before it `b9ac9f0`, the code of the 13:34 push (FIX-097, 099, 104,
   SA-028 step 1, DATA-2, DATA-4, OPS-009) and records. FIX-083 to 096: of them only 088 and 096 are seen working.
-- **Watches:** `CLEAN-003-W1` and `SA-029-W2` **passed** (1 Jan). Railway's health check may now be set (B-433, in a push window).
+- Railway's health check may now be set (B-433, in a push window).
 - **Evening triage, 1 Jan** (12 causes, no P0, all marked). 39/40: a holding bought 31 Dec, no forecast row before
   4 Jan (`e3d9ebe1ab`, `fef17efa`, `09505e44`, `2fe503bc`) ─► [FIX-105](stories/FIX-105.md); again on 4 Jan. The 31 Dec
   holiday fallback (`135497ee`, `8f0c47af`, new-kinds `16d3e4e4`, `572efbc8`) ─► FIX-104, its 2027 list is live.
@@ -28,7 +28,8 @@
   23:45 audit job; its mail is off until `LEARN-1-W1` (from 3 Jan). [HARNESS-41](evidence/HARNESS-41.md) done 2 Jan (B-440).
 - **[PR-049](evidence/PR-049.md) done 2 Jan** (light): the search shadow also asks Ateve; recorded, read by nothing; goes with
   the next push. `PR-049-W1` from 5 Jan, `W2` from 18 Jan.
-- **[PR-026](evidence/PR-026-resume.md) next:** `story/PR-026`; skip holiday files, then the run.
+- **[PR-026](evidence/PR-026-implementation.md) built, review next** (`story/PR-026`; suite running from 13:48): more momentum
+  shows no gain over 282 weeks, the weights stay.
 - **[PAPER-5](stories/PAPER-5.md)** (the blind scorer) is still queued from 28 Dec.
 - **New tasks, 29 Dec** (yours; [research](evidence/DATA-RESEARCH-2026-12-29.md)): **[DATA-4](evidence/DATA-4-review.md) live** (a trade
   names its advice, its analysis and the code; `DATA-4-W1`, 4 to 22 Jan; B-418). Then [LEARN-1](evidence/LEARNING-2026-12-29.md).

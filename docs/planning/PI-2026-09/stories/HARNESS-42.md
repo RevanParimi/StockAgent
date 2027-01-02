@@ -5,7 +5,7 @@ Status lives in [STATE.json](../STATE.json). Origin: The owner's inbox, 1 Jan 20
 
 | Task | What it does | Before | It helped if | After |
 |---|---|---|---|---|
-| HARNESS-42 (planned) | Records the reviewed and merged commits and compares their code; reports for two weeks, then blocks | a verdict is a note only; 1 of 3 comparable stories changed after its review (FIX-097) | names FIX-097 on past stories and passes FIX-099 and FIX-104, with no false alarm in two weeks | not built yet |
+| HARNESS-42 (planned) | Records the reviewed and merged commits and compares their code; reports for two weeks, then blocks | a verdict is a note only; 1 of 3 comparable stories changed after its review (FIX-097) | names FIX-097 on past stories and passes FIX-099 and FIX-104, with no false alarm in two weeks | live on the box, reporting only: names FIX-097, passes FIX-099 and FIX-104; false alarms being measured until 13 Jan |
 
 ## What to build
 

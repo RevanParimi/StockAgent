@@ -4,8 +4,8 @@ Lane: decision path, Opus. Branch **`story/DATA-3-step2`**, tip `996ea8c7`; noth
 What was done and checked: [the receipt](DATA-3-implementation.md), "Step 2", phases 5 to 8. The findings: [the review](DATA-3-review.md).
 
 ## Next
-1. `autopilot.sh suite result 996ea8c7`: 0 is a pass. Anything else: read the log it names, fix on the branch, new commit, new suite.
-   If main's code moved (`git diff --name-only 996ea8c7...main`, documents left out), merge main and run the suite on that commit.
+1. The suite on `996ea8c7` **passed** (2 Jan 06:17). HARNESS-42 then moved main's code: on the branch **merge main** first
+   (`generate.py` if the map conflicts), so the review reads it; the suite runs on that commit before the story is done.
 2. A **fresh review** of `git diff main...story/DATA-3-step2` by a session that built none of step 2 and reviewed none of it: not p8, p9, p10,
    p12, p13, p15, p16, p17, p18 or p19 of 2 Jan. It reads the diff itself.
 3. Accepted: merge with `git merge --no-ff`; the row's `reviewed_revision` and `merged_revision` take one hash each, nothing else

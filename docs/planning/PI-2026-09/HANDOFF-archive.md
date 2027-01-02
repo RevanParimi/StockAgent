@@ -1,5 +1,10 @@
 # HANDOFF archive - PI-2026-09
 
+## PR-026, moved from Now on acceptance, 2 Jan 2027
+
+- **[PR-026](evidence/PR-026-implementation.md) built**, no gain shown, the weights stay (`story/PR-026`, suite passed); review
+  half done: [notes](evidence/PR-026-review.md), next.
+
 ## From 'Now', left on 2 Jan 2027 (autopilot 0102-1350-p15)
 
 - **Promoted 25 Dec** (yours): PR-025, 024, 021, 026, 023, 022, SA-028, after the money fixes; each only records or

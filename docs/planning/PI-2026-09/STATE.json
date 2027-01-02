@@ -8,9 +8,9 @@
     "report": "docs/audit/2026-09-10-repository-production-review.md",
     "production_modified": false
   },
-  "active_task": "PR-026",
-  "next_task": "PR-026",
-  "next_phase": "PR-026's fresh review, half done: read the diff, then do 'Not done' in evidence/PR-026-review.md, first the lead by other code with renamed companies' splits matched; then the verdict. Then PR-023: run step 1's tests (story/PR-023, its resume file), then step 2. No test while a push's suite runs (from 15:00). EXAM-2's dry run: look 17:00. PAPER-3: look 5 Jan. LEARN-1 must be live before 23:45 today; LEARN-1-W1 from 3 Jan. PR-049-W1 from 5 Jan. HARNESS-37 part 2 from 18 Jan. A P0 goes before all.",
+  "active_task": "PR-023",
+  "next_task": "PR-023",
+  "next_phase": "PR-023: run step 1's tests (story/PR-023; evidence/PR-023-resume.md says how), then step 2. No test while a push's suite runs (the window is open from 15:00 to 17:05). EXAM-2's dry run: look 17:00. Then FIX-107, before PR-014-R2 (11 Jan). PAPER-3: look 5 Jan. LEARN-1 must be live before 23:45 today; LEARN-1-W1 from 3 Jan. PR-049-W1 from 5 Jan. HARNESS-37 part 2 from 18 Jan. A P0 goes before all.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {"id": "PR-049-W1", "story": "PR-049", "due_ist": "after the analyses of Mon 4 Jan 2027 on a deploy carrying PR-049; first look Tue 5 Jan 2027, deadline Tue 12 Jan 2027", "status": "pending", "check": "Read only on production: data/logs/search_shadow.jsonl, the rows since the deploy, each `ateve` entry's status, reason, seconds, http_status, results and how many have a strong date. Pass, over at least 5 rows: Ateve answered (ok or empty) 9 of 10 it was called for, no 'ATEVE_API_KEY is not set', Exa's entries answer as before. Fail: a FIX card; the variable first.", "trigger": "The first continue from Tue 5 Jan 2027.", "record_in": "docs/planning/PI-2026-09/evidence/PR-049.md (Production) and STATE/HANDOFF"},
@@ -7736,22 +7736,18 @@
       "points": 6,
       "priority": "P2",
       "scope": "planned",
-      "scope_note": "Promoted ahead of PR-014-R2 (11 Jan 2027): a read-only replay that changes no rule, so that it is ready when R2 asks which rule to change. Changing a rule from its answers waits for R2. 25 Dec 2026, about 12:00 IST, the owner in a manual chat: 'If i was the one told to pause, check if they can be used now as we are out of tasks for account a', 'do not ask me to review ... you need to review'. Before: Paused until its start condition is met and the owner promotes it (edge roadmap, stage 4). Starts when: PR-019 names a rule worth changing, or PR-014-R2 has been read.",
-      "status": "review_required",
+      "status": "done",
       "origin": "owner decision 2026-11-15 (session stockagent-main-c5 [7eec65]): every gap on the edge roadmap becomes a card (docs/planning/PI-2026-09/EDGE-ROADMAP.md)",
-      "depends_on": [
-        "PR-016"
-      ],
+      "depends_on": ["PR-016"],
       "review_lane": "decision path: fresh-session review (AGENTS.md step 4)",
-      "sequencing_note": "Edge roadmap, stage 4.",
       "implementation_receipt": "docs/planning/PI-2026-09/evidence/PR-026-implementation.md",
-      "review_receipt": null,
-      "reviewed_revision": null,
-      "production_verification": {
-        "status": "not_started",
-        "evidence": null
-      },
-      "blocked_reason": null
+      "review_receipt": "docs/planning/PI-2026-09/evidence/PR-026-review.md",
+      "reviewed_revision": "022b34cfea1a0e0f86170d397c42345ae513b957",
+      "merged_revision": "1bfe7f86124a0962e3ffd55e7ef7b20b62e45a8b",
+      "routed_findings": ["FIX-107"],
+      "production_verification": {"status": "not_applicable", "evidence": "A read-only report run by hand; no job, screen or live rule calls it."},
+      "blocked_reason": null,
+      "archived_detail": "docs/planning/PI-2026-09/STATE-tasks-archive.json"
     },
     {
       "id": "PR-023",
@@ -7770,6 +7766,29 @@
       "review_lane": "decision path: fresh-session review (AGENTS.md step 4)",
       "sequencing_note": "Edge roadmap, stage 3.",
       "implementation_receipt": "docs/planning/PI-2026-09/evidence/PR-023-implementation.md",
+      "review_receipt": null,
+      "reviewed_revision": null,
+      "production_verification": {
+        "status": "not_started",
+        "evidence": null
+      },
+      "blocked_reason": null
+    },
+    {
+      "id": "FIX-107",
+      "title": "The replay follows a company through a change of name",
+      "story": "docs/planning/PI-2026-09/stories/FIX-107.md",
+      "sprint": "routed",
+      "points": 2,
+      "priority": "P2",
+      "scope": "planned",
+      "status": "todo",
+      "origin": "Fresh review of PR-026, 2 Jan 2027: a renamed company's splits, bonuses and demergers are not converted in the replay. Before the replay answers another question (PR-014-R2, 11 Jan 2027).",
+      "depends_on": [
+        "PR-026"
+      ],
+      "review_lane": "decision path: fresh-session review (AGENTS.md step 4)",
+      "implementation_receipt": null,
       "review_receipt": null,
       "reviewed_revision": null,
       "production_verification": {
@@ -9280,6 +9299,7 @@
     {"date": "2027-01-02", "event": "HARNESS-43 (autopilot 0102-1114-p7, Sonnet 5.6, light): done. The push gate now runs check_kt_docs, check_watches and the map check before the suite (agent-harness f185889); on e9f14e5 it holds and names the broken link. Harness suite 1,926 tests green, Opus check accepts. B-444, B-445 filed."},
     {"date": "2027-01-02", "event": "PR-049 (autopilot 0102-1136-p8, Sonnet 5.6, light): done. The search shadow also asks Ateve directly (its own key, budget 200 a week), recorded and read by nothing; ATEVE_API_KEY set in production with no redeploy; goes live with the next push. PR-049-W1 from 5 Jan, W2 from 18 Jan."},
     {"date": "2027-01-02", "event": "PR-026 built, review required (autopilot 0102-1218-p9 to 0102-1315-p14, Opus 5.6, decision path): story/PR-026 at 022b34cf. The weights question, by the rule written before the run: no gain shown over 282 clean weeks (+0.32 points, t 1.47; the book 6.2 points behind, its worst fall 7.0 deeper), the weights stay. 65 holiday files left out. Proven; the full suite runs in the clean copy, its result read by the fresh review."},
-    {"date": "2027-01-02", "event": "PR-023 begun (autopilot 0102-1350-p15, Opus 5.6, decision path): three of the five rules measured on the 86 companies production's store holds (cash under 60% of profit: 11 of 74; receivables outrunning sales: 6 of 66; debt up on negative cash: 0 of 66), the card's two thresholds kept, the design written. No product code yet; handed over at the context budget."}
+    {"date": "2027-01-02", "event": "PR-023 begun (autopilot 0102-1350-p15, Opus 5.6, decision path): three of the five rules measured on the 86 companies production's store holds (cash under 60% of profit: 11 of 74; receivables outrunning sales: 6 of 66; debt up on negative cash: 0 of 66), the card's two thresholds kept, the design written. No product code yet; handed over at the context budget."},
+    {"date": "2027-01-02", "event": "PR-026 accepted by a fresh review and merged (autopilot 0102-1404-p17, 0102-1407-p18 and 0102-1445-p19, Opus 5.6, decision path): 022b34cf, merge 1bfe7f86. The lead worked out again by other code is the same (+0.318, t 1.47), and +0.327, t 1.50 with renamed companies' splits matched: no gain shown, the weights stay. One medium finding, those splits, is FIX-107. Production: not applicable."}
   ]
 }

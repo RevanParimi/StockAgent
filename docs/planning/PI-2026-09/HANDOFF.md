@@ -27,8 +27,8 @@
   23:45 audit job; its mail is off until `LEARN-1-W1` (from 3 Jan). [HARNESS-41](evidence/HARNESS-41.md) done 2 Jan (B-440).
 - **[PR-049](evidence/PR-049.md) done 2 Jan** (light): the search shadow also asks Ateve; recorded, read by nothing; goes with
   the next push. `PR-049-W1` from 5 Jan, `W2` from 18 Jan.
-- **[PR-026](evidence/PR-026-implementation.md) built**, no gain shown, the weights stay (`story/PR-026`, suite passed); review
-  half done: [notes](evidence/PR-026-review.md), next.
+- **[PR-026](evidence/PR-026-review.md) accepted 2 Jan**, merged: no gain shown, the weights stay. Before its next question:
+  [FIX-107](stories/FIX-107.md), renamed companies' splits.
 - **[PR-023](evidence/PR-023-implementation.md) in progress** (accounting red flags, report only): all five rules measured; step 1
   of 3 on `story/PR-023`, its tests not run yet. Next: [its resume file](evidence/PR-023-resume.md).
 - **[PAPER-5](stories/PAPER-5.md)** (the blind scorer) is still queued from 28 Dec.

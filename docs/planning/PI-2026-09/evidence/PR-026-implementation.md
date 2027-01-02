@@ -1,11 +1,11 @@
 # PR-026: replay the fixed rules on past years (receipt and build sheet, 2 Jan 2027)
 
-Lane: **decision path** (its answers will change rules; fresh-session review). Status: **review required: built on `story/PR-026` (`022b34cf`), the weights question answered: no gain shown, the weights stay**.
+Lane: **decision path** (its answers will change rules; fresh-session review). Status: **accepted by a [fresh review](PR-026-review.md) on 2 Jan 2027 at `022b34cf` and merged; the weights question answered: no gain shown, the weights stay**.
 Sessions: autopilot 0102-1218-p9 (the design, base `34e3676c`) 0102-1224-p10 (the fetch started, the live code read) 0102-1229-p11 (the script and its tests) 0102-1247-p12 (real screens, the live comparison) 0102-1303-p13 (the gap explained) and 0102-1315-p14 (holidays, the run, documents), all Opus 5.6.
 
 | Task | What it does | Before | It helped if | After |
 |---|---|---|---|---|
-| PR-026 (built, review next) | replays the fixed rules over past years, without the AI's verdicts | a rule change waits months for live trades; the live weights were never tested on the whole market | the live rules' replay since 16 Nov lands near the live book, and the weights question gets one of its written answers | 0.68 points from the live book over 32 sessions with its top-ups and switches given (1.96 without); the question's answer over 282 weeks: no gain shown, the weights stay |
+| PR-026 (done) | replays the fixed rules over past years, without the AI's verdicts | a rule change waits months for live trades; the live weights were never tested on the whole market | the live rules' replay since 16 Nov lands near the live book, and the weights question gets one of its written answers | 0.68 points from the live book over 32 sessions with its top-ups and switches given (1.96 without); the question's answer over 282 weeks: no gain shown, the weights stay |
 
 ## What was measured before designing
 
@@ -255,4 +255,4 @@ PRODUCT_MAP, CODEBASE, testing guide 06-AE, M11 (page, map module, Atlas), `mode
 
 ## Owed
 
-The suite's result on `022b34cf`, then a fresh review by a session that did not build it.
+Nothing. The suite passed on `022b34cf` and the fresh review accepted it; what it found is [FIX-107](../stories/FIX-107.md).

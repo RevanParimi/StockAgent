@@ -3349,6 +3349,14 @@
       "fields": {
         "scope_note": "1 Jan 2027: step 1 (the run logs and the older versions of the learning's files) is accepted and merged. Left is step 2 (the large tables of telemetry.db, score_history_archive, the learning's dated files), its own phase and fresh review. 2 Jan: measured, only request_attempts moves; B-429 (a) is fixed on story/DATA-3-step2 (b2a73d6d), (b) stays in BACKLOG since no console row is removed. B-431 goes with it. Built (7f3988ce), suite passed; the fresh review of 2 Jan asks for changes: run_cost.py misses rows of a run whose id is used again weeks later. Fixed the same day (77639b8c), suite passed; the second fresh review asks for changes: run_cost.py's list of latest runs differs, and typed text can reach the bucket. Both fixed and proven (996ea8c7). The third fresh review accepts 8881dd38 (main merged in), provided its suite passes; then merge: evidence/DATA-3-review.md, last section. Passed and merged 2 Jan (bfc0b511); step 1 was reviewed at 74b0f9c2, merged as 1c32daa7."
       }
+    },
+    {
+      "id": "PR-026",
+      "moved": "2027-01-02",
+      "fields": {
+        "scope_note": "Promoted ahead of PR-014-R2 (11 Jan 2027): a read-only replay that changes no rule, so that it is ready when R2 asks which rule to change. Changing a rule from its answers waits for R2. 25 Dec 2026, about 12:00 IST, the owner in a manual chat: 'If i was the one told to pause, check if they can be used now as we are out of tasks for account a', 'do not ask me to review ... you need to review'. Before: Paused until its start condition is met and the owner promotes it (edge roadmap, stage 4). Starts when: PR-019 names a rule worth changing, or PR-014-R2 has been read.",
+        "sequencing_note": "Edge roadmap, stage 4."
+      }
     }
   ]
 }

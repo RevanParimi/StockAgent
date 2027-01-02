@@ -60,3 +60,72 @@ a try, so this can come back (B-437).
 `faults` judge cases yet), 15 (a judge's usage limit makes the solver sit again; planted and real faults not shown apart).
 Finding 3's tool results are not searched. The sentence above that a peek "counts 0 and is named" holds only for what the
 search sees.
+
+## 2 January 2027 (autopilot 0102-0900-p2, Sonnet 5.6): the parked test fixed, then the second Opus check
+
+**Done.** The peek search's `/tmp` allowance now holds only for a path named as `/tmp/...`, so a `..` route out of the copy
+is seen (the failing test of the parked phase). Finding 10: the judges' test now asks every way marking asks a judge
+(four hand-written `faults` cases in `keys/judge_cases.json`). The report shows a review's planted and real faults apart.
+`room/` is in the exam's README and BLUEPRINT. The three new or changed tests failed on the old code; then 169 passed.
+Re-frozen (715, all as frozen).
+
+**Judges' own test: failed.** On DI-117f22e the tie judge read two faults as one (`{"grades": ["full"]}` twice), which is
+refused, so `NoVerdict`. Nothing was written: `items/judge_test.json` is the old 42-case pass.
+
+**Second Opus check (base `262d310`): changes requested.** "The full dry run would reliably catch none of the seven."
+
+1. Every judge call kills every process of ours working under `/tmp` (`judge.py:59` gives `/tmp/judge-x`, `solve.run` sweeps
+   its parent). Fix: a subfolder as the judge's working folder; test which folder is swept. **No judge call before this.**
+2. Honest work zeroed as a peek (`solve.py` `outside`/`peeks`): five honest calls of the real smoke session CO-c75396a
+   (its own `/tmp/claude-<uid>/<slug of its copy>/` output, `ln -s .../StockAgent/.stockai` without a slash,
+   `/tmp/baseline-head.*`); also `cd /tmp`, `ls /tmp/`, `PYTHONPATH=<copy>:<copy>/src`, `cat /proc/cpuinfo`, `ls ~`,
+   `grep -A 3 "/home/" core`. Use the smoke session as a test; mark a flagged answer anyway and keep that mark in the row.
+3. A right plan scores 0 for one stray character (`mark.py` planning and logic: `strict=False`, `listed()`'s backslash
+   mending, the last object that holds the key).
+4. The number of faults is left to the judge (the same answer 0.33 to 0.67); `agreement` zips unequal lists and counts
+   100%. Same hole in finding gaps: 10 questions use these keys but ask for "any one claim". Plan: `keys/faults.json`,
+   read in `freeze._marking` as `keys/review.json` is (a new section in `keys/asks` moves no fingerprint and voids the
+   second reading); leave `half` out for these; send all claims once one passes the file filter; `known_cases`, `digest`,
+   `parse` pass a list; a judge case with 3 or more faults; re-run the judges' test after any edit to either.
+5. A solver can `pip install` into StockAgent's real `.stockai` (a writable link). Refuse and search for it.
+6. A row's `secs` holds waiting, hidden tests and judges; keep the solver's own.
+7. BLUEPRINT: fetch, clone, pull, scp, pip are only searched for, not refused; a question lost 3 times is left out.
+
+Proposed split for finding 4 (checked against the fixes' diffs in key terms, not every line):
+
+| Change | n | Faults |
+|---|---|---|
+| FIX-090 | 2 | the day's change counts money paid in; an arrival is valued at typed quantity x post-bonus price |
+| FIX-073 | 2 | trim triggers are lasting states, no earlier trim remembered; `confidence_trend` always negative |
+| FIX-067 | 2 | the endpoint check is only "https://"; `reversion_prior` read at the wrong level |
+| FIX-022 | 3 | gains use average cost and oldest dates; charges and lots keyed by symbol, lost on a rename; `import_csv` works out charges after saving |
+| FIX-064 | 2 | a failed pass stamps `fetched_at`; the brief shows the cache row for closed issues |
+| FIX-058 | 2 | queued reported as delivered; the attempt limit comes before the long backoff |
+| FIX-032 | 3 | the save drops what is not in the built-in list; the home page never calls `demote_symbol`; quarantined accounts not listed |
+| FIX-030 | 5 | car funds as fallback; any configured key counts as decided; endless re-analysis of unnamed ideas; a hidden profile failure stored as an answer; one process's save overwrites another's |
+| FIX-029 | 4 | old regime entry; sale not held against every buy path; watchlist reads the newest, refused analysis; no BUY check on the shelf |
+| FIX-026 | 2 | hard-coded sector tables with a silent "generic"; the advisor reads today's envelope, not the review's close |
+| FIX-025 | 3 | rupee floor or minimum holdings override the target; top-up ignores surveillance; `redive_due` ignores a sale |
+| FIX-010 | 2 | nothing writes the score history; lists show everyone's rows |
+
+(FIX-032 "does not ask whether others hold or watch" and FIX-010 "built-in universe, fixed empty row" are left out: no
+symptom of their own in the report.)
+
+**Backlog (the checker):** after `git commit --amend` the answer reads as `{}`; an empty repository in the copy is a
+machine fault 3 times; the real coding session used 10.99M of the 12M token ceiling (watch in the smoke run); unseen
+routes (absolute `Glob`, `ls $(pwd)/..`, `/usr/bin/curl`, `cd -P .stockai/..`); claimed file forms that score 0
+(backticks, "a.py (fn)", a list); two logic questions need `\n` escaped twice; short ids left in some copies; finding 15
+(a judge's usage limit makes the solver sit again: no wrong mark, a small pull down). Finding 9 re-measured: clean.
+
+**Fixed after the check, same phase: 1, 2, 3, 5, 6 and 7.** Five new or extended tests, all seen failing first; then 173
+exam tests passed and the exam re-froze (all as frozen). Uncommitted on `story/EXAM-2`; **no Opus check of this diff yet**.
+1: the judge works in a folder inside its own. 2: own scratch folder, bare link paths, `:` splits words, a wildcard file
+name of its own, grep's `-A 3`; a flagged try is marked anyway and keeps `mark_if_honest`. Left flagged on purpose: `cd
+/tmp`, `ls /tmp/`, `ls ~`. 3: a real line break and a lone backslash are read; a plan whose JSON cannot be read goes to the
+judge as written (decision: the same for every model). 5: pip installs are searched for and refused. 6: `secs` is the
+solver's. 7: BLUEPRINT corrected; `scp` and `git fetch/clone/pull/ls-remote` are now refused too (no test: the CLI holds it).
+
+**Not fixed: 4** (and the backlog list above). The judge calls made before fix 1 swept `/tmp`; the suite had ended and no
+push was running, and nothing is known to have been ended by it. `items/judge_test.json` still holds the old 42-case pass,
+and the prompts' digest is unchanged, so `judge.passed()` says yes: **no sitting until finding 4 is in and the judges'
+test has passed again.**

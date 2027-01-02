@@ -21,7 +21,7 @@
   kept with the date they became public, beside the analysis; no analysis reads them. `PR-021-W1` keeps its dates.
 - `pytest` here exits 1 with all passed: a local file ([076](evidence/FIX-076.md), "Session 6").
 - **[HARNESS-38](evidence/HARNESS-38.md) live 1 Jan, with a push runner:** waiting commits go out by themselves; ask nobody. `HARNESS-38-W1`, 31 Jan.
-- **[EXAM-1](evidence/EXAM-1.md) done 1 Jan**; [EXAM-2](evidence/EXAM-2-resume.md): 1 fix left. [OPS-009](evidence/OPS-009.md) done and live (`OPS-009-W1`, 4 Jan).
+- **[EXAM-1](evidence/EXAM-1.md) done 1 Jan**; [EXAM-2](evidence/EXAM-2-resume.md): checked; dry run next. [OPS-009](evidence/OPS-009.md) done and live (`OPS-009-W1`, 4 Jan).
 - **[DATA-2](evidence/DATA-2-review.md) live** (`DATA-2-W1`, 4 Jan); B-429, 430.
 - **[HARNESS-37](evidence/HARNESS-37.md) part 1 passed** (1 Jan): 31 of 31 cards exact; part 2 from 18 Jan.
 - **[LEARN-1](evidence/LEARN-1-implementation.md) done 2 Jan** (light): each sale's and BUY dive's reasons judged by the

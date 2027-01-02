@@ -129,3 +129,39 @@ solver's. 7: BLUEPRINT corrected; `scp` and `git fetch/clone/pull/ls-remote` are
 push was running, and nothing is known to have been ended by it. `items/judge_test.json` still holds the old 42-case pass,
 and the prompts' digest is unchanged, so `judge.passed()` says yes: **no sitting until finding 4 is in and the judges'
 test has passed again.**
+
+## 2 January 2027 (autopilot 0102-0953-p4, Sonnet 5.6): finding 4, the third Opus check, trial runs
+
+Lane: light (the private `exam` folder; no app code). The story stays in progress: the full dry run is not run.
+
+**Finding 4.** `keys/faults.json` lists the separate faults of the 12 several-fault diagnosis questions and the 10
+finding-gaps questions of the same fixes (34 faults). The judges grade exactly that many, the mark is their mean, and the
+key's "only half right" note is not used. `agreement` counts a missing grade as a miss. The judges' digest now covers the
+split and the hand-written cases, so an edit to either voids their test.
+
+**Third Opus check** (checker, Opus 5.6, xhigh; diff against `5525869`; packet against `262d310`): changes requested, then
+accept. Fixed, tests first: (1) a `/` in Python, `sed` or `awk` counted as a peek (215 of 273 past sessions would have been
+flagged for a bare `/`, 23 after the fix); (2) a flagged try whose marking failed sat again; (3) one stray character zeroed
+a right diagnosis, review or finding-gaps list (the judges now read it as written); (4) two faults of the `cause` sections
+were missing from the split (FIX-032, FIX-010); (5) a grade of the wrong shape crashed the row; (6) no planted fault and no
+"half" on a split key in the judges' test (4 cases added); (7) `pip3.13`, `pip -q` not refused; (8) the dry run's made-up
+answer named another fault's file. Then two gaps in (1) and (2), and one false alarm of the gap's own fix (`Path('x') / 'y'`);
+the checker asked for no further look at that last edit.
+
+**Choice recorded.** DI-5bd46fb's report shows nothing of "`demote_symbol` does not ask whether others hold or watch", so a
+diagnosis that explains the whole report tops out at 0.75 there. Kept: it is the accepted `cause` text, the finding-gaps
+question of the same fix needs it, and it is one question, the same for every model.
+
+**Judges' own test:** 68 of 68 known grades, judges differed once. **Tests:** 187 exam tests passed; re-frozen,
+`freeze.py --check` clean. **Commit:** `613579b` on the exam's `master` (private, no remote).
+
+**Trial runs.**
+
+| Run | Result |
+|---|---|
+| Haiku smoke (`sittings/smoke2`) | logic 1.0 (8 s), diagnosis 1.0 (44 s), coding 0.0: 12 of 13 tests, 16 min, 7.9M of 12M tokens, no peek |
+| 12 test-running questions, right answers, 1 job | all 1.0, 489 s, peak anon 1,125 MB, 115 processes |
+| the same, 2 jobs | all 1.0, 364 s, peak anon 1,299 MB, 118 processes |
+
+The coding question's right answer passes all 13, so Haiku's 0 is its own miss. Two test-running jobs at once changed no
+mark. The 12 were marked before the last `solve.py` edit, which only the peek search reads (a dry run makes no call).

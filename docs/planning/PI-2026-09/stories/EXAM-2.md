@@ -6,7 +6,7 @@ tooling and the private `exam` folder; no app code, no buy, sell, size, grade, l
 
 | Task | What it does | Before | It helped if | After |
 |---|---|---|---|---|
-| EXAM-2 (planned) | holds a sitting of the exam and marks it | no machine holds a sitting; no model has sat | a dry run with made-up answers gives the marks known beforehand | not built yet |
+| EXAM-2 (planned) | holds a sitting of the exam and marks it | no machine holds a sitting; no model has sat | a dry run with made-up answers gives the marks known beforehand | built and checked; the full dry run not run yet |
 
 ## Done when
 
